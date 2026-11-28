@@ -1,7 +1,8 @@
-import {wikiIcon} from './emby-wiki-icons.mjs?v=20261128.refine2';
-import {mergeWikiCatalog,fetchWikiSupplement,libraryView} from './emby-wiki-catalog.mjs?v=20261128.refine2';
+import {compareWikiNames} from './emby-wiki-sort.mjs?v=20261128.az1';
+import {wikiIcon} from './emby-wiki-icons.mjs?v=20261128.az1';
+import {mergeWikiCatalog,fetchWikiSupplement,libraryView} from './emby-wiki-catalog.mjs?v=20261128.az1';
 import {NATURES} from './emby-wiki-schema.mjs?v=20261110.5';
-import {el,api,stats,details,safeCover} from './emby-wiki-ui.mjs?v=20261128.refine2';
+import {el,api,stats,details,safeCover} from './emby-wiki-ui.mjs?v=20261128.az1';
 
 const $=id=>document.getElementById(id),root=$('emby-wiki');
 if(root){
@@ -59,8 +60,8 @@ if(root){
  function syncStatic(){
   $('wiki-title').textContent=language==='en'?'Emby Wiki · Server Directory':'Emby Wiki · 服务器档案';
   root.querySelector('.wk-head .wk-hint').textContent=language==='en'
-   ?'Explore server libraries and account requirements. Profiles combine reviewed submissions with attributed public directory records.'
-   :'从片库规模到开号规则，按需了解一台服务器。资料来自已审核投稿及公开档案整理，缺失信息留空。';
+   ?'Explore server libraries and account requirements. Missing information is left blank.'
+   :'从片库规模到开号规则，按需了解一台服务器。按名称 A–Z 排列，中文按拼音；缺失信息留空。';
   root.querySelector('.wk-head a').textContent=language==='en'?'＋ Submit a Server':'＋ 自助投稿';
   search.placeholder=language==='en'?'Search servers, libraries or account access':'搜索服务器、资源或开号方式';
   search.setAttribute('aria-label',language==='en'?'Search Emby servers':'搜索 Emby 服务器');
@@ -71,7 +72,7 @@ if(root){
   const sortLabels={
    updatedAt:language==='en'?'Recently Updated':'最近更新',
    statsDate:language==='en'?'Latest Statistics':'最新统计',
-   name:language==='en'?'Name (A–Z)':'名称排序'
+   name:language==='en'?'Name (A–Z)':'名称 A–Z（中文按拼音）'
   };
   for(const option of sort.options)option.textContent=sortLabels[option.value]||option.textContent;
   $('wiki-retry').textContent=language==='en'?'Try Again':'重新加载';
@@ -111,7 +112,7 @@ if(root){
    if(language==='en')fields.push(...(x.contents||[]).map(t),...(x.qualities||[]).map(t),t(x.nature),t(x.state));
    return fields.join(' ').toLowerCase().includes(q);
   });
-  filtered.sort((a,b)=>sort.value==='name'?a.name.localeCompare(b.name,'zh-CN'):(libraryView(b)[sort.value]||'').localeCompare(libraryView(a)[sort.value]||''));
+  filtered.sort((a,b)=>sort.value==='name'?compareWikiNames(a,b):(libraryView(b)[sort.value]||'').localeCompare(libraryView(a)[sort.value]||''));
   list.replaceChildren();
   $('wiki-count').textContent=language==='en'
    ?items.length+' servers · '+filtered.length+' matches'
@@ -177,7 +178,7 @@ if(root){
    footer.append(el('span',(x.historicalStats?(language==='en'?'Historical: ':'历史统计 '):(language==='en'?'Stats: ':'统计 '))+(x.statsDate||'—')));
    footer.append(el('span',language==='en'?'View details ↗':'查看详情 ↗','wk-directory-link'));
    button.append(header,badges,counts);
-   if(x.historicalStats)button.append(el('p',x.publicStats.method==='includingVersions'?(language==='en'?'Including versions':'包含多版本'):(language==='en'?'Counting method unspecified':'原文未注明多版本口径'),'wk-hint'));
+   if(x.historicalStats)button.append(el('p',x.publicStats.method==='includingVersions'?(language==='en'?'Including versions':'包含多版本'):x.publicStats.method==='excludingVersions'?(language==='en'?'Excluding versions':'不含多版本'):(language==='en'?'Counting method unspecified':'未注明多版本口径'),'wk-hint'));
    button.append(footer);card.append(button);list.append(card);
   }
  }
