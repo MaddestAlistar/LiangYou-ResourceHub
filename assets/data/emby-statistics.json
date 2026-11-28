@@ -4,7 +4,8 @@
     "Playfragmentss": "逐页检查公开存档及 217 条旧频道消息索引；提取可核验的统计，并核对系列与分支。",
     "embyxk": "读取公开频道与历史页面，保留消息链接；无明确统计日期时不填日期。",
     "embywiki": "公开预览无法读取；搜索与第三方公开索引未提供可核验的常规影视库统计，本轮不据此填写。",
-    "additional": "复核遗漏档案，新增 8 份有明确数字的历史统计；Ember 如有更新的审核投稿，以投稿为准。茶百道通过公开转引交叉核对。"
+    "additional": "复核遗漏档案，新增 8 份有明确数字的历史统计；Ember 如有更新的审核投稿，以投稿为准。茶百道通过公开转引交叉核对。",
+    "2026-11-28-evening": "补核 Lily 官方频道、乐观开注原文及星烁测评。未把相邻消息中的回声数据归给银河列车；只有资源总量或模糊数量的条目继续留空。"
   },
   "excluded": [
     {
@@ -968,6 +969,70 @@
         "sourceReference": "https://t.me/Chapanda1/21199",
         "retrievedAt": "2026-11-28",
         "note": "历史开注消息中的统计；原文未单独注明统计日期及多版本口径。"
+      }
+    },
+    {
+      "id": "stats-b7a9daa30b63f16b",
+      "name": "lily公益服",
+      "publicStats": {
+        "movies": 69661,
+        "series": 17257,
+        "episodes": 817312,
+        "date": "2026-06-17",
+        "method": "unspecified",
+        "sourceUrl": "https://t.me/s/lily_yaya",
+        "sourceName": "Lily 官方频道",
+        "sourceReference": "",
+        "retrievedAt": "2026-11-28",
+        "note": "不含短剧；公益与公费资源同步，多版本口径未注明。"
+      }
+    },
+    {
+      "id": "stats-201c0338afc7034f",
+      "name": "lily公费服",
+      "publicStats": {
+        "movies": 69661,
+        "series": 17257,
+        "episodes": 817312,
+        "date": "2026-06-17",
+        "method": "unspecified",
+        "sourceUrl": "https://t.me/s/lily_yaya",
+        "sourceName": "Lily 官方频道",
+        "sourceReference": "",
+        "retrievedAt": "2026-11-28",
+        "note": "不含短剧；公益与公费资源同步，多版本口径未注明。"
+      }
+    },
+    {
+      "id": "stats-044840fef3553f79",
+      "name": "乐观",
+      "publicStats": {
+        "movies": 7666,
+        "series": 5950,
+        "episodes": 182959,
+        "date": "",
+        "method": "unspecified",
+        "sourceUrl": "https://t.me/s/StarsNavigation?before=1206",
+        "sourceName": "星星的 Emby & 机场指南",
+        "sourceReference": "",
+        "retrievedAt": "2026-11-28",
+        "note": "历史开注统计；未明确统计日期及多版本口径。"
+      }
+    },
+    {
+      "id": "stats-62e9f042045a3fc5",
+      "name": "星烁",
+      "publicStats": {
+        "movies": 8553,
+        "series": 8844,
+        "episodes": 275412,
+        "date": "2025-11-03",
+        "method": "excludingVersions",
+        "sourceUrl": "https://t.me/s/Petrichor_Embys_channel/58",
+        "sourceName": "集邮者，集合！",
+        "sourceReference": "",
+        "retrievedAt": "2026-11-28",
+        "note": "历史测评统计，使用小幻去重；非实时数量。"
       }
     }
   ]

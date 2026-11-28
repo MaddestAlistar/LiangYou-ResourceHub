@@ -8,7 +8,7 @@ const hasCounts=item=>countFields.some(k=>!empty(item[k]));
 export function libraryView(item){
  if(hasCounts(item)||!item.publicStats)return item;
  const s=item.publicStats;
- const fields=s.method==='includingVersions'?['moviesWithVersions','seriesWithVersions','episodesWithVersions']:['reportedMovies','reportedSeries','reportedEpisodes'];
+ const fields=s.method==='includingVersions'?['moviesWithVersions','seriesWithVersions','episodesWithVersions']:s.method==='excludingVersions'?['movies','series','episodes']:['reportedMovies','reportedSeries','reportedEpisodes'];
  const view={...item,statsDate:s.date||'',statsNote:s.note||'',historicalStats:true};
  ['movies','series','episodes'].forEach((k,i)=>view[fields[i]]=s[k]??null);
  return view;
@@ -59,7 +59,7 @@ export function mergeWikiCatalog(approved=[],supplement=[]){
  return result;
 }
 export async function fetchWikiSupplement(){
- const paths=['./assets/data/emby-atlas.json?v=20261128','./assets/data/emby-telegram.json?v=20261128.tg1','./assets/data/emby-statistics.json?v=20261128.refine1'];
+ const paths=['./assets/data/emby-atlas.json?v=20261128','./assets/data/emby-telegram.json?v=20261128.tg1','./assets/data/emby-statistics.json?v=20261128.az1'];
  const results=await Promise.allSettled(paths.map(async path=>{
   const response=await fetch(new URL(path,import.meta.url),{signal:AbortSignal.timeout(15000)});
   if(!response.ok)throw Error('补充资料暂时无法加载');

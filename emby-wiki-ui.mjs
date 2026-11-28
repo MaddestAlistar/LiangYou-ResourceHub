@@ -1,5 +1,5 @@
-import {wikiIcon} from './emby-wiki-icons.mjs?v=20261128.refine2';
-import {wikiSources,libraryView} from './emby-wiki-catalog.mjs?v=20261128.refine2';
+import {wikiIcon} from './emby-wiki-icons.mjs?v=20261128.az1';
+import {libraryView} from './emby-wiki-catalog.mjs?v=20261128.az1';
 import {NATURES,CONTENTS,QUALITIES,STATES,ROLES,COUNT_FIELDS,chinaDate,publicURL} from './emby-wiki-schema.mjs';
 export const ROOT='https://liangyou-icon-review.maddestalistar.workers.dev';
 export function el(tag,text,cls){const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n}
@@ -108,31 +108,13 @@ export function details(item){item=libraryView(item);const box=el('div',undefine
  }
  box.append(stats(item));
  if(item.historicalStats){
-  const s=item.publicStats,provenance=el('p',undefined,'wk-hint');
-  provenance.append(document.createTextNode('历史统计 · '+(s.date||'统计日期未提供')+' · 非实时片库数量。来源：'));
-  for(const [href,label] of [[s.sourceUrl,s.sourceName],[s.sourceReference,'原始消息']]){
-   if(!href)continue;
-   try{const a=el('a',label+' ↗');a.href=publicURL(href);a.target='_blank';a.rel='noopener noreferrer nofollow';provenance.append(a,document.createTextNode(' '))}catch{}
-  }
-  box.append(provenance);
+  box.append(el('p','历史统计 · '+(item.publicStats.date||'统计日期未提供')+' · 非实时片库数量。','wk-hint'));
  }
  const dl=el('dl');
  const fields=[['统计日期',item.statsDate],['统计口径',item.statsNote||'未提供'],['资源内容',[...(item.contents||[]),item.extraContent].filter(Boolean).join('、')],['画质与规格',[...(item.qualities||[]),item.extraQuality].filter(Boolean).join('、')||'未提供'],['开号条件',item.registration],['保号规则',item.retention||'未提供'],['费用说明',item.pricing||'未提供'],['线路与访问',item.network||'未提供'],['简介',item.summary||'未提供'],['投稿人',(item.nickname||'')+(item.role?' · '+item.role:'')],['投稿日期',item.submissionDate]];
  for(const [k,v] of fields){dl.append(el('dt',k),el('dd',v))}box.append(dl);
  const links=el('div',undefined,'wk-links');for(const [k,label] of [['website','官方网站'],['channel','频道'],['group','群组'],['bot','机器人'],['evidence','统计凭证']]){if(!item[k])continue;try{const a=el('a',label+' ↗','wk-button wk-secondary');a.href=publicURL(item[k],label,['channel','group','bot'].includes(k));a.target='_blank';a.rel='noopener noreferrer nofollow';links.append(a)}catch{}}
  if(safeEvidence(item.evidenceImageUrl)){const proof=el('div',undefined,'wk-evidence-proof');proof.append(el('strong','统计凭证截图'));const link=el('a');link.href=item.evidenceImageUrl;link.target='_blank';link.rel='noopener noreferrer nofollow';const img=el('img');img.src=item.evidenceImageUrl;img.alt='统计凭证截图，点击查看原图';img.loading='lazy';link.append(img);proof.append(link);box.append(proof)}
- for(const source of wikiSources(item)){
-  const provenance=el('p',undefined,'wk-hint');
-  provenance.append(document.createTextNode('资料来源：'));
-  for(const [href,label] of [[source.url,source.name||'公开档案'],[source.reference,'原始参考']]){
-   if(!href)continue;
-   try{const link=el('a',label+' ↗');link.href=publicURL(href);link.target='_blank';link.rel='noopener noreferrer nofollow';provenance.append(link,document.createTextNode(' '))}catch{}
-  }
-  if(source.retrievedAt)provenance.append(document.createTextNode('· 整理日期 '+source.retrievedAt));
-  if(source.note)provenance.append(document.createTextNode(' · '+source.note));
-  if(item.sourceNature&&!item.nature)provenance.append(document.createTextNode(' · 来源分类：'+item.sourceNature));
-  box.append(provenance);
- }
  box.append(links);return box;
 }
 export function safeCover(url){return typeof url==='string'&&/^https:\/\/raw\.githubusercontent\.com\/MaddestAlistar\/Icon-Review-Queue\/main\/emby-wiki\/covers\/wiki-[a-f0-9-]+(?:-r[a-f0-9]{12})?\.jpg$/.test(url)}

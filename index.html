@@ -88,9 +88,9 @@
   }
 }
 </style>
-<link rel="preload" as="style" href="./emby-wiki.css?v=20261128.refine2" onload="this.onload=null;this.rel='stylesheet'">
-<noscript><link href="./emby-wiki.css?v=20261128.refine2" rel="stylesheet"></noscript>
-<script type="module" src="./emby-wiki.js?v=20261128.refine2"></script>
+<link rel="preload" as="style" href="./emby-wiki.css?v=20261128.az1" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link href="./emby-wiki.css?v=20261128.az1" rel="stylesheet"></noscript>
+<script type="module" src="./emby-wiki.js?v=20261128.az1"></script>
 </head>
 <body id="top">
   <a href="#library" class="skip-link">跳到资源库</a>
@@ -283,7 +283,7 @@
     </section>
     <section class="section container wiki" id="emby-wiki" aria-labelledby="wiki-title">
       <div class="wk-shell"><header class="wk-head"><div><p class="wk-eyebrow">LIANGYOU · COMMUNITY ARCHIVE</p><h2 id="wiki-title">Emby Wiki · 服务器档案</h2><p class="wk-hint">从片库规模到开号规则，按需了解一台服务器。资料由社区投稿，审核后收录。</p></div><a class="wk-button" href="./emby-wiki-submit.html">＋ 自助投稿</a></header>
-      <div class="wk-tools"><input id="wiki-search" type="search" maxlength="100" placeholder="搜索服务器、资源或开号方式" aria-label="搜索 Emby 服务器"><select id="wiki-nature" aria-label="服务器性质"><option value="">全部分类</option></select><select id="wiki-sort" aria-label="档案排序"><option value="updatedAt">最近更新</option><option value="statsDate">最新统计</option><option value="name">名称排序</option></select></div>
+      <div class="wk-tools"><input id="wiki-search" type="search" maxlength="100" placeholder="搜索服务器、资源或开号方式" aria-label="搜索 Emby 服务器"><select id="wiki-nature" aria-label="服务器性质"><option value="">全部分类</option></select><select id="wiki-sort" aria-label="档案排序"><option value="name" selected>名称 A–Z（中文按拼音）</option><option value="updatedAt">最近更新</option><option value="statsDate">最新统计</option></select></div>
       <p id="wiki-count" class="wk-count" role="status">正在准备服务器档案…</p><div id="wiki-list" class="wk-grid" aria-busy="true"><p class="wk-empty">正在读取档案…</p></div><button id="wiki-retry" class="wk-button wk-secondary" type="button" hidden>重新加载</button><button id="wiki-more" class="wk-button wk-secondary wk-pagination" type="button" hidden>加载更多档案</button><p class="wk-hint" style="margin:20px 0 0">媒体库数量以标注的统计日期为准；服务规则可能变化，请以官方公告为准。</p><noscript><p>请开启 JavaScript 查看服务器档案。</p></noscript></div>
       <dialog id="wiki-detail" class="wk-dialog" aria-labelledby="wiki-detail-title"><div class="wk-dialog-head"><div><p id="wiki-detail-meta" class="wk-eyebrow"></p><h2 id="wiki-detail-title">服务器档案</h2></div><button id="wiki-detail-close" type="button" class="wk-quiet" aria-label="关闭档案">关闭 ×</button></div><div id="wiki-detail-content"></div></dialog>
     </section>

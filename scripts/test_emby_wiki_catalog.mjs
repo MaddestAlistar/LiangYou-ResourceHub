@@ -71,13 +71,13 @@ test('one missing static source still returns the surviving catalog with partial
 const snapshots=JSON.parse(await readFile(new URL('../assets/data/emby-statistics.json',import.meta.url),'utf8'));
 const {libraryView}=await import('../emby-wiki-catalog.mjs');
 test('public counts are sourced snapshots; zero is data and missing dates stay missing',()=>{
- assert.equal(snapshots.items.length,59);
- assert.equal(new Set(snapshots.items.map(x=>x.name)).size,59);
+ assert.equal(snapshots.items.length,63);
+ assert.equal(new Set(snapshots.items.map(x=>x.name)).size,63);
  for(const {publicStats:s} of snapshots.items){
   assert.match(s.sourceUrl,/^https:\/\//);
-  assert.ok(['unspecified','includingVersions'].includes(s.method));
+  assert.ok(['unspecified','includingVersions','excludingVersions'].includes(s.method));
   for(const key of ['movies','series','episodes'])assert.ok(s[key]===null||(Number.isSafeInteger(s[key])&&s[key]>=0));
-  assert.ok(s.date===''||/^2026-\d\d-\d\d$/.test(s.date));
+  assert.ok(s.date===''||/^20\d\d-\d\d-\d\d$/.test(s.date));
  }
  const zero=libraryView(snapshots.items.find(x=>x.name==='一点点'));
  assert.equal(zero.reportedMovies,0);assert.equal(zero.reportedSeries,26);
@@ -141,4 +141,20 @@ test('reviewed icon matches preserve editions and never use arbitrary profile im
  assert.equal(wikiIcon({name:'拾光Next'}),'');
  assert.equal(wikiIcon({name:'unknown',iconUrl:'https://evil.test/icon.png'}),'');
  for(const icon of wikiIcons){assert.match(icon.url,/^https:\/\//);assert.match(icon.url,/\.(png|jpe?g|webp)$/i)}
+});
+
+test('A–Z interleaves English and Chinese pinyin, then numbers; preserves server names',async()=>{
+ const {compareWikiNames}=await import('../emby-wiki-sort.mjs');
+ const names=['9527','星烁','Cherry','百花剧院','Aetrix','乐观','Ember','茶百道','69硬盘服','Zeta'];
+ assert.deepEqual(names.map(name=>({name})).sort(compareWikiNames).map(x=>x.name),['Aetrix','百花剧院','茶百道','Cherry','Ember','乐观','星烁','Zeta','69硬盘服','9527']);
+ assert.equal(compareWikiNames({name:'server 2'},{name:'Server 10'})<0,true);
+});
+test('new statistics preserve shared-library evidence and explicit deduplication',()=>{
+ for(const name of ['lily公益服','lily公费服']){
+  const view=libraryView(snapshots.items.find(x=>x.name===name));
+  assert.equal(view.reportedMovies,69661);assert.equal(view.reportedSeries,17257);assert.equal(view.statsDate,'2026-06-17');
+ }
+ const star=libraryView(snapshots.items.find(x=>x.name==='星烁'));
+ assert.equal(star.movies,8553);assert.equal(star.series,8844);assert.equal(star.reportedMovies,undefined);assert.equal(star.statsDate,'2025-11-03');
+ assert.equal(libraryView(snapshots.items.find(x=>x.name==='乐观')).reportedSeries,5950);
 });

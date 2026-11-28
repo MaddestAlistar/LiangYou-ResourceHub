@@ -15,12 +15,14 @@ try{
   const context=await browser.newContext({viewport:{width,height:900}});
   await context.route('**/*',async route=>{
    const url=new URL(route.request().url());
-   if(url.pathname==='/emby-wiki-feed')return route.fulfill({json:{ok:true,items:[{name:'长数字排版测试',movies:100000000,series:99999999,episodes:100000000,moviesWithVersions:100000000,seriesWithVersions:100000000,episodesWithVersions:100000000,statsDate:'2026-11-28'}]}});
+   if(url.pathname==='/emby-wiki-feed')return route.fulfill({json:{ok:true,items:[{name:'长数字排版测试',movies:100000000,series:99999999,episodes:100000000,moviesWithVersions:100000000,seriesWithVersions:100000000,episodesWithVersions:100000000,statsDate:'2026-11-28'},{name:'历史统计展示测试',publicStats:{movies:7374,series:1234,episodes:56789,date:'2026-10-01',method:'unspecified',sourceName:'测试来源名称',sourceUrl:'https://example.com/source'}}]}});
    if(url.hostname==='127.0.0.1')return route.continue();
    return route.abort();
   });
   const page=await context.newPage();
   await page.goto(`http://127.0.0.1:${server.address().port}/index.html#emby-wiki`);
+  await page.getByRole('button',{name:'查看 Aetrix 的完整档案',exact:true}).waitFor();
+  assert.equal(await page.locator('#wiki-sort').inputValue(),'name');
   await page.locator('#wiki-search').fill('长数字排版测试');
   await page.getByRole('button',{name:'查看 长数字排版测试 的完整档案',exact:true}).waitFor();
   const metrics=await page.locator('.wk-directory-count>strong').evaluateAll(nodes=>nodes.map(n=>({text:n.textContent,width:n.clientWidth,scroll:n.scrollWidth,overflow:getComputedStyle(n).overflow,whiteSpace:getComputedStyle(n).whiteSpace})));
@@ -29,6 +31,13 @@ try{
   await page.getByRole('button',{name:'查看 长数字排版测试 的完整档案',exact:true}).click();
   const detail=await page.locator('.wk-version-row strong').evaluateAll(nodes=>nodes.map(n=>({text:n.textContent,width:n.clientWidth,scroll:n.scrollWidth,wrap:getComputedStyle(n).whiteSpace})));
   for(const n of detail){assert.ok(n.scroll<=n.width+1,`${width}px detail clipped`);assert.equal(n.wrap,'nowrap')}
+  await page.getByRole('button',{name:'关闭档案',exact:true}).click();
+  await page.locator('#wiki-search').fill('历史统计展示测试');
+  await page.getByRole('button',{name:'查看 历史统计展示测试 的完整档案',exact:true}).click();
+  const body=await page.locator('#wiki-detail').innerText();
+  assert.ok(body.includes('7,374')&&body.includes('2026-10-01'));
+  assert.ok(!body.includes('资料来源')&&!body.includes('测试来源名称')&&!body.includes('原始消息'));
+  assert.equal(await page.locator('#wiki-detail a[href="https://example.com/source"]').count(),0);
   await context.close();console.log(`PASS ${width}px: full card and detail counts`);
  }
 }finally{await browser.close();await new Promise(r=>server.close(r))}
