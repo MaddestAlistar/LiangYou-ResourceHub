@@ -6,7 +6,8 @@
     "embywiki": "公开预览无法读取；搜索与第三方公开索引未提供可核验的常规影视库统计，本轮不据此填写。",
     "additional": "复核遗漏档案，新增 8 份有明确数字的历史统计；Ember 如有更新的审核投稿，以投稿为准。茶百道通过公开转引交叉核对。",
     "2026-11-28-evening": "补核 Lily 官方频道、乐观开注原文及星烁测评。未把相邻消息中的回声数据归给银河列车；只有资源总量或模糊数量的条目继续留空。",
-    "2026-11-29-public-preview": "免登录公开预览及搜索索引复核：纠正MDL公益硬盘档归属，新增猫窝公益统计，补全已验证的频道/群组/Bot。只有资源总量或无分类的公告不转换为电影、剧集或总集数。"
+    "2026-11-29-public-preview": "免登录公开预览及搜索索引复核：纠正MDL公益硬盘档归属，新增猫窝公益统计，补全已验证的频道/群组/Bot。只有资源总量或无分类的公告不转换为电影、剧集或总集数。",
+    "2026-11-29-tg-recheck": "通过Telegram公开网页与搜索索引检索最新公告、历史分页、原帖和转发，回声转公益后的统计更新；夏天补用手册较新的6月5日记录；核查日期不冒充统计日期。未能核实精确日期的记录保留空日期。未发现可核实的11月分类统计，不据估计总量填写。"
   },
   "excluded": [
     {
@@ -100,17 +101,32 @@
       "id": "stats-e5e94b91cf1eb94f",
       "name": "EchoFlix-回声",
       "publicStats": {
-        "movies": 35918,
-        "series": 22235,
-        "episodes": 612669,
+        "movies": 2867,
+        "series": 1151,
+        "episodes": 28542,
         "method": "unspecified",
-        "date": "2026-03-17",
-        "sourceName": "播放碎片（公开存档）",
-        "sourceUrl": "https://meow.tg/messages/ebcfb847-25eb-4b61-baf6-0abe07139cbe",
-        "sourceReference": "",
-        "retrievedAt": "2026-11-28",
-        "note": "历史记录；原文未注明是否包含多版本。"
-      }
+        "date": "",
+        "sourceName": "星星的 Emby & 机场指南",
+        "sourceUrl": "https://t.me/s/StarsNavigation?before=1202",
+        "sourceReference": "https://t.me/echoflix_emby/95406",
+        "retrievedAt": "2026-11-29",
+        "note": "回声普通服转公益后的公开统计；转引帖 https://t.me/StarsNavigation/1155 ，处于2026年9月7日守候停服公告之前的消息序列，确切统计日期未核实。不可作为Echo-Super统计。旧公费数据仅保留在历史记录。"
+      },
+      "publicStatsHistory": [
+        {
+          "movies": 35918,
+          "series": 22235,
+          "episodes": 612669,
+          "method": "unspecified",
+          "date": "2026-03-17",
+          "sourceName": "播放碎片（公开存档）",
+          "sourceUrl": "https://meow.tg/messages/ebcfb847-25eb-4b61-baf6-0abe07139cbe",
+          "sourceReference": "",
+          "retrievedAt": "2026-11-28",
+          "note": "历史记录；原文未注明是否包含多版本。"
+        }
+      ],
+      "group": "https://t.me/echoflix_emby"
     },
     {
       "id": "stats-d3a6bd5239eaaed6",
@@ -660,7 +676,8 @@
         "sourceReference": "",
         "retrievedAt": "2026-11-28",
         "note": "历史记录；原文未注明是否包含多版本。"
-      }
+      },
+      "bot": "https://t.me/OrigamiArt_rtbot"
     },
     {
       "id": "stats-3d8e193041e676f0",
@@ -808,20 +825,34 @@
       "id": "stats-0c27fe7382e1aac3",
       "name": "夏天",
       "publicStats": {
-        "movies": 3008,
-        "series": 2478,
-        "episodes": 100376,
+        "movies": 3071,
+        "series": 2556,
+        "episodes": 101625,
         "method": "unspecified",
-        "date": "2026-05-14",
-        "sourceName": "播放碎片（公开存档）",
-        "sourceUrl": "https://telemetr.io/en/channels/3747981987-playfragments/posts?cursor=IKAB",
+        "date": "2026-06-05",
+        "sourceName": "集邮者联盟（用户提供的观察手册第11页）",
+        "sourceUrl": "https://t.me/Petrichor_Embys_channel/253",
         "sourceReference": "",
-        "retrievedAt": "2026-11-28",
-        "note": "历史记录；原文未注明是否包含多版本。"
+        "retrievedAt": "2026-11-29",
+        "note": "手册记录2026-06-05的测评数据，比此前2026-05-14记录更新；原TG帖本轮未能重新读取，未注明多版本口径。"
       },
       "nature": "公费服",
       "group": "https://t.me/xiatiandaqun",
-      "channel": "https://t.me/xiatianfu"
+      "channel": "https://t.me/xiatianfu",
+      "publicStatsHistory": [
+        {
+          "movies": 3008,
+          "series": 2478,
+          "episodes": 100376,
+          "method": "unspecified",
+          "date": "2026-05-14",
+          "sourceName": "播放碎片（公开存档）",
+          "sourceUrl": "https://telemetr.io/en/channels/3747981987-playfragments/posts?cursor=IKAB",
+          "sourceReference": "",
+          "retrievedAt": "2026-11-28",
+          "note": "历史记录；原文未注明是否包含多版本。"
+        }
+      ]
     },
     {
       "id": "stats-8975bc0aebee7354",
@@ -1069,8 +1100,8 @@
         "method": "unspecified",
         "date": "",
         "sourceName": "星星的 Emby & 机场指南",
-        "sourceUrl": "https://t.me/s/StarsNavigation?before=1340",
-        "sourceReference": "",
+        "sourceUrl": "https://t.me/s/StarsNavigation?before=1318",
+        "sourceReference": "https://t.me/chenyufuwu/96",
         "retrievedAt": "2026-11-29",
         "note": "历史统计；转述服方公告 https://t.me/chenyufuwu/96；原公告日期未核实。"
       },
@@ -1078,7 +1109,8 @@
         "宸宇emby"
       ],
       "bot": "https://t.me/ChenyuEmby_Bot",
-      "group": "https://t.me/chenyuemby"
+      "group": "https://t.me/chenyuemby",
+      "channel": "https://t.me/chenyufuwu"
     },
     {
       "id": "stats-handbook-1",
@@ -1090,8 +1122,8 @@
         "method": "unspecified",
         "date": "",
         "sourceName": "星星的 Emby & 机场指南",
-        "sourceUrl": "https://t.me/s/StarsNavigation?before=1340",
-        "sourceReference": "",
+        "sourceUrl": "https://t.me/s/embyxk?before=766",
+        "sourceReference": "https://t.me/zzmeb/51236",
         "retrievedAt": "2026-11-29",
         "note": "历史统计；转述服方群消息 https://t.me/zzmeb/51236；原公告日期未核实。"
       },
@@ -1111,8 +1143,8 @@
         "method": "includingVersions",
         "date": "2026-09-23",
         "sourceName": "集邮者联盟",
-        "sourceUrl": "https://t.me/Petrichor_Embys_channel/101",
-        "sourceReference": "",
+        "sourceUrl": "https://t.me/s/Petrichor_Embys_channel/181",
+        "sourceReference": "https://t.me/Petrichor_Embys_channel/101",
         "retrievedAt": "2026-11-29",
         "note": "历史统计；更新帖明确说明返回数据无法去重。"
       },
