@@ -5,7 +5,8 @@
     "embyxk": "读取公开频道与历史页面，保留消息链接；无明确统计日期时不填日期。",
     "embywiki": "公开预览无法读取；搜索与第三方公开索引未提供可核验的常规影视库统计，本轮不据此填写。",
     "additional": "复核遗漏档案，新增 8 份有明确数字的历史统计；Ember 如有更新的审核投稿，以投稿为准。茶百道通过公开转引交叉核对。",
-    "2026-11-28-evening": "补核 Lily 官方频道、乐观开注原文及星烁测评。未把相邻消息中的回声数据归给银河列车；只有资源总量或模糊数量的条目继续留空。"
+    "2026-11-28-evening": "补核 Lily 官方频道、乐观开注原文及星烁测评。未把相邻消息中的回声数据归给银河列车；只有资源总量或模糊数量的条目继续留空。",
+    "2026-11-29-public-preview": "免登录公开预览及搜索索引复核：纠正MDL公益硬盘档归属，新增猫窝公益统计，补全已验证的频道/群组/Bot。只有资源总量或无分类的公告不转换为电影、剧集或总集数。"
   },
   "excluded": [
     {
@@ -236,8 +237,11 @@
         "sourceUrl": "https://t.me/s/embyxk?before=561",
         "sourceReference": "https://t.me/embyxk/508",
         "retrievedAt": "2026-11-28",
-        "note": "历史记录；原文未注明是否包含多版本。"
-      }
+        "note": "历史统计；仅适用于Msky公益服，未明确多版本口径；不适用于公费档。"
+      },
+      "channel": "https://t.me/msky_gy",
+      "group": "https://t.me/gyfmsky",
+      "bot": "https://t.me/GYFMsky_bot"
     },
     {
       "id": "stats-6f9ccd47bf72147f",
@@ -413,7 +417,10 @@
         "sourceReference": "",
         "retrievedAt": "2026-11-28",
         "note": "历史记录；原文未注明是否包含多版本。"
-      }
+      },
+      "channel": "https://t.me/Miraipre",
+      "group": "https://t.me/MiraiEmby",
+      "bot": "https://t.me/miraiemby_bot"
     },
     {
       "id": "stats-76afb1c1a902aa0d",
@@ -668,8 +675,11 @@
         "sourceUrl": "https://meow.tg/messages/5a4a5bf4-5bca-441c-af92-c118b322e005",
         "sourceReference": "",
         "retrievedAt": "2026-11-28",
-        "note": "历史记录；原文未注明是否包含多版本。"
-      }
+        "note": "历史记录；原文未注明是否包含多版本。 后续公告已关闭额外媒体库，现有实际数量可能变化。"
+      },
+      "channel": "https://t.me/ChilledWatermelon",
+      "group": "https://t.me/ChilledMelonGroup",
+      "bot": "https://t.me/XiguaEmbyBot"
     },
     {
       "id": "stats-340e5c35ee9aca4b",
@@ -737,7 +747,7 @@
     },
     {
       "id": "stats-5ae3f5e5983cd714",
-      "name": "麦当劳MDL",
+      "name": "麦当劳MDL公益硬盘服",
       "publicStats": {
         "movies": 1837,
         "series": 377,
@@ -745,11 +755,16 @@
         "method": "unspecified",
         "date": "",
         "sourceName": "emby公益服星空指南",
-        "sourceUrl": "https://t.me/s/embyxk?before=561",
+        "sourceUrl": "https://t.me/s/embyxk?before=574",
         "sourceReference": "https://t.me/embyxk/526",
-        "retrievedAt": "2026-11-28",
-        "note": "历史记录；原文未注明是否包含多版本。"
-      }
+        "retrievedAt": "2026-11-29",
+        "note": "历史记录；仅适用于公益硬盘服，不能作为公费服统计。"
+      },
+      "nature": "公益服",
+      "aliases": [
+        "MDL公益硬盘服"
+      ],
+      "group": "https://t.me/mdlemby"
     },
     {
       "id": "stats-a8e144e881b65d99",
@@ -764,8 +779,10 @@
         "sourceUrl": "https://telemetr.io/en/channels/3747981987-playfragments/posts?cursor=IDw%3D",
         "sourceReference": "",
         "retrievedAt": "2026-11-28",
-        "note": "历史记录；原文明确标注包含多版本；去重统计未提供。"
-      }
+        "note": "历史记录；原文明确标注包含多版本；去重统计未提供。 后续中秋国庆公告称资源60万以上，未公布精确分类数量，不覆盖旧统计。"
+      },
+      "channel": "https://t.me/LiminalChannel",
+      "group": "https://t.me/Liminal_Emby"
     },
     {
       "id": "stats-ca6ce2ca9a5f9fde",
@@ -921,7 +938,10 @@
         "sourceReference": "",
         "retrievedAt": "2026-11-28",
         "note": "历史记录；原文未注明是否包含多版本。"
-      }
+      },
+      "channel": "https://t.me/Nebula_Media",
+      "group": "https://t.me/NebulaMediaUser",
+      "bot": "https://t.me/Nebula_Account_bot"
     },
     {
       "id": "stats-0de57a2abfb88d3f",
@@ -980,13 +1000,14 @@
         "episodes": 817312,
         "date": "2026-06-17",
         "method": "unspecified",
-        "sourceUrl": "https://t.me/s/lily_yaya?before=898",
+        "sourceUrl": "https://t.me/s/lily_yaya",
         "sourceName": "Lily 官方频道",
-        "sourceReference": "",
+        "sourceReference": "https://t.me/lily_yaya/884",
         "retrievedAt": "2026-11-29",
-        "note": "历史统计；官方公告明确日期为2026-06-17，未明确多版本口径。实时数量可在 @lilyembybot 私聊 /count 查询。"
+        "note": "历史统计；2026-06-17，不含短剧，未注明多版本口径。官方5月17日总则确认公益与公费片库完全同步；实时查询 @lilyembybot /count。"
       },
-      "bot": "https://t.me/lilyembybot"
+      "bot": "https://t.me/lilyembybot",
+      "channel": "https://t.me/lily_yaya"
     },
     {
       "id": "stats-201c0338afc7034f",
@@ -997,13 +1018,14 @@
         "episodes": 817312,
         "date": "2026-06-17",
         "method": "unspecified",
-        "sourceUrl": "https://t.me/s/lily_yaya?before=898",
+        "sourceUrl": "https://t.me/s/lily_yaya",
         "sourceName": "Lily 官方频道",
-        "sourceReference": "",
+        "sourceReference": "https://t.me/lily_yaya/884",
         "retrievedAt": "2026-11-29",
-        "note": "历史统计；官方公告明确日期为2026-06-17，未明确多版本口径。实时数量可在 @lilyembybot 私聊 /count 查询。"
+        "note": "历史统计；2026-06-17，不含短剧，未注明多版本口径。官方5月17日总则确认公益与公费片库完全同步；实时查询 @lilyembybot /count。"
       },
-      "bot": "https://t.me/lilyembybot"
+      "bot": "https://t.me/lilyemby_bot",
+      "channel": "https://t.me/lily_yaya"
     },
     {
       "id": "stats-044840fef3553f79",
@@ -1395,7 +1417,8 @@
         "sourceReference": "",
         "retrievedAt": "2026-11-29",
         "note": "历史统计；历史资料卡。"
-      }
+      },
+      "channel": "https://t.me/ycdchannel"
     },
     {
       "id": "stats-handbook-20",
@@ -1411,6 +1434,28 @@
         "sourceReference": "",
         "retrievedAt": "2026-11-29",
         "note": "历史统计；历史资料卡；不与机场 Ash 或 ASK 合并。"
+      }
+    },
+    {
+      "id": "stats-maowo-public-659",
+      "name": "猫窝影音公益服",
+      "aliases": [
+        "猫窝影音"
+      ],
+      "nature": "公益服",
+      "group": "https://t.me/mwyyql",
+      "bot": "https://t.me/maowoyy_bot",
+      "publicStats": {
+        "movies": 510,
+        "series": 410,
+        "episodes": 27826,
+        "method": "unspecified",
+        "date": "",
+        "sourceName": "emby公益服星空指南",
+        "sourceUrl": "https://t.me/s/embyxk?before=707",
+        "sourceReference": "https://t.me/embyxk/659",
+        "retrievedAt": "2026-11-29",
+        "note": "历史开注公告统计；具体日期未核实，普通公益档，不适用于Pro。"
       }
     }
   ]
