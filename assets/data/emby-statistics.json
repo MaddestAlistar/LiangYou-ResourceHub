@@ -7,7 +7,8 @@
     "additional": "复核遗漏档案，新增 8 份有明确数字的历史统计；Ember 如有更新的审核投稿，以投稿为准。茶百道通过公开转引交叉核对。",
     "2026-11-28-evening": "补核 Lily 官方频道、乐观开注原文及星烁测评。未把相邻消息中的回声数据归给银河列车；只有资源总量或模糊数量的条目继续留空。",
     "2026-11-29-public-preview": "免登录公开预览及搜索索引复核：纠正MDL公益硬盘档归属，新增猫窝公益统计，补全已验证的频道/群组/Bot。只有资源总量或无分类的公告不转换为电影、剧集或总集数。",
-    "2026-11-29-tg-recheck": "通过Telegram公开网页与搜索索引检索最新公告、历史分页、原帖和转发，回声转公益后的统计更新；夏天补用手册较新的6月5日记录；核查日期不冒充统计日期。未能核实精确日期的记录保留空日期。未发现可核实的11月分类统计，不据估计总量填写。"
+    "2026-11-29-tg-recheck": "通过Telegram公开网页与搜索索引检索最新公告、历史分页、原帖和转发，回声转公益后的统计更新；夏天补用手册较新的6月5日记录；核查日期不冒充统计日期。未能核实精确日期的记录保留空日期。未发现可核实的11月分类统计，不据估计总量填写。",
+    "2026-11-29-handbook-followup": "重新提取手册28–29页141条目录索引；本轮抽查目录原帖、服方公开频道及其他TG公开索引。HXD官方历史转发和1111高码服历史投稿补缺；Lily、启源、回声、宸宇、这只猫核对原有数字；云海与SDL补全入口。多数群消息及部分频道的网页预览不可读；未确认更晚的分类统计，不将查阅日写为统计日期。"
   },
   "excluded": [
     {
@@ -158,7 +159,10 @@
         "sourceReference": "",
         "retrievedAt": "2026-11-28",
         "note": "历史记录；原文未注明是否包含多版本。"
-      }
+      },
+      "channel": "https://t.me/oceancloudemby",
+      "group": "https://t.me/oceancloudembygroup",
+      "bot": "https://t.me/oceancloudemby_bot"
     },
     {
       "id": "stats-51a4c51a0c1cc32a",
@@ -369,7 +373,9 @@
         "sourceReference": "",
         "retrievedAt": "2026-11-28",
         "note": "历史记录；原文未注明是否包含多版本。"
-      }
+      },
+      "channel": "https://t.me/SaturDay_Lite_channel",
+      "bot": "https://t.me/saturday_lite_bot"
     },
     {
       "id": "stats-a85b66412263d6c8",
@@ -1488,6 +1494,49 @@
         "sourceReference": "https://t.me/embyxk/659",
         "retrievedAt": "2026-11-29",
         "note": "历史开注公告统计；具体日期未核实，普通公益档，不适用于Pro。"
+      }
+    },
+    {
+      "id": "stats-hxd-official-11",
+      "name": "HXD",
+      "nature": "公费服",
+      "channel": "https://t.me/hxd_emby_channel",
+      "group": "https://t.me/hxdemby",
+      "bot": "https://t.me/emby_hxd_bot",
+      "publicStats": {
+        "movies": 147676,
+        "series": 9275,
+        "episodes": 302229,
+        "method": "unspecified",
+        "date": "",
+        "sourceName": "HXD 官方频道",
+        "sourceUrl": "https://t.me/s/hxd_emby_channel?before=143",
+        "sourceReference": "https://t.me/hxd_emby_channel/11",
+        "retrievedAt": "2026-11-29",
+        "note": "官方频道早期转发统计；确切统计日期未显示，后续公告涉及迁移，不能视为2026年实时数量；内容分类及多版本口径未说明。"
+      }
+    },
+    {
+      "id": "stats-1111-high-1184",
+      "name": "1111 高码服",
+      "aliases": [
+        "1111EMBY高码服",
+        "1111（高码）"
+      ],
+      "nature": "公费服",
+      "group": "https://t.me/loserhcemby",
+      "bot": "https://t.me/hcemby_bot",
+      "publicStats": {
+        "movies": 5900,
+        "series": null,
+        "episodes": null,
+        "method": "unspecified",
+        "date": "2025-04-24",
+        "sourceName": "海豚机场测评 TG 投稿",
+        "sourceUrl": "https://t.me/s/haitun_channel?q=%23%E6%8A%95%E7%A8%BF",
+        "sourceReference": "https://t.me/haitun_channel/1184",
+        "retrievedAt": "2026-11-29",
+        "note": "2025-04-24历史投稿，另有808季，原文为季数而非剧集部数，故不填写剧集栏；不是1111普通服。"
       }
     }
   ]
