@@ -1,9 +1,9 @@
-import {editorialSummary} from './emby-wiki-editorial.mjs?v=20261130.honor28';
+import {editorialSummary} from './emby-wiki-editorial.mjs?v=20261130.blank29';
 import {compareWikiNames} from './emby-wiki-sort.mjs?v=20261130.premium1';
 import {avatarSources,attachWikiAvatar} from './emby-wiki-icons.mjs?v=20261130.paid19';
-import {mergeWikiCatalog,fetchWikiSupplement,libraryView} from './emby-wiki-catalog.mjs?v=20261130.honor28';
+import {mergeWikiCatalog,fetchWikiSupplement,libraryView} from './emby-wiki-catalog.mjs?v=20261130.blank29';
 import {NATURES} from './emby-wiki-schema.mjs?v=20261110.5';
-import {el,api,stats,details,safeCover} from './emby-wiki-ui.mjs?v=20261130.honor28';
+import {el,api,stats,details,safeCover} from './emby-wiki-ui.mjs?v=20261130.blank29';
 
 const $=id=>document.getElementById(id),root=$('emby-wiki');
 if(root){
@@ -138,7 +138,8 @@ if(root){
   const numberFormat=new Intl.NumberFormat(language==='en'?'en-US':'zh-CN');
   const metric=(item,plain,multi)=>{
    const value=[item[plain],item[multi],item[plain==='movies'?'reportedMovies':'reportedSeries']].find(v=>v!==null&&v!==undefined&&v!=='');
-   return value===null||value===undefined||value===''?'—':numberFormat.format(Number(value));
+   if(value===null||value===undefined||value===''){if(plain==='movies'&&Number.isSafeInteger(item.movieSupplement?.minimum))return numberFormat.format(item.movieSupplement.minimum)+'+';return '—';}
+   return numberFormat.format(Number(value));
   };
   for(const record of filtered.slice(0,limit)){
    const x=libraryView(record);
@@ -178,7 +179,7 @@ if(root){
    footer.append(el('span',(x.ownerStatsActive?(language==='en'?'Recorded: ':'录入 '):x.historicalStats?(language==='en'?'Historical: ':'历史统计 '):(language==='en'?'Stats: ':'统计 '))+(x.statsDate||'—')));
    footer.append(el('span',language==='en'?'View details ↗':'查看详情 ↗','wk-directory-link'));
    button.append(header,badges,counts);
-   const method=x.historicalStats?(x.publicStats?.method==='includingVersions'?(language==='en'?'Including versions':'包含多版本'):x.publicStats?.method==='excludingVersions'?(language==='en'?'Excluding versions':'不含多版本'):(language==='en'?'Counting method unspecified':'未注明多版本口径')):'';
+   const method=x.movieSupplement?(language==='en'?'Channel-reported minimum':'电影数量为频道公布下限'):x.historicalStats?(x.publicStats?.method==='includingVersions'?(language==='en'?'Including versions':'包含多版本'):x.publicStats?.method==='excludingVersions'?(language==='en'?'Excluding versions':'不含多版本'):(language==='en'?'Counting method unspecified':'未注明多版本口径')):'';
    button.append(el('p',method,'wk-hint wk-directory-method'));
    button.append(footer);card.append(button);list.append(card);
   }
