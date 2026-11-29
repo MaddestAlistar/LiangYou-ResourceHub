@@ -332,6 +332,8 @@ const familyGroups=[
     "sntp",
     [
       "守候影院",
+      "守候影院 Premium",
+      "SNTP Premium",
       "SNTP Lite v5",
       "SNTP Standard"
     ]
