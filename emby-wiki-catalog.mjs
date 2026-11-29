@@ -89,7 +89,7 @@ export function mergeWikiCatalog(approved=[],supplement=[]){
   }
  }
  // Explicit editorial status corrections, without changing the source submission.
- const ownerStateOverrides=new Map([['茶包影视','待核实']]);
+ const ownerStateOverrides=new Map([['茶包影视','已停服']]);
  for(const item of result){
   const state=[item.name,...(item.aliases||[])].map(name=>ownerStateOverrides.get(key(name))).find(Boolean);
   if(state)item.state=state;
