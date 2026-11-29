@@ -101,6 +101,11 @@ export function mergeWikiCatalog(approved=[],supplement=[]){
  // Owner classification policy: a verified paid access/renewal option also counts as 公费服, even when free access exists.
  // Exact edition matches only. Negative statements, generic donations and other editions do not qualify.
  const paidEvidence=new Map([
+["charon","https://t.me/s/FreeEmbyGuide/1（历史由公益转收费，仍保留公益渠道）"],
+["uhd","https://t.me/s/UHDNOW（官方频道订阅说明）"],
+["临境 liminal","https://t.me/s/StarsNavigation?before=298（运营方历史发电公告）"],
+["youno公益","https://t.me/s/StarsNavigation?before=298（原公益档亦曾提供发电开号与白名单）"],
+
  ["kiti","https://feedbbs.com/nodeseek/159347"],
  ["edge emby","https://telemetr.io/en/channels/2894400566-edge_emby/posts"],
 
@@ -538,6 +543,8 @@ export function mergeWikiCatalog(approved=[],supplement=[]){
  for(const [name,links,source] of [["Long emby",{"channel":"https://t.me/longemby_user","group":"https://t.me/longemby","bot":"https://t.me/long_tv_user_bot"},"https://telemetr.io/ch/channels/2517106475-longemby_user/posts"],["星影",{"channel":"https://t.me/XYing_Emby","bot":"https://t.me/Lanxuan666Bot"},"https://www.tgcng.com/tag_info.php?id=46205"],["乐蛙",{"group":"https://t.me/Lewa_movie"},"https://t.me/s/me888888888888/7423?q=%23Emby"],["泥嚎",{"group":"https://t.me/embyhello"},"https://t.me/s/StarsNavigation?before=731"],["瞬影VIP",{"channel":"https://t.me/syemby_tz","website":"https://wiki.lris625.top"},"https://www.tgcng.com/tag_info.php?id=46205（系列入口）"],["Unbound Emby",{"channel":"https://t.me/Fromtheashe","bot":"https://t.me/totoro_emby_bot"},"https://tgindex.org/en/group/%E5%BD%B1%E8%A7%86%E8%B5%84%E6%BA%90/"]]){const id=key(name),previous=entryReviews.get(id);entryReviews.set(id,{links:{...(previous?.links||{}),...links},source:[previous?.source,source].filter(Boolean).join(' ; ')});}
 
  for(const [name,links,source] of [["KiTi",{"channel":"https://t.me/kitiembytz","group":"https://t.me/kitiemby"},"https://www.tgcng.com/tag_info.php?id=46205"],["NookReel｜星幕",{"channel":"https://t.me/NookReelUpdates","group":"https://t.me/NookReelLounge","bot":"https://t.me/NookReelRelayBot"},"https://zh.search-t.me/channel/nookreelupdates"],["Shrek Emby",{"group":"https://t.me/+nuInhLkAY8oxMzk5","bot":"https://t.me/shrekpublic_bot"},"https://t.me/s/me888888888888?after=5351"],["Edge Emby",{"channel":"https://t.me/edge_emby"},"https://telemetr.io/en/channels/2894400566-edge_emby/posts"]]){const id=key(name),previous=entryReviews.get(id);entryReviews.set(id,{links:{...(previous?.links||{}),...links},source:[previous?.source,source].filter(Boolean).join(' ; ')});}
+
+ for(const [name,links,source] of [["vemby",{"channel":"https://t.me/Vemby_ANNC","group":"https://t.me/VembyGroup","bot":"https://t.me/Vemby_Register_bot"},"https://telemetr.io/ar/channels/3641140435-vemby_annc/posts"],["Niubi",{"channel":"https://t.me/niubi22330","group":"https://t.me/niubi2233","bot":"https://t.me/niubi2233_bot"},"https://t.me/niubi2233"],["Tank",{"channel":"https://t.me/tank_emby","website":"https://tank-emby.notion.site"},"https://t.me/s/emby_navigation/11"],["SNTP Lite v5",{"group":"https://t.me/SNTP_Media_Lite_v3","website":"https://ncdn1.sntp.uk/pages/emby"},"https://t.me/s/StarsNavigation?before=1202"],["守候影院 Premium",{"bot":"https://t.me/sntp_emby_bot","website":"https://ncdn1.sntp.uk/pages/emby"},"https://t.me/s/emby_navigation/11（系列账号管理）"],["SNTP Standard",{"bot":"https://t.me/sntp_emby_bot","website":"https://ncdn1.sntp.uk/pages/emby"},"https://t.me/s/emby_navigation/11（系列账号管理）"],["MYGO",{"website":"https://itsmygo.tv"},"https://t.me/s/StarsNavigation?before=1222"],["假日飞行家",{"channel":"https://t.me/holivator","website":"https://open.jmsuper.com/"},"https://telemetr.io/en/channels/1322576129-holivator/posts?cursor=IDw%3D"],["飞行家公益服",{"channel":"https://t.me/holivator","website":"https://open.jmsuper.com/"},"https://t.me/s/me888888888888/7543（原JMS，系列入口）"],["UHD",{"channel":"https://t.me/UHDNOW","group":"https://t.me/uhd_chat","bot":"https://t.me/uhdnow_bot","website":"https://www.uhdnow.com"},"https://t.me/s/UHDNOW"],["取经阁🔞",{"group":"https://t.me/qujinge"},"https://t.me/s/StarsNavigation?before=1058"],["OkEmby",{"channel":"https://t.me/okembychannel"},"https://t.me/s/embyxk/420"],["Chef’s Secret Menu",{"website":"https://thxnk.cc","group":"https://t.me/Chefs_Secret_Menu"},"https://telemetr.io/en/channels/1857984936-embyxk/posts"],["MJJ",{"website":"https://wiki.mjjemby.org"},"https://t.me/s/FreeEmbyGuide/1"],["宸宇公益服",{"website":"https://wiki.dylan.xin"},"https://t.me/s/embyxk"],["临境 Liminal",{"bot":"https://t.me/liminalembybot"},"https://t.me/s/StarsNavigation?before=298"]]){const id=key(name),previous=entryReviews.get(id);entryReviews.set(id,{links:{...(previous?.links||{}),...links},source:[previous?.source,source].filter(Boolean).join(' ; ')});}
  for(const item of result){
   const review=entryReviews.get(key(item.name));
   if(!review)continue;
@@ -571,6 +578,28 @@ export function mergeWikiCatalog(approved=[],supplement=[]){
  for(const item of result){
   if(key(item.name)==='流光画廊'&&!['已停服','暂时停服'].includes(item.state)){
    item.state='待核实';item.activityReview={source:'https://t.me/s/StarsNavigation?before=1318',note:'公开转引称启动停运退款流程；原公告未直接读取，最终停止时间待核实',reviewedAt:'2026-11-30'};
+  }
+ }
+ // Current dated public notices; distinguish active community from a verified playback test.
+ for(const item of result){
+  const id=key(item.name);
+  if(id==='黑猫影视'&&!['已停服','暂时停服','维护中'].includes(item.state)){
+   item.state='正常运营';item.activityReview={source:'https://t.me/s/blackcatfilm',lastMessageAt:'2026-11-21',reviewedAt:'2026-11-30',note:'官方频道发布近期入库日历'};
+  }
+  if(id===key('Chef’s Secret Menu')&&!['已停服','暂时停服'].includes(item.state)){
+   item.state='正常运营';item.activityReview={source:'https://telemetr.io/en/channels/1857984936-embyxk/posts',officialReference:'https://t.me/Chefs_Secret_Menu/134058',lastMessageAt:'2026-11-03',reviewedAt:'2026-11-30',note:'11月3日转引官方重新开放注册公告，非播放实测'};
+  }
+  if(id==='misty'&&!['已停服','暂时停服'].includes(item.state)){
+   item.state='待核实';item.activityReview={source:'https://t.me/s/FreeEmbyChannel',note:'官方称停止原账号机器人并计划迁移至UHD公益套餐，不能据频道仍活跃判定原服正常',reviewedAt:'2026-11-30'};
+  }
+ }
+ // Supplemental advertised movie minimum is independent of existing statistics; never replace even a zero count.
+ for(const item of result){
+  if(key(item.name)==='黑猫影视'){
+   const view=libraryView(item);
+   if(['movies','moviesWithVersions','reportedMovies'].every(field=>empty(view[field]))){
+    item.movieSupplement={minimum:35000,source:'https://t.me/s/blackcatfilm',sourceName:'官方频道简介',reviewedAt:'2026-11-30',note:'原文3.5万+ 4K/1080P电影，统计日期及多版本口径未注明；非精确数量'};
+   }else delete item.movieSupplement;
   }
  }
  // Explicit editorial status corrections, without changing the source submission.
