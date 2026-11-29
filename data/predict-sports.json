@@ -2,92 +2,18 @@
   "schema": 1,
   "source": "Predict.fun API",
   "source_type": "prediction_market",
-  "generated_at": "2026-11-29T01:19:14Z",
+  "generated_at": "2026-11-29T07:06:20Z",
   "interval_hours": 2,
   "status": "ok",
   "sources": [
     {
       "tag": "predict-categories",
       "status": "ok",
-      "received": 1482,
+      "received": 1579,
       "verified_matches": 36
     }
   ],
   "events": [
-    {
-      "id": "predict-761109",
-      "title": "76ers vs. Rockets",
-      "category": "basketball",
-      "league": "NBA",
-      "best_of": null,
-      "competition": null,
-      "start_time": "2026-11-29T01:30:00Z",
-      "outcomes": [
-        {
-          "name": "76ers",
-          "probability": 0.175,
-          "market_id": "4546163",
-          "best_bid": 0.17,
-          "best_ask": 0.18,
-          "best_bid_size": 62556.27,
-          "best_ask_size": 245198.55
-        },
-        {
-          "name": "Rockets",
-          "probability": 0.825,
-          "market_id": "4546163",
-          "best_bid": 0.82,
-          "best_ask": 0.83,
-          "best_bid_size": 245198.55,
-          "best_ask_size": 62556.27
-        }
-      ],
-      "checked_at": "2026-11-29T01:19:14Z",
-      "verification": "open_match_winner_market",
-      "provider": "predict",
-      "source_url": "https://predict.fun/market/nba-phi-hou-2026-11-28",
-      "stats": {
-        "volume_24h_usd": 67877.66,
-        "volume_total_usd": 68419.51,
-        "liquidity_usd": 140733.95
-      }
-    },
-    {
-      "id": "predict-828192",
-      "title": "Creighton Bluejays vs. Louisville Cardinals",
-      "category": "basketball",
-      "league": "cbb",
-      "best_of": null,
-      "competition": null,
-      "start_time": "2026-11-29T03:30:00Z",
-      "outcomes": [
-        {
-          "name": "Louisville Cardinals",
-          "probability": 0.68,
-          "market_id": "4875031",
-          "best_bid": 0.67,
-          "best_ask": 0.69,
-          "best_bid_size": 294.0,
-          "best_ask_size": 189.0
-        },
-        {
-          "name": "Creighton Bluejays",
-          "probability": 0.32,
-          "market_id": "4875031",
-          "best_bid": 0.31,
-          "best_ask": 0.33,
-          "best_bid_size": 189.0,
-          "best_ask_size": 294.0
-        }
-      ],
-      "checked_at": "2026-11-29T01:19:14Z",
-      "verification": "open_match_winner_market",
-      "provider": "predict",
-      "source_url": "https://predict.fun/market/cbb-creigh-lou-2026-11-28",
-      "stats": {
-        "liquidity_usd": 7344.34
-      }
-    },
     {
       "id": "predict-820087",
       "title": "Jordan vs. Australia",
@@ -99,30 +25,31 @@
       "outcomes": [
         {
           "name": "Jordan",
-          "probability": 0.03,
+          "probability": 0.02,
           "market_id": "4827782",
           "best_bid": 0.01,
-          "best_ask": 0.05,
-          "best_bid_size": 100.0,
-          "best_ask_size": 790.3
+          "best_ask": 0.03,
+          "best_bid_size": 700.0,
+          "best_ask_size": 773.46
         },
         {
           "name": "Australia",
-          "probability": 0.97,
+          "probability": 0.98,
           "market_id": "4827782",
-          "best_bid": 0.95,
+          "best_bid": 0.97,
           "best_ask": 0.99,
-          "best_bid_size": 790.3,
-          "best_ask_size": 100.0
+          "best_bid_size": 773.46,
+          "best_ask_size": 700.0
         }
       ],
-      "checked_at": "2026-11-29T01:19:14Z",
+      "checked_at": "2026-11-29T07:06:20Z",
       "verification": "open_match_winner_market",
       "provider": "predict",
       "source_url": "https://predict.fun/market/bkfibaqas-jor-aus-2026-11-29",
       "stats": {
-        "volume_total_usd": 3.12,
-        "liquidity_usd": 6862.26
+        "volume_24h_usd": 58.33,
+        "volume_total_usd": 61.45,
+        "liquidity_usd": 7126.97
       }
     },
     {
@@ -136,29 +63,31 @@
       "outcomes": [
         {
           "name": "Iran",
-          "probability": 0.355,
+          "probability": 0.335,
           "market_id": "4830086",
-          "best_bid": 0.33,
-          "best_ask": 0.38,
-          "best_bid_size": 1228.1,
-          "best_ask_size": 655.16
+          "best_bid": 0.31,
+          "best_ask": 0.36,
+          "best_bid_size": 1311.53,
+          "best_ask_size": 34.02
         },
         {
           "name": "Philippines",
-          "probability": 0.645,
+          "probability": 0.665,
           "market_id": "4830086",
-          "best_bid": 0.62,
-          "best_ask": 0.67,
-          "best_bid_size": 655.16,
-          "best_ask_size": 1228.1
+          "best_bid": 0.64,
+          "best_ask": 0.69,
+          "best_bid_size": 34.02,
+          "best_ask_size": 1311.53
         }
       ],
-      "checked_at": "2026-11-29T01:19:14Z",
+      "checked_at": "2026-11-29T07:06:20Z",
       "verification": "open_match_winner_market",
       "provider": "predict",
       "source_url": "https://predict.fun/market/bkfibaqas-ira-phi-2026-11-29",
       "stats": {
-        "liquidity_usd": 1285.02
+        "volume_24h_usd": 429.64,
+        "volume_total_usd": 429.64,
+        "liquidity_usd": 8954.65
       }
     },
     {
@@ -172,31 +101,31 @@
       "outcomes": [
         {
           "name": "Qatar",
-          "probability": 0.075,
+          "probability": 0.065,
           "market_id": "4830542",
-          "best_bid": 0.06,
+          "best_bid": 0.04,
           "best_ask": 0.09,
-          "best_bid_size": 203.33,
-          "best_ask_size": 200.65
+          "best_bid_size": 3245.2,
+          "best_ask_size": 15.0
         },
         {
           "name": "Japan",
-          "probability": 0.925,
+          "probability": 0.935,
           "market_id": "4830542",
           "best_bid": 0.91,
-          "best_ask": 0.94,
-          "best_bid_size": 200.65,
-          "best_ask_size": 203.33
+          "best_ask": 0.96,
+          "best_bid_size": 15.0,
+          "best_ask_size": 3245.2
         }
       ],
-      "checked_at": "2026-11-29T01:19:14Z",
+      "checked_at": "2026-11-29T07:06:20Z",
       "verification": "open_match_winner_market",
       "provider": "predict",
       "source_url": "https://predict.fun/market/bkfibaqas-qat-jap-2026-11-29",
       "stats": {
-        "volume_24h_usd": 2457.24,
-        "volume_total_usd": 2457.24,
-        "liquidity_usd": 4354.9
+        "volume_24h_usd": 1664.25,
+        "volume_total_usd": 2492.29,
+        "liquidity_usd": 7681.48
       }
     },
     {
@@ -214,8 +143,8 @@
           "market_id": "4833448",
           "best_bid": 0.31,
           "best_ask": 0.36,
-          "best_bid_size": 17.0,
-          "best_ask_size": 10.0
+          "best_bid_size": 94.73,
+          "best_ask_size": 20.18
         },
         {
           "name": "South Korea",
@@ -223,16 +152,18 @@
           "market_id": "4833448",
           "best_bid": 0.64,
           "best_ask": 0.69,
-          "best_bid_size": 10.0,
-          "best_ask_size": 17.0
+          "best_bid_size": 20.18,
+          "best_ask_size": 94.73
         }
       ],
-      "checked_at": "2026-11-29T01:19:14Z",
+      "checked_at": "2026-11-29T07:06:20Z",
       "verification": "open_match_winner_market",
       "provider": "predict",
       "source_url": "https://predict.fun/market/bkfibaqas-sau-sou-2026-11-29",
       "stats": {
-        "liquidity_usd": 3634.95
+        "volume_24h_usd": 640.24,
+        "volume_total_usd": 640.24,
+        "liquidity_usd": 7166.67
       }
     },
     {
@@ -246,29 +177,31 @@
       "outcomes": [
         {
           "name": "Lebanon",
-          "probability": 0.67,
+          "probability": 0.66,
           "market_id": "4838482",
           "best_bid": 0.65,
-          "best_ask": 0.69,
-          "best_bid_size": 1395.0,
-          "best_ask_size": 17.0
+          "best_ask": 0.67,
+          "best_bid_size": 45.42,
+          "best_ask_size": 195.71
         },
         {
           "name": "China",
-          "probability": 0.33,
+          "probability": 0.34,
           "market_id": "4838482",
-          "best_bid": 0.31,
+          "best_bid": 0.33,
           "best_ask": 0.35,
-          "best_bid_size": 17.0,
-          "best_ask_size": 1395.0
+          "best_bid_size": 195.71,
+          "best_ask_size": 45.42
         }
       ],
-      "checked_at": "2026-11-29T01:19:14Z",
+      "checked_at": "2026-11-29T07:06:20Z",
       "verification": "open_match_winner_market",
       "provider": "predict",
       "source_url": "https://predict.fun/market/bkfibaqas-leb-chi-2026-11-29",
       "stats": {
-        "liquidity_usd": 3060.38
+        "volume_24h_usd": 128.48,
+        "volume_total_usd": 128.48,
+        "liquidity_usd": 4088.49
       }
     },
     {
@@ -282,31 +215,31 @@
       "outcomes": [
         {
           "name": "Heat",
-          "probability": 0.475,
+          "probability": 0.505,
           "market_id": "4566860",
-          "best_bid": 0.47,
-          "best_ask": 0.48,
-          "best_bid_size": 1780.01,
-          "best_ask_size": 444.21
+          "best_bid": 0.5,
+          "best_ask": 0.51,
+          "best_bid_size": 220247.85,
+          "best_ask_size": 212444.54
         },
         {
           "name": "Cavaliers",
-          "probability": 0.525,
+          "probability": 0.495,
           "market_id": "4566860",
-          "best_bid": 0.52,
-          "best_ask": 0.53,
-          "best_bid_size": 444.21,
-          "best_ask_size": 1780.01
+          "best_bid": 0.49,
+          "best_ask": 0.5,
+          "best_bid_size": 212444.54,
+          "best_ask_size": 220247.85
         }
       ],
-      "checked_at": "2026-11-29T01:19:14Z",
+      "checked_at": "2026-11-29T07:06:20Z",
       "verification": "open_match_winner_market",
       "provider": "predict",
       "source_url": "https://predict.fun/market/nba-mia-cle-2026-11-29",
       "stats": {
-        "volume_24h_usd": 540.19,
-        "volume_total_usd": 741.07,
-        "liquidity_usd": 45091.66
+        "volume_24h_usd": 2375.15,
+        "volume_total_usd": 2747.58,
+        "liquidity_usd": 407755.12
       }
     },
     {
@@ -324,8 +257,8 @@
           "market_id": "4566804",
           "best_bid": 0.61,
           "best_ask": 0.62,
-          "best_bid_size": 38.02,
-          "best_ask_size": 2895.31
+          "best_bid_size": 1778.12,
+          "best_ask_size": 163110.11
         },
         {
           "name": "Grizzlies",
@@ -333,18 +266,18 @@
           "market_id": "4566804",
           "best_bid": 0.38,
           "best_ask": 0.39,
-          "best_bid_size": 2895.31,
-          "best_ask_size": 38.02
+          "best_bid_size": 163110.11,
+          "best_ask_size": 1778.12
         }
       ],
-      "checked_at": "2026-11-29T01:19:14Z",
+      "checked_at": "2026-11-29T07:06:20Z",
       "verification": "open_match_winner_market",
       "provider": "predict",
       "source_url": "https://predict.fun/market/nba-lal-mem-2026-11-29",
       "stats": {
-        "volume_24h_usd": 519.48,
-        "volume_total_usd": 524.6,
-        "liquidity_usd": 64556.3
+        "volume_24h_usd": 1874.22,
+        "volume_total_usd": 2039.36,
+        "liquidity_usd": 456634.0
       }
     },
     {
@@ -362,8 +295,8 @@
           "market_id": "4566816",
           "best_bid": 0.36,
           "best_ask": 0.37,
-          "best_bid_size": 33.75,
-          "best_ask_size": 13540.31
+          "best_bid_size": 142785.79,
+          "best_ask_size": 256977.42
         },
         {
           "name": "Spurs",
@@ -371,18 +304,18 @@
           "market_id": "4566816",
           "best_bid": 0.63,
           "best_ask": 0.64,
-          "best_bid_size": 13540.31,
-          "best_ask_size": 33.75
+          "best_bid_size": 256977.42,
+          "best_ask_size": 142785.79
         }
       ],
-      "checked_at": "2026-11-29T01:19:14Z",
+      "checked_at": "2026-11-29T07:06:20Z",
       "verification": "open_match_winner_market",
       "provider": "predict",
       "source_url": "https://predict.fun/market/nba-bos-sas-2026-11-29",
       "stats": {
-        "volume_24h_usd": 386.91,
-        "volume_total_usd": 458.73,
-        "liquidity_usd": 40946.95
+        "volume_24h_usd": 1012.85,
+        "volume_total_usd": 1211.86,
+        "liquidity_usd": 280471.3
       }
     },
     {
@@ -396,31 +329,31 @@
       "outcomes": [
         {
           "name": "Suns",
-          "probability": 0.655,
+          "probability": 0.645,
           "market_id": "4566799",
-          "best_bid": 0.65,
-          "best_ask": 0.66,
-          "best_bid_size": 2431.0,
-          "best_ask_size": 766.41
+          "best_bid": 0.64,
+          "best_ask": 0.65,
+          "best_bid_size": 259517.44,
+          "best_ask_size": 1723.44
         },
         {
           "name": "Jazz",
-          "probability": 0.345,
+          "probability": 0.355,
           "market_id": "4566799",
-          "best_bid": 0.34,
-          "best_ask": 0.35,
-          "best_bid_size": 766.41,
-          "best_ask_size": 2431.0
+          "best_bid": 0.35,
+          "best_ask": 0.36,
+          "best_bid_size": 1723.44,
+          "best_ask_size": 259517.44
         }
       ],
-      "checked_at": "2026-11-29T01:19:14Z",
+      "checked_at": "2026-11-29T07:06:20Z",
       "verification": "open_match_winner_market",
       "provider": "predict",
       "source_url": "https://predict.fun/market/nba-phx-uta-2026-11-29",
       "stats": {
-        "volume_24h_usd": 248.06,
-        "volume_total_usd": 250.76,
-        "liquidity_usd": 60802.7
+        "volume_24h_usd": 857.64,
+        "volume_total_usd": 877.97,
+        "liquidity_usd": 468875.59
       }
     },
     {
@@ -438,8 +371,8 @@
           "market_id": "4566800",
           "best_bid": 0.6,
           "best_ask": 0.61,
-          "best_bid_size": 1895.38,
-          "best_ask_size": 235.65
+          "best_bid_size": 251131.39,
+          "best_ask_size": 1787.77
         },
         {
           "name": "Raptors",
@@ -447,94 +380,94 @@
           "market_id": "4566800",
           "best_bid": 0.39,
           "best_ask": 0.4,
-          "best_bid_size": 235.65,
-          "best_ask_size": 1895.38
+          "best_bid_size": 1787.77,
+          "best_ask_size": 251131.39
         }
       ],
-      "checked_at": "2026-11-29T01:19:14Z",
+      "checked_at": "2026-11-29T07:06:20Z",
       "verification": "open_match_winner_market",
       "provider": "predict",
       "source_url": "https://predict.fun/market/nba-den-tor-2026-11-29",
       "stats": {
-        "volume_24h_usd": 45.63,
-        "volume_total_usd": 48.97,
-        "liquidity_usd": 49049.5
+        "volume_24h_usd": 204.0,
+        "volume_total_usd": 207.33,
+        "liquidity_usd": 467038.19
       }
     },
     {
-      "id": "predict-829576",
-      "title": "Counter-Strike: NIP vs MIBR (BO1) - PGL Major Singapore Stage 2",
-      "category": "esports",
-      "league": "其他电竞",
-      "best_of": 1,
-      "competition": "PGL Major Singapore Stage 2",
-      "start_time": "2026-11-29T06:00:00Z",
+      "id": "predict-765868",
+      "title": "Hawks vs. Knicks",
+      "category": "basketball",
+      "league": "NBA",
+      "best_of": null,
+      "competition": null,
+      "start_time": "2026-11-29T23:00:00Z",
       "outcomes": [
         {
-          "name": "Ninjas in Pyjamas",
-          "probability": 0.535,
-          "market_id": "4882585",
-          "best_bid": 0.53,
-          "best_ask": 0.54,
-          "best_bid_size": 25508.48,
-          "best_ask_size": 10147.01
+          "name": "Hawks",
+          "probability": 0.315,
+          "market_id": "4566801",
+          "best_bid": 0.31,
+          "best_ask": 0.32,
+          "best_bid_size": 184813.53,
+          "best_ask_size": 5.33
         },
         {
-          "name": "MIBR",
-          "probability": 0.465,
-          "market_id": "4882585",
-          "best_bid": 0.46,
-          "best_ask": 0.47,
-          "best_bid_size": 10147.01,
-          "best_ask_size": 25508.48
+          "name": "Knicks",
+          "probability": 0.685,
+          "market_id": "4566801",
+          "best_bid": 0.68,
+          "best_ask": 0.69,
+          "best_bid_size": 5.33,
+          "best_ask_size": 184813.53
         }
       ],
-      "checked_at": "2026-11-29T01:19:14Z",
+      "checked_at": "2026-11-29T07:06:20Z",
       "verification": "open_match_winner_market",
       "provider": "predict",
-      "source_url": "https://predict.fun/market/cs2-nip-mibr-2026-11-29",
+      "source_url": "https://predict.fun/market/nba-atl-nyk-2026-11-29",
       "stats": {
-        "volume_24h_usd": 7306.44,
-        "volume_total_usd": 7306.44,
-        "liquidity_usd": 166229.24
+        "volume_24h_usd": 391.01,
+        "volume_total_usd": 443.57,
+        "liquidity_usd": 235238.12
       }
     },
     {
-      "id": "predict-829578",
-      "title": "Counter-Strike: 100 Thieves vs Nemiga (BO1) - PGL Major Singapore Stage 2",
-      "category": "esports",
-      "league": "其他电竞",
-      "best_of": 1,
-      "competition": "PGL Major Singapore Stage 2",
-      "start_time": "2026-11-29T06:00:00Z",
+      "id": "predict-765870",
+      "title": "Magic vs. Pistons",
+      "category": "basketball",
+      "league": "NBA",
+      "best_of": null,
+      "competition": null,
+      "start_time": "2026-11-29T23:00:00Z",
       "outcomes": [
         {
-          "name": "100 Thieves",
-          "probability": 0.445,
-          "market_id": "4882599",
-          "best_bid": 0.44,
-          "best_ask": 0.45,
-          "best_bid_size": 129626.82,
-          "best_ask_size": 7309.25
+          "name": "Magic",
+          "probability": 0.36,
+          "market_id": "4566803",
+          "best_bid": 0.35,
+          "best_ask": 0.37,
+          "best_bid_size": 144748.3,
+          "best_ask_size": 270155.9
         },
         {
-          "name": "Nemiga",
-          "probability": 0.555,
-          "market_id": "4882599",
-          "best_bid": 0.55,
-          "best_ask": 0.56,
-          "best_bid_size": 7309.25,
-          "best_ask_size": 129626.82
+          "name": "Pistons",
+          "probability": 0.64,
+          "market_id": "4566803",
+          "best_bid": 0.63,
+          "best_ask": 0.65,
+          "best_bid_size": 270155.9,
+          "best_ask_size": 144748.3
         }
       ],
-      "checked_at": "2026-11-29T01:19:14Z",
+      "checked_at": "2026-11-29T07:06:20Z",
       "verification": "open_match_winner_market",
       "provider": "predict",
-      "source_url": "https://predict.fun/market/cs2-100t-nemi1-2026-11-29",
+      "source_url": "https://predict.fun/market/nba-orl-det-2026-11-29",
       "stats": {
-        "volume_24h_usd": 16678.33,
-        "volume_total_usd": 16678.33,
-        "liquidity_usd": 128786.56
+        "volume_24h_usd": 3041.56,
+        "volume_total_usd": 3082.89,
+        "liquidity_usd": 264725.56
       }
     },
     {
@@ -544,7 +477,7 @@
       "league": "其他电竞",
       "best_of": 1,
       "competition": "PGL Major Singapore Stage 2",
-      "start_time": "2026-11-29T07:00:00Z",
+      "start_time": "2026-11-29T07:10:00Z",
       "outcomes": [
         {
           "name": "Natus Vincere",
@@ -552,8 +485,8 @@
           "market_id": "4882570",
           "best_bid": 0.67,
           "best_ask": 0.68,
-          "best_bid_size": 17190.31,
-          "best_ask_size": 15474.5
+          "best_bid_size": 70627.2,
+          "best_ask_size": 34833.74
         },
         {
           "name": "Team Liquid",
@@ -561,18 +494,18 @@
           "market_id": "4882570",
           "best_bid": 0.32,
           "best_ask": 0.33,
-          "best_bid_size": 15474.5,
-          "best_ask_size": 17190.31
+          "best_bid_size": 34833.74,
+          "best_ask_size": 70627.2
         }
       ],
-      "checked_at": "2026-11-29T01:19:14Z",
+      "checked_at": "2026-11-29T07:06:20Z",
       "verification": "open_match_winner_market",
       "provider": "predict",
       "source_url": "https://predict.fun/market/cs2-navi-tl1-2026-11-29",
       "stats": {
-        "volume_24h_usd": 46632.51,
-        "volume_total_usd": 46632.51,
-        "liquidity_usd": 186048.22
+        "volume_24h_usd": 62174.91,
+        "volume_total_usd": 62174.91,
+        "liquidity_usd": 263886.93
       }
     },
     {
@@ -582,35 +515,35 @@
       "league": "其他电竞",
       "best_of": 1,
       "competition": "PGL Major Singapore Stage 2",
-      "start_time": "2026-11-29T07:00:00Z",
+      "start_time": "2026-11-29T07:10:00Z",
       "outcomes": [
         {
-          "name": "TheMongolz",
-          "probability": 0.665,
+          "name": "The MongolZ",
+          "probability": 0.685,
           "market_id": "4882624",
-          "best_bid": 0.66,
-          "best_ask": 0.67,
-          "best_bid_size": 21467.56,
-          "best_ask_size": 8383.02
+          "best_bid": 0.68,
+          "best_ask": 0.69,
+          "best_bid_size": 14.82,
+          "best_ask_size": 43522.45
         },
         {
           "name": "FlyQuest",
-          "probability": 0.335,
+          "probability": 0.315,
           "market_id": "4882624",
-          "best_bid": 0.33,
-          "best_ask": 0.34,
-          "best_bid_size": 8383.02,
-          "best_ask_size": 21467.56
+          "best_bid": 0.31,
+          "best_ask": 0.32,
+          "best_bid_size": 43522.45,
+          "best_ask_size": 14.82
         }
       ],
-      "checked_at": "2026-11-29T01:19:14Z",
+      "checked_at": "2026-11-29T07:06:20Z",
       "verification": "open_match_winner_market",
       "provider": "predict",
       "source_url": "https://predict.fun/market/cs2-mglz-fly-2026-11-29",
       "stats": {
-        "volume_24h_usd": 4716.19,
-        "volume_total_usd": 4716.19,
-        "liquidity_usd": 190947.85
+        "volume_24h_usd": 61189.5,
+        "volume_total_usd": 61189.5,
+        "liquidity_usd": 165072.61
       }
     },
     {
@@ -623,32 +556,32 @@
       "start_time": "2026-11-29T08:00:00Z",
       "outcomes": [
         {
-          "name": "G2",
+          "name": "G2 Esports",
           "probability": 0.625,
           "market_id": "4882602",
           "best_bid": 0.62,
           "best_ask": 0.63,
-          "best_bid_size": 11404.47,
-          "best_ask_size": 13311.02
+          "best_bid_size": 56595.09,
+          "best_ask_size": 6632.92
         },
         {
-          "name": "THE ONE",
+          "name": "1win",
           "probability": 0.375,
           "market_id": "4882602",
           "best_bid": 0.37,
           "best_ask": 0.38,
-          "best_bid_size": 13311.02,
-          "best_ask_size": 11404.47
+          "best_bid_size": 6632.92,
+          "best_ask_size": 56595.09
         }
       ],
-      "checked_at": "2026-11-29T01:19:14Z",
+      "checked_at": "2026-11-29T07:06:20Z",
       "verification": "open_match_winner_market",
       "provider": "predict",
       "source_url": "https://predict.fun/market/cs2-g2-one6-2026-11-29",
       "stats": {
-        "volume_24h_usd": 3755.74,
-        "volume_total_usd": 3755.74,
-        "liquidity_usd": 139651.16
+        "volume_24h_usd": 6202.9,
+        "volume_total_usd": 6202.9,
+        "liquidity_usd": 330986.29
       }
     },
     {
@@ -662,31 +595,31 @@
       "outcomes": [
         {
           "name": "Eternal Fire",
-          "probability": 0.685,
+          "probability": 0.695,
           "market_id": "4882613",
-          "best_bid": 0.68,
-          "best_ask": 0.69,
-          "best_bid_size": 11344.61,
-          "best_ask_size": 4040.62
+          "best_bid": 0.69,
+          "best_ask": 0.7,
+          "best_bid_size": 15050.9,
+          "best_ask_size": 14473.12
         },
         {
           "name": "Lynn Vision",
-          "probability": 0.315,
+          "probability": 0.305,
           "market_id": "4882613",
-          "best_bid": 0.31,
-          "best_ask": 0.32,
-          "best_bid_size": 4040.62,
-          "best_ask_size": 11344.61
+          "best_bid": 0.3,
+          "best_ask": 0.31,
+          "best_bid_size": 14473.12,
+          "best_ask_size": 15050.9
         }
       ],
-      "checked_at": "2026-11-29T01:19:14Z",
+      "checked_at": "2026-11-29T07:06:20Z",
       "verification": "open_match_winner_market",
       "provider": "predict",
       "source_url": "https://predict.fun/market/cs2-ef1-lvg-2026-11-29",
       "stats": {
-        "volume_24h_usd": 1227.26,
-        "volume_total_usd": 1227.26,
-        "liquidity_usd": 136504.79
+        "volume_24h_usd": 14642.74,
+        "volume_total_usd": 14642.74,
+        "liquidity_usd": 291286.32
       }
     },
     {
@@ -700,30 +633,30 @@
       "outcomes": [
         {
           "name": "MAYBE",
-          "probability": 0.63,
+          "probability": 0.645,
           "market_id": "4827786",
-          "best_bid": 0.58,
-          "best_ask": 0.68,
-          "best_bid_size": 40.0,
-          "best_ask_size": 233.0
+          "best_bid": 0.62,
+          "best_ask": 0.67,
+          "best_bid_size": 155.0,
+          "best_ask_size": 198.0
         },
         {
           "name": "LVLT",
-          "probability": 0.37,
+          "probability": 0.355,
           "market_id": "4827786",
-          "best_bid": 0.32,
-          "best_ask": 0.42,
-          "best_bid_size": 233.0,
-          "best_ask_size": 40.0
+          "best_bid": 0.33,
+          "best_ask": 0.38,
+          "best_bid_size": 198.0,
+          "best_ask_size": 155.0
         }
       ],
-      "checked_at": "2026-11-29T01:19:14Z",
+      "checked_at": "2026-11-29T07:06:20Z",
       "verification": "open_match_winner_market",
       "provider": "predict",
       "source_url": "https://predict.fun/market/cs2-maybe-lvlt-2026-11-29",
       "stats": {
         "volume_total_usd": 22.98,
-        "liquidity_usd": 4232.89
+        "liquidity_usd": 6554.07
       }
     },
     {
@@ -737,31 +670,31 @@
       "outcomes": [
         {
           "name": "Team Yandex",
-          "probability": 0.615,
+          "probability": 0.635,
           "market_id": "4884491",
-          "best_bid": 0.61,
-          "best_ask": 0.62,
-          "best_bid_size": 2987.44,
-          "best_ask_size": 2975.0
+          "best_bid": 0.63,
+          "best_ask": 0.64,
+          "best_bid_size": 2160.03,
+          "best_ask_size": 3029.58
         },
         {
           "name": "1win",
-          "probability": 0.385,
+          "probability": 0.365,
           "market_id": "4884491",
-          "best_bid": 0.38,
-          "best_ask": 0.39,
-          "best_bid_size": 2975.0,
-          "best_ask_size": 2987.44
+          "best_bid": 0.36,
+          "best_ask": 0.37,
+          "best_bid_size": 3029.58,
+          "best_ask_size": 2160.03
         }
       ],
-      "checked_at": "2026-11-29T01:19:14Z",
+      "checked_at": "2026-11-29T07:06:20Z",
       "verification": "open_match_winner_market",
       "provider": "predict",
       "source_url": "https://predict.fun/market/dota2-ty-1win-2026-11-29",
       "stats": {
-        "volume_24h_usd": 1190.53,
-        "volume_total_usd": 1190.53,
-        "liquidity_usd": 47271.98
+        "volume_24h_usd": 5326.85,
+        "volume_total_usd": 5326.85,
+        "liquidity_usd": 47634.93
       }
     },
     {
@@ -779,8 +712,8 @@
           "market_id": "4882571",
           "best_bid": 0.72,
           "best_ask": 0.73,
-          "best_bid_size": 12894.69,
-          "best_ask_size": 20223.74
+          "best_bid_size": 53075.63,
+          "best_ask_size": 10236.3
         },
         {
           "name": "Astralis",
@@ -788,18 +721,18 @@
           "market_id": "4882571",
           "best_bid": 0.27,
           "best_ask": 0.28,
-          "best_bid_size": 20223.74,
-          "best_ask_size": 12894.69
+          "best_bid_size": 10236.3,
+          "best_ask_size": 53075.63
         }
       ],
-      "checked_at": "2026-11-29T01:19:14Z",
+      "checked_at": "2026-11-29T07:06:20Z",
       "verification": "open_match_winner_market",
       "provider": "predict",
       "source_url": "https://predict.fun/market/cs2-fut-ast10-2026-11-29",
       "stats": {
-        "volume_24h_usd": 10497.29,
-        "volume_total_usd": 10497.29,
-        "liquidity_usd": 240490.93
+        "volume_24h_usd": 11185.6,
+        "volume_total_usd": 11185.6,
+        "liquidity_usd": 410517.18
       }
     },
     {
@@ -813,31 +746,69 @@
       "outcomes": [
         {
           "name": "Imperial",
-          "probability": 0.295,
+          "probability": 0.285,
           "market_id": "4882588",
-          "best_bid": 0.29,
-          "best_ask": 0.3,
-          "best_bid_size": 5854.37,
-          "best_ask_size": 14952.96
+          "best_bid": 0.28,
+          "best_ask": 0.29,
+          "best_bid_size": 8857.46,
+          "best_ask_size": 54607.61
         },
         {
-          "name": "PVISION",
-          "probability": 0.705,
+          "name": "PARIVISION",
+          "probability": 0.715,
           "market_id": "4882588",
-          "best_bid": 0.7,
-          "best_ask": 0.71,
-          "best_bid_size": 14952.96,
-          "best_ask_size": 5854.37
+          "best_bid": 0.71,
+          "best_ask": 0.72,
+          "best_bid_size": 54607.61,
+          "best_ask_size": 8857.46
         }
       ],
-      "checked_at": "2026-11-29T01:19:14Z",
+      "checked_at": "2026-11-29T07:06:20Z",
       "verification": "open_match_winner_market",
       "provider": "predict",
       "source_url": "https://predict.fun/market/cs2-imp11-pv-2026-11-29",
       "stats": {
-        "volume_24h_usd": 1141.8,
-        "volume_total_usd": 1141.8,
-        "liquidity_usd": 56123.68
+        "volume_24h_usd": 1462.56,
+        "volume_total_usd": 1462.56,
+        "liquidity_usd": 177547.86
+      }
+    },
+    {
+      "id": "predict-820490",
+      "title": "Counter-Strike: GLITCH vs Ryvex (BO3) - European Pro League Series 11 Closed Qualifier Group C",
+      "category": "esports",
+      "league": "其他电竞",
+      "best_of": 3,
+      "competition": "European Pro League Series 11 Closed Qualifier Group C",
+      "start_time": "2026-11-29T11:30:00Z",
+      "outcomes": [
+        {
+          "name": "Glitch",
+          "probability": 0.585,
+          "market_id": "4829801",
+          "best_bid": 0.56,
+          "best_ask": 0.61,
+          "best_bid_size": 35.0,
+          "best_ask_size": 138.16
+        },
+        {
+          "name": "Ryvex",
+          "probability": 0.415,
+          "market_id": "4829801",
+          "best_bid": 0.39,
+          "best_ask": 0.44,
+          "best_bid_size": 138.16,
+          "best_ask_size": 35.0
+        }
+      ],
+      "checked_at": "2026-11-29T07:06:20Z",
+      "verification": "open_match_winner_market",
+      "provider": "predict",
+      "source_url": "https://predict.fun/market/cs2-glt-ryvex-2026-11-29",
+      "stats": {
+        "volume_24h_usd": 53.84,
+        "volume_total_usd": 75.43,
+        "liquidity_usd": 5753.5
       }
     },
     {
@@ -851,29 +822,31 @@
       "outcomes": [
         {
           "name": "EAC",
-          "probability": 0.745,
+          "probability": 0.76,
           "market_id": "4829805",
-          "best_bid": 0.7,
+          "best_bid": 0.73,
           "best_ask": 0.79,
-          "best_bid_size": 505.0,
-          "best_ask_size": 101.34
+          "best_bid_size": 45.48,
+          "best_ask_size": 300.0
         },
         {
           "name": "Fortress",
-          "probability": 0.255,
+          "probability": 0.24,
           "market_id": "4829805",
           "best_bid": 0.21,
-          "best_ask": 0.3,
-          "best_bid_size": 101.34,
-          "best_ask_size": 505.0
+          "best_ask": 0.27,
+          "best_bid_size": 300.0,
+          "best_ask_size": 45.48
         }
       ],
-      "checked_at": "2026-11-29T01:19:14Z",
+      "checked_at": "2026-11-29T07:06:20Z",
       "verification": "open_match_winner_market",
       "provider": "predict",
       "source_url": "https://predict.fun/market/cs2-eac-for10-2026-11-29",
       "stats": {
-        "liquidity_usd": 4163.76
+        "volume_24h_usd": 3.57,
+        "volume_total_usd": 3.57,
+        "liquidity_usd": 4602.33
       }
     },
     {
@@ -887,251 +860,69 @@
       "outcomes": [
         {
           "name": "Drama",
-          "probability": 0.465,
+          "probability": 0.455,
           "market_id": "4843818",
-          "best_bid": 0.42,
-          "best_ask": 0.51,
-          "best_bid_size": 31.6,
-          "best_ask_size": 360.0
+          "best_bid": 0.41,
+          "best_ask": 0.5,
+          "best_bid_size": 262.6,
+          "best_ask_size": 205.0
         },
         {
           "name": "Sökerorg",
-          "probability": 0.535,
+          "probability": 0.545,
           "market_id": "4843818",
-          "best_bid": 0.49,
-          "best_ask": 0.58,
-          "best_bid_size": 360.0,
-          "best_ask_size": 31.6
+          "best_bid": 0.5,
+          "best_ask": 0.59,
+          "best_bid_size": 205.0,
+          "best_ask_size": 262.6
         }
       ],
-      "checked_at": "2026-11-29T01:19:14Z",
+      "checked_at": "2026-11-29T07:06:20Z",
       "verification": "open_match_winner_market",
       "provider": "predict",
       "source_url": "https://predict.fun/market/cs2-drama-skr2-2026-11-29",
       "stats": {
         "volume_24h_usd": 70.57,
         "volume_total_usd": 116.31,
-        "liquidity_usd": 2327.16
+        "liquidity_usd": 3765.07
       }
     },
     {
-      "id": "predict-764892",
-      "title": "Arizona State vs. Arizona",
-      "category": "other",
-      "league": "cfb",
-      "best_of": null,
-      "competition": null,
-      "start_time": "2026-11-29T02:00:00Z",
+      "id": "predict-831473",
+      "title": "Counter-Strike: ex-INOX Division vs WRAITH PCIFIC (BO3) - Exort Fiesta Playoffs",
+      "category": "esports",
+      "league": "其他电竞",
+      "best_of": 3,
+      "competition": "Exort Fiesta Playoffs",
+      "start_time": "2026-11-29T12:00:00Z",
       "outcomes": [
         {
-          "name": "Sun Devils",
-          "probability": 0.255,
-          "market_id": "4562895",
-          "best_bid": 0.25,
-          "best_ask": 0.26,
-          "best_bid_size": 6708.22,
-          "best_ask_size": 49459.12
+          "name": "ex-INOX Division",
+          "probability": 0.555,
+          "market_id": "4893389",
+          "best_bid": 0.53,
+          "best_ask": 0.58,
+          "best_bid_size": 500.0,
+          "best_ask_size": 6.0
         },
         {
-          "name": "Wildcats",
-          "probability": 0.745,
-          "market_id": "4562895",
-          "best_bid": 0.74,
-          "best_ask": 0.75,
-          "best_bid_size": 49459.12,
-          "best_ask_size": 6708.22
+          "name": "WRAITH PCIFIC",
+          "probability": 0.445,
+          "market_id": "4893389",
+          "best_bid": 0.42,
+          "best_ask": 0.47,
+          "best_bid_size": 6.0,
+          "best_ask_size": 500.0
         }
       ],
-      "checked_at": "2026-11-29T01:19:14Z",
+      "checked_at": "2026-11-29T07:06:20Z",
       "verification": "open_match_winner_market",
       "provider": "predict",
-      "source_url": "https://predict.fun/market/cfb-arzst-arz-2026-11-28",
+      "source_url": "https://predict.fun/market/cs2-inox1-wraith-2026-11-29",
       "stats": {
-        "volume_24h_usd": 2321.93,
-        "volume_total_usd": 2324.91,
-        "liquidity_usd": 56380.78
-      }
-    },
-    {
-      "id": "predict-769315",
-      "title": "Nevada vs. UNLV",
-      "category": "other",
-      "league": "cfb",
-      "best_of": null,
-      "competition": null,
-      "start_time": "2026-11-29T02:00:00Z",
-      "outcomes": [
-        {
-          "name": "Wolf Pack",
-          "probability": 0.375,
-          "market_id": "4583446",
-          "best_bid": 0.37,
-          "best_ask": 0.38,
-          "best_bid_size": 73070.41,
-          "best_ask_size": 316.0
-        },
-        {
-          "name": "Runnin' Rebels",
-          "probability": 0.625,
-          "market_id": "4583446",
-          "best_bid": 0.62,
-          "best_ask": 0.63,
-          "best_bid_size": 316.0,
-          "best_ask_size": 73070.41
-        }
-      ],
-      "checked_at": "2026-11-29T01:19:14Z",
-      "verification": "open_match_winner_market",
-      "provider": "predict",
-      "source_url": "https://predict.fun/market/cfb-nevada-unlv-2026-11-28",
-      "stats": {
-        "liquidity_usd": 73732.4
-      }
-    },
-    {
-      "id": "predict-764833",
-      "title": "Baylor vs. Houston",
-      "category": "other",
-      "league": "cfb",
-      "best_of": null,
-      "competition": null,
-      "start_time": "2026-11-29T02:30:00Z",
-      "outcomes": [
-        {
-          "name": "Cougars",
-          "probability": 0.595,
-          "market_id": "4561177",
-          "best_bid": 0.59,
-          "best_ask": 0.6,
-          "best_bid_size": 5378.0,
-          "best_ask_size": 44775.94
-        },
-        {
-          "name": "Bears",
-          "probability": 0.405,
-          "market_id": "4561177",
-          "best_bid": 0.4,
-          "best_ask": 0.41,
-          "best_bid_size": 44775.94,
-          "best_ask_size": 5378.0
-        }
-      ],
-      "checked_at": "2026-11-29T01:19:14Z",
-      "verification": "open_match_winner_market",
-      "provider": "predict",
-      "source_url": "https://predict.fun/market/cfb-bayl-hou-2026-11-28",
-      "stats": {
-        "liquidity_usd": 101888.29
-      }
-    },
-    {
-      "id": "predict-799860",
-      "title": "Texas State vs. Utah State",
-      "category": "other",
-      "league": "cfb",
-      "best_of": null,
-      "competition": null,
-      "start_time": "2026-11-29T02:30:00Z",
-      "outcomes": [
-        {
-          "name": "Aggies",
-          "probability": 0.285,
-          "market_id": "4736407",
-          "best_bid": 0.28,
-          "best_ask": 0.29,
-          "best_bid_size": 30973.17,
-          "best_ask_size": 2155.34
-        },
-        {
-          "name": "Bobcats",
-          "probability": 0.715,
-          "market_id": "4736407",
-          "best_bid": 0.71,
-          "best_ask": 0.72,
-          "best_bid_size": 2155.34,
-          "best_ask_size": 30973.17
-        }
-      ],
-      "checked_at": "2026-11-29T01:19:14Z",
-      "verification": "open_match_winner_market",
-      "provider": "predict",
-      "source_url": "https://predict.fun/market/cfb-txst-utahst-2026-11-28",
-      "stats": {
-        "liquidity_usd": 161763.23
-      }
-    },
-    {
-      "id": "predict-799849",
-      "title": "Oregon State vs. Fresno State",
-      "category": "other",
-      "league": "cfb",
-      "best_of": null,
-      "competition": null,
-      "start_time": "2026-11-29T03:00:00Z",
-      "outcomes": [
-        {
-          "name": "Beavers",
-          "probability": 0.475,
-          "market_id": "4735911",
-          "best_bid": 0.47,
-          "best_ask": 0.48,
-          "best_bid_size": 105182.25,
-          "best_ask_size": 3853.5
-        },
-        {
-          "name": "Bulldogs",
-          "probability": 0.525,
-          "market_id": "4735911",
-          "best_bid": 0.52,
-          "best_ask": 0.53,
-          "best_bid_size": 3853.5,
-          "best_ask_size": 105182.25
-        }
-      ],
-      "checked_at": "2026-11-29T01:19:14Z",
-      "verification": "open_match_winner_market",
-      "provider": "predict",
-      "source_url": "https://predict.fun/market/cfb-oregst-frest-2026-11-28",
-      "stats": {
-        "volume_24h_usd": 7.29,
-        "volume_total_usd": 7.29,
-        "liquidity_usd": 110699.44
-      }
-    },
-    {
-      "id": "predict-769316",
-      "title": "Sacramento State vs. Hawai'i",
-      "category": "other",
-      "league": "cfb",
-      "best_of": null,
-      "competition": null,
-      "start_time": "2026-11-29T04:00:00Z",
-      "outcomes": [
-        {
-          "name": "Hornets",
-          "probability": 0.175,
-          "market_id": "4583498",
-          "best_bid": 0.17,
-          "best_ask": 0.18,
-          "best_bid_size": 3844.76,
-          "best_ask_size": 4900.0
-        },
-        {
-          "name": "Rainbow Warriors",
-          "probability": 0.825,
-          "market_id": "4583498",
-          "best_bid": 0.82,
-          "best_ask": 0.83,
-          "best_bid_size": 4900.0,
-          "best_ask_size": 3844.76
-        }
-      ],
-      "checked_at": "2026-11-29T01:19:14Z",
-      "verification": "open_match_winner_market",
-      "provider": "predict",
-      "source_url": "https://predict.fun/market/cfb-sacst-hawaii-2026-11-28",
-      "stats": {
-        "liquidity_usd": 24001.31
+        "volume_24h_usd": 2.64,
+        "volume_total_usd": 2.64,
+        "liquidity_usd": 2153.93
       }
     },
     {
@@ -1145,29 +936,141 @@
       "outcomes": [
         {
           "name": "Philip Henning",
-          "probability": 0.755,
+          "probability": 0.75,
           "market_id": "4876759",
           "best_bid": 0.74,
-          "best_ask": 0.77,
-          "best_bid_size": 380.06,
-          "best_ask_size": 665.53
+          "best_ask": 0.76,
+          "best_bid_size": 8265.66,
+          "best_ask_size": 1211.37
         },
         {
           "name": "Oleksandr Ovcharenko",
-          "probability": 0.245,
+          "probability": 0.25,
           "market_id": "4876759",
-          "best_bid": 0.23,
+          "best_bid": 0.24,
           "best_ask": 0.26,
-          "best_bid_size": 665.53,
-          "best_ask_size": 380.06
+          "best_bid_size": 1211.37,
+          "best_ask_size": 8265.66
         }
       ],
-      "checked_at": "2026-11-29T01:19:14Z",
+      "checked_at": "2026-11-29T07:06:20Z",
       "verification": "open_match_winner_market",
       "provider": "predict",
       "source_url": "https://predict.fun/market/atp-ovchare-henning-2026-11-29",
       "stats": {
-        "liquidity_usd": 9222.46
+        "volume_24h_usd": 20.31,
+        "volume_total_usd": 20.31,
+        "liquidity_usd": 13725.37
+      }
+    },
+    {
+      "id": "predict-831241",
+      "title": "Hersonissos 5: Nikolaos Chatziavraam vs Ioannis Kountourakis",
+      "category": "other",
+      "league": "atp",
+      "best_of": null,
+      "competition": null,
+      "start_time": "2026-11-29T08:00:00Z",
+      "outcomes": [
+        {
+          "name": "Ioannis Kountourakis",
+          "probability": 0.915,
+          "market_id": "4892206",
+          "best_bid": 0.9,
+          "best_ask": 0.93,
+          "best_bid_size": 15.11,
+          "best_ask_size": 514.0
+        },
+        {
+          "name": "Nikolaos Chatziavraam",
+          "probability": 0.085,
+          "market_id": "4892206",
+          "best_bid": 0.07,
+          "best_ask": 0.1,
+          "best_bid_size": 514.0,
+          "best_ask_size": 15.11
+        }
+      ],
+      "checked_at": "2026-11-29T07:06:20Z",
+      "verification": "open_match_winner_market",
+      "provider": "predict",
+      "source_url": "https://predict.fun/market/atp-chatzia-kountou-2026-11-29",
+      "stats": {
+        "liquidity_usd": 8309.41
+      }
+    },
+    {
+      "id": "predict-831285",
+      "title": "Hersonissos 5: Jiri Cizek vs Victor Kalaitzis",
+      "category": "other",
+      "league": "atp",
+      "best_of": null,
+      "competition": null,
+      "start_time": "2026-11-29T08:00:00Z",
+      "outcomes": [
+        {
+          "name": "Jiri Cizek",
+          "probability": 0.955,
+          "market_id": "4892310",
+          "best_bid": 0.94,
+          "best_ask": 0.97,
+          "best_bid_size": 944.0,
+          "best_ask_size": 527.88
+        },
+        {
+          "name": "Victor Kalaitzis",
+          "probability": 0.045,
+          "market_id": "4892310",
+          "best_bid": 0.03,
+          "best_ask": 0.06,
+          "best_bid_size": 527.88,
+          "best_ask_size": 944.0
+        }
+      ],
+      "checked_at": "2026-11-29T07:06:20Z",
+      "verification": "open_match_winner_market",
+      "provider": "predict",
+      "source_url": "https://predict.fun/market/atp-cizek-kalaitz-2026-11-29",
+      "stats": {
+        "volume_24h_usd": 201.08,
+        "volume_total_usd": 201.08,
+        "liquidity_usd": 9289.37
+      }
+    },
+    {
+      "id": "predict-831286",
+      "title": "Hersonissos 5: Alex Jones vs Viktor Markov",
+      "category": "other",
+      "league": "atp",
+      "best_of": null,
+      "competition": null,
+      "start_time": "2026-11-29T08:00:00Z",
+      "outcomes": [
+        {
+          "name": "Alex Jones",
+          "probability": 0.385,
+          "market_id": "4892311",
+          "best_bid": 0.34,
+          "best_ask": 0.43,
+          "best_bid_size": 860.0,
+          "best_ask_size": 261.43
+        },
+        {
+          "name": "Viktor Markov",
+          "probability": 0.615,
+          "market_id": "4892311",
+          "best_bid": 0.57,
+          "best_ask": 0.66,
+          "best_bid_size": 261.43,
+          "best_ask_size": 860.0
+        }
+      ],
+      "checked_at": "2026-11-29T07:06:20Z",
+      "verification": "open_match_winner_market",
+      "provider": "predict",
+      "source_url": "https://predict.fun/market/atp-alexjon-markov-2026-11-29",
+      "stats": {
+        "liquidity_usd": 9012.97
       }
     },
     {
@@ -1181,182 +1084,283 @@
       "outcomes": [
         {
           "name": "Thomas Faurel",
-          "probability": 0.63,
+          "probability": 0.635,
           "market_id": "4876760",
-          "best_bid": 0.62,
+          "best_bid": 0.63,
           "best_ask": 0.64,
-          "best_bid_size": 114.0,
-          "best_ask_size": 371.51
+          "best_bid_size": 519.94,
+          "best_ask_size": 2007.83
         },
         {
           "name": "Tuncay Duran",
-          "probability": 0.37,
+          "probability": 0.365,
           "market_id": "4876760",
           "best_bid": 0.36,
-          "best_ask": 0.38,
-          "best_bid_size": 371.51,
-          "best_ask_size": 114.0
+          "best_ask": 0.37,
+          "best_bid_size": 2007.83,
+          "best_ask_size": 519.94
         }
       ],
-      "checked_at": "2026-11-29T01:19:14Z",
+      "checked_at": "2026-11-29T07:06:20Z",
       "verification": "open_match_winner_market",
       "provider": "predict",
       "source_url": "https://predict.fun/market/atp-faurel-duran-2026-11-29",
       "stats": {
-        "volume_24h_usd": 15.62,
-        "volume_total_usd": 15.62,
-        "liquidity_usd": 12517.88
+        "volume_24h_usd": 39.87,
+        "volume_total_usd": 39.87,
+        "liquidity_usd": 24608.24
       }
     },
     {
-      "id": "predict-830960",
-      "title": "Florianopolis: Juan Manuel La Serna vs Felipe Meligeni Alves",
+      "id": "predict-830072",
+      "title": "Soma Bay 2: Jannik Maute vs James Beaven",
       "category": "other",
       "league": "atp",
       "best_of": null,
       "competition": null,
-      "start_time": "2026-11-29T15:30:00Z",
+      "start_time": "2026-11-29T09:00:00Z",
       "outcomes": [
         {
-          "name": "Juan Manuel La Serna",
-          "probability": 0.43,
-          "market_id": "4889817",
-          "best_bid": 0.4,
-          "best_ask": 0.46,
-          "best_bid_size": 603.99,
-          "best_ask_size": 553.0
+          "name": "Jannik Maute",
+          "probability": 0.625,
+          "market_id": "4885781",
+          "best_bid": 0.6,
+          "best_ask": 0.65,
+          "best_bid_size": 602.0,
+          "best_ask_size": 300.0
         },
         {
-          "name": "Felipe Meligeni Alves",
-          "probability": 0.57,
-          "market_id": "4889817",
-          "best_bid": 0.54,
-          "best_ask": 0.6,
-          "best_bid_size": 553.0,
-          "best_ask_size": 603.99
+          "name": "James Beaven",
+          "probability": 0.375,
+          "market_id": "4885781",
+          "best_bid": 0.35,
+          "best_ask": 0.4,
+          "best_bid_size": 300.0,
+          "best_ask_size": 602.0
         }
       ],
-      "checked_at": "2026-11-29T01:19:14Z",
+      "checked_at": "2026-11-29T07:06:20Z",
       "verification": "open_match_winner_market",
       "provider": "predict",
-      "source_url": "https://predict.fun/market/atp-serna-alves-2026-11-29",
+      "source_url": "https://predict.fun/market/atp-maute-beaven-2026-11-29",
       "stats": {
-        "volume_24h_usd": 1.82,
-        "volume_total_usd": 1.82,
-        "liquidity_usd": 6138.58
+        "liquidity_usd": 11939.3
       }
     },
     {
-      "id": "predict-739979",
-      "title": "Falcons vs. Vikings",
+      "id": "predict-830581",
+      "title": "Soma Bay 2: Tadija Radovanovic vs Vardan Manukyan",
       "category": "other",
-      "league": "nfl",
+      "league": "atp",
       "best_of": null,
       "competition": null,
-      "start_time": "2026-11-29T18:00:00Z",
+      "start_time": "2026-11-29T09:00:00Z",
       "outcomes": [
         {
-          "name": "Atlanta Falcons",
-          "probability": 0.255,
-          "market_id": "4448870",
-          "best_bid": 0.25,
-          "best_ask": 0.26,
-          "best_bid_size": 9129.14,
-          "best_ask_size": 1537.45
+          "name": "Vardan Manukyan",
+          "probability": 0.83,
+          "market_id": "4888362",
+          "best_bid": 0.8,
+          "best_ask": 0.86,
+          "best_bid_size": 1798.0,
+          "best_ask_size": 714.0
         },
         {
-          "name": "Minnesota Vikings",
-          "probability": 0.745,
-          "market_id": "4448870",
-          "best_bid": 0.74,
-          "best_ask": 0.75,
-          "best_bid_size": 1537.45,
-          "best_ask_size": 9129.14
+          "name": "Tadija Radovanovic",
+          "probability": 0.17,
+          "market_id": "4888362",
+          "best_bid": 0.14,
+          "best_ask": 0.2,
+          "best_bid_size": 714.0,
+          "best_ask_size": 1798.0
         }
       ],
-      "checked_at": "2026-11-29T01:19:14Z",
+      "checked_at": "2026-11-29T07:06:20Z",
       "verification": "open_match_winner_market",
       "provider": "predict",
-      "source_url": "https://predict.fun/market/nfl-atl-min-2026-11-29",
+      "source_url": "https://predict.fun/market/atp-radovan-manukya-2026-11-29",
       "stats": {
-        "volume_24h_usd": 6.0,
-        "volume_total_usd": 35.62,
-        "liquidity_usd": 65016.34
+        "liquidity_usd": 9074.51
       }
     },
     {
-      "id": "predict-739980",
-      "title": "Saints vs. Bengals",
+      "id": "predict-830584",
+      "title": "Soma Bay 2: Finn Reilly vs Wojciech Marek",
       "category": "other",
-      "league": "nfl",
+      "league": "atp",
       "best_of": null,
       "competition": null,
-      "start_time": "2026-11-29T18:00:00Z",
+      "start_time": "2026-11-29T09:00:00Z",
       "outcomes": [
         {
-          "name": "New Orleans Saints",
-          "probability": 0.165,
-          "market_id": "4448871",
-          "best_bid": 0.16,
-          "best_ask": 0.17,
-          "best_bid_size": 67368.91,
-          "best_ask_size": 3107.0
+          "name": "Wojciech Marek",
+          "probability": 0.95,
+          "market_id": "4888365",
+          "best_bid": 0.93,
+          "best_ask": 0.97,
+          "best_bid_size": 26.59,
+          "best_ask_size": 3705.5
         },
         {
-          "name": "Cincinnati Bengals",
-          "probability": 0.835,
-          "market_id": "4448871",
-          "best_bid": 0.83,
-          "best_ask": 0.84,
-          "best_bid_size": 3107.0,
-          "best_ask_size": 67368.91
+          "name": "Finn Reilly",
+          "probability": 0.05,
+          "market_id": "4888365",
+          "best_bid": 0.03,
+          "best_ask": 0.07,
+          "best_bid_size": 3705.5,
+          "best_ask_size": 26.59
         }
       ],
-      "checked_at": "2026-11-29T01:19:14Z",
+      "checked_at": "2026-11-29T07:06:20Z",
       "verification": "open_match_winner_market",
       "provider": "predict",
-      "source_url": "https://predict.fun/market/nfl-no-cin-2026-11-29",
+      "source_url": "https://predict.fun/market/atp-reilly-marek-2026-11-29",
       "stats": {
-        "volume_24h_usd": 130.72,
-        "volume_total_usd": 137.38,
-        "liquidity_usd": 40446.46
+        "liquidity_usd": 8191.39
       }
     },
     {
-      "id": "predict-739982",
-      "title": "Giants vs. Colts",
+      "id": "predict-831238",
+      "title": "Hersonissos 5: Dominique Rolland vs Tomas Curras Abasolo",
       "category": "other",
-      "league": "nfl",
+      "league": "atp",
       "best_of": null,
       "competition": null,
-      "start_time": "2026-11-29T18:00:00Z",
+      "start_time": "2026-11-29T09:10:00Z",
       "outcomes": [
         {
-          "name": "New York Giants",
-          "probability": 0.705,
-          "market_id": "4448873",
-          "best_bid": 0.7,
-          "best_ask": 0.71,
-          "best_bid_size": 4493.0,
-          "best_ask_size": 7912.0
+          "name": "Dominique Rolland",
+          "probability": 0.49,
+          "market_id": "4892167",
+          "best_bid": 0.47,
+          "best_ask": 0.51,
+          "best_bid_size": 621.0,
+          "best_ask_size": 527.94
         },
         {
-          "name": "Indianapolis Colts",
-          "probability": 0.295,
-          "market_id": "4448873",
-          "best_bid": 0.29,
-          "best_ask": 0.3,
-          "best_bid_size": 7912.0,
-          "best_ask_size": 4493.0
+          "name": "Tomas Curras Abasolo",
+          "probability": 0.51,
+          "market_id": "4892167",
+          "best_bid": 0.49,
+          "best_ask": 0.53,
+          "best_bid_size": 527.94,
+          "best_ask_size": 621.0
         }
       ],
-      "checked_at": "2026-11-29T01:19:14Z",
+      "checked_at": "2026-11-29T07:06:20Z",
       "verification": "open_match_winner_market",
       "provider": "predict",
-      "source_url": "https://predict.fun/market/nfl-nyg-ind-2026-11-29",
+      "source_url": "https://predict.fun/market/atp-rolland-abasolo-2026-11-29",
       "stats": {
-        "volume_total_usd": 518.31,
-        "liquidity_usd": 177658.23
+        "liquidity_usd": 11563.17
+      }
+    },
+    {
+      "id": "predict-831242",
+      "title": "Hersonissos 5: Imanol Lopez Morillo vs Georgios Mitalas",
+      "category": "other",
+      "league": "atp",
+      "best_of": null,
+      "competition": null,
+      "start_time": "2026-11-29T09:10:00Z",
+      "outcomes": [
+        {
+          "name": "Imanol Lopez Morillo",
+          "probability": 0.965,
+          "market_id": "4892207",
+          "best_bid": 0.95,
+          "best_ask": 0.98,
+          "best_bid_size": 40.0,
+          "best_ask_size": 1500.0
+        },
+        {
+          "name": "Georgios Mitalas",
+          "probability": 0.035,
+          "market_id": "4892207",
+          "best_bid": 0.02,
+          "best_ask": 0.05,
+          "best_bid_size": 1500.0,
+          "best_ask_size": 40.0
+        }
+      ],
+      "checked_at": "2026-11-29T07:06:20Z",
+      "verification": "open_match_winner_market",
+      "provider": "predict",
+      "source_url": "https://predict.fun/market/atp-morillo-mitalas-2026-11-29",
+      "stats": {
+        "liquidity_usd": 8832.78
+      }
+    },
+    {
+      "id": "predict-831250",
+      "title": "Hersonissos 5: Luca Castagnola vs Karlo Kajin",
+      "category": "other",
+      "league": "atp",
+      "best_of": null,
+      "competition": null,
+      "start_time": "2026-11-29T09:10:00Z",
+      "outcomes": [
+        {
+          "name": "Luca Castagnola",
+          "probability": 0.815,
+          "market_id": "4892217",
+          "best_bid": 0.8,
+          "best_ask": 0.83,
+          "best_bid_size": 114.33,
+          "best_ask_size": 1521.0
+        },
+        {
+          "name": "Karlo Kajin",
+          "probability": 0.185,
+          "market_id": "4892217",
+          "best_bid": 0.17,
+          "best_ask": 0.2,
+          "best_bid_size": 1521.0,
+          "best_ask_size": 114.33
+        }
+      ],
+      "checked_at": "2026-11-29T07:06:20Z",
+      "verification": "open_match_winner_market",
+      "provider": "predict",
+      "source_url": "https://predict.fun/market/atp-castagn-kajin-2026-11-29",
+      "stats": {
+        "liquidity_usd": 14805.0
+      }
+    },
+    {
+      "id": "predict-831260",
+      "title": "Hersonissos 5: Evangelos Kypriotis vs Jacopo Bilardo",
+      "category": "other",
+      "league": "atp",
+      "best_of": null,
+      "competition": null,
+      "start_time": "2026-11-29T09:10:00Z",
+      "outcomes": [
+        {
+          "name": "Evangelos Kypriotis",
+          "probability": 0.215,
+          "market_id": "4892232",
+          "best_bid": 0.19,
+          "best_ask": 0.24,
+          "best_bid_size": 414.0,
+          "best_ask_size": 871.88
+        },
+        {
+          "name": "Jacopo Bilardo",
+          "probability": 0.785,
+          "market_id": "4892232",
+          "best_bid": 0.76,
+          "best_ask": 0.81,
+          "best_bid_size": 871.88,
+          "best_ask_size": 414.0
+        }
+      ],
+      "checked_at": "2026-11-29T07:06:20Z",
+      "verification": "open_match_winner_market",
+      "provider": "predict",
+      "source_url": "https://predict.fun/market/atp-kypriot-bilardo-2026-11-30",
+      "stats": {
+        "liquidity_usd": 9271.04
       }
     }
   ],
