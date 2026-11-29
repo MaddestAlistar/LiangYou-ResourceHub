@@ -1,3 +1,4 @@
+import avatarCache from './emby-wiki-avatar-cache.mjs';
 // Reviewed name matches from LiangYou-Emby-Icons.json, 2026-11-28.
 // Keep submitted covers first; unmatched editions retain their initials.
 export const wikiIcons=[
@@ -1676,3 +1677,25 @@ export const wikiIcons=[
 const key=value=>String(value||'').normalize('NFKC').toLowerCase().replace(/[\s._·-]+/g,'');
 const byName=new Map(wikiIcons.flatMap(icon=>icon.names.map(name=>[key(name),icon])));
 export function wikiIcon(item){for(const name of [item.name,...(item.aliases||[])]){const icon=byName.get(key(name));if(icon)return icon.url}return ''}
+
+/** Prefer the approved cover, then its library alternative; prefer local WebP within each source. */
+export function avatarSources(item,approvedCover=''){
+ const urls=[...new Set([approvedCover,wikiIcon(item)].filter(Boolean))];
+ return urls.flatMap(url=>{
+  const file=avatarCache[url];
+  return typeof file==='string'&&/^[a-f0-9]{32}\.webp$/.test(file)
+   ?[new URL('./assets/emby-wiki-avatars/'+file,import.meta.url).href,url]:[url];
+ });
+}
+export function attachWikiAvatar(img,sources,{alt='',onLoad=()=>{},onFail=()=>{}}={}){
+ let index=0;
+ img.alt=alt;img.loading='lazy';img.decoding='async';
+ img.style.visibility='hidden';
+ img.onload=()=>{img.style.visibility='';onLoad()};
+ img.onerror=()=>{
+  if(index<sources.length){img.src=sources[index++];return}
+  img.onload=null;img.onerror=null;img.remove();onFail();
+ };
+ if(sources.length)img.src=sources[index++];
+ else{img.remove();onFail()}
+}
