@@ -1914,19 +1914,46 @@
       "id": "stats-b7a9daa30b63f16b",
       "name": "lily公益服",
       "publicStats": {
-        "movies": 69661,
-        "series": 17257,
-        "episodes": 817312,
-        "date": "2026-06-17",
+        "movies": 69430,
+        "series": 25123,
+        "episodes": 589633,
         "method": "unspecified",
-        "sourceUrl": "https://t.me/s/lily_yaya",
-        "sourceName": "Lily 官方频道",
-        "sourceReference": "https://t.me/lily_yaya/884",
-        "retrievedAt": "2026-11-29",
-        "note": "历史统计；2026-06-17，不含短剧，未注明多版本口径。官方5月17日总则确认公益与公费片库完全同步；实时查询 @lilyembybot /count。"
+        "date": "2026-11-28",
+        "sourceName": "茶话档案",
+        "sourceUrl": "https://test.cha-hua.com/servers/65",
+        "sourceReference": "",
+        "retrievedAt": "2026-11-30",
+        "note": "第三方档案资料核实日期，并非官方实时统计；多版本口径未注明。"
       },
       "bot": "https://t.me/lilyembybot",
-      "channel": "https://t.me/lily_yaya"
+      "channel": "https://t.me/lily_yaya",
+      "previousPublicStats": [
+        {
+          "movies": 69661,
+          "series": 17257,
+          "episodes": 817312,
+          "date": "2026-06-17",
+          "method": "unspecified",
+          "sourceUrl": "https://t.me/s/lily_yaya",
+          "sourceName": "Lily 官方频道",
+          "sourceReference": "https://t.me/lily_yaya/884",
+          "retrievedAt": "2026-11-29",
+          "note": "历史统计；2026-06-17，不含短剧，未注明多版本口径。官方5月17日总则确认公益与公费片库完全同步；实时查询 @lilyembybot /count。"
+        }
+      ],
+      "publicState": {
+        "state": "正常运营",
+        "date": "2026-11-28",
+        "sourceName": "茶话档案",
+        "sourceUrl": "https://test.cha-hua.com/servers/65",
+        "retrievedAt": "2026-11-30",
+        "reportedState": "运营中",
+        "note": "第三方档案资料核实日期，非在线探测。"
+      },
+      "state": "正常运营",
+      "aliases": [
+        "Lily"
+      ]
     },
     {
       "id": "stats-201c0338afc7034f",
@@ -3999,33 +4026,6 @@
       }
     },
     {
-      "id": "chahua-65",
-      "name": "Lily",
-      "aliases": [],
-      "publicStats": {
-        "movies": 69430,
-        "series": 25123,
-        "episodes": 589633,
-        "method": "unspecified",
-        "date": "2026-11-28",
-        "sourceName": "茶话档案",
-        "sourceUrl": "https://test.cha-hua.com/servers/65",
-        "sourceReference": "",
-        "retrievedAt": "2026-11-30",
-        "note": "第三方档案资料核实日期，并非官方实时统计；多版本口径未注明。"
-      },
-      "state": "正常运营",
-      "publicState": {
-        "state": "正常运营",
-        "date": "2026-11-28",
-        "sourceName": "茶话档案",
-        "sourceUrl": "https://test.cha-hua.com/servers/65",
-        "retrievedAt": "2026-11-30",
-        "reportedState": "运营中",
-        "note": "第三方档案资料核实日期，非在线探测。"
-      }
-    },
-    {
       "id": "chahua-63",
       "name": "步兵营地🔞",
       "aliases": [
@@ -5115,5 +5115,17 @@
     },
     "newStatusOnlyRecords": 8,
     "note": "仅更新来源覆盖档案。Dpeak 字段与简介冲突，待核实。"
+  },
+  "chahuaStatsReview": {
+    "date": "2026-11-30",
+    "cutoff": "2026-09-30",
+    "matchedLilyCommunity": true,
+    "oldRemaining": 35,
+    "undatedRemaining": 9,
+    "notes": [
+      "Lily 茶话档案类型为公益，更新 Lily 公益档；公费档暂不沿用未经当前确认的同库关系。",
+      "保留其他未确认同服或档位的旧档案；未知日期不冒充最新统计。",
+      "茶话档案资料核实日非官方实时统计日期。"
+    ]
   }
 }
