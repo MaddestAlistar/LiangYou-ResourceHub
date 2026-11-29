@@ -101,6 +101,12 @@ export function mergeWikiCatalog(approved=[],supplement=[]){
  // Owner classification policy: a verified paid access/renewal option also counts as 公费服, even when free access exists.
  // Exact edition matches only. Negative statements, generic donations and other editions do not qualify.
  const paidEvidence=new Map([
+  ["alphatv","站长确认公费服"],
+  ["alpha","站长确认公费服"],
+  ["alpha-pro","站长确认公费服"],
+  ["aipha-pro","站长确认公费服"],
+  ["alphatv-pro","站长确认公费服"],
+  ["alpha pro","站长确认公费服"],
   [
     "niubi",
     "档案中的88元注册码"
