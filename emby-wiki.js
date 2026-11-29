@@ -1,6 +1,6 @@
 import {compareWikiNames} from './emby-wiki-sort.mjs?v=20261128.az1';
 import {wikiIcon} from './emby-wiki-icons.mjs?v=20261128.az1';
-import {mergeWikiCatalog,fetchWikiSupplement,libraryView} from './emby-wiki-catalog.mjs?v=20261128.az1';
+import {mergeWikiCatalog,fetchWikiSupplement,libraryView} from './emby-wiki-catalog.mjs?v=20261130.state1';
 import {NATURES} from './emby-wiki-schema.mjs?v=20261110.5';
 import {el,api,stats,details,safeCover} from './emby-wiki-ui.mjs?v=20261128.az1';
 
@@ -14,7 +14,7 @@ if(root){
  // Never perform partial word replacement on contributor-written content.
  const labels={
   '公益服':'Community server','公费服':'Sponsored server','机场服':'Proxy-provider server',
-  '正常运营':'Operating','维护中':'Under maintenance','暂时停服':'Temporarily offline','已停服':'Closed',
+  '正常运营':'Operating','维护中':'Under maintenance','待核实':'Unverified','暂时停服':'Temporarily offline','已停服':'Closed',
   '电影':'Movies','电视剧':'TV shows','动漫':'Anime','综艺':'Variety','纪录片':'Documentaries',
   '短剧':'Short dramas','体育':'Sports','音乐':'Music','原盘 / REMUX':'Blu-ray / REMUX','杜比视界':'Dolby Vision',
   '腐竹本人':'Server owner','管理员':'Administrator','普通用户':'Regular user','资料整理者':'Contributor',
