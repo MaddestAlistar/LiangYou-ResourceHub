@@ -15,14 +15,20 @@ try{
   const context=await browser.newContext({viewport:{width,height:900}});
   await context.route('**/*',async route=>{
    const url=new URL(route.request().url());
-   if(url.pathname==='/emby-wiki-feed')return route.fulfill({json:{ok:true,items:[{name:'长数字排版测试',movies:100000000,series:99999999,episodes:100000000,moviesWithVersions:100000000,seriesWithVersions:100000000,episodesWithVersions:100000000,statsDate:'2026-11-28'},{name:'历史统计展示测试',publicStats:{movies:7374,series:1234,episodes:56789,date:'2026-10-01',method:'unspecified',sourceName:'测试来源名称',sourceUrl:'https://example.com/source'}}]}});
+   if(url.pathname==='/emby-wiki-feed')return route.fulfill({json:{ok:true,items:[{name:'Omega',nature:'公费服',state:'正常运营',movies:13477,series:20117},{name:'长数字排版测试',movies:100000000,series:99999999,episodes:100000000,moviesWithVersions:100000000,seriesWithVersions:100000000,episodesWithVersions:100000000,statsDate:'2026-11-28'},{name:'历史统计展示测试',publicStats:{movies:7374,series:1234,episodes:56789,date:'2026-10-01',method:'unspecified',sourceName:'测试来源名称',sourceUrl:'https://example.com/source'}}]}});
    if(url.hostname==='127.0.0.1')return route.continue();
    return route.abort();
   });
   const page=await context.newPage();
   await page.goto(`http://127.0.0.1:${server.address().port}/index.html#emby-wiki`);
-  await page.getByRole('button',{name:'查看 Aetrix 的完整档案',exact:true}).waitFor();
+  await page.getByRole('button',{name:'查看 Omega 的完整档案',exact:true}).waitFor();
   assert.equal(await page.locator('#wiki-sort').inputValue(),'name');
+  await page.locator('#wiki-search').fill('Omega');
+  const honorCard=page.getByRole('button',{name:'查看 Omega 的完整档案',exact:true});
+  await honorCard.waitFor();
+  const badges=await honorCard.locator('.wk-directory-badges').evaluate(n=>({right:n.getBoundingClientRect().right,items:[...n.children].map(x=>({text:x.textContent,y:x.getBoundingClientRect().top+x.getBoundingClientRect().height/2,right:x.getBoundingClientRect().right}))}));
+  assert.deepEqual(badges.items.map(x=>x.text),['公费服','正常运营','三幻神']);
+  assert.ok(badges.items.every(x=>Math.abs(x.y-badges.items[0].y)<2&&x.right<=badges.right+1),`${width}px honor badge wraps or clips: ${JSON.stringify(badges)}`);
   await page.locator('#wiki-search').fill('长数字排版测试');
   await page.getByRole('button',{name:'查看 长数字排版测试 的完整档案',exact:true}).waitFor();
   const metrics=await page.locator('.wk-directory-count>strong').evaluateAll(nodes=>nodes.map(n=>({text:n.textContent,width:n.clientWidth,scroll:n.scrollWidth,overflow:getComputedStyle(n).overflow,whiteSpace:getComputedStyle(n).whiteSpace})));
