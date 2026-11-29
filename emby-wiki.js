@@ -1,6 +1,6 @@
 import {compareWikiNames} from './emby-wiki-sort.mjs?v=20261128.az1';
 import {wikiIcon} from './emby-wiki-icons.mjs?v=20261128.az1';
-import {mergeWikiCatalog,fetchWikiSupplement,libraryView} from './emby-wiki-catalog.mjs?v=20261130.stats3';
+import {mergeWikiCatalog,fetchWikiSupplement,libraryView} from './emby-wiki-catalog.mjs?v=20261130.exclude4';
 import {NATURES} from './emby-wiki-schema.mjs?v=20261110.5';
 import {el,api,stats,details,safeCover} from './emby-wiki-ui.mjs?v=20261128.az1';
 
