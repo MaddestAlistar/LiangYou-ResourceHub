@@ -23,6 +23,7 @@ function preferChahua(item,now=new Date()){
  ['movies','series','episodes'].some(k=>Number.isInteger(s[k])&&s[k]>=0);
 }
 export function libraryView(item,now=new Date()){
+ if(item.catalogStats){const stats=item.catalogStats,view={...item,statsDate:stats.date||'',statsNote:stats.note||'',historicalStats:false,ownerStatsActive:false};for(const field of [...countFields,'reportedMovies','reportedSeries','reportedEpisodes'])view[field]=stats[field]??null;return view;}
  // Owner-provided dual-column screenshots outrank older or undated statistics.
  const owner=item.ownerStats;
  if(owner&&validDate(owner.date)&&(!validDate(item.statsDate)||owner.date>=item.statsDate)){
