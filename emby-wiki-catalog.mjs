@@ -89,7 +89,7 @@ export function mergeWikiCatalog(approved=[],supplement=[]){
   }
  }
  // Explicit editorial status corrections, without changing the source submission.
- const ownerStateOverrides=new Map([['茶包影视','已停服']]);
+ const ownerStateOverrides=new Map([['茶包影视','已停服'],['小姨子','已停服']]);
  for(const item of result){
   const state=[item.name,...(item.aliases||[])].map(name=>ownerStateOverrides.get(key(name))).find(Boolean);
   if(state)item.state=state;
@@ -97,7 +97,7 @@ export function mergeWikiCatalog(approved=[],supplement=[]){
  return result;
 }
 export async function fetchWikiSupplement(){
- const paths=['./assets/data/emby-atlas.json?v=20261130.exclude7','./assets/data/emby-telegram.json?v=20261130.exclude7','./assets/data/emby-statistics.json?v=20261130.exclude8'];
+ const paths=['./assets/data/emby-atlas.json?v=20261130.exclude7','./assets/data/emby-telegram.json?v=20261130.state9','./assets/data/emby-statistics.json?v=20261130.exclude8'];
  const results=await Promise.allSettled(paths.map(async path=>{
   const response=await fetch(new URL(path,import.meta.url),{signal:AbortSignal.timeout(15000)});
   if(!response.ok)throw Error('补充资料暂时无法加载');
