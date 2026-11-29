@@ -1,6 +1,9 @@
 // Supplement approved submissions without replacing supplied values, including zero.
 const empty=value=>value==null||value===''||(Array.isArray(value)&&value.length===0);
 const key=name=>String(name||'').normalize('NFKC').trim().toLowerCase().replace(/\s+/g,' ');
+// Explicit owner exclusions apply to all feeds, including future submissions.
+const excludedNames=new Set(['ash','bbemby','aiemby','alemby']);
+const excludedItem=item=>[item.name,...(item.aliases||[])].some(name=>excludedNames.has(key(name).replace(/\s+/g,'')));
 const countFields=['movies','series','episodes','moviesWithVersions','seriesWithVersions','episodesWithVersions','others'];
 const supplementalFields=['nature','state','contents','qualities','registration','summary','network','pricing','statsNote','extraContent','extraQuality','retention','website','channel','group','bot'];
 const hasCounts=item=>countFields.some(k=>!empty(item[k]));
@@ -38,10 +41,11 @@ function mergeSources(a,b){
  return [...byUrl.values()];
 }
 export function mergeWikiCatalog(approved=[],supplement=[]){
- const result=approved.map(x=>({...x}));
+ const result=approved.filter(x=>!excludedItem(x)).map(x=>({...x}));
  const names=new Map();
  for(const item of result)for(const name of [item.name,...(item.aliases||[])])names.set(key(name),item);
  for(const source of supplement){
+  if(excludedItem(source))continue;
   const match=[source.name,...(source.aliases||[])].map(key).map(n=>names.get(n)).find(Boolean);
   if(match){
    const before=wikiSources(match);
@@ -71,7 +75,7 @@ export function mergeWikiCatalog(approved=[],supplement=[]){
  return result;
 }
 export async function fetchWikiSupplement(){
- const paths=['./assets/data/emby-atlas.json?v=20261128','./assets/data/emby-telegram.json?v=20261128.tg1','./assets/data/emby-statistics.json?v=20261130.state1'];
+ const paths=['./assets/data/emby-atlas.json?v=20261130.exclude1','./assets/data/emby-telegram.json?v=20261130.exclude1','./assets/data/emby-statistics.json?v=20261130.state1'];
  const results=await Promise.allSettled(paths.map(async path=>{
   const response=await fetch(new URL(path,import.meta.url),{signal:AbortSignal.timeout(15000)});
   if(!response.ok)throw Error('补充资料暂时无法加载');
