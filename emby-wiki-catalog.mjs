@@ -2,7 +2,7 @@
 const empty=value=>value==null||value===''||(Array.isArray(value)&&value.length===0);
 const key=name=>String(name||'').normalize('NFKC').trim().toLowerCase().replace(/\s+/g,' ');
 // Explicit owner exclusions apply to all feeds, including future submissions.
-const excludedNames=new Set(['ash','bbemby','aiemby','alemby','常温西瓜','colaemby','gwai','大西瓜🍉','大西瓜','不吃香菜','爆米花影库','leemby','lemby','佬友记','server','麦当劳mdl','麦当劳mdl公益硬盘服','mdl公益硬盘服','拾光next','瞬影','拾光115','aetrix','ask','embydada','faemby','fworksnetworkemby','gousen','misayaemby','pandatv','pandacine','游骑兵']);
+const excludedNames=new Set(['ash','bbemby','aiemby','alemby','常温西瓜','colaemby','gwai','大西瓜🍉','大西瓜','不吃香菜','爆米花影库','leemby','lemby','佬友记','server','麦当劳mdl','麦当劳mdl公益硬盘服','mdl公益硬盘服','拾光next','瞬影','拾光115','aetrix','ask','embydada','faemby','fworksnetworkemby','gousen','misayaemby','pandatv','pandacine','游骑兵','有趣的灵魂']);
 const excludedItem=item=>[item.name,...(item.aliases||[])].some(name=>excludedNames.has(key(name).replace(/\s+/g,'').replace(/\uFE0F/g,'')));
 const countFields=['movies','series','episodes','moviesWithVersions','seriesWithVersions','episodesWithVersions','others'];
 const supplementalFields=['nature','state','contents','qualities','registration','summary','network','pricing','statsNote','extraContent','extraQuality','retention','website','channel','group','bot'];
@@ -99,7 +99,7 @@ export function mergeWikiCatalog(approved=[],supplement=[]){
   }
  }
  // Explicit editorial status corrections, without changing the source submission.
- const ownerStateOverrides=new Map([['茶包影视','已停服'],['小姨子','已停服'],['沪上阿姨','已停服']]);
+ const ownerStateOverrides=new Map([['茶包影视','已停服'],['小姨子','已停服'],['沪上阿姨','已停服'],['野草地','已停服']]);
  for(const item of result){
   const state=[item.name,...(item.aliases||[])].map(name=>ownerStateOverrides.get(key(name))).find(Boolean);
   if(state)item.state=state;
@@ -107,7 +107,7 @@ export function mergeWikiCatalog(approved=[],supplement=[]){
  return result;
 }
 export async function fetchWikiSupplement(){
- const paths=['./assets/data/emby-atlas.json?v=20261130.exclude11','./assets/data/emby-telegram.json?v=20261130.exclude11','./assets/data/emby-statistics.json?v=20261130.exclude11'];
+ const paths=['./assets/data/emby-atlas.json?v=20261130.state12','./assets/data/emby-telegram.json?v=20261130.exclude11','./assets/data/emby-statistics.json?v=20261130.state12'];
  const results=await Promise.allSettled(paths.map(async path=>{
   const response=await fetch(new URL(path,import.meta.url),{signal:AbortSignal.timeout(15000)});
   if(!response.ok)throw Error('补充资料暂时无法加载');
