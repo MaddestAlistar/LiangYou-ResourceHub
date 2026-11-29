@@ -101,6 +101,12 @@ export function mergeWikiCatalog(approved=[],supplement=[]){
  // Owner classification policy: a verified paid access/renewal option also counts as 公费服, even when free access exists.
  // Exact edition matches only. Negative statements, generic donations and other editions do not qualify.
  const paidEvidence=new Map([
+["享境 luxrealm","https://t.me/s/ibilibili/1649"],
+["享境luxrealm ea","https://t.me/s/StarsNavigation?before=1387"],
+["启源","https://t.me/s/StarsNavigation?before=1273（付费月卡）"],
+["拼好服","https://t.me/pinhaofu（群简介有发电入口）"],
+["youno air","https://tgregister.com/channel/embyxk（11月27日月卡）"],
+
 ["蘑菇pro","https://t.me/s/Emby_Navigation"],
 ["蘑菇uitra","https://t.me/s/Emby_Navigation"],
 ["蘑菇海外","https://t.me/s/Emby_Navigation"],
@@ -226,6 +232,42 @@ export function mergeWikiCatalog(approved=[],supplement=[]){
  }
  // Reviewed public entry points: fill missing links only, never overwrite approved fields.
  const entryReviews=new Map([
+["特卡影城",{"links":{"group":"https://t.me/TeCar_Group","channel":"https://t.me/TeCar_notification","bot":"https://t.me/TeCar_bot"},"source":"https://t.me/TeCar_Group"}],
+["拼好服",{"links":{"group":"https://t.me/pinhaofu","channel":"https://t.me/pinhaofureport","bot":"https://t.me/PinHaoFuBot"},"source":"https://t.me/pinhaofu"}],
+["emos",{"links":{"group":"https://t.me/emospg","channel":"https://t.me/emospg_notify","bot":"https://t.me/emospg_bot","website":"https://emos.dpdns.org"},"source":"https://t.me/emospg"}],
+["风月阁",{"links":{"channel":"https://t.me/fengyuege_emby"},"source":"https://t.me/fengyuege_emby"}],
+["享境luxrealm ea",{"links":{"group":"https://t.me/Luxrealm_Group","channel":"https://t.me/Luxrealm_Channel"},"source":"https://t.me/s/StarsNavigation?before=1387"}],
+["享境 luxrealm",{"links":{"group":"https://t.me/Luxrealm_Group","channel":"https://t.me/Luxrealm_Channel"},"source":"https://t.me/s/ibilibili/1649"}],
+["临境 liminal",{"links":{"group":"https://t.me/Liminal_Emby","channel":"https://t.me/LiminalChannel"},"source":"https://t.me/s/StarsNavigation?before=1387"}],
+["levilde luminia",{"links":{"channel":"https://t.me/levilde_luminia","group":"https://t.me/+LzAmejEBy-I4N2E1","bot":"https://t.me/Levilde_Luminia_Bot"},"source":"https://zh.search-t.me/channel/levilde_luminia ; https://github.com/emby-keeper/emby-keeper/blob/main/README.md"}],
+["影桥",{"links":{"group":"https://t.me/yingqiaochat"},"source":"https://zh.search-t.me/channel/yingqiaochat"}],
+["茉莉",{"links":{"group":"https://t.me/mlhemby"},"source":"https://tgregister.com/channel/mlhemby"}],
+["乐观",{"links":{"group":"https://t.me/lgemby","channel":"https://t.me/leguaneb","bot":"https://t.me/lgembybot"},"source":"https://www.tgcng.com/page/leguaneb.html ; e江湖既有档案"}],
+["lunaris",{"links":{"group":"https://t.me/Lunaris_T"},"source":"https://t.me/s/me888888888888?before=8916&q=%23Emby"}],
+["小虾米emby服",{"links":{"group":"https://t.me/king_emby","bot":"https://t.me/Es1208_bot"},"source":"https://t.me/s/embyxk?before=544"}],
+["etflix-公益",{"links":{"group":"https://t.me/etf_emby","bot":"https://t.me/etflix_emby_bot"},"source":"https://t.me/s/StarsNavigation?before=957"}],
+["potdot",{"links":{"group":"https://t.me/potdot_eco_group","bot":"https://t.me/potdot_eco_bot"},"source":"https://t.me/s/StarsNavigation?before=1340"}],
+["青柠🍋映画",{"links":{"group":"https://t.me/aiqingmei657"},"source":"https://t.me/s/StarsNavigation?before=896"}],
+["nayovo",{"links":{"group":"https://t.me/nayovoy"},"source":"https://t.me/s/StarsNavigation?before=896"}],
+["nox_emby",{"links":{"group":"https://t.me/noxemby"},"source":"https://t.me/s/StarsNavigation?before=1153"}],
+["猫窝影音pro",{"links":{"group":"https://t.me/mwyypro"},"source":"https://t.me/s/StarsNavigation?before=933 ; e江湖既有档案"}],
+["海豚emby",{"links":{"group":"https://t.me/barry_office"},"source":"https://t.me/s/StarsNavigation?before=1387"}],
+["帝服",{"links":{"channel":"https://t.me/diacg_emby_channel"},"source":"https://t.me/s/StarsNavigation?before=957 ; e江湖既有档案"}],
+["大v影院",{"links":{"channel":"https://t.me/dvfilmupdating","bot":"https://t.me/DVfilm_user_bot"},"source":"https://github.com/emby-keeper/emby-keeper/blob/main/README.md"}],
+["lyrebird(琴鸟)",{"links":{"channel":"https://t.me/lyrebirdchannel","group":"https://t.me/lyrebirdchat","bot":"https://t.me/Lyrebird_bot"},"source":"https://github.com/emby-keeper/emby-keeper/blob/main/README.md"}],
+["惊蛰_emby",{"links":{"channel":"https://t.me/jz_emby","group":"https://t.me/jingzhe_EMBY","bot":"https://t.me/JingzheProbot"},"source":"https://github.com/emby-keeper/emby-keeper/blob/main/README.md"}],
+["见手青",{"links":{"channel":"https://t.me/jsq_channel","group":"https://t.me/jsq_group","bot":"https://t.me/jsq_gy_bot"},"source":"https://github.com/emby-keeper/emby-keeper/blob/main/README.md"}],
+["【飞跃】彩虹",{"links":{"channel":"https://t.me/fyemby","group":"https://t.me/feiyueemby","bot":"https://t.me/FeiyueEmby_bot"},"source":"https://github.com/emby-keeper/emby-keeper/blob/main/README.md"}],
+["月饼",{"links":{"channel":"https://t.me/Mooncake_notify","group":"https://t.me/Mooncake_Emby"},"source":"https://github.com/emby-keeper/emby-keeper/blob/main/README.md"}],
+["micu",{"links":{"channel":"https://t.me/+_PcX8rALVA80NTU1","group":"https://t.me/+tW5vUYJROcE2ZTA1"},"source":"https://github.com/emby-keeper/emby-keeper/blob/main/README.md"}],
+["youno公益",{"links":{"group":"https://t.me/YounosEmby","channel":"https://t.me/+jRxdcDjxgpViNDll"},"source":"https://github.com/emby-keeper/emby-keeper/blob/main/README.md"}],
+["saturday.lite",{"links":{"group":"https://t.me/SaturDay_Lite"},"source":"https://github.com/emby-keeper/emby-keeper/blob/main/README.md"}],
+["青梅映画",{"links":{"group":"https://t.me/qingmeiyinghuaemby"},"source":"https://github.com/emby-keeper/emby-keeper/blob/main/README.md"}],
+["哇哇叫",{"links":{"bot":"https://t.me/wawajiaofoam_bot"},"source":"https://t.me/s/StarsNavigation?before=957"}],
+["stevenemby",{"links":{"group":"https://t.me/StevenEmby_chat"},"source":"https://t.me/s/StarsNavigation?before=896"}],
+["假日飞行家",{"links":{"website":"https://open.jmsuper.com/"},"source":"https://t.me/s/me888888888888/7543"}],
+["meat emby",{"links":{"group":"https://t.me/meat_emby_group"},"source":"https://view.tg/en/entities/180e3a39-1a56-817e-b58f-d302318c60bc ; e江湖既有档案"}],
+
 ["银河列车",{"links":{"channel":"https://t.me/GingaResshaBroadCast","group":"https://t.me/GingaRessha"},"source":"https://t.me/s/StarsNavigation?before=1202"}],
 ["悲伤小鸡",{"links":{"group":"https://t.me/beishangxiaoji666"},"source":"https://t.me/s/me888888888888?after=7630"}],
 ["稳健115",{"links":{"group":"https://t.me/wenjian115"},"source":"https://t.me/wenjian115/1507"}],
@@ -460,6 +502,11 @@ export function mergeWikiCatalog(approved=[],supplement=[]){
     }
   ]
 ]);
+
+ for(const [name,links,source] of [["叶子硬盘服",{"channel":"https://t.me/yezi_emby","group":"https://t.me/yeziemby"},"https://github.com/emby-keeper/emby-keeper/blob/main/README.md"],["非越",{"group":"https://t.me/sfcj_chat","channel":"https://t.me/sfcj_org"},"https://github.com/emby-keeper/emby-keeper/blob/main/README.md"]]){
+  const id=key(name),previous=entryReviews.get(id);
+  entryReviews.set(id,{links:{...(previous?.links||{}),...links},source:[previous?.source,source].filter(Boolean).join(' ; ')});
+ }
  for(const item of result){
   const review=entryReviews.get(key(item.name));
   if(!review)continue;
@@ -469,6 +516,13 @@ export function mergeWikiCatalog(approved=[],supplement=[]){
  }
  // Dated reports of server activity, not an online playback test.
  const activityReviews=new Map([
+["享境luxrealm ea",{"source":"https://t.me/s/StarsNavigation?before=1387","note":"11月双十一充值活动，截止11月15日"}],
+["享境 luxrealm",{"source":"https://t.me/s/StarsNavigation?before=1387","note":"同系列11月双十一运营公告；具体版本未独立实测"}],
+["海豚emby",{"source":"https://t.me/s/StarsNavigation?before=1387","note":"11月保号规则调整消息转引"}],
+["youno air",{"source":"https://tgregister.com/channel/embyxk","note":"11月27日公开活动列出该档月卡和白名单；属第三方近期记录"}],
+["levilde luminia",{"source":"https://tgregister.com/channel/embyxk","note":"11月27日公开活动列出公益码；属第三方近期记录"}],
+["茶百道",{"source":"https://t.me/s/StarsNavigation?before=1387","note":"11月9日至11日公开开注消息转引"}],
+
   ['bdl emby',{source:'https://t.me/StarsNavigation/1390',note:'11月15日至19日之间的公开开注转引；具体发帖日未独立确认'}],
   ['叶子硬盘服',{source:'https://t.me/s/StarsNavigation',note:'11月近期硬盘数据迁移公告转引'}]
  ]);
