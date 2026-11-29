@@ -46,7 +46,8 @@ export const wikiIcons=[
   },
   {
     "names": [
-      "Cherry"
+      "Cherry",
+      "Cherr"
     ],
     "name": "Cherryemby",
     "url": "https://raw.githubusercontent.com/baiitang/Sakura/main/Fileball/Fang/icon/Cherryemby.png"
@@ -270,7 +271,8 @@ export const wikiIcons=[
   },
   {
     "names": [
-      "youno公益"
+      "youno公益",
+      "Youno 公费（历史档）"
     ],
     "name": "Youno 06",
     "url": "https://raw.githubusercontent.com/MaddestAlistar/LiangYou-IconLibrary/main/icons/liangyou/youno-01.png"
@@ -574,7 +576,8 @@ export const wikiIcons=[
     "names": [
       "猫窝影音公益服",
       "猫窝影音",
-      "猫窝"
+      "猫窝",
+      "猫窝影音pro"
     ],
     "name": "MaoWoYingShi 01",
     "url": "https://raw.githubusercontent.com/sooyaaabo/IconLibrary/main/Emby/MaoWoYingShi-01.png"
@@ -662,7 +665,8 @@ export const wikiIcons=[
   },
   {
     "names": [
-      "PiliPili"
+      "PiliPili",
+      "pilpil"
     ],
     "name": "PiliPili 01",
     "url": "https://raw.githubusercontent.com/sooyaaabo/IconLibrary/main/Emby/PiliPili-01.png"
@@ -959,7 +963,8 @@ export const wikiIcons=[
   },
   {
     "names": [
-      "Ayt Plus"
+      "Ayt Plus",
+      "Ayt Plus公益"
     ],
     "name": "AytPlus",
     "url": "https://raw.githubusercontent.com/sooyaaabo/IconLibrary/main/Emby/AytPlus.png"
@@ -1015,7 +1020,8 @@ export const wikiIcons=[
   },
   {
     "names": [
-      "蘑菇Pro"
+      "蘑菇Pro",
+      "蘑菇海外"
     ],
     "name": "蘑菇Pro",
     "url": "https://s3.bmp.ovh/imgs/2025/12/21/5c5b3762adf37537.png"
@@ -1081,7 +1087,8 @@ export const wikiIcons=[
   },
   {
     "names": [
-      "光影"
+      "光影",
+      "光影Ultra"
     ],
     "name": "光影",
     "url": "https://raw.githubusercontent.com/MaddestAlistar/LiangYou-IconLibrary/main/icons/liangyou/submission-20261102120008530-a4a78167.png"
@@ -1685,6 +1692,69 @@ export const wikiIcons=[
     ],
     "name": "XiGua 01",
     "url": "https://raw.githubusercontent.com/sooyaaabo/IconLibrary/main/Emby/XiGua.png"
+  },
+  {
+    "names": [
+      "一之濑琴美的公益服电视台"
+    ],
+    "name": "ichinosekotomifan",
+    "url": "https://raw.githubusercontent.com/sooyaaabo/IconLibrary/main/Emby/ichinosekotomifan.png"
+  },
+  {
+    "names": [
+      "二刺螈"
+    ],
+    "name": "Erciyuan",
+    "url": "https://cdn.imgos.cn/vip/2026/01/03/695931443b0b2.png"
+  },
+  {
+    "names": [
+      "Fiti Pro CDN"
+    ],
+    "name": "Fiti 01",
+    "url": "https://raw.githubusercontent.com/sooyaaabo/IconLibrary/main/Emby/Fiti.png"
+  },
+  {
+    "names": [
+      "Fiti Pro 海外"
+    ],
+    "name": "Fiti 01",
+    "url": "https://raw.githubusercontent.com/sooyaaabo/IconLibrary/main/Emby/Fiti.png"
+  },
+  {
+    "names": [
+      "野草地"
+    ],
+    "name": "YCD YeCaoDi",
+    "url": "https://raw.githubusercontent.com/sooyaaabo/IconLibrary/main/Emby/YeCaoDi.png"
+  },
+  {
+    "names": [
+      "快乐小猫"
+    ],
+    "name": "kuailexiaomao-mtdb-emby",
+    "url": "https://raw.githubusercontent.com/lige47/QuanX-icon-rule/main/icon/emby/kuailexiaomao-mtdb-emby.png"
+  },
+  {
+    "names": [
+      "云海🔞"
+    ],
+    "name": "Yunhai_porn",
+    "url": "https://emby-icon.vercel.app/icons/Yunhai_porn.PNG"
+  },
+  {
+    "names": [
+      "Panda熊猫"
+    ],
+    "name": "PandaTV XiongMao 01",
+    "url": "https://raw.githubusercontent.com/sooyaaabo/IconLibrary/main/Emby/PandaTV-01.png"
+  },
+  {
+    "names": [
+      "X私服"
+    ],
+    "name": "X",
+    "url": "https://emby-icon.vercel.app/icons/X.PNG"
   }
 ];
 const key=value=>String(value||'').normalize('NFKC').toLowerCase().replace(/[\s._·-]+/g,'');
