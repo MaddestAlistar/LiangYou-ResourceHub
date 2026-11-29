@@ -1,4 +1,4 @@
-import {editorialSummary} from './emby-wiki-editorial.mjs?v=20261130.editorial1';
+import {editorialSummary} from './emby-wiki-editorial.mjs?v=20261130.manual2';
 import {compareWikiNames} from './emby-wiki-sort.mjs?v=20261130.premium1';
 import {avatarSources,attachWikiAvatar} from './emby-wiki-icons.mjs?v=20261130.avatar16';
 import {mergeWikiCatalog,fetchWikiSupplement,libraryView} from './emby-wiki-catalog.mjs?v=20261130.pili15';
