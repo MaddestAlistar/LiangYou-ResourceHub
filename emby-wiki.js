@@ -1,7 +1,7 @@
-import {editorialSummary} from './emby-wiki-editorial.mjs?v=20261130.manual2';
+import {editorialSummary} from './emby-wiki-editorial.mjs?v=20261130.profiles25';
 import {compareWikiNames} from './emby-wiki-sort.mjs?v=20261130.premium1';
 import {avatarSources,attachWikiAvatar} from './emby-wiki-icons.mjs?v=20261130.paid19';
-import {mergeWikiCatalog,fetchWikiSupplement,libraryView} from './emby-wiki-catalog.mjs?v=20261130.chabaidao24';
+import {mergeWikiCatalog,fetchWikiSupplement,libraryView} from './emby-wiki-catalog.mjs?v=20261130.profiles25';
 import {NATURES} from './emby-wiki-schema.mjs?v=20261110.5';
 import {el,api,stats,details,safeCover} from './emby-wiki-ui.mjs?v=20261130.paid19';
 
