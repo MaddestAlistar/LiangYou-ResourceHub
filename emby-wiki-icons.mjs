@@ -1216,8 +1216,8 @@ export const wikiIcons=[
     "names": [
       "Youno Air"
     ],
-    "name": "Youno_Air",
-    "url": "https://emby-icon.vercel.app/icons/YounoAir.PNG"
+    "name": "Youno 06",
+    "url": "https://raw.githubusercontent.com/MaddestAlistar/LiangYou-IconLibrary/main/icons/liangyou/youno-01.png"
   },
   {
     "names": [
@@ -1748,8 +1748,8 @@ export const wikiIcons=[
     "names": [
       "云海🔞"
     ],
-    "name": "Yunhai_porn",
-    "url": "https://emby-icon.vercel.app/icons/Yunhai_porn.PNG"
+    "name": "yunhai｜云海 01",
+    "url": "https://raw.githubusercontent.com/MaddestAlistar/LiangYou-IconLibrary/main/icons/liangyou/yunhai-01.jpg"
   },
   {
     "names": [
