@@ -1,8 +1,8 @@
 import {compareWikiNames} from './emby-wiki-sort.mjs?v=20261130.premium1';
 import {avatarSources,attachWikiAvatar} from './emby-wiki-icons.mjs?v=20261130.premium1';
-import {mergeWikiCatalog,fetchWikiSupplement,libraryView} from './emby-wiki-catalog.mjs?v=20261130.premium1';
+import {mergeWikiCatalog,fetchWikiSupplement,libraryView} from './emby-wiki-catalog.mjs?v=20261130.owner1';
 import {NATURES} from './emby-wiki-schema.mjs?v=20261110.5';
-import {el,api,stats,details,safeCover} from './emby-wiki-ui.mjs?v=20261130.premium1';
+import {el,api,stats,details,safeCover} from './emby-wiki-ui.mjs?v=20261130.owner1';
 
 const $=id=>document.getElementById(id),root=$('emby-wiki');
 if(root){
@@ -173,7 +173,7 @@ if(root){
     counts.append(cell);
    }
    const footer=el('div',undefined,'wk-directory-footer');
-   footer.append(el('span',(x.historicalStats?(language==='en'?'Historical: ':'历史统计 '):(language==='en'?'Stats: ':'统计 '))+(x.statsDate||'—')));
+   footer.append(el('span',(x.ownerStatsActive?(language==='en'?'Recorded: ':'录入 '):x.historicalStats?(language==='en'?'Historical: ':'历史统计 '):(language==='en'?'Stats: ':'统计 '))+(x.statsDate||'—')));
    footer.append(el('span',language==='en'?'View details ↗':'查看详情 ↗','wk-directory-link'));
    button.append(header,badges,counts);
    if(x.historicalStats)button.append(el('p',x.publicStats.method==='includingVersions'?(language==='en'?'Including versions':'包含多版本'):x.publicStats.method==='excludingVersions'?(language==='en'?'Excluding versions':'不含多版本'):(language==='en'?'Counting method unspecified':'未注明多版本口径'),'wk-hint'));
