@@ -342,7 +342,9 @@ export const wikiIcons=[
     "names": [
       "瞬影",
       "瞬影Pro",
-      "瞬影 PRO"
+      "瞬影 PRO",
+      "瞬影VIP",
+      "瞬影 VIP"
     ],
     "name": "shunying｜瞬影 01",
     "url": "https://raw.githubusercontent.com/MaddestAlistar/LiangYou-IconLibrary/main/icons/liangyou/shunying-01.png"
@@ -1180,8 +1182,8 @@ export const wikiIcons=[
     "names": [
       "Terminus+"
     ],
-    "name": "Terminus 02",
-    "url": "https://emby-icon.vercel.app/icons/Terminus.PNG"
+    "name": "Terminus 03",
+    "url": "https://raw.githubusercontent.com/Softlyx/Fileball/main/FANG/Terminus.png"
   },
   {
     "names": [
