@@ -893,7 +893,9 @@ export const wikiIcons=[
   },
   {
     "names": [
-      "守候影院"
+      "守候影院",
+      "守候影院 Premium",
+      "SNTP Premium"
     ],
     "name": "sntp｜守候公益 01",
     "url": "https://raw.githubusercontent.com/MaddestAlistar/LiangYou-IconLibrary/main/icons/liangyou/sntp-01.png"
