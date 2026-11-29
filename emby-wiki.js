@@ -1,8 +1,8 @@
 import {compareWikiNames} from './emby-wiki-sort.mjs?v=20261130.premium1';
 import {avatarSources,attachWikiAvatar} from './emby-wiki-icons.mjs?v=20261130.exclude11';
-import {mergeWikiCatalog,fetchWikiSupplement,libraryView} from './emby-wiki-catalog.mjs?v=20261130.state12';
+import {mergeWikiCatalog,fetchWikiSupplement,libraryView} from './emby-wiki-catalog.mjs?v=20261130.anime13';
 import {NATURES} from './emby-wiki-schema.mjs?v=20261110.5';
-import {el,api,stats,details,safeCover} from './emby-wiki-ui.mjs?v=20261130.state12';
+import {el,api,stats,details,safeCover} from './emby-wiki-ui.mjs?v=20261130.anime13';
 
 const $=id=>document.getElementById(id),root=$('emby-wiki');
 if(root){
