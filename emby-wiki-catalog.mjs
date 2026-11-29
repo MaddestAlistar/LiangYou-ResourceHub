@@ -216,7 +216,7 @@ export function mergeWikiCatalog(approved=[],supplement=[]){
   }
  }
  // Explicit editorial status corrections, without changing the source submission.
- const ownerStateOverrides=new Map([['茶包影视','已停服'],['小姨子','已停服'],['沪上阿姨','已停服'],['野草地','已停服']]);
+ const ownerStateOverrides=new Map([['茶百道','正常运营'],['茶包影视','已停服'],['小姨子','已停服'],['沪上阿姨','已停服'],['野草地','已停服']]);
  for(const item of result){
   const state=[item.name,...(item.aliases||[])].map(name=>ownerStateOverrides.get(key(name))).find(Boolean);
   if(state)item.state=state;
