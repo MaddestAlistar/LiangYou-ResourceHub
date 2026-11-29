@@ -613,10 +613,11 @@ export const wikiIcons=[
   },
   {
     "names": [
-      "稳健115"
+      "稳健115",
+      "稳健 115"
     ],
-    "name": "Wenjian_115",
-    "url": "https://emby-icon.vercel.app/icons/Wenjian_115.PNG"
+    "name": "WenJian 01",
+    "url": "https://raw.githubusercontent.com/sooyaaabo/IconLibrary/main/Emby/Wenjian-01.png"
   },
   {
     "names": [
