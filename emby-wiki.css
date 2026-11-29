@@ -169,3 +169,38 @@
  .wk-version-row strong{font-size:14px}
 }
 @media(max-width:380px){#emby-wiki .wk-grid{grid-template-columns:minmax(0,1fr)}#emby-wiki .wk-directory-header{flex-direction:row}}
+
+
+/* Align the same content tracks across each row of directory cards.
+   Fixed minimum slots serve browsers without row subgrid support. */
+#emby-wiki .wk-directory-header{min-height:68px;align-self:stretch}
+#emby-wiki .wk-directory-intro h3{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+#emby-wiki .wk-directory-badges{min-height:24px;align-content:start;align-items:start}
+#emby-wiki .wk-directory-nature:empty,#emby-wiki .wk-directory-status:empty{display:none}
+#emby-wiki .wk-directory-count{display:grid;grid-template-columns:minmax(0,1fr) max-content;align-items:baseline;gap:3px}
+#emby-wiki .wk-directory-count>strong{text-align:right}
+#emby-wiki .wk-directory-count>span{overflow-wrap:anywhere}
+#emby-wiki .wk-directory-footer{width:100%}
+#emby-wiki .wk-directory-method:empty{visibility:hidden}
+@media(max-width:580px){
+ #emby-wiki .wk-directory-header{min-height:calc(53px + 8px + 3 * 1.35 * 15px)}
+ #emby-wiki .wk-directory-intro{flex:0 0 auto;width:100%}
+ #emby-wiki .wk-directory-badges{min-height:36px}
+ #emby-wiki .wk-directory-footer{justify-content:space-between}
+}
+@media(max-width:380px){
+ #emby-wiki .wk-directory-header{min-height:53px}
+ #emby-wiki .wk-directory-intro{flex:1;width:auto}
+ #emby-wiki .wk-directory-badges{min-height:24px}
+}
+@supports (grid-template-rows:subgrid){
+ #emby-wiki .wk-grid{grid-auto-rows:auto}
+ #emby-wiki .wk-directory-card{display:grid;grid-row:span 5;grid-template-rows:subgrid;min-height:0}
+ #emby-wiki .wk-directory-action{display:grid;grid-row:1/-1;grid-template-rows:subgrid;grid-template-columns:minmax(0,1fr);height:auto;align-items:start}
+ #emby-wiki .wk-directory-header{grid-row:1;min-height:0}
+ #emby-wiki .wk-directory-intro h3{display:block;overflow:visible;-webkit-line-clamp:unset}
+ #emby-wiki .wk-directory-badges{grid-row:2;min-height:24px}
+ #emby-wiki .wk-directory-counts{grid-row:3;align-self:stretch}
+ #emby-wiki .wk-directory-method{grid-row:4;min-width:0}
+ #emby-wiki .wk-directory-footer{grid-row:5;margin-top:0;align-self:stretch}
+}
