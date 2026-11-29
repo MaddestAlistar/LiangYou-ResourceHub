@@ -163,6 +163,7 @@ if(root){
    const state=el('span',t(x.state),'wk-directory-status');
    if(x.state==='正常运营')state.classList.add('is-active');
    badges.append(el('span',t(x.nature),'wk-directory-nature'),state);
+   for(const tag of x.wikiHonorTags||[])badges.append(el('span',tag,'wk-honor-tag'));
    header.append(cover,intro);
    const counts=el('div',undefined,'wk-directory-counts');
    for(const [label,plain,multi] of [
