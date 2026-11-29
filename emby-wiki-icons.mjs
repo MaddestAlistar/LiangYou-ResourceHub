@@ -340,7 +340,9 @@ export const wikiIcons=[
   },
   {
     "names": [
-      "瞬影"
+      "瞬影",
+      "瞬影Pro",
+      "瞬影 PRO"
     ],
     "name": "shunying｜瞬影 01",
     "url": "https://raw.githubusercontent.com/MaddestAlistar/LiangYou-IconLibrary/main/icons/liangyou/shunying-01.png"
@@ -1674,6 +1676,13 @@ export const wikiIcons=[
     ],
     "name": "Msky 01",
     "url": "https://raw.githubusercontent.com/sooyaaabo/IconLibrary/main/Emby/MskyEmby-01.png"
+  },
+  {
+    "names": [
+      "大大大西瓜"
+    ],
+    "name": "XiGua 01",
+    "url": "https://raw.githubusercontent.com/sooyaaabo/IconLibrary/main/Emby/XiGua.png"
   }
 ];
 const key=value=>String(value||'').normalize('NFKC').toLowerCase().replace(/[\s._·-]+/g,'');
