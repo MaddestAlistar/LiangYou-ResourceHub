@@ -1440,17 +1440,14 @@ export const wikiIcons=[
   },
   {
     "names": [
-      "游骑兵"
+      "游骑兵",
+      "飞跃游骑兵",
+      "飞跃游骑兵🔞",
+      "【飞跃】游骑兵",
+      "【飞跃】游骑兵🔞"
     ],
     "name": "YouQiBing YQB",
     "url": "https://raw.githubusercontent.com/sooyaaabo/IconLibrary/main/Emby/YouQiBing.png"
-  },
-  {
-    "names": [
-      "飞跃游骑兵🔞"
-    ],
-    "name": "FY_Youqibing",
-    "url": "https://emby-icon.vercel.app/icons/FY_Youqibing.PNG"
   },
   {
     "names": [
