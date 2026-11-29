@@ -930,11 +930,13 @@ export const wikiIcons=[
   },
   {
     "names": [
+      "鸢尾 Iris",
       "Iris",
-      "鸢尾"
+      "鸢尾",
+      "鸢尾Iris"
     ],
-    "name": "Iris",
-    "url": "https://emby-icon.vercel.app/icons/Iris.png"
+    "name": "Iris YuanWei 01",
+    "url": "https://raw.githubusercontent.com/sooyaaabo/IconLibrary/main/Emby/Iris-01.png"
   },
   {
     "names": [
