@@ -1,5 +1,5 @@
 import {avatarSources,attachWikiAvatar} from './emby-wiki-icons.mjs?v=20261130.paid19';
-import {libraryView} from './emby-wiki-catalog.mjs?v=20261130.pili15';
+import {libraryView} from './emby-wiki-catalog.mjs?v=20261130.cms2';
 import {NATURES,CONTENTS,QUALITIES,STATES,ROLES,COUNT_FIELDS,chinaDate,publicURL} from './emby-wiki-schema.mjs';
 export const ROOT='https://liangyou-icon-review.maddestalistar.workers.dev';
 export function el(tag,text,cls){const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n}

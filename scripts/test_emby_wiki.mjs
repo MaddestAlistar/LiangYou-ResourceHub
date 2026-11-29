@@ -314,7 +314,7 @@ test('catalog overrides are independent from submissions, enforce auth and versi
  const saved=await call(admin,body,true);assert.equal(saved.status,200);
  const feed=(await (await call(pub)).json()).items;
  const edited=applyCatalogOverrides([base],feed)[0];
- assert.equal(edited.summary,'管理员简介');assert.equal(base.summary,'Original');assert.equal(libraryView(edited).reportedMovies,0);assert.equal(libraryView(edited).movies,null);
+ assert.equal(edited.summary,'管理员简介');assert.equal(base.summary,'Original');assert.equal(libraryView(applyCatalogOverrides([base],[{key:'omega',patch:{summary:'Only text'}}])[0]).reportedMovies,22850);assert.equal(libraryView(edited).reportedMovies,0);assert.equal(libraryView(edited).movies,null);
  assert.equal((await call(admin,body,true)).status,409);
  assert.throws(()=>validateCatalogPatch({channel:'https://evil.test/'}));
  assert.throws(()=>validateCatalogPatch({stats:{movies:12,reportedMovies:5}}));

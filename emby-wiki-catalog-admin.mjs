@@ -1,5 +1,5 @@
-import {el,api} from './emby-wiki-ui.mjs?v=20261130.blank29';
-import {mergeWikiCatalog,fetchWikiSupplement,libraryView} from './emby-wiki-catalog.mjs?v=20261130.cms1';
+import {el,api} from './emby-wiki-ui.mjs?v=20261130.cms2';
+import {mergeWikiCatalog,fetchWikiSupplement,libraryView} from './emby-wiki-catalog.mjs?v=20261130.cms2';
 import {editorialSummary} from './emby-wiki-editorial.mjs?v=20261130.community40';
 import {compareWikiNames} from './emby-wiki-sort.mjs?v=20261130.premium1';
 import {applyCatalogOverrides,validateCatalogPatch,catalogCountFields,catalogKey} from './emby-wiki-overrides.mjs?v=20261130.cms1';
@@ -24,30 +24,31 @@ function render(){
  for(const x of list.slice((page-1)*25,page*25)){
   const view=libraryView(x),row=el('div',undefined,'wk-catalog-admin-row'),info=el('div');
   const name=el('strong',x.name);info.append(name,el('p',[x.nature||'未分类',x.state||'待核实',...(x.wikiHonorTags||[]),x.catalogHidden?'已下架':'',Object.keys(x.catalogPatch).length?'已手动修订':''].filter(Boolean).join(' · '),'wk-hint'));
-  const number=(a,b,c)=>view[a]??view[b]??view[c]??'—';
+  const number=(a,b,c)=>{const v=view[a]??view[b]??view[c];return v==null?'—':Number(v).toLocaleString('zh-CN')};
   info.append(el('p','电影 '+number('movies','moviesWithVersions','reportedMovies')+' · 剧集 '+number('series','seriesWithVersions','reportedSeries'),'wk-hint'));
   row.append(info,button('编辑资料',()=>edit(x)));host.append(row);
  }
  if(!list.length)host.append(el('p','暂无符合条件的档案','wk-hint'));
  const pager=el('div',undefined,'wk-admin-tools');const prev=button('上一页',()=>{page--;render()}),next=button('下一页',()=>{page++;render()});prev.disabled=page<=1;next.disabled=page>=pages;pager.append(prev,next);host.append(pager);
 }
-const dialog=el('dialog',undefined,'wk-dialog wk-admin-edit');document.body.append(dialog);
+const dialog=el('dialog',undefined,'wk-dialog wk-admin-edit');$('wiki-catalog-admin').append(dialog);
 const countLabels={movies:'电影（不含多版本）',series:'剧集（不含多版本）',episodes:'集数（不含多版本）',moviesWithVersions:'电影（含多版本）',seriesWithVersions:'剧集（含多版本）',episodesWithVersions:'集数（含多版本）',reportedMovies:'电影（口径未注明）',reportedSeries:'剧集（口径未注明）',reportedEpisodes:'集数（口径未注明）',others:'其他媒体'};
 function edit(x){
  const view=libraryView(x),form=el('form'),fields=new Map(),original=new Map(),statsFields=new Map(),statsOriginal=new Map();
  const head=el('div',undefined,'wk-dialog-head');head.append(el('h2','编辑 · '+x.name),button('关闭',()=>{if(!busy)dialog.close()}));form.append(head,el('p','只保存实际修改的字段。未知资料可留空，0 表示确认没有。已手动修订的内容优先于后续资料补查。','wk-hint'));
  function field(parent,key,label,value,options={},isStats=false){
   const wrap=el('label',undefined,'wk-field');wrap.append(el('span',label));let node;
-  if(options.choices){node=el('select');for(const v of ['',...options.choices]){const o=el('option',v||'未填写');o.value=v;node.append(o)}}
+  if(options.toggle){node=el('input');node.type='checkbox';node.checked=(value||[]).includes(options.toggle);}
+  else if(options.choices){node=el('select');for(const v of ['',...options.choices]){const o=el('option',v||'未填写');o.value=v;node.append(o)}}
   else if(options.multi){node=el('select');node.multiple=true;node.size=Math.min(4,options.multi.length);for(const v of options.multi){const o=el('option',v);o.value=v;o.selected=(value||[]).includes(v);node.append(o)}}
   else if(options.long){node=el('textarea');node.rows=4;node.maxLength=options.max||1600}
   else{node=el('input');node.type=options.type||'text';node.maxLength=options.max||500;if(node.type==='number'){node.min=0;node.max=100000000;node.step=1}}
-  if(!options.multi)node.value=value??'';
-  const read=()=>options.multi?Array.from(node.selectedOptions,o=>o.value):node.type==='number'?(node.value===''?null:Number(node.value)):node.value;
+  if(!options.multi&&!options.toggle)node.value=value??'';
+  const read=()=>options.toggle?(node.checked?[options.toggle]:[]):options.multi?Array.from(node.selectedOptions,o=>o.value):node.type==='number'?(node.value===''?null:Number(node.value)):node.value;
   (isStats?statsFields:fields).set(key,read);(isStats?statsOriginal:original).set(key,JSON.stringify(read()));wrap.append(node);parent.append(wrap);
  }
  const group=(title)=>{const section=el('section',undefined,'wk-form-section');section.append(el('h2',title));form.append(section);return section};
- const basic=group('服务器档案');field(basic,'name','名称',x.name,{max:100});field(basic,'nature','性质',x.nature,{choices:NATURES});field(basic,'state','状态',x.state,{choices:[...STATES,'待核实']});field(basic,'wikiHonorTags','荣誉标签（可取消选择）',x.wikiHonorTags,{multi:['三幻神']});field(basic,'summary','百科简介',x.summary,{long:true,max:1600});field(basic,'contents','资源类型',x.contents,{multi:CONTENTS});field(basic,'qualities','画质规格',x.qualities,{multi:QUALITIES});field(basic,'extraContent','资源补充',x.extraContent,{max:100});field(basic,'extraQuality','画质补充',x.extraQuality,{max:100});
+ const basic=group('服务器档案');field(basic,'name','名称',x.name,{max:100});field(basic,'nature','性质',x.nature,{choices:NATURES});field(basic,'state','状态',x.state,{choices:[...STATES,'待核实']});field(basic,'wikiHonorTags','三幻神（金色荣誉标签）',x.wikiHonorTags,{toggle:'三幻神'});field(basic,'summary','百科简介',x.summary,{long:true,max:1600});field(basic,'contents','资源类型',x.contents,{multi:CONTENTS});field(basic,'qualities','画质规格',x.qualities,{multi:QUALITIES});field(basic,'extraContent','资源补充',x.extraContent,{max:100});field(basic,'extraQuality','画质补充',x.extraQuality,{max:100});
  const stats=group('媒体库统计');stats.append(el('p','原口径未注明的数量保留在第三组，切勿直接视为去重数量。','wk-hint'));const grid=el('div',undefined,'wk-cols');stats.append(grid);
  for(const f of catalogCountFields)field(grid,f,countLabels[f],view[f],{type:'number'},true);
  field(stats,'date','统计日期',view.statsDate,{type:'date'},true);field(stats,'note','统计说明',view.statsNote,{long:true,max:300},true);
