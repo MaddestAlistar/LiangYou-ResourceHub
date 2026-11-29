@@ -1,8 +1,8 @@
 import {compareWikiNames} from './emby-wiki-sort.mjs?v=20261128.az1';
-import {wikiIcon} from './emby-wiki-icons.mjs?v=20261128.az1';
+import {avatarSources,attachWikiAvatar} from './emby-wiki-icons.mjs?v=20261130.avatar1';
 import {mergeWikiCatalog,fetchWikiSupplement,libraryView} from './emby-wiki-catalog.mjs?v=20261130.state5';
 import {NATURES} from './emby-wiki-schema.mjs?v=20261110.5';
-import {el,api,stats,details,safeCover} from './emby-wiki-ui.mjs?v=20261128.az1';
+import {el,api,stats,details,safeCover} from './emby-wiki-ui.mjs?v=20261130.avatar1';
 
 const $=id=>document.getElementById(id),root=$('emby-wiki');
 if(root){
@@ -150,13 +150,11 @@ if(root){
    const cover=el('div',undefined,'wk-directory-cover');
    const initials=el('span',x.name.trim().slice(0,2)||'LY','wk-directory-initials');
    cover.append(initials);
-   const imageUrl=safeCover(x.coverUrl)?x.coverUrl:wikiIcon(x);
-   if(imageUrl){
+   const sources=avatarSources(x,safeCover(x.coverUrl)?x.coverUrl:'');
+   if(sources.length){
     const img=el('img',undefined,'wk-directory-image');
-    img.src=imageUrl;img.alt='';img.loading='lazy';img.decoding='async';
-    img.onload=()=>{initials.hidden=true};
-    img.onerror=()=>{img.remove();initials.hidden=false};cover.append(img);
-    if(img.complete&&img.naturalWidth)initials.hidden=true;
+    cover.append(img);
+    attachWikiAvatar(img,sources,{onLoad:()=>{initials.hidden=true},onFail:()=>{initials.hidden=false}});
    }
    const intro=el('div',undefined,'wk-directory-intro');
    intro.append(el('h3',x.name));
@@ -206,17 +204,24 @@ if(root){
   loading=true;loadError='';
   list.setAttribute('aria-busy','true');$('wiki-retry').hidden=true;
   $('wiki-count').textContent=language==='en'?'Loading server profiles…':'正在读取服务器档案…';
-  try{
-   const [feed,supplement]=await Promise.allSettled([api('/emby-wiki-feed'),fetchWikiSupplement()]);
-   if(feed.status==='rejected'&&supplement.status==='rejected')throw feed.reason;
-   items=mergeWikiCatalog(feed.status==='fulfilled'?feed.value.items||[]:[],supplement.status==='fulfilled'?supplement.value.items:[]);
+  let feed=null,supplement=null,feedError=null,supplementError=null;
+  function showAvailable(){
+   if(!feed&&!supplement)return;
+   items=mergeWikiCatalog(feed?.items||[],supplement?.items||[]);
    loaded=true;render();
-   if(feed.status==='rejected'||supplement.status==='rejected'||supplement.value.partial){
+  }
+  try{
+   await Promise.all([
+    api('/emby-wiki-feed').then(value=>{feed=value;showAvailable()},error=>{feedError=error}),
+    fetchWikiSupplement().then(value=>{supplement=value;showAvailable()},error=>{supplementError=error})
+   ]);
+   if(!feed&&!supplement)throw feedError||supplementError||Error('档案暂时无法加载');
+   if(feedError||supplementError||supplement?.partial){
     $('wiki-count').append(document.createTextNode(language==='en'?' · Some profiles could not load':' · 部分资料未加载，请重试'));
     $('wiki-retry').hidden=false;
    }
   }
-  catch(e){loadError=e.message;renderError()}
+  catch(e){loadError=e.message;if(!loaded)renderError();else $('wiki-retry').hidden=false}
   finally{loading=false;list.setAttribute('aria-busy','false')}
  }
  $('wiki-retry').onclick=load;
