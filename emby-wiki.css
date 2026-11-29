@@ -208,3 +208,11 @@
 /* Owner-selected honor label, separate from nature and operating status. */
 .wiki .wk-honor-tag{display:inline-block;background:linear-gradient(135deg,#f4d98b,#d0a54c);color:#382600;border:1px solid #f4df9b;border-radius:7px;padding:2px 6px;font-size:11px;font-weight:800;line-height:1.35;white-space:nowrap;box-shadow:0 1px 4px #0002}
 .wiki .wk-honor-row{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}
+
+/* Keep a single honor badge beside the two status pills, including two-column phones. */
+#emby-wiki .wk-directory-badges:has(>.wk-honor-tag){flex-wrap:nowrap;gap:4px;align-items:center;align-content:center}
+#emby-wiki .wk-directory-badges:has(>.wk-honor-tag)>span{flex:none;white-space:nowrap;font-size:10px;line-height:1.35;padding:2px 4px;border-radius:6px}
+@media(max-width:580px){
+ #emby-wiki .wk-directory-badges:has(>.wk-honor-tag){gap:3px;min-height:24px}
+ #emby-wiki .wk-directory-badges:has(>.wk-honor-tag)>span{font-size:9px;padding:2px 3px}
+}
