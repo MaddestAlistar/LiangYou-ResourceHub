@@ -8,11 +8,27 @@ const countFields=['movies','series','episodes','moviesWithVersions','seriesWith
 const supplementalFields=['nature','state','contents','qualities','registration','summary','network','pricing','statsNote','extraContent','extraQuality','retention','website','channel','group','bot'];
 const hasCounts=item=>countFields.some(k=>!empty(item[k]));
 // Keep each public snapshot atomic: its values, method, date and source travel together.
-export function libraryView(item){
- if(hasCounts(item)||!item.publicStats)return item;
+// Two calendar months, clamped to the last day of the target month.
+function twoMonthCutoff(now=new Date()){
+ const d=new Date(now);const day=d.getUTCDate();
+ d.setUTCDate(1);d.setUTCMonth(d.getUTCMonth()-2);
+ const end=new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+1,0)).getUTCDate();
+ d.setUTCDate(Math.min(day,end));return d.toISOString().slice(0,10);
+}
+function validDate(value){return /^\d{4}-\d{2}-\d{2}$/.test(value||'')&&Number.isFinite(Date.parse(value))}
+function preferChahua(item,now=new Date()){
+ const s=item.publicStats;
+ return s?.sourceName==='茶话档案'&&validDate(s.date)&&validDate(item.statsDate)&&
+ item.statsDate<twoMonthCutoff(now)&&s.date>item.statsDate&&
+ ['movies','series','episodes'].some(k=>Number.isInteger(s[k])&&s[k]>=0);
+}
+export function libraryView(item,now=new Date()){
+ if(!item.publicStats||(hasCounts(item)&&!preferChahua(item,now)))return item;
  const s=item.publicStats;
  const fields=s.method==='includingVersions'?['moviesWithVersions','seriesWithVersions','episodesWithVersions']:s.method==='excludingVersions'?['movies','series','episodes']:['reportedMovies','reportedSeries','reportedEpisodes'];
  const view={...item,statsDate:s.date||'',statsNote:s.note||'',historicalStats:true};
+ // Never mix older submitted counts or counting methods into a newer snapshot.
+ for(const field of [...countFields,'reportedMovies','reportedSeries','reportedEpisodes'])view[field]=null;
  ['movies','series','episodes'].forEach((k,i)=>view[fields[i]]=s[k]??null);
  return view;
 }
@@ -51,9 +67,9 @@ export function mergeWikiCatalog(approved=[],supplement=[]){
    const before=wikiSources(match);
    mergePublicState(match,source);
    const added=[];
-   if(!hasCounts(match)&&source.publicStats){
+   if(source.publicStats){
     const old=match.publicStats,next=source.publicStats;
-    if(!old||(next.date&&old.date&&next.date>old.date))match.publicStats={...next};
+    if(!old||(validDate(next.date)&&validDate(old.date)&&next.date>old.date))match.publicStats={...next};
    }
    for(const field of supplementalFields){
     // An older/unspecified-method note must not accompany newer submitted counts.
@@ -81,7 +97,7 @@ export function mergeWikiCatalog(approved=[],supplement=[]){
  return result;
 }
 export async function fetchWikiSupplement(){
- const paths=['./assets/data/emby-atlas.json?v=20261130.exclude1','./assets/data/emby-telegram.json?v=20261130.exclude3','./assets/data/emby-statistics.json?v=20261130.exclude3'];
+ const paths=['./assets/data/emby-atlas.json?v=20261130.exclude1','./assets/data/emby-telegram.json?v=20261130.exclude3','./assets/data/emby-statistics.json?v=20261130.stats3'];
  const results=await Promise.allSettled(paths.map(async path=>{
   const response=await fetch(new URL(path,import.meta.url),{signal:AbortSignal.timeout(15000)});
   if(!response.ok)throw Error('补充资料暂时无法加载');
