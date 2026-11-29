@@ -101,6 +101,8 @@ export function mergeWikiCatalog(approved=[],supplement=[]){
  // Owner classification policy: a verified paid access/renewal option also counts as 公费服, even when free access exists.
  // Exact edition matches only. Negative statements, generic donations and other editions do not qualify.
  const paidEvidence=new Map([
+["saturday.xperience","https://t.me/s/StarsNavigation?before=298（历史付费订阅公告）"],
+
   ["观澜·guanlan","站长确认公费服"],
   ["观澜","站长确认公费服"],
   ["guanlan","站长确认公费服"],
@@ -523,6 +525,11 @@ export function mergeWikiCatalog(approved=[],supplement=[]){
   const id=key(name),previous=entryReviews.get(id);
   entryReviews.set(id,{links:{...(previous?.links||{}),...links},source:[previous?.source,source].filter(Boolean).join(' ; ')});
  }
+
+ for(const [name,links,source] of [["CineBay｜避风港",{"channel":"https://t.me/CineBayEmby","group":"https://t.me/CineBayGroup","website":"https://www.cinebay.net"},"https://telemetr.io/en/channels/2169970190-chilledwatermelon/posts"],["CineTrail公费",{"channel":"https://t.me/CineTrail_Board","group":"https://t.me/CineTrail_Group","bot":"https://t.me/Cinetrail_vip_bot"},"https://t.me/%2BlljdwfrzLPQ1MmE9"],["灵车",{"group":"https://t.me/lingche_emby","bot":"https://t.me/lingche_emby_bot"},"https://t.me/s/StarsNavigation?before=803"],["结束バンドWeb",{"channel":"https://t.me/plus_emby","group":"https://t.me/plusemby"},"https://t.me/plus_emby"],["臻影",{"group":"https://t.me/Kinemby","channel":"https://t.me/Kingemby","bot":"https://t.me/Es666_bot"},"https://nicegram.app/hub/group/Kinemby"],["Msky影库-公费服",{"group":"https://t.me/gyfmsky","bot":"https://t.me/GYFMsky_bot","website":"https://emby.5msky.com/"},"https://tgindex.org/en/group/%E5%BD%B1%E8%A7%86%E8%B5%84%E6%BA%90/"],["we",{"channel":"https://t.me/didiWeEmby","bot":"https://t.me/EmbyYing_2_bot","website":"https://ying.wedg.top"},"https://tgindex.org/en/group/%E5%BD%B1%E8%A7%86%E8%B5%84%E6%BA%90/"],["Youno Pro",{"group":"https://t.me/YounosEmby"},"https://octohz.com/p/1981（仅系列入口）"],["Youno Air",{"group":"https://t.me/YounosEmby"},"https://octohz.com/p/1981（仅系列入口）"],["盒马生鲜",{"channel":"https://t.me/Freshippo3","bot":"https://t.me/Freshippo_bot"},"https://tgindex.org/en/group/%E5%BD%B1%E8%A7%86%E8%B5%84%E6%BA%90/"],["花初",{"group":"https://t.me/huachuemby"},"e江湖既有档案；https://telemetr.io/ar/channels/1857984936-embyxk（历史品牌活动，链接未直接读取）"],["AlphaTV",{"website":"https://store.alphatvapp.top"},"https://octohz.com/p/1981"],["AIpha-Pro",{"channel":"https://t.me/AlphaTVOverseaChannel","website":"https://store.alphatvapp.top"},"https://octohz.com/p/1981（系列入口）"],["Omega",{"bot":"https://t.me/AlphaTVOmegaBoss_bot"},"https://octohz.com/p/1981"],["Unbound Emby",{"channel":"https://t.me/Fromtheashe","bot":"https://t.me/totoro_emby_bot"},"https://tgindex.org/en/group/%E5%BD%B1%E8%A7%86%E8%B5%84%E6%BA%90/"]]){
+  const id=key(name),previous=entryReviews.get(id);
+  entryReviews.set(id,{links:{...(previous?.links||{}),...links},source:[previous?.source,source].filter(Boolean).join(' ; ')});
+ }
  for(const item of result){
   const review=entryReviews.get(key(item.name));
   if(!review)continue;
@@ -550,6 +557,12 @@ export function mergeWikiCatalog(approved=[],supplement=[]){
  for(const item of result){
   if(key(item.name)==='纸片人'&&!['已停服','暂时停服'].includes(item.state)){
    item.state='待核实';item.activityReview={source:'https://t.me/embypluschannel/135',reportedBy:'https://t.me/s/StarsNavigation?before=1152',note:'历史转引称计划于2026-09-26停服，与现有运营档案冲突；原公告无法直接读取，待核实',reviewedAt:'2026-11-30'};
+  }
+ }
+ // Conflicting shutdown report: do not silently preserve an unverified active status.
+ for(const item of result){
+  if(key(item.name)==='流光画廊'&&!['已停服','暂时停服'].includes(item.state)){
+   item.state='待核实';item.activityReview={source:'https://t.me/s/StarsNavigation?before=1318',note:'公开转引称启动停运退款流程；原公告未直接读取，最终停止时间待核实',reviewedAt:'2026-11-30'};
   }
  }
  // Explicit editorial status corrections, without changing the source submission.
