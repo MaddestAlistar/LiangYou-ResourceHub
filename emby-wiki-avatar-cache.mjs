@@ -208,6 +208,7 @@ export default {
   "https://raw.githubusercontent.com/sooyaaabo/IconLibrary/main/Emby/WanwanEmby-01.png": "f345765eceda9e5adcbf13b340c9a6e8.webp",
   "https://raw.githubusercontent.com/sooyaaabo/IconLibrary/main/Emby/Wenjian-01.png": "4865f81a9b40c2d6cbfe1a84400af35a.webp",
   "https://raw.githubusercontent.com/sooyaaabo/IconLibrary/main/Emby/XYingEmby-01.png": "0a36ccb44465071c5c5f9f5f201c5e62.webp",
+  "https://raw.githubusercontent.com/sooyaaabo/IconLibrary/main/Emby/XiGua.png": "752efcb2ea1862b6bf61741c5592edc2.webp",
   "https://raw.githubusercontent.com/sooyaaabo/IconLibrary/main/Emby/XiaoXiaMi-01.png": "e9036f6c684389502ff66315930dd0dd.webp",
   "https://raw.githubusercontent.com/sooyaaabo/IconLibrary/main/Emby/XiatianEmby-01.png": "cc3907d1796d7aac8a529eadb8e23a37.webp",
   "https://raw.githubusercontent.com/sooyaaabo/IconLibrary/main/Emby/YingQiao-01.png": "fac015fcc5243f59c65a63c2f64e84c8.webp",
