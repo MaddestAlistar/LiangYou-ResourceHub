@@ -21,7 +21,7 @@ try{
   });
   const page=await context.newPage();
   await page.goto(`http://127.0.0.1:${server.address().port}/index.html#emby-wiki`);
-  await page.getByRole('button',{name:'查看 Omega 的完整档案',exact:true}).waitFor();
+  await page.locator('.wk-directory-card').first().waitFor();
   assert.equal(await page.locator('#wiki-sort').inputValue(),'name');
   await page.locator('#wiki-search').fill('Omega');
   const honorCard=page.getByRole('button',{name:'查看 Omega 的完整档案',exact:true});
