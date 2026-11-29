@@ -1,5 +1,5 @@
-import {wikiIcon} from './emby-wiki-icons.mjs?v=20261128.az1';
-import {libraryView} from './emby-wiki-catalog.mjs?v=20261128.az1';
+import {avatarSources,attachWikiAvatar} from './emby-wiki-icons.mjs?v=20261130.avatar1';
+import {libraryView} from './emby-wiki-catalog.mjs?v=20261130.state5';
 import {NATURES,CONTENTS,QUALITIES,STATES,ROLES,COUNT_FIELDS,chinaDate,publicURL} from './emby-wiki-schema.mjs';
 export const ROOT='https://liangyou-icon-review.maddestalistar.workers.dev';
 export function el(tag,text,cls){const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n}
@@ -95,13 +95,13 @@ export function stats(item){
  return box;
 }
 export function details(item){item=libraryView(item);const box=el('div',undefined,'wk-detail-body');
- const imageUrl=safeCover(item.coverUrl)?item.coverUrl:wikiIcon(item);
- if(imageUrl||item.summary){
+ const sources=avatarSources(item,safeCover(item.coverUrl)?item.coverUrl:'');
+ if(sources.length||item.summary){
   const hero=el('div',undefined,'wk-detail-hero');
-  if(imageUrl){
+  if(sources.length){
    const image=el('img',undefined,'wk-detail-cover');
-   image.src=imageUrl;image.alt=item.name+'封面';image.loading='lazy';
-   image.onerror=()=>image.remove();hero.append(image);
+   hero.append(image);
+   attachWikiAvatar(image,sources,{alt:item.name+'封面'});
   }
   if(item.summary)hero.append(el('p',item.summary));
   box.append(hero);
