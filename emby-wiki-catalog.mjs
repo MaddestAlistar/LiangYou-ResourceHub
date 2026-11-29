@@ -101,6 +101,7 @@ export function mergeWikiCatalog(approved=[],supplement=[]){
  // Owner classification policy: a verified paid access/renewal option also counts as 公费服, even when free access exists.
  // Exact edition matches only. Negative statements, generic donations and other editions do not qualify.
  const paidEvidence=new Map([
+  ["悲伤小鸡","站长确认公费服"],
   ["omega","站长确认公费服"],
   ["欧米茄","站长确认公费服"],
   ["alphatv","站长确认公费服"],
@@ -205,6 +206,14 @@ export function mergeWikiCatalog(approved=[],supplement=[]){
  for(const item of result){
   const evidence=paidEvidence.get(key(item.name));
   if(evidence){item.nature='公费服';item.natureEvidence={basis:'有付费开号、续期或订阅选项（含半公益）',reference:evidence,reviewedAt:'2026-11-30'};}
+ }
+ // Owner-confirmed Ayt Plus community edition; keep the separately excluded bare-name entry.
+ const communityOverrides=new Set(['ayt plus公益','aytplus公益','aytplus 公益服','ayt plus 公益服','ayt plus公益服']);
+ for(const item of result){
+  if([item.name,...(item.aliases||[])].some(name=>communityOverrides.has(key(name)))){
+   item.nature='公益服';
+   item.natureEvidence={basis:'站长确认公益服',reviewedAt:'2026-11-30'};
+  }
  }
  // Explicit editorial status corrections, without changing the source submission.
  const ownerStateOverrides=new Map([['茶包影视','已停服'],['小姨子','已停服'],['沪上阿姨','已停服'],['野草地','已停服']]);
