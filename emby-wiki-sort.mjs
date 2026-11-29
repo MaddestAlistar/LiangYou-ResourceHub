@@ -92,8 +92,321 @@ function nameKey(name){
  let initial='z';for(let i=0;i<seeds.length;i++){if(chinese.compare(text[0]||'',seeds[i])<0)break;initial=initials[i].toLowerCase()}
  return initial+text;
 }
+// Group similar brands/editions for display only; this never merges their data.
+const familyGroups=[
+  [
+    "alpha",
+    [
+      "AlphaTV",
+      "AIpha-Pro",
+      "Alpha-Pro",
+      "Omega"
+    ]
+  ],
+  [
+    "aytplus",
+    [
+      "Ayt Plus",
+      "Ayt Plus公益"
+    ]
+  ],
+  [
+    "cherry",
+    [
+      "Cherry",
+      "Cherr"
+    ]
+  ],
+  [
+    "chenyu",
+    [
+      "宸宇",
+      "宸宇公益服"
+    ]
+  ],
+  [
+    "daxigua",
+    [
+      "大大大西瓜"
+    ]
+  ],
+  [
+    "echo",
+    [
+      "EchoFlix-回声",
+      "EchoFIix-回声",
+      "Echo-Pro",
+      "Echo-Super"
+    ]
+  ],
+  [
+    "etflix",
+    [
+      "ETFLIX",
+      "ETFLIX-公益",
+      "ETFLIX 公费服"
+    ]
+  ],
+  [
+    "feiyue",
+    [
+      "【飞跃】彩虹",
+      "飞跃彩虹",
+      "【飞跃】吹大牛",
+      "飞跃游骑兵🔞",
+      "游骑兵"
+    ]
+  ],
+  [
+    "fiti",
+    [
+      "Fiti Pro CDN",
+      "Fiti Pro 海外"
+    ]
+  ],
+  [
+    "guai",
+    [
+      "GUAI",
+      "Guaiembypro",
+      "GUAI Pro",
+      "GUAI Pron🔞"
+    ]
+  ],
+  [
+    "guangying",
+    [
+      "光影",
+      "光影Ultra"
+    ]
+  ],
+  [
+    "handou",
+    [
+      "憨豆",
+      "憨豆emby普通服"
+    ]
+  ],
+  [
+    "hohai",
+    [
+      "HOHAI 公益",
+      "HOHAI 公费"
+    ]
+  ],
+  [
+    "iris",
+    [
+      "鸢尾 Iris",
+      "鸢尾",
+      "Iris"
+    ]
+  ],
+  [
+    "jianshouqing",
+    [
+      "见手青",
+      "见手青Emby公益服"
+    ]
+  ],
+  [
+    "lily",
+    [
+      "Lily",
+      "lily公益服",
+      "lily公费服"
+    ]
+  ],
+  [
+    "linjing",
+    [
+      "临境 Liminal",
+      "临境Liminal EA",
+      "临境 Liminal 302"
+    ]
+  ],
+  [
+    "luxrealm",
+    [
+      "享境 Luxrealm",
+      "享境Luxrealm EA"
+    ]
+  ],
+  [
+    "maidanglao",
+    [
+      "麦当劳公益",
+      "麦当劳公费"
+    ]
+  ],
+  [
+    "maowo",
+    [
+      "猫窝",
+      "猫窝影音公益服",
+      "猫窝影音pro"
+    ]
+  ],
+  [
+    "mogu",
+    [
+      "蘑菇Pro",
+      "蘑菇UItra",
+      "蘑菇Ultra",
+      "蘑菇海外"
+    ]
+  ],
+  [
+    "moli",
+    [
+      "茉莉",
+      "茉莉花"
+    ]
+  ],
+  [
+    "msky",
+    [
+      "Msky影院",
+      "MSYK影库-公益服",
+      "Msky影库-公费服"
+    ]
+  ],
+  [
+    "nanflix",
+    [
+      "Nanflix Plus",
+      "Nanflix Plus天南"
+    ]
+  ],
+  [
+    "nebula",
+    [
+      "Nebula星云",
+      "Nebula-星云",
+      "星烁",
+      "Starsho-星烁",
+      "Starharn-星瀚"
+    ]
+  ],
+  [
+    "panda",
+    [
+      "Panda TV",
+      "Panda熊猫",
+      "panda cine"
+    ]
+  ],
+  [
+    "pili",
+    [
+      "PiliPili",
+      "pilpil"
+    ]
+  ],
+  [
+    "raise",
+    [
+      "Raisemby-众映",
+      "Raise 115"
+    ]
+  ],
+  [
+    "saturday",
+    [
+      "SaturDay.Lite",
+      "SaturDay.Lite+",
+      "SaturDay.Next",
+      "SaturDay.Premium",
+      "SaturDay.Xperience"
+    ]
+  ],
+  [
+    "shunying",
+    [
+      "瞬影",
+      "瞬影Pro",
+      "瞬影VIP"
+    ]
+  ],
+  [
+    "sntp",
+    [
+      "守候影院",
+      "SNTP Lite v5",
+      "SNTP Standard"
+    ]
+  ],
+  [
+    "wenjian",
+    [
+      "稳健",
+      "稳健115"
+    ]
+  ],
+  [
+    "xingmu",
+    [
+      "星幕·NOVA",
+      "NookReel｜星幕",
+      "星幕社区"
+    ]
+  ],
+  [
+    "youno",
+    [
+      "youno公益",
+      "Youno 公费（历史档）",
+      "Youno Air",
+      "Youno Plus",
+      "Youno Pro"
+    ]
+  ],
+  [
+    "yunhai",
+    [
+      "云海",
+      "云海🔞"
+    ]
+  ],
+  [
+    "zhongdianzhan",
+    [
+      "终点站",
+      "终点站Terminus",
+      "Terminus+"
+    ]
+  ],
+  [
+    "zox",
+    [
+      "Zox",
+      "ZOX公益服"
+    ]
+  ],
+  [
+    "1111",
+    [
+      "垃圾影视1111",
+      "1111 高码服",
+      "1111"
+    ]
+  ],
+  [
+    "69",
+    [
+      "69基础服",
+      "69硬盘服"
+    ]
+  ]
+];
+const familyKey=value=>String(value||'').normalize('NFKC').toLowerCase().replace(/[\s._·-]+/g,'');
+const families=new Map(familyGroups.flatMap(([group,names])=>names.map((name,order)=>[familyKey(name),{group,order}])));
+function sortKey(item){
+ const match=families.get(familyKey(item.name));
+ return match?{group:match.group,order:match.order}: {group:nameKey(item.name),order:0};
+}
 export function compareWikiNames(a,b){
- const x=nameKey(a.name),y=nameKey(b.name);
+ const x=sortKey(a),y=sortKey(b);
  const rank=s=>/^[a-z]/.test(s)?0:/^\d/.test(s)?1:2;
- return rank(x)-rank(y)||latin.compare(x,y)||chinese.compare(a.name,b.name);
+ return rank(x.group)-rank(y.group)||latin.compare(x.group,y.group)||x.order-y.order||latin.compare(nameKey(a.name),nameKey(b.name))||chinese.compare(a.name,b.name);
 }
