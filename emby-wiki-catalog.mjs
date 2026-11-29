@@ -215,6 +215,229 @@ export function mergeWikiCatalog(approved=[],supplement=[]){
    item.natureEvidence={basis:'站长确认公益服',reviewedAt:'2026-11-30'};
   }
  }
+ // Reviewed public entry points: fill missing links only, never overwrite approved fields.
+ const entryReviews=new Map([
+  [
+    "omega",
+    {
+      "links": {
+        "group": "https://t.me/AlphaTVOmegaGroup"
+      },
+      "source": "https://t.me/s/alphatvoverseachannel?before=137"
+    }
+  ],
+  [
+    "星烁",
+    {
+      "links": {
+        "channel": "https://t.me/StarshoMedia",
+        "group": "https://t.me/StarshoUser",
+        "bot": "https://t.me/StarShoDashBot",
+        "website": "https://wiki.nebula-media.org"
+      },
+      "source": "https://t.me/StarshoUser"
+    }
+  ],
+  [
+    "starharn-星瀚",
+    {
+      "links": {
+        "channel": "https://t.me/Starharn",
+        "group": "https://t.me/StarharnUser",
+        "bot": "https://t.me/StarharnDashBot",
+        "website": "https://wiki.nebula-media.org"
+      },
+      "source": "https://t.me/StarharnUser"
+    }
+  ],
+  [
+    "黑猫影视",
+    {
+      "links": {
+        "channel": "https://t.me/blackcatfilm",
+        "group": "https://t.me/blackcatfilmvip",
+        "bot": "https://t.me/blackcatvideobot",
+        "website": "https://b.blackcatfilm.cc"
+      },
+      "source": "https://t.me/blackcatfilm"
+    }
+  ],
+  [
+    "龟仙屋",
+    {
+      "links": {
+        "channel": "https://t.me/gxwplay",
+        "group": "https://t.me/+HQ98IOluuKA2ODJh",
+        "bot": "https://t.me/gxwplay_bot"
+      },
+      "source": "https://t.me/+HQ98IOluuKA2ODJh"
+    }
+  ],
+  [
+    "charon",
+    {
+      "links": {
+        "channel": "https://t.me/charontv",
+        "group": "https://t.me/charontv_talk",
+        "bot": "https://t.me/CharonTV_Bot",
+        "website": "https://docs.charontv.com/"
+      },
+      "source": "https://t.me/CharonTV_Bot"
+    }
+  ],
+  [
+    "纸片人",
+    {
+      "links": {
+        "channel": "https://t.me/embypluschannel",
+        "bot": "https://t.me/embyplus_bot",
+        "website": "https://www.notion.so/franklfouce/EmbyPlus-wiki-d52221682c0b4f03a0fcab79f260644f"
+      },
+      "source": "https://t.me/embypluschannel"
+    }
+  ],
+  [
+    "蘑菇pro",
+    {
+      "links": {
+        "channel": "https://t.me/mooguudepindao",
+        "group": "https://t.me/+R00Wbafz0vo5OGZl",
+        "website": "https://pro.mooguu.net"
+      },
+      "source": "https://t.me/+R00Wbafz0vo5OGZl"
+    }
+  ],
+  [
+    "蘑菇uitra",
+    {
+      "links": {
+        "channel": "https://t.me/mooguudepindao",
+        "group": "https://t.me/+R00Wbafz0vo5OGZl",
+        "website": "https://ultra.mooguu.net"
+      },
+      "source": "https://t.me/+R00Wbafz0vo5OGZl"
+    }
+  ],
+  [
+    "蘑菇海外",
+    {
+      "links": {
+        "channel": "https://t.me/mooguudepindao",
+        "group": "https://t.me/+R00Wbafz0vo5OGZl"
+      },
+      "source": "https://t.me/s/dianying4k/977"
+    }
+  ],
+  [
+    "ntrrr",
+    {
+      "links": {
+        "channel": "https://t.me/ntRRR_News"
+      },
+      "source": "https://t.me/ntRRR_News"
+    }
+  ],
+  [
+    "非越",
+    {
+      "links": {
+        "bot": "https://t.me/sfcju_Bot"
+      },
+      "source": "https://t.me/sfcju_Bot"
+    }
+  ],
+  [
+    "dpeak",
+    {
+      "links": {
+        "bot": "https://t.me/emby_dpeak_bot"
+      },
+      "source": "https://t.me/emby_dpeak_bot"
+    }
+  ],
+  [
+    "zox",
+    {
+      "links": {
+        "group": "https://t.me/acemby",
+        "bot": "https://t.me/acemby_bot",
+        "website": "https://wiki.zox.show"
+      },
+      "source": "https://t.me/acemby"
+    }
+  ],
+  [
+    "茶百道",
+    {
+      "links": {
+        "channel": "https://t.me/ChaPandao",
+        "group": "https://t.me/ChaPanda1"
+      },
+      "source": "https://t.me/s/StarsNavigation?before=1081"
+    }
+  ],
+  [
+    "hohai 公费",
+    {
+      "links": {
+        "website": "https://tv.hohai.eu.org"
+      },
+      "source": "e江湖既有档案"
+    }
+  ],
+  [
+    "hohai 公益",
+    {
+      "links": {
+        "website": "https://tv.hohai.eu.org"
+      },
+      "source": "e江湖既有档案"
+    }
+  ],
+  [
+    "stevenemby",
+    {
+      "links": {
+        "channel": "https://t.me/StevenEmbynotifier"
+      },
+      "source": "e江湖既有档案的消息地址"
+    }
+  ],
+  [
+    "叶子硬盘服",
+    {
+      "links": {
+        "bot": "https://t.me/yeziemby_bot"
+      },
+      "source": "e江湖既有档案"
+    }
+  ],
+  [
+    "月饼",
+    {
+      "links": {
+        "bot": "https://t.me/Moonkkbot"
+      },
+      "source": "e江湖既有档案"
+    }
+  ],
+  [
+    "nebula星云",
+    {
+      "links": {
+        "website": "https://wiki.nebula-media.org"
+      },
+      "source": "https://t.me/s/FreeEmbyGuide?before=335"
+    }
+  ]
+]);
+ for(const item of result){
+  const review=entryReviews.get(key(item.name));
+  if(!review)continue;
+  const filled=[];
+  for(const [field,url] of Object.entries(review.links)){if(empty(item[field])){item[field]=url;filled.push(field)}}
+  if(filled.length)item.entryReview={source:review.source,fields:filled,reviewedAt:'2026-11-30',note:'公开资料所列入口；部分历史地址未能独立确认当前可用性'};
+ }
  // Explicit editorial status corrections, without changing the source submission.
  const ownerStateOverrides=new Map([['茶百道','正常运营'],['茶包影视','已停服'],['小姨子','已停服'],['沪上阿姨','已停服'],['野草地','已停服']]);
  for(const item of result){
