@@ -1,3 +1,4 @@
+import {editorialSummary} from './emby-wiki-editorial.mjs?v=20261130.editorial1';
 import {compareWikiNames} from './emby-wiki-sort.mjs?v=20261130.premium1';
 import {avatarSources,attachWikiAvatar} from './emby-wiki-icons.mjs?v=20261130.exclude11';
 import {mergeWikiCatalog,fetchWikiSupplement,libraryView} from './emby-wiki-catalog.mjs?v=20261130.anime13';
@@ -207,7 +208,7 @@ if(root){
   let feed=null,supplement=null,feedError=null,supplementError=null;
   function showAvailable(){
    if(!feed&&!supplement)return;
-   items=mergeWikiCatalog(feed?.items||[],supplement?.items||[]);
+   items=mergeWikiCatalog(feed?.items||[],supplement?.items||[]).map(item=>({...item,summary:editorialSummary(item)}));
    loaded=true;render();
   }
   try{
