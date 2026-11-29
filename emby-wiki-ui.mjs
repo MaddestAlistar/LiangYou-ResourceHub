@@ -106,6 +106,7 @@ export function details(item){item=libraryView(item);const box=el('div',undefine
   if(item.summary)hero.append(el('p',item.summary));
   box.append(hero);
  }
+ if(item.wikiHonorTags?.length){const tags=el('div',undefined,'wk-honor-row');for(const tag of item.wikiHonorTags)tags.append(el('span',tag,'wk-honor-tag'));box.append(tags);}
  box.append(stats(item));
  if(item.historicalStats){
   box.append(el('p','历史统计 · '+(item.publicStats.date||'统计日期未提供')+' · 非实时片库数量。','wk-hint'));
