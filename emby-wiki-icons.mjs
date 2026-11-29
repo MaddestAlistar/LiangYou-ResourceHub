@@ -1133,10 +1133,13 @@ export const wikiIcons=[
   },
   {
     "names": [
-      "Jellyfish水母"
+      "Jellyfish水母",
+      "Jellyfish 水母",
+      "Jellyfish",
+      "水母"
     ],
-    "name": "Jellyfish",
-    "url": "https://emby-icon.vercel.app/icons/Jellyfish.PNG"
+    "name": "jellyfish-emby",
+    "url": "https://raw.githubusercontent.com/lige47/QuanX-icon-rule/main/icon/emby/jellyfish-emby.png"
   },
   {
     "names": [
