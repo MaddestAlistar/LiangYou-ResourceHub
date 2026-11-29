@@ -17,6 +17,17 @@ export function wikiSources(item){
  if(Array.isArray(item.sources))return item.sources;
  return item.sourceUrl?[{name:item.sourceName||'公开档案',url:item.sourceUrl,reference:item.sourceReference||'',retrievedAt:item.retrievedAt||'',note:item.sourceNote||'',fields:supplementalFields.filter(k=>!empty(item[k]))}]:[];
 }
+// A dated operating-status observation is independent of the library snapshot.
+function mergePublicState(match,source){
+ const next=source.publicState;
+ if(!next||!next.state||!/^\d{4}-\d{2}-\d{2}$/.test(next.date||''))return;
+ const currentDate=String(match.publicState?.date||match.stateVerifiedAt||match.sourceUpdatedAt||match.updatedAt||'').slice(0,10);
+ // Preserve explicit later/same-day observations and undated closure reports.
+ if(!empty(match.state)&&(currentDate>=next.date||(!currentDate&&['已停服','暂时停服','维护中'].includes(match.state))))return;
+ if(!empty(match.state)&&match.state!==next.state)match.previousState={state:match.state,date:currentDate||''};
+ match.state=next.state;
+ match.publicState={...next};
+}
 function mergeSources(a,b){
  const byUrl=new Map();
  for(const source of [...a,...b]){
@@ -34,6 +45,7 @@ export function mergeWikiCatalog(approved=[],supplement=[]){
   const match=[source.name,...(source.aliases||[])].map(key).map(n=>names.get(n)).find(Boolean);
   if(match){
    const before=wikiSources(match);
+   mergePublicState(match,source);
    const added=[];
    if(!hasCounts(match)&&source.publicStats){
     const old=match.publicStats,next=source.publicStats;
@@ -59,7 +71,7 @@ export function mergeWikiCatalog(approved=[],supplement=[]){
  return result;
 }
 export async function fetchWikiSupplement(){
- const paths=['./assets/data/emby-atlas.json?v=20261128','./assets/data/emby-telegram.json?v=20261128.tg1','./assets/data/emby-statistics.json?v=20261128.az1'];
+ const paths=['./assets/data/emby-atlas.json?v=20261128','./assets/data/emby-telegram.json?v=20261128.tg1','./assets/data/emby-statistics.json?v=20261130.state1'];
  const results=await Promise.allSettled(paths.map(async path=>{
   const response=await fetch(new URL(path,import.meta.url),{signal:AbortSignal.timeout(15000)});
   if(!response.ok)throw Error('补充资料暂时无法加载');
