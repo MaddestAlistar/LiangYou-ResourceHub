@@ -107,7 +107,7 @@ export function mergeWikiCatalog(approved=[],supplement=[]){
  return result;
 }
 export async function fetchWikiSupplement(){
- const paths=['./assets/data/emby-atlas.json?v=20261130.chef14','./assets/data/emby-telegram.json?v=20261130.chuidab17','./assets/data/emby-statistics.json?v=20261130.chef14'];
+ const paths=['./assets/data/emby-atlas.json?v=20261130.chef14','./assets/data/emby-telegram.json?v=20261130.activity18','./assets/data/emby-statistics.json?v=20261130.activity18'];
  const results=await Promise.allSettled(paths.map(async path=>{
   const response=await fetch(new URL(path,import.meta.url),{signal:AbortSignal.timeout(15000)});
   if(!response.ok)throw Error('补充资料暂时无法加载');
