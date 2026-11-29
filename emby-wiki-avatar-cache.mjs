@@ -155,6 +155,7 @@ export default {
   "https://raw.githubusercontent.com/sooyaaabo/IconLibrary/main/Emby/HohaiEmby-01.png": "5c5d08e965fd89fab41878c2d1e001c0.webp",
   "https://raw.githubusercontent.com/sooyaaabo/IconLibrary/main/Emby/HohaiEmby-02.png": "32a5e2a1147fbf44374c31180f767420.webp",
   "https://raw.githubusercontent.com/sooyaaabo/IconLibrary/main/Emby/HuachuEmby.png": "4d3d8e9bd951debbbb67c1b85d9e0e56.webp",
+  "https://raw.githubusercontent.com/sooyaaabo/IconLibrary/main/Emby/Iris-01.png": "5d2e6689069f653c2232907c5ebf01ea.webp",
   "https://raw.githubusercontent.com/sooyaaabo/IconLibrary/main/Emby/JingzheEmby-01.png": "893c55787d993bcd14899e4c947f8c6d.webp",
   "https://raw.githubusercontent.com/sooyaaabo/IconLibrary/main/Emby/KLEmby-01.png": "3571c741b4c907494ee0b76f6a6d4565.webp",
   "https://raw.githubusercontent.com/sooyaaabo/IconLibrary/main/Emby/KiTiEmby-03.png": "e3c9aa8fea376778385d3ff3f542351e.webp",
