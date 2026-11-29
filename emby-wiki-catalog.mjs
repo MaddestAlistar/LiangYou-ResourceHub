@@ -23,6 +23,15 @@ function preferChahua(item,now=new Date()){
  ['movies','series','episodes'].some(k=>Number.isInteger(s[k])&&s[k]>=0);
 }
 export function libraryView(item,now=new Date()){
+ // Owner-provided dual-column screenshots outrank older or undated statistics.
+ const owner=item.ownerStats;
+ if(owner&&validDate(owner.date)&&(!validDate(item.statsDate)||owner.date>=item.statsDate)){
+  const view={...item,statsDate:owner.date,statsNote:owner.note||'',historicalStats:false,ownerStatsActive:true};
+  for(const field of [...countFields,'reportedMovies','reportedSeries','reportedEpisodes'])view[field]=owner[field]??null;
+  // After two months, allow a genuinely newer Chahua snapshot under the existing policy.
+  if(!preferChahua(view,now))return view;
+  item={...view,ownerStatsActive:false};
+ }
  if(!item.publicStats||(hasCounts(item)&&!preferChahua(item,now)))return item;
  const s=item.publicStats;
  const fields=s.method==='includingVersions'?['moviesWithVersions','seriesWithVersions','episodesWithVersions']:s.method==='excludingVersions'?['movies','series','episodes']:['reportedMovies','reportedSeries','reportedEpisodes'];
@@ -67,6 +76,7 @@ export function mergeWikiCatalog(approved=[],supplement=[]){
    const before=wikiSources(match);
    mergePublicState(match,source);
    const added=[];
+   if(source.ownerStats&&(!match.ownerStats||source.ownerStats.date>=match.ownerStats.date))match.ownerStats={...source.ownerStats};
    if(source.publicStats){
     const old=match.publicStats,next=source.publicStats;
     if(!old||(validDate(next.date)&&validDate(old.date)&&next.date>old.date))match.publicStats={...next};
@@ -97,7 +107,7 @@ export function mergeWikiCatalog(approved=[],supplement=[]){
  return result;
 }
 export async function fetchWikiSupplement(){
- const paths=['./assets/data/emby-atlas.json?v=20261130.exclude7','./assets/data/emby-telegram.json?v=20261130.premium1','./assets/data/emby-statistics.json?v=20261130.exclude8'];
+ const paths=['./assets/data/emby-atlas.json?v=20261130.exclude7','./assets/data/emby-telegram.json?v=20261130.premium1','./assets/data/emby-statistics.json?v=20261130.owner1'];
  const results=await Promise.allSettled(paths.map(async path=>{
   const response=await fetch(new URL(path,import.meta.url),{signal:AbortSignal.timeout(15000)});
   if(!response.ok)throw Error('补充资料暂时无法加载');
