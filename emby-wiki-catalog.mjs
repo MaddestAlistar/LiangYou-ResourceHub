@@ -101,6 +101,9 @@ export function mergeWikiCatalog(approved=[],supplement=[]){
  // Owner classification policy: a verified paid access/renewal option also counts as 公费服, even when free access exists.
  // Exact edition matches only. Negative statements, generic donations and other editions do not qualify.
  const paidEvidence=new Map([
+ ["kiti","https://feedbbs.com/nodeseek/159347"],
+ ["edge emby","https://telemetr.io/en/channels/2894400566-edge_emby/posts"],
+
 
 ["saturday.xperience","https://t.me/s/StarsNavigation?before=298（历史付费订阅公告）"],
 
@@ -533,6 +536,8 @@ export function mergeWikiCatalog(approved=[],supplement=[]){
  }
 
  for(const [name,links,source] of [["Long emby",{"channel":"https://t.me/longemby_user","group":"https://t.me/longemby","bot":"https://t.me/long_tv_user_bot"},"https://telemetr.io/ch/channels/2517106475-longemby_user/posts"],["星影",{"channel":"https://t.me/XYing_Emby","bot":"https://t.me/Lanxuan666Bot"},"https://www.tgcng.com/tag_info.php?id=46205"],["乐蛙",{"group":"https://t.me/Lewa_movie"},"https://t.me/s/me888888888888/7423?q=%23Emby"],["泥嚎",{"group":"https://t.me/embyhello"},"https://t.me/s/StarsNavigation?before=731"],["瞬影VIP",{"channel":"https://t.me/syemby_tz","website":"https://wiki.lris625.top"},"https://www.tgcng.com/tag_info.php?id=46205（系列入口）"],["Unbound Emby",{"channel":"https://t.me/Fromtheashe","bot":"https://t.me/totoro_emby_bot"},"https://tgindex.org/en/group/%E5%BD%B1%E8%A7%86%E8%B5%84%E6%BA%90/"]]){const id=key(name),previous=entryReviews.get(id);entryReviews.set(id,{links:{...(previous?.links||{}),...links},source:[previous?.source,source].filter(Boolean).join(' ; ')});}
+
+ for(const [name,links,source] of [["KiTi",{"channel":"https://t.me/kitiembytz","group":"https://t.me/kitiemby"},"https://www.tgcng.com/tag_info.php?id=46205"],["NookReel｜星幕",{"channel":"https://t.me/NookReelUpdates","group":"https://t.me/NookReelLounge","bot":"https://t.me/NookReelRelayBot"},"https://zh.search-t.me/channel/nookreelupdates"],["Shrek Emby",{"group":"https://t.me/+nuInhLkAY8oxMzk5","bot":"https://t.me/shrekpublic_bot"},"https://t.me/s/me888888888888?after=5351"],["Edge Emby",{"channel":"https://t.me/edge_emby"},"https://telemetr.io/en/channels/2894400566-edge_emby/posts"]]){const id=key(name),previous=entryReviews.get(id);entryReviews.set(id,{links:{...(previous?.links||{}),...links},source:[previous?.source,source].filter(Boolean).join(' ; ')});}
  for(const item of result){
   const review=entryReviews.get(key(item.name));
   if(!review)continue;
