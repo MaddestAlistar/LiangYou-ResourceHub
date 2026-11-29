@@ -1633,10 +1633,13 @@ export const wikiIcons=[
   },
   {
     "names": [
-      "GUAI Pron🔞"
+      "GUAI Pron🔞",
+      "GUAI Porn",
+      "GUAI Pron",
+      "GUAI Porn🔞"
     ],
-    "name": "GUAI_Porn",
-    "url": "https://emby-icon.vercel.app/icons/GUAI_Porn.PNG"
+    "name": "guai｜透明版 01",
+    "url": "https://raw.githubusercontent.com/MaddestAlistar/LiangYou-IconLibrary/main/icons/liangyou/guai-transparent-01.png"
   },
   {
     "names": [
