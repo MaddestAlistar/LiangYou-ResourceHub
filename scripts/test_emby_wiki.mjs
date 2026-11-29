@@ -297,3 +297,29 @@ test('admin editor exposes independent image inputs, previews, and removal actio
  assert.ok(js.includes('safeEvidence'));
  assert.ok(ui.includes('(?:-r[a-f0-9]{12})?'),'Public URLs must allow revisioned images');
 });
+
+test('catalog overrides are independent from submissions, enforce auth and version, and preserve unknown counts',async()=>{
+ const {serveCatalogOverrides}=await import('../workers/emby-wiki-catalog-admin.mjs');
+ const {applyCatalogOverrides,validateCatalogPatch}=await import('../emby-wiki-overrides.mjs');
+ const {libraryView}=await import('../emby-wiki-catalog.mjs');
+ const db=database(),admin='/emby-wiki-catalog-admin',pub='/emby-wiki-catalog-feed';
+ const call=(path,body,authenticated=false)=>serveCatalogOverrides(req(path,body,{admin:authenticated}),env,context(db));
+ assert.equal((await call(admin)).status,401);
+ assert.equal((await call(pub,{key:'omega'})).status,405);
+ assert.deepEqual((await (await call(pub)).json()).items,[]);
+ const base={id:'stats-omega',name:'Omega',summary:'Original',publicStats:{movies:22850,series:25437,date:'2026-11-28',method:'unspecified'}};
+ const patch={summary:'管理员简介',wikiHonorTags:['三幻神'],stats:{reportedMovies:0,reportedSeries:12,date:'2026-11-30'}};
+ const valid={...patch,stats:{...patch.stats,date:chinaDate()}};
+ const body={key:'omega',sourceId:'stats-omega',version:0,patch:valid};
+ const saved=await call(admin,body,true);assert.equal(saved.status,200);
+ const feed=(await (await call(pub)).json()).items;
+ const edited=applyCatalogOverrides([base],feed)[0];
+ assert.equal(edited.summary,'管理员简介');assert.equal(base.summary,'Original');assert.equal(libraryView(edited).reportedMovies,0);assert.equal(libraryView(edited).movies,null);
+ assert.equal((await call(admin,body,true)).status,409);
+ assert.throws(()=>validateCatalogPatch({channel:'https://evil.test/'}));
+ assert.throws(()=>validateCatalogPatch({stats:{movies:12,reportedMovies:5}}));
+ assert.equal((await call(admin,{...body,version:1,patch:{hidden:true}},true)).status,200);
+ const hidden=(await (await call(pub)).json()).items;assert.equal(applyCatalogOverrides([base],hidden).length,0);assert.equal(applyCatalogOverrides([base],hidden,{includeHidden:true}).length,1);
+ assert.equal((await call(admin,{...body,version:2,patch:{}},true)).status,200);
+ const reset=(await (await call(pub)).json()).items;assert.equal(applyCatalogOverrides([base],reset)[0].summary,'Original');
+});

@@ -1,7 +1,8 @@
+import {applyCatalogOverrides} from './emby-wiki-overrides.mjs?v=20261130.cms1';
 import {editorialSummary} from './emby-wiki-editorial.mjs?v=20261130.community40';
 import {compareWikiNames} from './emby-wiki-sort.mjs?v=20261130.premium1';
 import {avatarSources,attachWikiAvatar} from './emby-wiki-icons.mjs?v=20261130.paid19';
-import {mergeWikiCatalog,fetchWikiSupplement,libraryView} from './emby-wiki-catalog.mjs?v=20261130.community40';
+import {mergeWikiCatalog,fetchWikiSupplement,libraryView} from './emby-wiki-catalog.mjs?v=20261130.cms1';
 import {NATURES} from './emby-wiki-schema.mjs?v=20261110.5';
 import {el,api,stats,details,safeCover} from './emby-wiki-ui.mjs?v=20261130.blank29';
 
@@ -208,19 +209,20 @@ if(root){
   loading=true;loadError='';
   list.setAttribute('aria-busy','true');$('wiki-retry').hidden=true;
   $('wiki-count').textContent=language==='en'?'Loading server profiles…':'正在读取服务器档案…';
-  let feed=null,supplement=null,feedError=null,supplementError=null;
+  let feed=null,supplement=null,feedError=null,supplementError=null,overrides=null,overridesError=null;
   function showAvailable(){
-   if(!feed&&!supplement)return;
-   items=mergeWikiCatalog(feed?.items||[],supplement?.items||[]).map(item=>({...item,summary:editorialSummary(item)}));
+   if((!feed&&!supplement)||overrides===null)return;
+   items=applyCatalogOverrides(mergeWikiCatalog(feed?.items||[],supplement?.items||[]).map(item=>({...item,summary:editorialSummary(item)})),overrides);
    loaded=true;render();
   }
   try{
    await Promise.all([
     api('/emby-wiki-feed').then(value=>{feed=value;showAvailable()},error=>{feedError=error}),
-    fetchWikiSupplement().then(value=>{supplement=value;showAvailable()},error=>{supplementError=error})
+    fetchWikiSupplement().then(value=>{supplement=value;showAvailable()},error=>{supplementError=error}),
+    api('/emby-wiki-catalog-feed').then(value=>{overrides=value.items;showAvailable()},error=>{overrides=[];overridesError=error;showAvailable()})
    ]);
    if(!feed&&!supplement)throw feedError||supplementError||Error('档案暂时无法加载');
-   if(feedError||supplementError||supplement?.partial){
+   if(feedError||supplementError||supplement?.partial||overridesError){
     $('wiki-count').append(document.createTextNode(language==='en'?' · Some profiles could not load':' · 部分资料未加载，请重试'));
     $('wiki-retry').hidden=false;
    }
