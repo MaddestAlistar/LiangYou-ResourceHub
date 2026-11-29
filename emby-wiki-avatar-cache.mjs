@@ -123,6 +123,7 @@ export default {
   "https://raw.githubusercontent.com/lige47/QuanX-icon-rule/main/icon/emby/fa-emby.png": "2b0269e4c3adb7fe70f3a2f974eb09fb.webp",
   "https://raw.githubusercontent.com/lige47/QuanX-icon-rule/main/icon/emby/gyfmsky-emby.png": "940fe996a61fd121aef5b23a6f633be1.webp",
   "https://raw.githubusercontent.com/lige47/QuanX-icon-rule/main/icon/emby/heisexingqiwuBlack_Friday-emby.png": "873d3102b6b24e2780bbc8973449fcd6.webp",
+  "https://raw.githubusercontent.com/lige47/QuanX-icon-rule/main/icon/emby/jellyfish-emby.png": "883a9443db14912adf4a0ffc8c3489b3.webp",
   "https://raw.githubusercontent.com/lige47/QuanX-icon-rule/main/icon/emby/kuailexiaomao-mtdb-emby.png": "d32a1d3749dc9d3138b12217de1c4e83.webp",
   "https://raw.githubusercontent.com/lige47/QuanX-icon-rule/main/icon/emby/long-emby.png": "582337ff8c1905f037f1bb920f20c231.webp",
   "https://raw.githubusercontent.com/lige47/QuanX-icon-rule/main/icon/emby/meat-emby.png": "2a514d625200c50304d59cc8eae6b280.webp",
