@@ -98,6 +98,106 @@ export function mergeWikiCatalog(approved=[],supplement=[]){
    for(const name of [source.name,...(source.aliases||[])])names.set(key(name),item);
   }
  }
+ // Owner classification policy: a verified paid access/renewal option also counts as 公费服, even when free access exists.
+ // Exact edition matches only. Negative statements, generic donations and other editions do not qualify.
+ const paidEvidence=new Map([
+  [
+    "niubi",
+    "档案中的88元注册码"
+  ],
+  [
+    "宸澄",
+    "档案中的20元发电注册"
+  ],
+  [
+    "hohai 公益",
+    "档案中的1元续期选项"
+  ],
+  [
+    "步兵营地",
+    "档案中的25元注册码"
+  ],
+  [
+    "桃子peach",
+    "https://t.me/s/embyxk/420"
+  ],
+  [
+    "echoflix-回声",
+    "档案中的88元开号"
+  ],
+  [
+    "chilledmelon🍉",
+    "档案中的52元开号"
+  ],
+  [
+    "折纸",
+    "https://t.me/s/CineTrail_Board?before=306"
+  ],
+  [
+    "这只猫",
+    "档案中的6元开号"
+  ],
+  [
+    "百花剧院",
+    "既有简介中的20元开号及70元白名单"
+  ],
+  [
+    "紫罗兰",
+    "https://t.me/s/gebaopicloud/3524"
+  ],
+  [
+    "宸宇公益服",
+    "https://t.me/s/embyxk"
+  ],
+  [
+    "飞跃游骑兵🔞",
+    "https://t.me/s/fyemby?before=302"
+  ],
+  [
+    "【飞跃】彩虹",
+    "https://t.me/s/fyemby?before=302"
+  ],
+  [
+    "墨云阁",
+    "https://t.me/s/ibilibili?before=1658"
+  ],
+  [
+    "starharn-星瀚",
+    "https://t.me/s/Emby_Navigation"
+  ],
+  [
+    "青梅映画",
+    "https://t.me/s/Emby_Navigation"
+  ],
+  [
+    "terminus+",
+    "https://t.me/embypub/396"
+  ],
+  [
+    "云海🔞",
+    "https://t.me/s/Emby_Navigation"
+  ],
+  [
+    "cinetrail公费",
+    "既有简介中的公费订阅"
+  ],
+  [
+    "fiti pro cdn",
+    "既有简介中的独立订阅方案"
+  ],
+  [
+    "fiti pro 海外",
+    "既有简介中的独立订阅方案"
+  ],
+  [
+    "麦当劳公费",
+    "档案明确为公费版本"
+  ]
+]);
+ for(const item of result){
+  const evidence=paidEvidence.get(key(item.name));
+  if(evidence){item.nature='公费服';item.natureEvidence={basis:'有付费开号、续期或订阅选项（含半公益）',reference:evidence,reviewedAt:'2026-11-30'};}
+ }
  // Explicit editorial status corrections, without changing the source submission.
  const ownerStateOverrides=new Map([['茶包影视','已停服'],['小姨子','已停服'],['沪上阿姨','已停服'],['野草地','已停服']]);
  for(const item of result){
