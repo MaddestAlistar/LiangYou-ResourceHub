@@ -101,6 +101,9 @@ export function mergeWikiCatalog(approved=[],supplement=[]){
  // Owner classification policy: a verified paid access/renewal option also counts as 公费服, even when free access exists.
  // Exact edition matches only. Negative statements, generic donations and other editions do not qualify.
  const paidEvidence=new Map([
+  ["观澜·guanlan","站长确认公费服"],
+  ["观澜","站长确认公费服"],
+  ["guanlan","站长确认公费服"],
 ["临境 liminal 302","https://telemetr.io/ch/channels/3341885448-luxrealm_channel/posts?cursor=IBQ%3D"],
 ["乐观","https://t.me/s/StarsNavigation?after=1321（群简介列有发卡入口；具体权益待核实）"],
 ["youno plus","https://octohz.com/p/1981"],
@@ -550,11 +553,12 @@ export function mergeWikiCatalog(approved=[],supplement=[]){
   }
  }
  // Explicit editorial status corrections, without changing the source submission.
- const ownerStateOverrides=new Map([['茶百道','正常运营'],['茶包影视','已停服'],['小姨子','已停服'],['沪上阿姨','已停服'],['野草地','已停服']]);
+ const ownerStateOverrides=new Map([['【飞跃】吹大牛','正常运营'],['吹大牛','正常运营'],['龟仙屋','正常运营'],['茶百道','正常运营'],['茶包影视','已停服'],['小姨子','已停服'],['沪上阿姨','已停服'],['野草地','已停服']]);
  for(const item of result){
   const state=[item.name,...(item.aliases||[])].map(name=>ownerStateOverrides.get(key(name))).find(Boolean);
   if(state)item.state=state;
  }
+ for(const item of result){if([item.name,...(item.aliases||[])].some(name=>['omega','欧米茄'].includes(key(name))))item.wikiHonorTags=[...new Set([...(item.wikiHonorTags||[]),'三幻神'])];}
  return result;
 }
 export async function fetchWikiSupplement(){
