@@ -1381,6 +1381,296 @@ export const wikiIcons=[
     ],
     "name": "SNTPMediaLite 01",
     "url": "https://raw.githubusercontent.com/sooyaaabo/IconLibrary/main/Emby/SNTPMediaLite-01.png"
+  },
+  {
+    "names": [
+      "影桥"
+    ],
+    "name": "YingQiao 01",
+    "url": "https://raw.githubusercontent.com/sooyaaabo/IconLibrary/main/Emby/YingQiao-01.png"
+  },
+  {
+    "names": [
+      "湾湾115私服"
+    ],
+    "name": "WanWan 01",
+    "url": "https://raw.githubusercontent.com/sooyaaabo/IconLibrary/main/Emby/WanwanEmby-01.png"
+  },
+  {
+    "names": [
+      "特卡影城"
+    ],
+    "name": "Teka",
+    "url": "https://raw.githubusercontent.com/Softlyx/Fileball/main/FANG/Teka.png"
+  },
+  {
+    "names": [
+      "垃圾影视1111",
+      "1111"
+    ],
+    "name": "Loser 1111 01",
+    "url": "https://raw.githubusercontent.com/sooyaaabo/IconLibrary/main/Emby/Loser.1111-01.png"
+  },
+  {
+    "names": [
+      "拼好服"
+    ],
+    "name": "PinHaoFu 01",
+    "url": "https://raw.githubusercontent.com/sooyaaabo/IconLibrary/main/Emby/Pinhaofu-01.png"
+  },
+  {
+    "names": [
+      "游骑兵"
+    ],
+    "name": "YouQiBing YQB",
+    "url": "https://raw.githubusercontent.com/sooyaaabo/IconLibrary/main/Emby/YouQiBing.png"
+  },
+  {
+    "names": [
+      "飞跃游骑兵🔞"
+    ],
+    "name": "FY_Youqibing",
+    "url": "https://emby-icon.vercel.app/icons/FY_Youqibing.PNG"
+  },
+  {
+    "names": [
+      "69硬盘服"
+    ],
+    "name": "69yun_dpx",
+    "url": "https://raw.githubusercontent.com/ginibond/ginibond/main/Icons/collection/69yun_dpx.png"
+  },
+  {
+    "names": [
+      "驭龍",
+      "驭龙"
+    ],
+    "name": "Longcc YuLong",
+    "url": "https://raw.githubusercontent.com/sooyaaabo/IconLibrary/main/Emby/LongccEmby.png"
+  },
+  {
+    "names": [
+      "二次元emby"
+    ],
+    "name": "Nijigen ErCiYuan 01",
+    "url": "https://raw.githubusercontent.com/sooyaaabo/IconLibrary/main/Emby/NijigenEmby-01.png"
+  },
+  {
+    "names": [
+      "紫罗兰"
+    ],
+    "name": "Violet ZiLuoLan",
+    "url": "https://raw.githubusercontent.com/sooyaaabo/IconLibrary/main/Emby/VioletEmby.png"
+  },
+  {
+    "names": [
+      "一点点"
+    ],
+    "name": "ALittleTea YiDianDian",
+    "url": "https://raw.githubusercontent.com/sooyaaabo/IconLibrary/main/Emby/ALittleTea.png"
+  },
+  {
+    "names": [
+      "泥嚎"
+    ],
+    "name": "Hello NiHao 01",
+    "url": "https://raw.githubusercontent.com/sooyaaabo/IconLibrary/main/Emby/HelloEmby-01.png"
+  },
+  {
+    "names": [
+      "佬友记"
+    ],
+    "name": "laoyouji 01",
+    "url": "https://raw.githubusercontent.com/sooyaaabo/IconLibrary/main/Emby/LaoYouJi.png"
+  },
+  {
+    "names": [
+      "Lemby"
+    ],
+    "name": "Lemby 01",
+    "url": "https://emby-icon.vercel.app/icons/Lemby.PNG"
+  },
+  {
+    "names": [
+      "小虾米emby服"
+    ],
+    "name": "XiaoXiaMi 01",
+    "url": "https://raw.githubusercontent.com/sooyaaabo/IconLibrary/main/Emby/XiaoXiaMi-01.png"
+  },
+  {
+    "names": [
+      "片刻影视解说"
+    ],
+    "name": "Pianke",
+    "url": "https://raw.githubusercontent.com/baiitang/Sakura/main/Fileball/Fang/icon/Pianke.png"
+  },
+  {
+    "names": [
+      "Anime动漫城"
+    ],
+    "name": "Anime 01",
+    "url": "https://raw.githubusercontent.com/sooyaaabo/IconLibrary/main/Emby/Anime-01.png"
+  },
+  {
+    "names": [
+      "Paul_电报服"
+    ],
+    "name": "Paul 01",
+    "url": "https://raw.githubusercontent.com/sooyaaabo/IconLibrary/main/Emby/Paul.png"
+  },
+  {
+    "names": [
+      "桜落庭"
+    ],
+    "name": "SakuraChiritei YingLuoTing 01",
+    "url": "https://raw.githubusercontent.com/sooyaaabo/IconLibrary/main/Emby/SakuraChiritei-01.png"
+  },
+  {
+    "names": [
+      "沪上阿姨"
+    ],
+    "name": "AunteaJenny HuShangAYi 01",
+    "url": "https://raw.githubusercontent.com/sooyaaabo/IconLibrary/main/Emby/AunteaJenny-01.png"
+  },
+  {
+    "names": [
+      "Lyrebird（琴鸟）"
+    ],
+    "name": "Lyrebird 01",
+    "url": "https://raw.githubusercontent.com/sooyaaabo/IconLibrary/main/Emby/Lyrebird-01.png"
+  },
+  {
+    "names": [
+      "BigTV（BDD）"
+    ],
+    "name": "Bdd",
+    "url": "https://raw.githubusercontent.com/Softlyx/Fileball/main/FANG/Bdd.png"
+  },
+  {
+    "names": [
+      "CineBay｜避风港"
+    ],
+    "name": "CineBay BiFengGang",
+    "url": "https://raw.githubusercontent.com/sooyaaabo/IconLibrary/main/Emby/CineBay.png"
+  },
+  {
+    "names": [
+      "小姨子"
+    ],
+    "name": "XYZ XiaoYiZi 01",
+    "url": "https://raw.githubusercontent.com/sooyaaabo/IconLibrary/main/Emby/xyzemby-01.png"
+  },
+  {
+    "names": [
+      "流影社"
+    ],
+    "name": "LiuYingShe 01",
+    "url": "https://raw.githubusercontent.com/sooyaaabo/IconLibrary/main/Emby/LiuYingShe-01.png"
+  },
+  {
+    "names": [
+      "大V影院"
+    ],
+    "name": "DVFilm DaV",
+    "url": "https://raw.githubusercontent.com/sooyaaabo/IconLibrary/main/Emby/DVFilm.png"
+  },
+  {
+    "names": [
+      "清风云"
+    ],
+    "name": "qingfengyun",
+    "url": "https://raw.githubusercontent.com/lige47/QuanX-icon-rule/main/icon/06jichang/qingfengyun.png"
+  },
+  {
+    "names": [
+      "映月"
+    ],
+    "name": "HardMoon YingYue",
+    "url": "https://raw.githubusercontent.com/sooyaaabo/IconLibrary/main/Emby/HardMoon.png"
+  },
+  {
+    "names": [
+      "Raise 115"
+    ],
+    "name": "Raise-emby",
+    "url": "https://raw.githubusercontent.com/lige47/QuanX-icon-rule/main/icon/emby/Raise-emby.png"
+  },
+  {
+    "names": [
+      "灵车"
+    ],
+    "name": "lingche 01",
+    "url": "https://s3.bmp.ovh/2026/05/06/5rItz4aI.jpg"
+  },
+  {
+    "names": [
+      "NookReel｜星幕"
+    ],
+    "name": "NookReel XingMu",
+    "url": "https://raw.githubusercontent.com/sooyaaabo/IconLibrary/main/Emby/NookReel.png"
+  },
+  {
+    "names": [
+      "1111 高码服"
+    ],
+    "name": "1111_gaoma",
+    "url": "https://raw.githubusercontent.com/ginibond/ginibond/main/Icons/collection/1111_gaoma.png"
+  },
+  {
+    "names": [
+      "GUAI Pron🔞"
+    ],
+    "name": "GUAI_Porn",
+    "url": "https://emby-icon.vercel.app/icons/GUAI_Porn.PNG"
+  },
+  {
+    "names": [
+      "老友记"
+    ],
+    "name": "Laoyou",
+    "url": "https://raw.githubusercontent.com/baiitang/Sakura/main/Fileball/Fang/icon/Laoyou.png"
+  },
+  {
+    "names": [
+      "69基础服"
+    ],
+    "name": "69Yun",
+    "url": "https://cdn.imgos.cn/vip/2026/01/03/69592fa39721b.png"
+  },
+  {
+    "names": [
+      "起点站"
+    ],
+    "name": "Qidianzhan 01",
+    "url": "https://cdn.imgos.cn/vip/2026/01/04/6959fde201ea3.jpg"
+  },
+  {
+    "names": [
+      "取经阁🔞"
+    ],
+    "name": "QuJingGe",
+    "url": "https://raw.githubusercontent.com/sooyaaabo/IconLibrary/main/Emby/QuJingGe.png"
+  },
+  {
+    "names": [
+      "AIpha-Pro",
+      "Alpha-Pro"
+    ],
+    "name": "AlphaTV-PRO",
+    "url": "https://cdn.imgos.cn/vip/2026/01/04/6959fe1ec2574.jpg"
+  },
+  {
+    "names": [
+      "黑色星期五"
+    ],
+    "name": "heisexingqiwuBlack_Friday-emby",
+    "url": "https://raw.githubusercontent.com/lige47/QuanX-icon-rule/main/icon/emby/heisexingqiwuBlack_Friday-emby.png"
+  },
+  {
+    "names": [
+      "Msky影库-公费服"
+    ],
+    "name": "Msky 01",
+    "url": "https://raw.githubusercontent.com/sooyaaabo/IconLibrary/main/Emby/MskyEmby-01.png"
   }
 ];
 const key=value=>String(value||'').normalize('NFKC').toLowerCase().replace(/[\s._·-]+/g,'');
