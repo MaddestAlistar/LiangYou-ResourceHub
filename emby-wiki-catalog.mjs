@@ -101,6 +101,10 @@ export function mergeWikiCatalog(approved=[],supplement=[]){
  // Owner classification policy: a verified paid access/renewal option also counts as 公费服, even when free access exists.
  // Exact edition matches only. Negative statements, generic donations and other editions do not qualify.
  const paidEvidence=new Map([
+["临境 liminal 302","https://telemetr.io/ch/channels/3341885448-luxrealm_channel/posts?cursor=IBQ%3D"],
+["乐观","https://t.me/s/StarsNavigation?after=1321（群简介列有发卡入口；具体权益待核实）"],
+["youno plus","https://octohz.com/p/1981"],
+
 ["享境 luxrealm","https://t.me/s/ibilibili/1649"],
 ["享境luxrealm ea","https://t.me/s/StarsNavigation?before=1387"],
 ["启源","https://t.me/s/StarsNavigation?before=1273（付费月卡）"],
@@ -232,6 +236,15 @@ export function mergeWikiCatalog(approved=[],supplement=[]){
  }
  // Reviewed public entry points: fill missing links only, never overwrite approved fields.
  const entryReviews=new Map([
+["临境 liminal 302",{"links":{"channel":"https://t.me/LiminalChannel","group":"https://t.me/Liminal_Emby"},"source":"https://telemetr.io/ch/channels/3341885448-luxrealm_channel/posts?cursor=IBQ%3D"}],
+["guaiembypro",{"links":{"group":"https://t.me/GUAIemby","channel":"https://t.me/guaitongzhi"},"source":"https://t.me/s/me888888888888/8175"}],
+["guai",{"links":{"group":"https://t.me/GUAIemby","channel":"https://t.me/guaitongzhi"},"source":"https://t.me/s/me888888888888/8175"}],
+["拾光",{"links":{"channel":"https://t.me/MissTimes"},"source":"https://chatcrawler.app/v/MissTimes"}],
+["光影ultra",{"links":{"group":"https://t.me/suishipaolu1"},"source":"https://t.me/s/StarsNavigation?before=1374"}],
+["飞跃游骑兵🔞",{"links":{"channel":"https://t.me/fyemby"},"source":"https://zh.search-t.me/channel/fyemby"}],
+["youno plus",{"links":{"group":"https://t.me/YounosEmby"},"source":"https://octohz.com/p/1981"}],
+["youno 公费(历史档)",{"links":{"group":"https://t.me/YounosEmby"},"source":"https://octohz.com/p/1981"}],
+
 ["特卡影城",{"links":{"group":"https://t.me/TeCar_Group","channel":"https://t.me/TeCar_notification","bot":"https://t.me/TeCar_bot"},"source":"https://t.me/TeCar_Group"}],
 ["拼好服",{"links":{"group":"https://t.me/pinhaofu","channel":"https://t.me/pinhaofureport","bot":"https://t.me/PinHaoFuBot"},"source":"https://t.me/pinhaofu"}],
 ["emos",{"links":{"group":"https://t.me/emospg","channel":"https://t.me/emospg_notify","bot":"https://t.me/emospg_bot","website":"https://emos.dpdns.org"},"source":"https://t.me/emospg"}],
@@ -519,8 +532,6 @@ export function mergeWikiCatalog(approved=[],supplement=[]){
 ["享境luxrealm ea",{"source":"https://t.me/s/StarsNavigation?before=1387","note":"11月双十一充值活动，截止11月15日"}],
 ["享境 luxrealm",{"source":"https://t.me/s/StarsNavigation?before=1387","note":"同系列11月双十一运营公告；具体版本未独立实测"}],
 ["海豚emby",{"source":"https://t.me/s/StarsNavigation?before=1387","note":"11月保号规则调整消息转引"}],
-["youno air",{"source":"https://tgregister.com/channel/embyxk","note":"11月27日公开活动列出该档月卡和白名单；属第三方近期记录"}],
-["levilde luminia",{"source":"https://tgregister.com/channel/embyxk","note":"11月27日公开活动列出公益码；属第三方近期记录"}],
 ["茶百道",{"source":"https://t.me/s/StarsNavigation?before=1387","note":"11月9日至11日公开开注消息转引"}],
 
   ['bdl emby',{source:'https://t.me/StarsNavigation/1390',note:'11月15日至19日之间的公开开注转引；具体发帖日未独立确认'}],
