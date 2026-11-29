@@ -108,6 +108,9 @@ export function details(item){item=libraryView(item);const box=el('div',undefine
  }
  if(item.wikiHonorTags?.length){const tags=el('div',undefined,'wk-honor-row');for(const tag of item.wikiHonorTags)tags.append(el('span',tag,'wk-honor-tag'));box.append(tags);}
  box.append(stats(item));
+ if(item.movieSupplement&&Number.isSafeInteger(item.movieSupplement.minimum)&&['movies','moviesWithVersions','reportedMovies'].every(k=>item[k]==null||item[k]==='')){
+  const info=el('div',undefined,'wk-stats');info.append(el('span','电影（频道公布下限）'),el('strong',item.movieSupplement.minimum.toLocaleString('zh-CN')+'+'));box.append(info);box.append(el('p',item.movieSupplement.note+'。核查日期：'+item.movieSupplement.reviewedAt,'wk-hint'));
+ }
  if(item.historicalStats){
   box.append(el('p','历史统计 · '+(item.publicStats.date||'统计日期未提供')+' · 非实时片库数量。','wk-hint'));
  }
