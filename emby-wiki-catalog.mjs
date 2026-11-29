@@ -2,7 +2,7 @@
 const empty=value=>value==null||value===''||(Array.isArray(value)&&value.length===0);
 const key=name=>String(name||'').normalize('NFKC').trim().toLowerCase().replace(/\s+/g,' ');
 // Explicit owner exclusions apply to all feeds, including future submissions.
-const excludedNames=new Set(['ash','bbemby','aiemby','alemby']);
+const excludedNames=new Set(['ash','bbemby','aiemby','alemby','常温西瓜']);
 const excludedItem=item=>[item.name,...(item.aliases||[])].some(name=>excludedNames.has(key(name).replace(/\s+/g,'')));
 const countFields=['movies','series','episodes','moviesWithVersions','seriesWithVersions','episodesWithVersions','others'];
 const supplementalFields=['nature','state','contents','qualities','registration','summary','network','pricing','statsNote','extraContent','extraQuality','retention','website','channel','group','bot'];
@@ -75,7 +75,7 @@ export function mergeWikiCatalog(approved=[],supplement=[]){
  return result;
 }
 export async function fetchWikiSupplement(){
- const paths=['./assets/data/emby-atlas.json?v=20261130.exclude1','./assets/data/emby-telegram.json?v=20261130.exclude1','./assets/data/emby-statistics.json?v=20261130.state1'];
+ const paths=['./assets/data/emby-atlas.json?v=20261130.exclude1','./assets/data/emby-telegram.json?v=20261130.exclude2','./assets/data/emby-statistics.json?v=20261130.state1'];
  const results=await Promise.allSettled(paths.map(async path=>{
   const response=await fetch(new URL(path,import.meta.url),{signal:AbortSignal.timeout(15000)});
   if(!response.ok)throw Error('补充资料暂时无法加载');
