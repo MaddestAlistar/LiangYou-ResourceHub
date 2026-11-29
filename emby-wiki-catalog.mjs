@@ -101,6 +101,15 @@ export function mergeWikiCatalog(approved=[],supplement=[]){
  // Owner classification policy: a verified paid access/renewal option also counts as 公费服, even when free access exists.
  // Exact edition matches only. Negative statements, generic donations and other editions do not qualify.
  const paidEvidence=new Map([
+["蘑菇pro","https://t.me/s/Emby_Navigation"],
+["蘑菇uitra","https://t.me/s/Emby_Navigation"],
+["蘑菇海外","https://t.me/s/Emby_Navigation"],
+["起点站","https://t.me/s/tdck_emby（系列同时有独立公益和付费订阅）"],
+["dpeak","https://t.me/s/PublicEmbyGuide/73（历史发电开号）"],
+["臻影","e江湖历史档案：付费开号"],
+["光影ultra","e江湖历史档案：付费白名单"],
+["etflix-公益","e江湖历史档案：免费试用后可付费续期"],
+
   ["悲伤小鸡","站长确认公费服"],
   ["omega","站长确认公费服"],
   ["欧米茄","站长确认公费服"],
@@ -217,6 +226,26 @@ export function mergeWikiCatalog(approved=[],supplement=[]){
  }
  // Reviewed public entry points: fill missing links only, never overwrite approved fields.
  const entryReviews=new Map([
+["银河列车",{"links":{"channel":"https://t.me/GingaResshaBroadCast","group":"https://t.me/GingaRessha"},"source":"https://t.me/s/StarsNavigation?before=1202"}],
+["悲伤小鸡",{"links":{"group":"https://t.me/beishangxiaoji666"},"source":"https://t.me/s/me888888888888?after=7630"}],
+["稳健115",{"links":{"group":"https://t.me/wenjian115"},"source":"https://t.me/wenjian115/1507"}],
+["unbound emby",{"links":{"group":"https://t.me/fromtheashe1307"},"source":"https://t.me/fromtheashe1307/21997"}],
+["okemby",{"links":{"group":"https://t.me/OkEmbyChat","bot":"https://t.me/okemby_bot"},"source":"https://t.me/OkEmbyChat"}],
+["micu",{"links":{"bot":"https://t.me/micu_user_bot"},"source":"https://t.me/s/Emby_Navigation"}],
+["驭龍",{"links":{"group":"https://t.me/longccemby","bot":"https://t.me/unloadCC_bot"},"source":"https://t.me/longccemby/59624"}],
+["麦当劳公益",{"links":{"group":"https://t.me/mdlemby","bot":"https://t.me/mdlemby_bot"},"source":"https://t.me/mdlemby/424105"}],
+["monta hd",{"links":{"group":"https://t.me/MontaHD1","channel":"https://t.me/MontaHD2","bot":"https://t.me/MontaHD_bot","website":"https://montahd.com"},"source":"https://t.me/StarsNavigation/1396"}],
+["宸澄",{"links":{"group":"https://t.me/ccembytv"},"source":"https://t.me/ccembytv/44833"}],
+["起点站",{"links":{"channel":"https://t.me/tdck_emby","group":"https://t.me/tdckemby","website":"https://panel.aemby.de","bot":"https://t.me/tdckchatbot"},"source":"https://t.me/s/tdck_emby"}],
+["kiku",{"links":{"channel":"https://t.me/KikuEmbyChannel","group":"https://t.me/KikuEmbyChat","bot":"https://t.me/kikuemby_bot"},"source":"https://t.me/s/KikuEmbyChannel"}],
+["doubon",{"links":{"channel":"https://t.me/DoubonNews","group":"https://t.me/Doubon","bot":"https://t.me/DoubonBot"},"source":"https://t.me/Doubon"}],
+["青梅映画",{"links":{"channel":"https://t.me/qingmeiyinghuaemby01","bot":"https://t.me/qingmeiemby_bot"},"source":"https://t.me/s/Emby_Navigation"}],
+["芙服",{"links":{"group":"https://t.me/fufuemby","channel":"https://t.me/ukelv"},"source":"https://t.me/s/ibilibili/1605"}],
+["飞了个喵",{"links":{"group":"https://t.me/gymeowfly"},"source":"https://t.me/s/ibilibili/1605"}],
+["紫罗兰",{"links":{"group":"https://t.me/VioletEmby","bot":"https://t.me/Violetemby_bot"},"source":"https://t.me/s/PublicEmbyGuide/73"}],
+["稳健",{"links":{"bot":"https://t.me/wenjian_emby_bot"},"source":"https://t.me/s/PublicEmbyGuide/73"}],
+["terminus+",{"links":{"channel":"https://t.me/embypub"},"source":"https://t.me/embypub/396"}],
+
   [
     "omega",
     {
@@ -437,6 +466,23 @@ export function mergeWikiCatalog(approved=[],supplement=[]){
   const filled=[];
   for(const [field,url] of Object.entries(review.links)){if(empty(item[field])){item[field]=url;filled.push(field)}}
   if(filled.length)item.entryReview={source:review.source,fields:filled,reviewedAt:'2026-11-30',note:'公开资料所列入口；部分历史地址未能独立确认当前可用性'};
+ }
+ // Dated reports of server activity, not an online playback test.
+ const activityReviews=new Map([
+  ['bdl emby',{source:'https://t.me/StarsNavigation/1390',note:'11月15日至19日之间的公开开注转引；具体发帖日未独立确认'}],
+  ['叶子硬盘服',{source:'https://t.me/s/StarsNavigation',note:'11月近期硬盘数据迁移公告转引'}]
+ ]);
+ for(const item of result){
+  const review=activityReviews.get(key(item.name));
+  if(review&&!['已停服','暂时停服','维护中'].includes(item.state)){
+   item.state='正常运营';item.activityReview={...review,reviewedAt:'2026-11-30'};
+  }
+ }
+ // Explicit shutdown announcement conflicts with newer third-party status; preserve uncertainty unless confirmed.
+ for(const item of result){
+  if(key(item.name)==='纸片人'&&!['已停服','暂时停服'].includes(item.state)){
+   item.state='待核实';item.activityReview={source:'https://t.me/embypluschannel/135',reportedBy:'https://t.me/s/StarsNavigation?before=1152',note:'历史转引称计划于2026-09-26停服，与现有运营档案冲突；原公告无法直接读取，待核实',reviewedAt:'2026-11-30'};
+  }
  }
  // Explicit editorial status corrections, without changing the source submission.
  const ownerStateOverrides=new Map([['茶百道','正常运营'],['茶包影视','已停服'],['小姨子','已停服'],['沪上阿姨','已停服'],['野草地','已停服']]);
