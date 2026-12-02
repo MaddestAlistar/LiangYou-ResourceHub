@@ -68,3 +68,15 @@
   width:48px;height:48px;min-width:48px;min-height:48px;font-size:23px
  }
 }
+
+/* Secondary controls stay compact and keep source identifiers private. */
+#media .mtk-playback-options{display:flex;align-items:center;flex-wrap:wrap;gap:8px 14px;margin-top:12px;color:#bdceed;font-size:12px}
+#media .mtk-playback-options label{display:flex;align-items:center;gap:6px;min-height:40px;cursor:pointer}
+#media .mtk-playback-options button,#media .mtk-playback-options select{min-height:40px;padding:8px 10px;border:1px solid #6688be80;border-radius:9px;color:#dce9ff;background:#172c4b;font:inherit;cursor:pointer;touch-action:manipulation}
+#media .mtk-playback-options button:disabled{opacity:.45;cursor:default}
+#media .mtk-playback-options input{width:16px;height:16px;accent-color:#80aff9}
+#media .mtk-playback-options [hidden]{display:none!important}
+@media(max-width:650px){
+ #media .mtk-playback-options{gap:6px 12px}
+ #media .mtk-playback-options button,#media .mtk-playback-options select,#media .mtk-playback-options label{min-height:44px}
+}

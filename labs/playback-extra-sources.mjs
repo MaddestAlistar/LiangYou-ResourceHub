@@ -1,3 +1,4 @@
+import {fetchWithDeadline,readLimitedText} from "./playback-network.mjs";
 // Sidecar adapters for two user-supplied Rex resources: JianPian and VOD aggregate.
 // All requests are discovery/metadata probes; never relay video bytes to visitors.
 const JP_HOSTS=["https://h5.jianpianips1.com","https://h5.jianpianips2.com"];
@@ -94,33 +95,27 @@ function jianpianParts(detail,kind){
  }
  return out.slice(0,3000);
 }
-async function requestJson(url,fetcher=fetch,maxMs=7500){
- const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),maxMs);
+async function requestJson(url,fetcher=fetch,maxMs=7500,signal){
  try{
-  const r=await fetcher(url,{method:"GET",redirect:"manual",signal:ctrl.signal,
+  const r=await fetchWithDeadline(url,{method:"GET",redirect:"manual",signal,
    headers:{"accept":"application/json,text/plain,*/*",
     "user-agent":"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
-    "accept-language":"zh-CN,zh;q=0.9"}});
-  if(!r.ok||r.status>=300)return null;
-  const len=Number(r.headers.get("content-length")||0);
-  if(len>1300000)return null;
-  const raw=await r.text();
-  if(raw.length>1300000)return null;
-  return JSON.parse(raw);
+    "accept-language":"zh-CN,zh;q=0.9"}},maxMs,fetcher);
+  if(!r.ok||Number(r.headers.get("content-length")||0)>1300000){await r.body?.cancel();return null;}
+  return JSON.parse(await readLimitedText(r,1300000));
  }catch{return null;}
- finally{clearTimeout(timer);}
 }
-async function queryJianpian(record,kind,season,fetcher=fetch){
+async function queryJianpian(record,kind,season,fetcher=fetch,signal){
  // Both supplied Jianpian endpoints are checked concurrently; avoid a 13-second
  // waterfall when the primary host responds slowly or has no matching title.
  const tasks=JP_HOSTS.map(async host=>{
   const query=host+"/api/v2/search/videoV2?key=keyword="+encodeURIComponent(record.title)+"&page=1";
-  const result=await requestJson(query,fetcher,6500);
+  const result=await requestJson(query,fetcher,6500,signal);
   const list=Array.isArray(result?.data)?result.data:Array.isArray(result?.data?.list)?
     result.data.list:Array.isArray(result?.list)?result.list:[];
   const matches=list.filter(x=>x?.id&&identity(x.title||x.vod_name,record,kind,season,x.year)).slice(0,2);
   for(const item of matches){
-   const detail=await requestJson(host+"/api/video/detailv2?id="+encodeURIComponent(String(item.id)),fetcher,6500);
+   const detail=await requestJson(host+"/api/video/detailv2?id="+encodeURIComponent(String(item.id)),fetcher,6500,signal);
    if(!detail||Number(detail.code)!==1||!detail.data)continue;
    const data=detail.data;
    if(!identity(data.title||data.vod_name||item.title,record,kind,season,data.year||item.year))continue;
@@ -131,10 +126,10 @@ async function queryJianpian(record,kind,season,fetcher=fetch){
  });
  try{return await Promise.any(tasks);}catch{return [];}
 }
-async function queryVod(source,record,kind,season,fetcher=fetch){
+async function queryVod(source,record,kind,season,fetcher=fetch,signal){
  const [channel,url]=source;
  const q=new URL(url);q.searchParams.set("ac","detail");q.searchParams.set("wd",record.title);
- const result=await requestJson(q.href,fetcher,6500);
+ const result=await requestJson(q.href,fetcher,6500,signal);
  const list=Array.isArray(result?.list)?result.list:Array.isArray(result?.data?.list)?result.data.list:[];
  const out=[];
  for(const item of list.slice(0,35)){
@@ -152,31 +147,31 @@ function unique(lines){
  }
  return result;
 }
-async function discoverExtra(record,kind,season,{fetcher=fetch,siteLimit=VOD_APIS.length}={}){
+async function discoverExtra(record,kind,season,{fetcher=fetch,siteLimit=VOD_APIS.length,signal,onProgress=()=>{}}={}){
  const channels=VOD_APIS.slice(0,Math.max(0,Math.min(VOD_APIS.length,siteLimit)));
- // Bound simultaneous catalogue requests rather than dropping configured channels.
  const results=Array.from({length:channels.length},()=>[]);
- let cursor=0;
+ let cursor=0,checked=0,jp=[];
+ function snapshot(){
+  const groups=[jp,...results],merged=[];
+  const maxLength=Math.max(0,...groups.map(group=>group.length));
+  for(let i=0;i<maxLength;i++)for(const group of groups)if(group[i])merged.push(group[i]);
+  const lines=unique(merged);
+  return {lines,episodes:[...new Set(lines.map(x=>x.number))].sort((a,b)=>a-b),
+   checked,channels:channels.length};
+ }
  async function queryNext(){
-  while(cursor<channels.length){
+  while(cursor<channels.length&&!signal?.aborted){
    const index=cursor++;
-   try{results[index]=await queryVod(channels[index],record,kind,season,fetcher);}
+   try{results[index]=await queryVod(channels[index],record,kind,season,fetcher,signal);}
    catch{results[index]=[];}
+   checked++;onProgress(snapshot());
   }
  }
- const [jp]=await Promise.all([
-  queryJianpian(record,kind,season,fetcher).catch(()=>[]),
+ await Promise.all([
+  queryJianpian(record,kind,season,fetcher,signal).then(value=>{jp=value;}).catch(()=>{}).finally(()=>{checked++;onProgress(snapshot());}),
   Promise.all(Array.from({length:Math.min(4,channels.length)},()=>queryNext()))
  ]);
- // Interleave catalogue results so a long series on the first channel cannot
- // consume the entire deduplication budget before later channels participate.
- const groups=[jp,...results],merged=[];
- const maxLength=Math.max(0,...groups.map(group=>group.length));
- for(let i=0;i<maxLength;i++){
-  for(const group of groups)if(group[i])merged.push(group[i]);
- }
- const lines=unique(merged);
- return {lines,episodes:[...new Set(lines.map(x=>x.number))].sort((a,b)=>a-b),
-  checked:channels.length+1,channels:VOD_APIS.length};
+ return snapshot();
 }
+
 export {VOD_APIS,identity,stripSeason,parseNo,feedParts,jianpianParts,queryJianpian,queryVod,discoverExtra,httpsMedia};
