@@ -188,7 +188,20 @@ async function candidateUrl(url){
  if(/html/i.test(contentType))return fromHtml(text);
  try{return decoded(JSON.parse(text));}catch{return decoded(text);}
 }
-async function validMedia(url,kind){
+// Curated open films, with explicit creator licences. Not a general video search.
+// Original full films retain their credits; no video is rehosted.
+const OPEN_FILMS=[
+ {title:"Big Buck Bunny",year:"2008",file:"BigBuckBunny.mp4",credit:"© 2008 Blender Foundation / www.bigbuckbunny.org · CC BY 3.0 · https://creativecommons.org/licenses/by/3.0/"},
+ {title:"Elephants Dream",year:"2006",file:"ElephantsDream.mp4",credit:"© 2006 Blender Foundation / Netherlands Media Art Institute / www.elephantsdream.org · CC BY 2.5 · https://creativecommons.org/licenses/by/2.5/"},
+ {title:"Sintel",year:"2010",file:"Sintel.mp4",credit:"© Blender Foundation / www.sintel.org · CC BY 3.0 · https://creativecommons.org/licenses/by/3.0/"},
+ {title:"Tears of Steel",year:"2012",file:"TearsOfSteel.mp4",credit:"© Blender Foundation / mango.blender.org · CC BY 3.0 · https://creativecommons.org/licenses/by/3.0/"}
+];
+function openFilm(record,kind){
+ if(kind!=="movie"||!record.year)return null;
+ const names=[record.title,record.originalTitle].filter(Boolean).map(normalize);
+ return OPEN_FILMS.find(x=>x.year===String(record.year)&&names.includes(normalize(x.title)))||null;
+}
+async function validMedia(url,kind,minimumBytes=null){
  let parsed;try{parsed=new URL(url);}catch{return null;}
  if(parsed.protocol!=="https:"||parsed.username||parsed.password||!direct(url))return null;
  const type=/\.m3u8(?:[?#]|$)/i.test(parsed.href)?"hls":"mp4";
@@ -201,7 +214,7 @@ async function validMedia(url,kind){
  if(type==="hls"&&!allowCors){await r.body?.cancel();return null;}
  const n=Number(r.headers.get("content-length")||0);
  const size=Number(r.headers.get("content-range")?.split("/")?.[1]||n);
- if(type==="mp4"&&size>0&&size<(kind==="movie"?80:20)*1000000){await r.body?.cancel();return null;}
+ if(type==="mp4"&&size>0&&size<(minimumBytes??(kind==="movie"?80:20)*1000000)){await r.body?.cancel();return null;}
  const reader=r.body?.getReader();let bytes=new Uint8Array(0);
  if(reader){const first=await reader.read();bytes=first.value||bytes;await reader.cancel();}
  const sig=type==="hls"?new TextDecoder().decode(bytes.subarray(0,60)).trimStart().startsWith("#EXTM3U"):
@@ -321,7 +334,7 @@ export default {
   const metadataUrl=new URL(u.origin+"/api/title/"+(w?"work/"+workId:kind+"/"+id));
   metadataUrl.searchParams.set("season",String(season));
   // Bust cached source selections when ranking rules change.
-  metadataUrl.searchParams.set("resolver","multi-sources-v1");
+  metadataUrl.searchParams.set("resolver","multi-sources-v2");
   if(w){metadataUrl.searchParams.set("kind",kind);metadataUrl.searchParams.set("title",workTitle);
     metadataUrl.searchParams.set("original",originalTitle);metadataUrl.searchParams.set("year",year);}
   const metadataKey=new Request(metadataUrl.href);
@@ -330,6 +343,15 @@ export default {
    if(cached)base=await cached.json();
    if(!base){
     const record=w?{title:workTitle,originalTitle,year,seasons:[]}:await tmdb(kind,id,env);
+    const licensed=openFilm(record,kind);
+    if(licensed){
+      const media=await validMedia("https://storage.googleapis.com/gtv-videos-bucket/sample/"+licensed.file,kind,10000000);
+      if(media){
+        const common={ok:true,kind,tmdbId:id,workId,title:record.title,year:record.year,season,matchedTitle:licensed.title};
+        if(mode==="title")return response({...common,status:"matched",seasons:[],episodes:[1]},200,60);
+        return response({...common,status:"ready",episode,media:{...media,credit:licensed.credit},videoProxied:false,verifiedTitle:licensed.title},200);
+      }
+    }
     // Three independent source families, one work identity. The VOD catalogue is
     // sampled with a strict request budget to keep Cloudflare costs bounded.
     const [found,extra]=await Promise.all([
@@ -376,4 +398,4 @@ export default {
  }
 };
 
-export {normalize,rank,availableEpisodes,selectEntry,fromHtml};
+export {normalize,rank,availableEpisodes,selectEntry,fromHtml,openFilm};

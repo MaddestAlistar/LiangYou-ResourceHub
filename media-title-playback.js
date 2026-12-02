@@ -57,7 +57,7 @@ function card(){
 }
 function showStatus(message,style=""){
  const p=card()?.querySelector(".mtk-playback-status");
- if(p){p.textContent=message;p.dataset.state=style;}
+ if(p){p.textContent=message+(active?.licenseCredit?" · "+active.licenseCredit:"");p.dataset.state=style;}
 }
 function saveSelection(){
  if(!active)return;
@@ -136,6 +136,7 @@ function renderEpisodes(){
  if(txt)txt.textContent=info.kind==="movie"?info.title:info.title+" · "+episodeLabel(info.episode);
 }
 function resetStage(){
+ if(active)active.licenseCredit="";
  pendingSwitch=null;lastProgress=0;
  const screen=card()?.querySelector(".mtk-playback-screen");
  if(!screen||!active)return;
@@ -322,6 +323,7 @@ function configureSkip(video,info,token){
 async function startPlayback(){
  if(!active||!card()||!active.episodes.includes(active.episode))return;
  const info=active;
+ info.licenseCredit="";
  const plan=pendingSwitch||{attempt:0,failed:[],resumeAt:0};
  pendingSwitch=null;
  if(plan.attempt===0)lastProgress=0;
@@ -341,6 +343,7 @@ async function startPlayback(){
   if(body.ok!==true||body.status!=="ready"||!sameIdentity(body,info)||
     body.season!==info.season||body.episode!==info.episode)throw Error("wrong_episode");
   const src=safeStream(body.media);if(!src)throw Error("bad_media");
+  info.licenseCredit=typeof body.media.credit==="string"?body.media.credit.slice(0,300):"";
   const screen=card().querySelector(".mtk-playback-screen");
   screen.replaceChildren();
   const v=document.createElement("video");video=v;v.controls=true;v.playsInline=true;v.preload="metadata";
