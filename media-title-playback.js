@@ -507,7 +507,7 @@ mobileSize?.addEventListener?.("change",()=>{
  renderEpisodes();
 });
 root.addEventListener("liangyou:media-detail",e=>mount(e.detail));
-dialog.addEventListener("close",()=>{stopMetadata();clearPlayback();active=null;});
+dialog.addEventListener("close",()=>{if(dialog.open)return;stopMetadata();clearPlayback();active=null;});
 window.addEventListener("pagehide",()=>saveWatchProgress());
 dialog.addEventListener("change",e=>{
  if(!active)return;
