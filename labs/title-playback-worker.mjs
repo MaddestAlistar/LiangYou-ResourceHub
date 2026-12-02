@@ -334,7 +334,7 @@ export default {
   const metadataUrl=new URL(u.origin+"/api/title/"+(w?"work/"+workId:kind+"/"+id));
   metadataUrl.searchParams.set("season",String(season));
   // Bust cached source selections when ranking rules change.
-  metadataUrl.searchParams.set("resolver","multi-sources-v2");
+  metadataUrl.searchParams.set("resolver","multi-sources-v3");
   if(w){metadataUrl.searchParams.set("kind",kind);metadataUrl.searchParams.set("title",workTitle);
     metadataUrl.searchParams.set("original",originalTitle);metadataUrl.searchParams.set("year",year);}
   const metadataKey=new Request(metadataUrl.href);
@@ -352,11 +352,11 @@ export default {
         return response({...common,status:"ready",episode,media:{...media,credit:licensed.credit},videoProxied:false,verifiedTitle:licensed.title},200);
       }
     }
-    // Three independent source families, one work identity. The VOD catalogue is
-    // sampled with a strict request budget to keep Cloudflare costs bounded.
+    // Three independent source families, one work identity. The configured VOD
+    // catalogue is queried with bounded concurrency, including later channels.
     const [found,extra]=await Promise.all([
       matchSource(kind,record,season),
-      discoverExtra(record,kind,season,{siteLimit:8})
+      discoverExtra(record,kind,season)
     ]);
     const mainEps=found.source?availableEpisodes(found.source.lines,kind):[];
     const union=[...new Set([...mainEps,...extra.episodes])].sort((a,b)=>a-b).slice(0,3000);
