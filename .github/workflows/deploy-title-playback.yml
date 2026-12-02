@@ -1,8 +1,15 @@
 name: Deploy title-specific playback metadata adapter
 on:
   push:
-    branches: [main]
+    branches: [main, codex/playback-experience]
     paths:
+      - labs/playback-network.mjs
+      - media-title-playback.js
+      - media-title-playback.css
+      - china-perf.js
+      - scripts/test_media_playback_click.mjs
+      - scripts/test_media_playback_browser.mjs
+      - scripts/test_playback_progressive.mjs
       - labs/title-playback-worker.mjs
       - labs/title-playback-skips.mjs
       - scripts/test_media_skip.mjs
@@ -37,6 +44,10 @@ jobs:
           node-version: '22'
       - name: Verify source matching tests and syntax
         run: |
+          node --check media-title-playback.js
+          node --check labs/playback-network.mjs
+          node --test scripts/test_media_playback_click.mjs
+          node --test scripts/test_playback_progressive.mjs
           node --check labs/title-playback-worker.mjs
           node --check labs/title-playback-skips.mjs
           node --test scripts/test_media_skip.mjs
@@ -45,14 +56,23 @@ jobs:
           node --check labs/playback-extra-sources.mjs
           node --test scripts/test_playback_extra_sources.mjs
           node --test scripts/test_title_playback_worker.mjs
+      - name: Install browser regression runtime
+        run: |
+          npm install --prefix "$RUNNER_TEMP/ly-playback" --no-package-lock playwright@1.56.1
+          "$RUNNER_TEMP/ly-playback/node_modules/.bin/playwright" install --with-deps chromium --only-shell
+      - name: Verify playback interactions in a mobile browser viewport
+        run: PLAYWRIGHT_NODE_MODULES="$RUNNER_TEMP/ly-playback/node_modules" node scripts/test_media_playback_browser.mjs
       - name: Check existing Cloudflare credentials
+        if: github.ref == 'refs/heads/main'
         run: |
           test -n "$CLOUDFLARE_API_TOKEN"
           test -n "$CLOUDFLARE_ACCOUNT_ID"
           test -n "$TMDB_READ_ACCESS_TOKEN" || test -n "$TMDB_API_KEY"
       - name: Deploy metadata-only Worker (video never proxied)
+        if: github.ref == 'refs/heads/main'
         run: npx --yes wrangler@4 deploy labs/title-playback-worker.mjs --name liangyou-title-playback --compatibility-date 2026-10-20 --compatibility-flags nodejs_compat
       - name: Install private TMDB credential
+        if: github.ref == 'refs/heads/main'
         run: |
           if [ -n "$TMDB_READ_ACCESS_TOKEN" ]; then
             printf '%s' "$TMDB_READ_ACCESS_TOKEN" | npx --yes wrangler@4 secret put TMDB_READ_ACCESS_TOKEN --name liangyou-title-playback
@@ -60,6 +80,7 @@ jobs:
             printf '%s' "$TMDB_API_KEY" | npx --yes wrangler@4 secret put TMDB_API_KEY --name liangyou-title-playback
           fi
       - name: Smoke-check new Worker
+        if: github.ref == 'refs/heads/main'
         run: |
           for n in 1 2 3 4 5; do
             if curl -fsS --max-time 10 "https://liangyou-title-playback.maddestalistar.workers.dev/health" | grep -q '"videoProxy":false'; then
@@ -71,6 +92,7 @@ jobs:
           exit 1
 
       - name: Diagnose real title matching without logging video URLs
+        if: github.ref == 'refs/heads/main'
         run: |
           node --input-type=module <<'NODE'
           const base='https://liangyou-title-playback.maddestalistar.workers.dev';
@@ -98,6 +120,7 @@ jobs:
           NODE
 
       - name: Verify one resolved episode without printing source URLs
+        if: github.ref == 'refs/heads/main'
         run: |
           node --input-type=module <<'NODE'
           const base='https://liangyou-title-playback.maddestalistar.workers.dev';
@@ -117,6 +140,7 @@ jobs:
           NODE
 
       - name: Verify small danmaku availability response without transferring comments
+        if: github.ref == 'refs/heads/main'
         run: |
           node --input-type=module <<'NODE'
           const u=new URL('https://liangyou-title-playback.maddestalistar.workers.dev/api/danmaku/work/tmdb-tv-30984');
@@ -139,6 +163,7 @@ jobs:
           if(!valid)process.exitCode=1;
           NODE
       - name: Verify danmaku matching without logging messages
+        if: github.ref == 'refs/heads/main'
         run: |
           node --input-type=module <<'NODE'
           const p='https://liangyou-title-playback.maddestalistar.workers.dev/api/danmaku/work/tmdb-tv-30984';
@@ -159,6 +184,7 @@ jobs:
           NODE
 
       - name: Smoke-check public intro timestamps without an API key
+        if: github.ref == 'refs/heads/main'
         run: |
           node --input-type=module <<'NODE'
           const endpoint="https://liangyou-title-playback.maddestalistar.workers.dev/api/skip/work/tmdb-tv-1399";
@@ -179,6 +205,7 @@ jobs:
           NODE
 
       - name: Diagnose two consecutive episodes with matching IDs and request timing
+        if: github.ref == 'refs/heads/main'
         run: |
           node --input-type=module <<'NODE'
           const base='https://liangyou-title-playback.maddestalistar.workers.dev/api/danmaku/work/tmdb-tv-30984';

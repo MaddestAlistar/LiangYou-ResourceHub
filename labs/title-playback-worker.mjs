@@ -4,6 +4,7 @@
 import {createHash,createCipheriv,randomBytes} from "node:crypto";
 import {discoverExtra} from "./playback-extra-sources.mjs";
 import {handleDanmaku} from "./title-playback-danmaku.mjs";
+import {fetchWithDeadline,readLimitedText} from "./playback-network.mjs";
 import {handleSkip} from "./title-playback-skips.mjs";
 
 const ORIGIN="https://maddestalistar.github.io";
@@ -41,26 +42,15 @@ async function fetchLimited(url,opts={},maxMs=7500){
    u.hostname==="localhost"||/(\.local|\.internal)$/.test(u.hostname)||
    /^\d{1,3}(?:\.\d{1,3}){3}$/.test(u.hostname)||u.hostname.includes(":")||
    u.port&&!["80","443"].includes(u.port))throw Error("unsafe_destination");
- const abort=new AbortController(),timer=setTimeout(()=>abort.abort(),maxMs);
- try{return await fetch(u.href,{...opts,redirect:"manual",signal:abort.signal});}
- finally{clearTimeout(timer);}
+ return fetchWithDeadline(u.href,{...opts,redirect:"manual"},maxMs);
 }
-async function limitedText(res,max=120000){
- const reader=res.body?.getReader();if(!reader)return "";
- let n=0,parts=[];
- while(true){
-  const p=await reader.read();if(p.done)break;
-  n+=p.value.length;if(n>max){await reader.cancel();throw Error("response_too_large");}
-  parts.push(p.value);
- }
- return new TextDecoder().decode(Buffer.concat(parts.map(x=>Buffer.from(x))));
-}
-async function sourceApi(method,data){
+const limitedText=readLimitedText;
+async function sourceApi(method,data,signal){
  const resp=await fetchLimited(SOURCE_ENDPOINT,{method:"POST",headers:{
   "content-type":"text/plain","user-agent":"Dart/3.13 (dart:io)","version":"2.0.0",
   "version-number":"220","pk-id":APP_PACKAGE,"build-time":BUILD,"platform":"ios"},
-  body:encrypt(method,data)},9500);
- if(!resp.ok)throw Error("source_http_"+resp.status);
+  body:encrypt(method,data),signal},9500);
+ if(!resp.ok){await resp.body?.cancel();throw Error("source_http_"+resp.status);}
  const text=await limitedText(resp,160000);
  let obj=null;try{obj=JSON.parse(text);}catch{throw Error("source_invalid_json");}
  if(Number(obj.code)!==1)throw Error("source_unavailable");
@@ -73,8 +63,8 @@ async function tmdb(kind,id,env){
  url.searchParams.set("language","zh-CN");
  if(!bearer)url.searchParams.set("api_key",key);
  const r=await fetchLimited(url.toString(),{headers:bearer?{"authorization":"Bearer "+bearer}:{}} ,9500);
- if(!r.ok)throw Error("tmdb_http_"+r.status);
- const body=await r.json();
+ if(!r.ok){await r.body?.cancel();throw Error("tmdb_http_"+r.status);}
+ const body=JSON.parse(await limitedText(r,250000));
  if(Number(body.id)!==id||body.adult||!String(body.title||body.name||"").trim())throw Error("wrong_tmdb_identity");
  return {title:clean(body.title||body.name),originalTitle:clean(body.original_title||body.original_name),
    year:String(body.release_date||body.first_air_date||"").slice(0,4),
@@ -100,12 +90,13 @@ function rank(item,names,kind,season,year){
  const exact=names.some(n=>preserve(n)===preserve(item.vod_name));
  return (exact?130:100)+(sourceYear>0&&targetYear>0&&Math.abs(sourceYear-targetYear)<=1?5:0);
 }
-async function matchSource(kind,record,season){
+async function matchSource(kind,record,season,signal){
  const names=[record.title,record.originalTitle].filter(s=>s&&s.length>1);
  let best=null,attempted=0;
  for(const n of names.slice(0,2)){
+  if(signal?.aborted)break;
   let results=[];
-  try{const data=await sourceApi("search",{text:n,pg:1});if(Array.isArray(data))results=data;}
+  try{const data=await sourceApi("search",{text:n,pg:1},signal);if(Array.isArray(data))results=data;}
   catch{continue;}
   attempted++;
   for(const item of results.slice(0,60)){
@@ -116,7 +107,7 @@ async function matchSource(kind,record,season){
  }
  if(!best)return {status:attempted?"no_match":"unavailable",record,source:null};
  let data;
- try{data=await sourceApi("video_detail",{id:best.item.vod_id,sign_md5:"",apk_path:"",apk_length:0});}
+ try{data=await sourceApi("video_detail",{id:best.item.vod_id,sign_md5:"",apk_path:"",apk_length:0},signal);}
  catch{return {status:"unavailable",record,source:null};}
  const info=data?.vod_info;
  if(!info||String(info.vod_id)!==String(best.item.vod_id))return {status:"unavailable",record,source:null};
@@ -179,9 +170,9 @@ function fromHtml(s){
  urls.push(...(html.match(/https?:\/\/[^\s"'<>\\]{5,1500}?\.(?:m3u8|mp4|mov)(?:[?#][^\s"'<>\\]*)?/gi)||[]));
  return urls.find(direct)||null;
 }
-async function candidateUrl(url){
- const r=await fetchLimited(url,{headers:{accept:"application/json,text/plain,text/html,*/*"}},7000);
- if(!r.ok)return null;
+async function candidateUrl(url,signal){
+ const r=await fetchLimited(url,{headers:{accept:"application/json,text/plain,text/html,*/*"},signal},7000);
+ if(!r.ok){await r.body?.cancel();return null;}
  const contentType=r.headers.get("content-type")||"";
  if(Number(r.headers.get("content-length")||0)>160000){await r.body?.cancel();return null;}
  const text=await limitedText(r,160000);
@@ -201,12 +192,12 @@ function openFilm(record,kind){
  const names=[record.title,record.originalTitle].filter(Boolean).map(normalize);
  return OPEN_FILMS.find(x=>x.year===String(record.year)&&names.includes(normalize(x.title)))||null;
 }
-async function validMedia(url,kind,minimumBytes=null){
+async function validMedia(url,kind,minimumBytes=null,signal){
  let parsed;try{parsed=new URL(url);}catch{return null;}
  if(parsed.protocol!=="https:"||parsed.username||parsed.password||!direct(url))return null;
  const type=/\.m3u8(?:[?#]|$)/i.test(parsed.href)?"hls":"mp4";
  let r;
- try{r=await fetchLimited(parsed.href,{method:"GET",headers:{"origin":ORIGIN,"range":"bytes=0-1023"}},8000);}
+ try{r=await fetchLimited(parsed.href,{method:"GET",headers:{"origin":ORIGIN,"range":"bytes=0-1023"},signal},8000);}
  catch{return null;}
  if(![200,206].includes(r.status)){await r.body?.cancel();return null;}
  const cors=r.headers.get("access-control-allow-origin");
@@ -222,7 +213,7 @@ async function validMedia(url,kind,minimumBytes=null){
  if(!sig)return null;
  return {url:parsed.href,format:type,mime:type==="hls"?"application/vnd.apple.mpegurl":"video/mp4",cors:allowCors};
 }
-async function resolveExtras(extraLines,kind,episode,skipped=new Set()){
+async function resolveExtras(extraLines,kind,episode,skipped=new Set(),signal){
  const candidates=extraLines.filter(x=>x.number===episode&&!skipped.has(x.provider)&&
    !(x.provider==="aggregate"&&skipped.has("aggregate:"+x.channel)));
  if(!candidates.length)return {media:null,latencyMs:null,considered:0};
@@ -239,7 +230,7 @@ async function resolveExtras(extraLines,kind,episode,skipped=new Set()){
  try{
   const fast=await Promise.any(selected.map(async entry=>{
    const t=Date.now();
-   const media=await validMedia(entry.url,kind);
+   const media=await validMedia(entry.url,kind,null,signal);
    if(!media)throw Error("invalid_media");
    return {...media,sourceKey:entry.provider==="aggregate"?
       "aggregate:"+entry.channel:entry.provider,latencyMs:Date.now()-t};
@@ -247,18 +238,22 @@ async function resolveExtras(extraLines,kind,episode,skipped=new Set()){
   return {media:fast,latencyMs:fast.latencyMs,considered:selected.length};
  }catch{return {media:null,latencyMs:null,considered:selected.length};}
 }
-async function chooseVerifiedStream(primaryLines,extraLines,kind,episode,skip=[]){
- const skipped=new Set(skip);
+async function chooseVerifiedStream(primaryLines,extraLines,kind,episode,skip=[],budgetMs=24000){
+ const skipped=new Set(skip),controller=new AbortController();
+ const timer=setTimeout(()=>controller.abort(),Math.max(1,budgetMs)),signal=controller.signal;
  const races=[];
  if(!skipped.has("primary")&&primaryLines.length)
-  races.push(resolve(primaryLines,kind,episode).then(x=>x.media?{...x.media,sourceKey:"primary"}:null));
+  races.push(resolve(primaryLines,kind,episode,signal).then(x=>x.media?{...x.media,sourceKey:"primary"}:null));
  if(extraLines?.length)
-  races.push(resolveExtras(extraLines,kind,episode,skipped).then(x=>x.media||null));
- if(!races.length)return null;
- try{return await Promise.any(races.map(p=>p.then(x=>{if(!x)throw Error("no_media");return x;})));}
- catch{return null;}
+  races.push(resolveExtras(extraLines,kind,episode,skipped,signal).then(x=>x.media||null));
+ try{
+  if(!races.length)return null;
+  return await Promise.any(races.map(p=>p.then(x=>{if(!x)throw Error("no_media");return x;})));
+ }catch{return null;}
+ finally{clearTimeout(timer);controller.abort();}
 }
-async function resolve(lines,kind,episode){
+
+async function resolve(lines,kind,episode,signal){
  // Prefer inexpensive parser metadata checks over historically failing direct HLS links.
  // Three bounded workers can verify different lines without one slow source starving others.
  const started=Date.now(),diagnostics=[];
@@ -267,7 +262,7 @@ async function resolve(lines,kind,episode){
   Number(entries(a.line).some(x=>direct(x.url)))-Number(entries(b.line).some(x=>direct(x.url))));
  let cursor=0;
  async function verifyOne(){
-  while(cursor<Math.min(14,ranked.length)&&Date.now()-started<35000){
+  while(cursor<Math.min(14,ranked.length)&&Date.now()-started<22000&&!signal?.aborted){
    const {line,index}=ranked[cursor++],entry=selectEntry(line,kind,episode);
    if(!entry?.url)continue;
    const trace={line:index,mode:line.parse_secret?"secret":direct(entry.url)?"direct":"parser",
@@ -276,15 +271,15 @@ async function resolve(lines,kind,episode){
    if(!line.parse_secret&&direct(entry.url))candidates.push(entry.url);
    if(line.parse_secret){
     try{
-     const data=await sourceApi("secret_parse_api_url",{url:entry.url,player_code:String(line.code||"")});
+     const data=await sourceApi("secret_parse_api_url",{url:entry.url,player_code:String(line.code||"")},signal);
      const u=decoded(data);if(u)candidates.push(u);
     }catch{trace.secretError=true;}
    }else if(!direct(entry.url)){
     for(const url of parseCandidates(line,entry.url)){
-     if(Date.now()-started>35000)break;
+     if(Date.now()-started>22000||signal?.aborted)break;
      trace.parserAttempts++;
      try{
-      const found=await candidateUrl(url);
+      const found=await candidateUrl(url,signal);
       if(found){candidates.push(found);break;}
      }catch{trace.parseError=true;}
     }
@@ -292,7 +287,7 @@ async function resolve(lines,kind,episode){
    trace.candidates=candidates.length;
    for(const item of candidates){
     try{
-     const result=await validMedia(item,kind);
+     const result=await validMedia(item,kind,null,signal);
      if(result){trace.accepted=true;diagnostics.push(trace);return result;}
     }catch{}
    }
@@ -305,6 +300,43 @@ async function resolve(lines,kind,episode){
   return {media,diagnostics};
  }catch{return {media:null,diagnostics};}
 }
+const discoveries=new Map();
+function cacheLifetime(base){return base.status==="matched"?(base.complete?1800:45):base.status==="no_match"?120:0;}
+function metadataSnapshot(record,identity,found,extra,complete){
+ const mainEps=found.source?availableEpisodes(found.source.lines,identity.kind):[];
+ const episodes=[...new Set([...mainEps,...extra.episodes])].sort((a,b)=>a-b).slice(0,3000);
+ return {...identity,ok:true,title:record.title,year:record.year,seasons:identity.kind==="movie"?[]:record.seasons,
+  status:episodes.length?"matched":found.status==="matched"?"no_match":found.status,episodes,complete,retryAfterMs:complete?0:2500,
+  matchedTitle:found.source?.title||(episodes.length?record.title:null),
+  coverage:{sourceFamilies:Number(!!found.source?.lines?.length)+Number(extra.lines.some(x=>x.provider==="jianpian"))+Number(extra.lines.some(x=>x.provider==="aggregate")),
+   extraCandidates:extra.lines.length,aggregateProbed:Math.max(0,extra.checked-1),
+   primaryAvailable:!!found.source?.lines?.length,jianpianAvailable:extra.lines.some(x=>x.provider==="jianpian"),aggregateAvailable:extra.lines.some(x=>x.provider==="aggregate")},
+  _lines:found.source?.lines||[],_extraLines:extra.lines};
+}
+function startDiscovery(record,identity,key,{primary=matchSource,extras=discoverExtra,cache=caches.default,budgetMs=28000}={}){
+ const controller=new AbortController(),signal=controller.signal;
+ const timer=setTimeout(()=>controller.abort(),budgetMs);
+ let found={status:"unavailable",source:null},extra={lines:[],episodes:[],checked:0};
+ let resolved=false,resolveFirst,write=Promise.resolve();
+ const job={first:new Promise(resolve=>{resolveFirst=resolve;}),latest:null,done:null};
+ function publish(complete=false){
+  const base=metadataSnapshot(record,identity,found,extra,complete);job.latest=base;
+  const firstUsable=!resolved&&(base.status==="matched"||complete);
+  if(firstUsable||complete){
+   const ttl=cacheLifetime(base);
+   if(ttl)write=write.then(()=>cache.put(key,new Response(JSON.stringify(base),{headers:{"cache-control":"public,max-age="+ttl}}))).catch(()=>{});
+   if(firstUsable){resolved=true;write.then(()=>resolveFirst(base));}
+  }
+  return base;
+ }
+ job.done=Promise.allSettled([
+  primary(identity.kind,record,identity.season,signal).then(value=>{found=value;publish();}),
+  extras(record,identity.kind,identity.season,{signal,onProgress:value=>{extra=value;publish();}})
+   .then(value=>{extra=value;publish();})
+ ]).then(async()=>{const base=publish(true);await write;return base;}).finally(()=>clearTimeout(timer));
+ return job;
+}
+
 export default {
  async fetch(req,env,ctx){
   const u=new URL(req.url);
@@ -312,7 +344,7 @@ export default {
    "access-control-allow-origin":ORIGIN,"access-control-allow-methods":"GET,OPTIONS",
    "access-control-allow-headers":"content-type","access-control-max-age":"86400"}});
   if(req.method!=="GET")return response({ok:false,error:"method"},405);
-  if(u.pathname==="/health")return response({ok:true,service:"title-playback-metadata",version:"1.0",videoProxy:false});
+  if(u.pathname==="/health")return response({ok:true,service:"title-playback-metadata",version:"2.0",videoProxy:false});
   if(u.pathname.startsWith("/api/danmaku/work/"))return handleDanmaku(req,env,ctx);
   if(u.pathname.startsWith("/api/skip/work/"))return handleSkip(req,env,ctx);
   const m=u.pathname.match(/^\/api\/(title|play)\/(movie|tv)\/([1-9]\d{0,9})$/);
@@ -334,13 +366,15 @@ export default {
   const metadataUrl=new URL(u.origin+"/api/title/"+(w?"work/"+workId:kind+"/"+id));
   metadataUrl.searchParams.set("season",String(season));
   // Bust cached source selections when ranking rules change.
-  metadataUrl.searchParams.set("resolver","multi-sources-v3");
+  metadataUrl.searchParams.set("resolver","progressive-v4");
   if(w){metadataUrl.searchParams.set("kind",kind);metadataUrl.searchParams.set("title",workTitle);
     metadataUrl.searchParams.set("original",originalTitle);metadataUrl.searchParams.set("year",year);}
-  const metadataKey=new Request(metadataUrl.href);
+  const metadataKey=new Request(metadataUrl.href),deadline=Date.now()+55000;
   try{
    let cached=await caches.default.match(metadataKey),base=null;
    if(cached)base=await cached.json();
+   const existing=discoveries.get(metadataKey.url);
+   if(existing?.latest?.status==="matched")base=existing.latest;
    if(!base){
     const record=w?{title:workTitle,originalTitle,year,seasons:[]}:await tmdb(kind,id,env);
     const licensed=openFilm(record,kind);
@@ -352,43 +386,31 @@ export default {
         return response({...common,status:"ready",episode,media:{...media,credit:licensed.credit},videoProxied:false,verifiedTitle:licensed.title},200);
       }
     }
-    // Three independent source families, one work identity. The configured VOD
-    // catalogue is queried with bounded concurrency, including later channels.
-    const [found,extra]=await Promise.all([
-      matchSource(kind,record,season),
-      discoverExtra(record,kind,season)
-    ]);
-    const mainEps=found.source?availableEpisodes(found.source.lines,kind):[];
-    const union=[...new Set([...mainEps,...extra.episodes])].sort((a,b)=>a-b).slice(0,3000);
-    const usable=found.status==="matched"||union.length>0;
-    const result={ok:true,kind,tmdbId:id,workId,title:record.title,year:record.year,season,
-      seasons:kind==="movie"?[]:record.seasons,
-      status:usable?"matched":found.status,episodes:union,
-      // Diagnostic counts only; never expose raw source URLs or source names in UI.
-      coverage:{sourceFamilies:(found.source?.lines?.length?1:0)+
-        (extra.lines.some(x=>x.provider==="jianpian")?1:0)+
-        (extra.lines.some(x=>x.provider==="aggregate")?1:0),
-        extraCandidates:extra.lines.length,aggregateProbed:extra.checked-1,
-        primaryAvailable:!!found.source?.lines?.length,
-        jianpianAvailable:extra.lines.some(x=>x.provider==="jianpian"),
-        aggregateAvailable:extra.lines.some(x=>x.provider==="aggregate")},
-      matchedTitle:found.source?found.source.title:union.length?record.title:null};
-    base={...result,_lines:found.source?.lines||[],_extraLines:extra.lines};
-    // Keep successful work/episode mapping through brief upstream outages.
-    // A failed upstream connection is not proof that a title has no source:
-    // never negative-cache "unavailable".
-    if(found.status!=="unavailable"){
-      ctx.waitUntil(caches.default.put(metadataKey,new Response(JSON.stringify(base),{
-        headers:{"cache-control":"public,max-age="+(found.status==="matched"?1800:120)}})));
+    let job=discoveries.get(metadataKey.url);
+    if(!job){
+     job=startDiscovery(record,{kind,tmdbId:id,workId,season},metadataKey);
+     if(discoveries.size<100)discoveries.set(metadataKey.url,job);
+     job.done.finally(()=>{if(discoveries.get(metadataKey.url)===job)discoveries.delete(metadataKey.url);});
     }
+    ctx.waitUntil(job.done);
+    base=job.latest?.status==="matched"?job.latest:await job.first;
    }
-   if(mode==="title"){const {_lines,_extraLines,...pub}=base;return response(pub,200,base.status==="matched"?60:0);}
+   // A remembered later episode can be absent from the first fast source. Wait
+   // for discovery completion instead of declaring the episode missing.
+   const running=discoveries.get(metadataKey.url);
+   if(mode==="play"&&!base.episodes.includes(episode)&&!base.complete&&running)base=await running.done;
+
+   if(mode==="title"){const {_lines,_extraLines,...pub}=base;return response(pub,200,base.complete&&base.status==="matched"?60:0);}
    if(base.status!=="matched"||!base.episodes.includes(episode))
     return response({ok:false,status:"no_episode",kind,tmdbId:id,workId,season,episode},404);
    const skip=String(u.searchParams.get("skip")||"").split(",")
      .filter(x=>["primary","jianpian","aggregate"].includes(x)||
        /^aggregate:[a-z0-9-]{1,28}$/.test(x)).slice(0,3);
-   const media=await chooseVerifiedStream(base._lines||[],base._extraLines||[],kind,episode,skip);
+   let media=await chooseVerifiedStream(base._lines||[],base._extraLines||[],kind,episode,skip,Math.min(24000,deadline-Date.now()));
+   if(!media&&!base.complete&&running&&Date.now()<deadline){
+    base=await running.done;
+    if(Date.now()<deadline)media=await chooseVerifiedStream(base._lines||[],base._extraLines||[],kind,episode,skip,Math.min(24000,deadline-Date.now()));
+   }
    if(!media)return response({ok:false,status:"no_verified_stream",kind,tmdbId:id,workId,season,episode});
    return response({ok:true,status:"ready",kind,tmdbId:id,workId,season,episode,
      media,videoProxied:false,verifiedTitle:base.matchedTitle},200);
@@ -398,4 +420,4 @@ export default {
  }
 };
 
-export {normalize,rank,availableEpisodes,selectEntry,fromHtml,openFilm};
+export {normalize,rank,availableEpisodes,selectEntry,fromHtml,openFilm,cacheLifetime,startDiscovery,validMedia,fetchLimited};

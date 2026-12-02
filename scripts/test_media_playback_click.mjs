@@ -4,13 +4,13 @@ import {readFileSync} from "node:fs";
 import vm from "node:vm";
 
 const script=readFileSync(new URL("../media-title-playback.js",import.meta.url),"utf8");
-const section=script.match(/async function startPlayback\(\)\{[\s\S]*?\n\}\nfunction mount\(/)?.[0]?.replace(/\nfunction mount\($/,"");
+const section=script.match(/async function startPlayback\(\)\{[\s\S]*?\n\}\n+function mount\(/)?.[0]?.replace(/\n+function mount\($/,"");
 assert.ok(section,"Playback function not found");
 function harness(body){
  const history=[],button={disabled:false};
  let called=0,src=null;
  const video={
-  setAttribute(){},addEventListener(){},canPlayType:()=>true,
+  setAttribute(){},addEventListener(){},load(){},pause(){},canPlayType:()=>true,
   play(){called++;return Promise.resolve();}
  };
  Object.defineProperty(video,"src",{set(v){src=v},get(){return src}});
@@ -21,6 +21,9 @@ function harness(body){
   active:{title:"Example Series",kind:"tv",id:"bangumi-899",season:1,episode:1,episodes:[1]},
   card:()=>target,serial:0,controller:null,video:null,hls:null,
   pendingSwitch:null,stallTimer:null,lastProgress:0,URL,clearTimeout,setTimeout,
+  resolving:false,currentPlan:null,currentSource:null,videoIdentity:null,videoEvents:null,
+  prefs:{rate:1},resumeRecord:()=>null,takePrefetch:()=>null,saveWatchProgress(){},
+  prefetchNext(){},nextEpisode(){},lastSaved:0,savePrefs(){},
   clearPlayback(){context.serial++;},
   configureSkip(){},
   boxAction(ready){button.disabled=!ready;},
@@ -31,14 +34,14 @@ function harness(body){
   AbortController,
   sameIdentity:()=>true,
   safeStream:v=>v?.url||null,
-  document:{createElement:()=>video},
+  document:{createElement:()=>video,addEventListener(){},hidden:false},
   episodeLabel:n=>"第 "+n+" 集",
   resetStage(){},
   loadHls:async()=>{throw Error("unexpected hls")},
  };
  vm.createContext(context);
  const call=vm.runInContext('"use strict";('+section+')',context);
- return {run:()=>call(),history,button,getPlayed:()=>called,getSrc:()=>src};
+ return {run:async()=>{await call();clearTimeout(context.stallTimer);},history,button,getPlayed:()=>called,getSrc:()=>src};
 }
 test("clicking Play issues a request, reports unavailable streams instead of throwing ReferenceError",async()=>{
  const app=harness({ok:false,status:"no_verified_stream"});
@@ -60,7 +63,7 @@ test("the central circle is the only Play control in each title card",()=>{
  const start=script.indexOf("function playbackPlaceholder(");
  const end=script.indexOf("function renderEpisodes(){",start);
  assert.ok(start>=0&&end>start,"Playback markup helpers not found");
- const context={tr:value=>String(value),t:value=>value};
+ const context={tr:value=>String(value),t:value=>value,prefs:{rate:1,autoSkip:true,autoNext:true}};
  vm.createContext(context);
  const parts=vm.runInContext(script.slice(start,end)+"\n({playbackHtml,playbackPlaceholder})",context);
  const html=parts.playbackHtml({id:"bangumi-899",kind:"tv",title:"名侦探柯南",episode:1});
@@ -68,7 +71,7 @@ test("the central circle is the only Play control in each title card",()=>{
  assert.equal((html.match(/class="mtk-playback-start/g)||[]).length,1);
  assert.doesNotMatch(html,/站内播放|Play here/);
  assert.match(html,/mtk-playback-actions" hidden/);
- assert.match(script,/if\(e\.target\.closest\("\.mtk-playback-start"\)\)startPlayback\(\)/);
+ assert.match(script,/if\(e\.target\.closest\("\.mtk-playback-start"\)&&!resolving\)startPlayback\(\)/);
 });
 test("central circle becomes enabled only after the work has matching episodes",()=>{
  const start=script.indexOf("function boxAction(ready){");
@@ -76,7 +79,7 @@ test("central circle becomes enabled only after the work has matching episodes",
  assert.ok(start>=0&&end>start,"Playback button control not found");
  const play={disabled:true,setAttribute(key,value){this[key]=value}};
  const actions={hidden:true},retry={hidden:true};
- const context={card:()=>({querySelector(sel){return ({
+ const context={resolving:false,card:()=>({querySelector(sel){return ({
   ".mtk-playback-start":play,".mtk-playback-actions":actions,".mtk-playback-retry":retry
  })[sel]}}),t:value=>value};
  vm.createContext(context);
@@ -107,7 +110,7 @@ test("automatic recovery hides source choices and restores playback position",()
  assert.equal(context.pendingSwitch.attempt,1);
  assert.equal(sw("aggregate",7,{currentTime:29.1},1,["primary"],"buffer"),true);
  assert.deepEqual(JSON.parse(JSON.stringify(context.pendingSwitch.failed)),["primary","aggregate"]);
- assert.equal(sw("jianpian",7,{currentTime:30},2,["primary","aggregate"],"error"),false);
+ assert.equal(sw("jianpian",7,{currentTime:30},3,["primary","aggregate"],"error"),false);
  assert.equal(sw("aggregate:wolong",7,{currentTime:31},1,["primary"],"error"),true);
  assert.deepEqual(JSON.parse(JSON.stringify(context.pendingSwitch.failed)),["primary","aggregate:wolong"]);
  assert.equal(context.called,3);

@@ -5,9 +5,46 @@
 const root=document.getElementById("media"),dialog=document.getElementById("media-dialog");
 if(!root||!dialog)return;
 const ENDPOINT="https://liangyou-title-playback.maddestalistar.workers.dev";
-let active=null,controller=null,serial=0,video=null,hls=null,jsHls=null;
+let active=null,controller=null,serial=0,video=null,hls=null;
 let pendingSwitch=null,stallTimer=null,lastProgress=0,skipAbort=null;
-const AUTO_SKIP=true,AUTO_NEXT=true;
+let videoEvents=null,metadataAbort=null,metadataTimer=null,metadataGeneration=0;
+let prefetched=null,lastSaved=0,currentSource=null,currentPlan=null,videoIdentity=null,resolving=false;
+const HISTORY_KEY="liangyou:watch-progress:v1",PREFS_KEY="liangyou:playback-prefs:v1";
+function localRead(key,fallback){try{return JSON.parse(localStorage.getItem(key)||"null")||fallback;}catch{return fallback;}}
+const savedPrefs=localRead(PREFS_KEY,{});
+const prefs={autoNext:savedPrefs.autoNext!==false,autoSkip:savedPrefs.autoSkip!==false,
+ rate:[.75,1,1.25,1.5,1.75,2].includes(savedPrefs.rate)?savedPrefs.rate:1};
+function savePrefs(){try{localStorage.setItem(PREFS_KEY,JSON.stringify(prefs));}catch{}}
+function watchRecord(info){const list=localRead(HISTORY_KEY,[]);return Array.isArray(list)?list.find(x=>x?.id===info.id):null;}
+function resumeRecord(info){const r=watchRecord(info);return r&&r.season===info.season&&r.episode===info.episode&&
+ Number.isFinite(r.position)&&r.position>=5&&Number.isFinite(r.duration)&&r.duration-r.position>15?r:null;}
+function saveWatchProgress(ended=false){
+ if(!video||!videoIdentity||!Number.isFinite(video.currentTime)||!Number.isFinite(video.duration)||video.duration<30)return;
+ if(video.currentTime<1&&!ended)return;
+ const record={...videoIdentity,position:ended?0:video.currentTime,duration:video.duration,updatedAt:Date.now()};
+ const history=localRead(HISTORY_KEY,[]),rows=Array.isArray(history)?history:[];
+ try{localStorage.setItem(HISTORY_KEY,JSON.stringify([record,...rows.filter(x=>x?.id!==record.id)].slice(0,80)));}catch{}
+ lastSaved=Date.now();
+}
+function clock(seconds){const n=Math.floor(seconds);return Math.floor(n/60)+":"+String(n%60).padStart(2,"0");}
+function cancelPrefetch(){prefetched?.controller.abort();prefetched=null;}
+function prefetchNext(v,info){
+ if(!prefs.autoNext||info.kind!=="tv"||document.hidden||navigator.connection?.saveData||v.paused||v.seeking)return;
+ const remaining=v.duration-v.currentTime;
+ if(!Number.isFinite(remaining)||v.currentTime<30||remaining>90||remaining<5)return;
+ const next=info.episodes[info.episodes.indexOf(info.episode)+1];if(!next)return;
+ const url=route("play",info,next);if(prefetched?.url===url)return;
+ cancelPrefetch();const controller=new AbortController(),entry={url,controller,body:null,at:0};prefetched=entry;
+ json(url,controller.signal,30000).then(body=>{
+  if(prefetched===entry&&body.status==="ready"&&sameIdentity(body,info)&&body.season===info.season&&body.episode===next){entry.body=body;entry.at=Date.now();}
+ }).catch(()=>{});
+}
+function takePrefetch(url){const entry=prefetched;
+ if(entry?.url!==url||!entry.body||Date.now()-entry.at>45000)return null;
+ prefetched=null;return entry.body;
+}
+function stopMetadata(){metadataGeneration++;metadataAbort?.abort();metadataAbort=null;clearTimeout(metadataTimer);metadataTimer=null;}
+
 const en=()=>document.documentElement.lang.toLowerCase().startsWith("en");
 const t=(a,b)=>en()?b:a;
 const tr=s=>String(s??"").replace(/[&<>"']/g,x=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[x]));
@@ -42,15 +79,17 @@ function sameIdentity(body,info){
   (canonical(info)?Number(body.tmdbId)===Number(info.tmdbId):body.tmdbId===null);
 }
 const inRange=(x,max)=>Number.isSafeInteger(Number(x))&&Number(x)>=1&&Number(x)<=max;
-function clearPlayback(){
- serial++;
- skipAbort?.abort();skipAbort=null;
+function clearPlayback(preserveVideo=false,keepPrefetch=false){
+ saveWatchProgress();serial++;resolving=false;
+ videoEvents?.abort();videoEvents=null;skipAbort?.abort();skipAbort=null;
  if(typeof CustomEvent!=="undefined"&&typeof document.dispatchEvent==="function")
   document.dispatchEvent(new CustomEvent("liangyou:player-stop"));
- if(stallTimer){clearTimeout(stallTimer);stallTimer=null;}
+ clearTimeout(stallTimer);stallTimer=null;
  controller?.abort();controller=null;
- if(video){video.pause();video.removeAttribute("src");video.load();video=null;}
+ if(!keepPrefetch)cancelPrefetch();
  if(hls){try{hls.destroy();}catch{}hls=null;}
+ if(video){video.pause();if(!preserveVideo){video.removeAttribute("src");video.load();video=null;}}
+ videoIdentity=null;
 }
 function card(){
  return dialog.querySelector(".mtk-playback");
@@ -64,9 +103,9 @@ function saveSelection(){
  try{sessionStorage.setItem("liangyou:playback:"+active.id,JSON.stringify({season:active.season,episode:active.episode}));}catch{}
 }
 function restoreSelection(info){
- try{const v=JSON.parse(sessionStorage.getItem("liangyou:playback:"+info.id)||"null");
+ try{const v=JSON.parse(sessionStorage.getItem("liangyou:playback:"+info.id)||"null")||watchRecord(info);
   return {season:inRange(v?.season,60)?Number(v.season):1,episode:inRange(v?.episode,3000)?Number(v.episode):1};}
- catch{return {season:1,episode:1};}
+ catch{const r=watchRecord(info);return {season:inRange(r?.season,60)?r.season:1,episode:inRange(r?.episode,3000)?r.episode:1};}
 }
 function playbackPlaceholder(info,caption){
  const title=String(info?.title||"");
@@ -91,6 +130,13 @@ function playbackHtml(info){
   '<div class="mtk-playback-pages"></div></div><div class="mtk-playback-episodes" role="group" aria-label="'+t("选择集数","Select episode")+'"></div></div>'+
   '<div class="mtk-playback-actions" hidden><button type="button" class="mtk-playback-retry">'+
   t("重新匹配","Retry match")+'</button></div>'+
+  '<div class="mtk-playback-options">'+
+  '<button type="button" class="mtk-playback-switch" disabled>'+t("播放卡顿？重新匹配","Try another stream")+'</button>'+
+  '<button type="button" class="mtk-playback-restart" hidden>'+t("从头播放","Start over")+'</button>'+
+  '<label>'+t("倍速","Speed")+' <select class="mtk-playback-rate" aria-label="'+t("播放速度","Playback speed")+'">'+
+  [.75,1,1.25,1.5,1.75,2].map(rate=>'<option value="'+rate+'"'+(prefs.rate===rate?' selected':'')+'>'+rate+'×</option>').join('')+'</select></label>'+
+  '<label><input type="checkbox" class="mtk-playback-autonext"'+(prefs.autoNext?' checked':'')+'>'+t("自动连播","Autoplay next")+'</label>'+
+  '<label><input type="checkbox" class="mtk-playback-autoskip"'+(prefs.autoSkip?' checked':'')+'>'+t("跳过片头片尾","Skip intro / outro")+'</label></div>'+
   '<p class="mtk-playback-status" role="status" aria-live="polite">'+t("正在查找本片对应的播放资源…","Finding this title’s stream…")+'</p>'+
   '</section>';
 }
@@ -142,56 +188,62 @@ function resetStage(){
  if(!screen||!active)return;
  screen.innerHTML=playbackPlaceholder(active,t("点击画面中央的按钮播放","Tap the center play button"));
 }
-async function json(url,signal){
- const r=await fetch(url,{signal,mode:"cors",credentials:"omit",cache:"no-store"});
- const body=await r.json().catch(()=>null);
- if(!r.ok||!body)throw Error("unavailable");
- return body;
+async function json(url,signal,timeoutMs=40000){
+ const ac=new AbortController(),abort=()=>ac.abort(signal?.reason);
+ if(signal?.aborted)abort();else signal?.addEventListener("abort",abort,{once:true});
+ const timer=setTimeout(()=>ac.abort(new DOMException("Request timed out","TimeoutError")),timeoutMs);
+ try{
+  const r=await fetch(url,{signal:ac.signal,mode:"cors",credentials:"omit",cache:"no-store"});
+  const body=await r.json();if(!r.ok||!body)throw Error("unavailable");return body;
+ }finally{clearTimeout(timer);signal?.removeEventListener("abort",abort);}
 }
+function resumeCaption(info){const record=resumeRecord(info);return record?t("继续观看 ","Continue at ")+clock(record.position):t("点击画面中央的按钮播放","Tap the center play button");}
 async function lookup(autoStart=false){
  if(!active||!card())return;
- const info=active;
- clearPlayback();
- const ac=new AbortController();controller=ac;
- const reqId=++serial;
- showStatus(t("正在匹配当前作品…","Matching this title…"));
- const stage=card()?.querySelector(".mtk-playback-screen");
- if(stage)resetStage();
- const url=route("title",info);
- try{
-  const body=await json(url,ac.signal);
-  if(!active||active!==info||serial!==reqId||!card())return;
-  if(body.ok!==true||!sameIdentity(body,info)||body.season!==info.season)
-   throw Error("identity_mismatch");
-  info.seasons=Array.isArray(body.seasons)?body.seasons.filter(s=>inRange(s?.number,60)).slice(0,45):[];
-  info.episodes=Array.isArray(body.episodes)?[...new Set(body.episodes.filter(e=>inRange(e,3000)).map(Number))].sort((a,b)=>a-b):[];
-  if(info.episodes.length&&!info.episodes.includes(info.episode))info.episode=info.episodes[0];
-  info.page=Math.max(0,Math.floor(Math.max(0,info.episodes.indexOf(info.episode))/episodesPerPage()));
-  renderEpisodes();saveSelection();
-  if(body.status==="matched"&&info.episodes.length){
-   boxAction(true);
-   showStatus(t("已匹配当前作品，点击画面中央的播放按钮。","Title matched. Tap the center play button."),"success");
-   if(autoStart)startPlayback();
-  }else{
-   boxAction(false);
-   showStatus(body.status==="no_match"?t("暂未匹配到这部作品的播放资源。","No matching stream found for this title."):
-     t("当前没有可验证的播放资源。","No verified playback resource is currently available."),"empty");
+ stopMetadata();clearPlayback();const info=active,generation=metadataGeneration,season=info.season;
+ const ac=new AbortController();metadataAbort=ac;const started=Date.now();
+ showStatus(t("正在匹配当前作品…","Matching this title…"));resetStage();
+ let first=true,launched=false;
+ async function refresh(){
+  try{
+   const body=await json(route("title",info),ac.signal);
+   if(ac.signal.aborted||generation!==metadataGeneration||active!==info||info.season!==season||!card())return;
+   if(body.ok!==true||!sameIdentity(body,info)||body.season!==season)throw Error("identity_mismatch");
+   info.seasons=Array.isArray(body.seasons)?body.seasons.filter(s=>inRange(s?.number,60)).slice(0,45):[];
+   const incoming=Array.isArray(body.episodes)?body.episodes.filter(e=>inRange(e,3000)).map(Number):[];
+   info.episodes=[...new Set([...info.episodes,...incoming])].sort((a,b)=>a-b);
+   info.complete=body.complete!==false;
+   if(info.complete&&info.episodes.length&&!info.episodes.includes(info.episode)&&!video&&!resolving)info.episode=info.episodes[0];
+   if(first){info.page=Math.max(0,Math.floor(Math.max(0,info.episodes.indexOf(info.episode))/episodesPerPage()));first=false;}
+   renderEpisodes();saveSelection();
+   const ready=info.episodes.includes(info.episode);
+   if(!video&&!resolving){
+    boxAction(ready);
+    const caption=card()?.querySelector(".mtk-playback-placeholder small");if(caption&&ready)caption.textContent=resumeCaption(info);
+    const restart=card()?.querySelector(".mtk-playback-restart");if(restart)restart.hidden=!ready||!resumeRecord(info);
+    showStatus(ready?resumeCaption(info):!info.complete?t("正在补充集数…","Finding more episodes…"):
+      t("暂未匹配到这部作品的播放资源。","No matching stream found for this title."),ready?"success":"empty");
+    if(autoStart&&ready&&!launched){launched=true;startPlayback();}
+   }
+   if(!info.complete&&Date.now()-started<45000)metadataTimer=setTimeout(refresh,Math.min(6000,Math.max(2000,Number(body.retryAfterMs)||2500)));
+   else if(!info.complete&&!ready&&!video)showStatus(t("部分集数仍未找到，可以重新匹配。","Some episodes are still missing. Try matching again."),"empty");
+  }catch(e){
+   if(ac.signal.aborted||generation!==metadataGeneration||active!==info)return;
+   if(!video&&!resolving){boxAction(info.episodes.includes(info.episode));showStatus(t("匹配暂时未完成，请点击重新匹配。","Matching timed out. Please retry."),"error");}
   }
- }catch(e){
-  if(ac.signal.aborted||serial!==reqId||active!==info)return;
-  boxAction(false);
-  showStatus(t("播放资源暂时无法查询，不影响其他影视资料。","Playback lookup is temporarily unavailable."),"error");
  }
+ await refresh();
 }
 function boxAction(ready){
  const pane=card(),play=pane?.querySelector(".mtk-playback-start"),
    actions=pane?.querySelector(".mtk-playback-actions"),retry=pane?.querySelector(".mtk-playback-retry");
  if(play){
-  play.disabled=!ready;
+  play.disabled=!ready||resolving;
   play.setAttribute("aria-label",ready?
     t("播放当前作品","Play this title"):
     t("正在匹配播放资源","Checking playback availability"));
  }
+ const change=pane?.querySelector(".mtk-playback-switch");if(change)change.disabled=!ready||resolving;
  if(actions)actions.hidden=ready;
  if(retry)retry.hidden=ready;
 }
@@ -224,15 +276,15 @@ function safeStream(media){
  }catch{return null;}
 }
 function tryInvisibleSwitch(key,token,playing,attempt,failed,why){
- if(serial!==token||!active||attempt>=2)return false;
+ if(serial!==token||!active||attempt>=3)return false;
  const category=["primary","jianpian","aggregate"].includes(key)||
   /^aggregate:[a-z0-9-]{1,28}$/.test(String(key||""))?key:null;
  if(!category)return false;
  const seen=new Set(failed);
  if(seen.has(category))return false;
  seen.add(category);
- const position=Number.isFinite(playing?.currentTime)?playing.currentTime:0;
- pendingSwitch={attempt:attempt+1,failed:[...seen],resumeAt:Math.max(0,position,lastProgress||0)};
+ const position=playing?.readyState===0?Number(currentPlan?.resumeAt)||0:Number.isFinite(playing?.currentTime)?playing.currentTime:0;
+ pendingSwitch={attempt:attempt+1,failed:[...seen],resumeAt:Math.max(0,position),duration:Number(playing?.duration)||0,keepVideo:true};
  showStatus(t("当前线路不稳定，正在自动切换…","Stream unstable. Switching automatically…"));
  // Do not reload the website or reveal any source-selection UI.
  startPlayback();
@@ -245,14 +297,14 @@ function validSkip(item,duration){
    (end===null||Number.isFinite(end)&&end>start&&end<=duration+5);
 }
 function nextEpisode(auto=true){
- if(!AUTO_NEXT||!active||active.kind!=="tv")return false;
+ if(!prefs.autoNext||!active||active.kind!=="tv")return false;
  const info=active,index=info.episodes.indexOf(info.episode);
  if(index<0)return false;
  if(index+1<info.episodes.length){
-  clearPlayback();
+  clearPlayback(true,true);
   info.episode=info.episodes[index+1];
   info.page=Math.floor((index+1)/episodesPerPage());
-  saveSelection();renderEpisodes();resetStage();
+  saveSelection();renderEpisodes();
   showStatus(t("正在自动播放下一集…","Starting next episode…"));
   startPlayback();
   return true;
@@ -268,7 +320,7 @@ function nextEpisode(auto=true){
  return false;
 }
 function configureSkip(video,info,token){
- if(!AUTO_SKIP||!Number.isInteger(info.episode))return;
+ if(!Number.isInteger(info.episode))return;
  const tmdb=Number(info.tmdbId)||0,imdb=String(info.imdbId||"");
  if(!tmdb&&!/^tt\d{5,12}$/.test(imdb))return;
  const ac=new AbortController();skipAbort=ac;
@@ -278,7 +330,7 @@ function configureSkip(video,info,token){
   state.lastManualSeek=Date.now();
  };
  const onTime=()=>{
-  if(serial!==token||ac.signal.aborted||video.paused||video.seeking)return;
+  if(serial!==token||ac.signal.aborted||!prefs.autoSkip||video.paused||video.seeking)return;
   const now=Number(video.currentTime),duration=Number(video.duration);
   if(!Number.isFinite(now)||!Number.isFinite(duration)||Date.now()-state.lastManualSeek<2500)return;
   if(Math.abs(now-state.lastTime)>10){state.lastTime=now;return;}
@@ -301,8 +353,8 @@ function configureSkip(video,info,token){
    }
   }
  };
- video.addEventListener("seeking",handleSeek);
- video.addEventListener("timeupdate",onTime);
+ video.addEventListener("seeking",handleSeek,{signal:ac.signal});
+ video.addEventListener("timeupdate",onTime,{signal:ac.signal});
  video.addEventListener("loadedmetadata",async()=>{
   if(ac.signal.aborted||serial!==token)return;
   const duration=Number(video.duration);
@@ -312,109 +364,119 @@ function configureSkip(video,info,token){
       episode:info.episode,duration:Math.round(duration)}))u.searchParams.set(k,String(v));
   try{
    const result=await json(u.href,ac.signal);
-   if(ac.signal.aborted||serial!==token||info!==active||!video.isConnected||
+   if(ac.signal.aborted||serial!==token||!active||active.id!==info.id||active.season!==info.season||active.episode!==info.episode||!video.isConnected||
      result?.workId!==info.id||result?.kind!==info.kind||
      result?.episode!==info.episode||result?.season!==info.season)return;
    state.segments=Array.isArray(result.segments)?result.segments.filter(x=>validSkip(x,duration)): [];
   }catch{}
- },{once:true});
+ },{once:true,signal:ac.signal});
 }
 
 async function startPlayback(){
  if(!active||!card()||!active.episodes.includes(active.episode))return;
- const info=active;
+ const info=active,remembered=resumeRecord(info);
  info.licenseCredit="";
- const plan=pendingSwitch||{attempt:0,failed:[],resumeAt:0};
+ const plan=pendingSwitch||{attempt:0,failed:[],resumeAt:remembered?.position||0,duration:remembered?.duration||0,keepVideo:!!video};
  pendingSwitch=null;
- if(plan.attempt===0)lastProgress=0;
- clearPlayback();
- const ac=new AbortController();controller=ac;
- const token=++serial;
- const b=card().querySelector(".mtk-playback-start");
- if(b)b.disabled=true;
- showStatus(t("正在获取当前集的播放地址…","Resolving this episode’s stream…"));
  const target=new URL(route("play",info,info.episode));
  if(plan.failed.length)target.searchParams.set("skip",plan.failed.join(","));
- const url=target.toString();
+ const url=target.toString(),prepared=plan.failed.length?null:takePrefetch(url);
+ clearPlayback(plan.keepVideo===true);resolving=true;
+ const ac=new AbortController();controller=ac;const token=++serial;
+ currentPlan=plan;currentSource=null;boxAction(true);
+ showStatus(t(plan.attempt?"正在重新匹配，稍后继续播放…":"正在准备播放…", "Preparing playback…"));
  try{
-  const body=await json(url,ac.signal);
+  const body=prepared||await json(url,ac.signal,60000);
   if(ac.signal.aborted||serial!==token||active!==info||!card())return;
   if(body?.status==="no_verified_stream")throw Error("no_verified_stream");
-  if(body.ok!==true||body.status!=="ready"||!sameIdentity(body,info)||
-    body.season!==info.season||body.episode!==info.episode)throw Error("wrong_episode");
+  if(body.ok!==true||body.status!=="ready"||!sameIdentity(body,info)||body.season!==info.season||body.episode!==info.episode)throw Error("wrong_episode");
   const src=safeStream(body.media);if(!src)throw Error("bad_media");
   info.licenseCredit=typeof body.media.credit==="string"?body.media.credit.slice(0,300):"";
   const screen=card().querySelector(".mtk-playback-screen");
-  screen.replaceChildren();
-  const v=document.createElement("video");video=v;v.controls=true;v.playsInline=true;v.preload="metadata";
+  const v=video?.isConnected?video:document.createElement("video");
+  if(v!==video||!v.isConnected){screen.replaceChildren();screen.appendChild(v);}video=v;
+  v.controls=true;v.playsInline=true;v.preload="metadata";v.playbackRate=prefs.rate;
   v.setAttribute("webkit-playsinline","");v.setAttribute("aria-label",info.title+" "+episodeLabel(info.episode));
-  const sourceKey=body.media.sourceKey;
-  // Autoplay next episode even if a work has no IntroDB identifiers or skip markers.
-  v.addEventListener("ended",()=>{if(serial===token)nextEpisode();},{once:true});
-  v.addEventListener("timeupdate",()=>{
-    if(serial===token&&v.currentTime>0)lastProgress=v.currentTime;
+  const sourceKey=body.media.sourceKey;currentSource=sourceKey;
+  videoIdentity={id:info.id,season:info.season,episode:info.episode};
+  const events=new AbortController();videoEvents=events;
+  const on=(name,fn,once=false)=>v.addEventListener(name,fn,{signal:events.signal,once});
+  let started=false,wantsPlay=true,seekUntil=0,networkRetries=0,mediaRetries=0,durationWarning=false;
+  const cancelStall=()=>{clearTimeout(stallTimer);stallTimer=null;};
+  function recover(why){
+   if(serial!==token||document.hidden)return;
+   if(!tryInvisibleSwitch(sourceKey,token,v,plan.attempt,plan.failed,why))
+    showStatus(t("播放暂时中断，可点击“重新匹配”再试。","Playback interrupted. Try another stream."),"error");
+  }
+  function watchStall(initial=false){
+   cancelStall();if(document.hidden||!wantsPlay||v.seeking||Date.now()<seekUntil)return;
+   stallTimer=setTimeout(()=>{
+    stallTimer=null;
+    if(serial!==token||document.hidden||!wantsPlay||v.seeking||Date.now()<seekUntil)return;
+    if(initial&&!started||!v.paused&&v.readyState<3)recover(initial?"startup":"buffer");
+   },initial?16000:9000);
+  }
+  on("ended",()=>{saveWatchProgress(true);videoIdentity=null;nextEpisode();});
+  on("timeupdate",()=>{
+   if(serial!==token)return;
+   if(v.currentTime>0)lastProgress=v.currentTime;
+   if(Date.now()-lastSaved>=5000)saveWatchProgress();prefetchNext(v,info);
   });
-  v.addEventListener("loadedmetadata",()=>{
-    if(serial!==token)return;
-    const position=Number(plan.resumeAt)||0;
-    if(position>0&&Number.isFinite(v.duration)&&v.duration>position+1){
-      try{v.currentTime=position;}catch{}
-    }
-  },{once:true});
-  v.addEventListener("waiting",()=>{
-    if(serial!==token||v.paused||v.seeking)return;
-    if(stallTimer)clearTimeout(stallTimer);
-    stallTimer=setTimeout(()=>{
-      stallTimer=null;
-      if(serial===token&&!v.paused&&!v.seeking&&v.readyState<3)
-        tryInvisibleSwitch(sourceKey,token,v,plan.attempt,plan.failed,"buffer");
-    },12000);
-  });
-  v.addEventListener("playing",()=>{
-    if(stallTimer){clearTimeout(stallTimer);stallTimer=null;}
-  });
-  v.addEventListener("error",()=>{
-    if(serial!==token)return;
-    if(!tryInvisibleSwitch(sourceKey,token,v,plan.attempt,plan.failed,"video_error"))
-      showStatus(t("视频加载失败，已无法继续切换线路。","Playback failed and no further fallback is available."),"error");
-  });
-  screen.appendChild(v);
-  configureSkip(v,{id:info.id,kind:info.kind,tmdbId:info.tmdbId,imdbId:info.imdbId,
-    season:info.season,episode:info.episode},token);
+  on("loadedmetadata",()=>{
+   if(serial!==token)return;
+   let position=Number(plan.resumeAt)||0;
+   if(position>0&&Number.isFinite(v.duration)&&v.duration>1){
+    if(plan.duration>0&&Math.abs(v.duration-plan.duration)>Math.max(30,plan.duration*.03))durationWarning=true;
+    position=Math.min(position,Math.max(0,v.duration-5));
+    try{v.currentTime=position;}catch{}
+   }
+   v.playbackRate=prefs.rate;
+  },true);
+  on("waiting",()=>{if(!v.paused&&!v.seeking)watchStall(!started);});
+  on("stalled",()=>{if(!v.paused&&!v.seeking&&!stallTimer)watchStall(!started);});
+  on("playing",()=>{started=true;wantsPlay=true;cancelStall();showStatus(durationWarning?
+    t("已继续播放，当前版本时长不同，请核对进度。","Resumed; this edition has a different duration. Check the position."):t("正在播放","Playing"),"success");});
+  on("pause",()=>{wantsPlay=false;cancelStall();saveWatchProgress();});
+  on("play",()=>{wantsPlay=true;watchStall(!started);});
+  on("seeking",()=>{seekUntil=Date.now()+3000;cancelStall();});
+  on("seeked",()=>{seekUntil=0;if(!v.paused&&v.readyState<3)watchStall(!started);});
+  on("ratechange",()=>{if([.75,1,1.25,1.5,1.75,2].includes(v.playbackRate)){prefs.rate=v.playbackRate;savePrefs();const select=card()?.querySelector(".mtk-playback-rate");if(select)select.value=String(prefs.rate);}});
+  on("error",()=>recover("video_error"));
+  document.addEventListener("visibilitychange",()=>{
+   if(document.hidden){cancelStall();saveWatchProgress();cancelPrefetch();}
+   else if(wantsPlay&&!v.paused&&v.readyState<3)watchStall(!started);
+  },{signal:events.signal});
+  configureSkip(v,{id:info.id,kind:info.kind,tmdbId:info.tmdbId,imdbId:info.imdbId,season:info.season,episode:info.episode},token);
   if(typeof CustomEvent!=="undefined"&&typeof document.dispatchEvent==="function")
-   document.dispatchEvent(new CustomEvent("liangyou:player-video",{
-    detail:{video:v,info:{id:info.id,title:info.title,originalTitle:info.originalTitle,
-     year:info.year,kind:info.kind,season:info.season,episode:info.episode}}}));
+   document.dispatchEvent(new CustomEvent("liangyou:player-video",{detail:{video:v,info:{id:info.id,title:info.title,originalTitle:info.originalTitle,year:info.year,kind:info.kind,season:info.season,episode:info.episode}}}));
   if(body.media.format==="hls"&&!v.canPlayType("application/vnd.apple.mpegurl")){
    if(body.media.cors!==true)throw Error("cors");
-   const Hls=await loadHls();
-   if(serial!==token||!v.isConnected)return;
-   hls=new Hls({enableWorker:true,maxBufferLength:20});
-   hls.on(Hls.Events.ERROR,(_,data)=>{
-    if(data?.fatal&&serial===token){
-      if(!tryInvisibleSwitch(sourceKey,token,v,plan.attempt,plan.failed,"hls_error"))
-        showStatus(t("当前视频线路不可用，请稍后重试。","Playback is unavailable. Please try again later."),"error");
-    }
+   const Hls=await loadHls();if(serial!==token||!v.isConnected)return;
+   hls=new Hls({enableWorker:true,maxBufferLength:20});const player=hls;
+   player.on(Hls.Events.ERROR,(_,data)=>{
+    if(!data?.fatal||serial!==token)return;
+    if(data.type===Hls.ErrorTypes.NETWORK_ERROR&&networkRetries++<1){player.startLoad();watchStall(!started);return;}
+    if(data.type===Hls.ErrorTypes.MEDIA_ERROR&&mediaRetries++<1){player.recoverMediaError();watchStall(!started);return;}
+    recover("hls_error");
    });
-   hls.loadSource(src);hls.attachMedia(v);
-  }else v.src=src;
+   player.loadSource(src);player.attachMedia(v);
+  }else{v.src=src;v.load();}
   if(serial===token){
-   showStatus(t("已加载播放地址，视频由浏览器直连片源服务器。","Stream loaded directly in your browser."),"success");
-   v.play().catch(()=>{showStatus(t("点击视频中的播放按钮开始观看。","Tap the video play control to start."));});
+   const restart=card()?.querySelector(".mtk-playback-restart");if(restart)restart.hidden=false;
+   watchStall(true);
+   v.play().catch(()=>{if(serial!==token)return;wantsPlay=false;cancelStall();showStatus(t("点击视频中的播放按钮开始观看。","Tap the video play control to start."));});
   }
  }catch(e){
   if(ac.signal.aborted||serial!==token||active!==info)return;
-  resetStage();
-  boxAction(info.episodes.includes(info.episode));
+  if(!video)resetStage();
   const unavailable=e?.message==="no_verified_stream";
-  showStatus(unavailable?
-    t(plan.attempt>0?"已自动检查其他线路，暂时都不可播放。":"已找到作品和集数，但当前没有通过验证的可播放线路，请稍后重试。",
-      plan.attempt>0?"Alternate streams were also unavailable.":"Title and episode matched, but no playable stream passed verification. Try again later."):
-    t("这集暂时无法播放，可能是线路、浏览器或网络限制。","This episode could not play due to a source, browser or network issue."),"error");
- }finally{if(serial===token&&b)b.disabled=false;}
+  showStatus(unavailable?t("当前没有通过验证的可播放线路，请点击重新匹配。","No verified stream. Please retry."):
+   t("这集暂时无法播放，请点击重新匹配。","This episode is temporarily unavailable. Please retry."),"error");
+ }finally{if(serial===token){resolving=false;boxAction(info.episodes.includes(info.episode));}}
 }
+
 function mount(info){
- clearPlayback();
+ stopMetadata();clearPlayback();
  document.querySelectorAll("#media-dialog .mtk-playback").forEach(x=>x.remove());
  active=null;
  if(info?.section!=="watch"||!idValid(info))return;
@@ -445,9 +507,13 @@ mobileSize?.addEventListener?.("change",()=>{
  renderEpisodes();
 });
 root.addEventListener("liangyou:media-detail",e=>mount(e.detail));
-dialog.addEventListener("close",()=>{clearPlayback();active=null;});
+dialog.addEventListener("close",()=>{stopMetadata();clearPlayback();active=null;});
+window.addEventListener("pagehide",()=>saveWatchProgress());
 dialog.addEventListener("change",e=>{
  if(!active)return;
+ if(e.target.matches(".mtk-playback-rate")){prefs.rate=Number(e.target.value);savePrefs();if(video)video.playbackRate=prefs.rate;return;}
+ if(e.target.matches(".mtk-playback-autonext")){prefs.autoNext=e.target.checked;savePrefs();if(!prefs.autoNext)cancelPrefetch();return;}
+ if(e.target.matches(".mtk-playback-autoskip")){prefs.autoSkip=e.target.checked;savePrefs();return;}
  if(e.target.matches(".mtk-playback-page-select")){
    const page=Number(e.target.value);
    const max=Math.ceil(active.episodes.length/episodesPerPage());
@@ -464,11 +530,21 @@ dialog.addEventListener("click",e=>{
  if(ep&&inRange(ep.dataset.mtkEpisode,3000)){
   clearPlayback();active.episode=Number(ep.dataset.mtkEpisode);saveSelection();renderEpisodes();resetStage();
   boxAction(true);
-  showStatus(t("已选好集数，点击画面中央的播放按钮。","Episode selected. Tap the center play button."));return;
+  showStatus(resumeCaption(active));return;
  }
  const page=e.target.closest("[data-mtk-page]");
  if(page){const n=Number(page.dataset.mtkPage);active.page=Math.max(0,active.page+(n===1?1:-1));renderEpisodes();return;}
- if(e.target.closest(".mtk-playback-start"))startPlayback();
+ if(e.target.closest(".mtk-playback-switch")){
+  if(resolving)return;
+  if(video&&currentSource){pendingSwitch={attempt:0,failed:[currentSource],resumeAt:video.currentTime||0,duration:video.duration||0,keepVideo:true};startPlayback();}
+  else if(active.episodes.includes(active.episode))startPlayback();else lookup();
+ }
+ if(e.target.closest(".mtk-playback-restart")){
+  if(resolving)return;
+  if(video&&video.readyState>=1){video.currentTime=0;video.play().catch(()=>{});}
+  else{pendingSwitch={attempt:0,failed:[],resumeAt:0,duration:0,keepVideo:!!video};startPlayback();}
+ }
+ if(e.target.closest(".mtk-playback-start")&&!resolving)startPlayback();
  if(e.target.closest(".mtk-playback-retry"))lookup();
 });
 })();
