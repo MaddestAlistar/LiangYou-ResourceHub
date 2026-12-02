@@ -37,3 +37,16 @@ test("only health is public without TMDB credentials and does not claim a proxy"
  assert.equal(missing.status,502);
  assert.equal(unavailable.status,"unavailable");
 });
+
+
+import {openFilm} from "../labs/title-playback-worker.mjs";
+import {test as openFilmTest} from "node:test";
+import {strict as openFilmAssert} from "node:assert";
+openFilmTest("open-film registry requires exact film identity and year",()=>{
+ const film=openFilm({title:"辛特尔",originalTitle:"Sintel",year:"2010"},"movie");
+ openFilmAssert.equal(film?.file,"Sintel.mp4");
+ openFilmAssert.match(film.credit,/CC BY 3\.0/);
+ openFilmAssert.equal(openFilm({title:"Sintel",year:"2011"},"movie"),null);
+ openFilmAssert.equal(openFilm({title:"Sintel",year:"2010"},"tv"),null);
+ openFilmAssert.equal(openFilm({title:"Sintel trailer",year:"2010"},"movie"),null);
+});
