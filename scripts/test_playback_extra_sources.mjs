@@ -61,3 +61,25 @@ test("both JianPian and VOD adapters discover direct HTTPS links with correct id
  assert.ok(all.lines.every(x=>["jianpian","aggregate"].includes(x.provider)));
  assert.equal(all.checked,3);
 });
+
+
+test("default catalogue discovery checks every configured channel despite an individual failure",async()=>{
+ const visited=new Set();let concurrent=0,peak=0;
+ const mock=async url=>{
+  const u=new URL(url);
+  if(u.searchParams.get("ac")!=="detail")return resp({data:[]});
+  const key=u.origin+u.pathname;visited.add(key);concurrent++;peak=Math.max(peak,concurrent);
+  try{
+   await new Promise(resolve=>setTimeout(resolve,2));
+   if(key===new URL(VOD_APIS[0][1]).origin+new URL(VOD_APIS[0][1]).pathname)throw Error("offline");
+   if(key===new URL(VOD_APIS.at(-1)[1]).origin+new URL(VOD_APIS.at(-1)[1]).pathname)return resp({list:[{vod_name:record.title,vod_year:record.year,vod_play_from:"hls",vod_play_url:ep("第3集",3)}]});
+   return resp({list:[]});
+  }finally{concurrent--;}
+ };
+ const result=await discoverExtra(record,"tv",1,{fetcher:mock});
+ assert.equal(visited.size,VOD_APIS.length);
+ assert.equal(result.checked,VOD_APIS.length+1);
+ assert.ok(peak<=4);
+ assert.deepEqual(result.episodes,[3]);
+ assert.equal(result.lines[0].channel,VOD_APIS.at(-1)[0]);
+});

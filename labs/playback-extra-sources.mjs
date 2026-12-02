@@ -152,14 +152,30 @@ function unique(lines){
  }
  return result;
 }
-async function discoverExtra(record,kind,season,{fetcher=fetch,siteLimit=8}={}){
- const channels=VOD_APIS.slice(0,Math.max(0,Math.min(18,siteLimit)));
- const queries=[
-  queryJianpian(record,kind,season,fetcher),
-  ...channels.map(s=>queryVod(s,record,kind,season,fetcher))
- ];
- const settled=await Promise.allSettled(queries);
- const lines=unique(settled.flatMap(x=>x.status==="fulfilled"?x.value:[]));
+async function discoverExtra(record,kind,season,{fetcher=fetch,siteLimit=VOD_APIS.length}={}){
+ const channels=VOD_APIS.slice(0,Math.max(0,Math.min(VOD_APIS.length,siteLimit)));
+ // Bound simultaneous catalogue requests rather than dropping configured channels.
+ const results=Array.from({length:channels.length},()=>[]);
+ let cursor=0;
+ async function queryNext(){
+  while(cursor<channels.length){
+   const index=cursor++;
+   try{results[index]=await queryVod(channels[index],record,kind,season,fetcher);}
+   catch{results[index]=[];}
+  }
+ }
+ const [jp]=await Promise.all([
+  queryJianpian(record,kind,season,fetcher).catch(()=>[]),
+  Promise.all(Array.from({length:Math.min(4,channels.length)},()=>queryNext()))
+ ]);
+ // Interleave catalogue results so a long series on the first channel cannot
+ // consume the entire deduplication budget before later channels participate.
+ const groups=[jp,...results],merged=[];
+ const maxLength=Math.max(0,...groups.map(group=>group.length));
+ for(let i=0;i<maxLength;i++){
+  for(const group of groups)if(group[i])merged.push(group[i]);
+ }
+ const lines=unique(merged);
  return {lines,episodes:[...new Set(lines.map(x=>x.number))].sort((a,b)=>a-b),
   checked:channels.length+1,channels:VOD_APIS.length};
 }
