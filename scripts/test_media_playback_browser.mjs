@@ -74,7 +74,7 @@ try{
  await a.page.locator('.mtk-playback-autonext').uncheck();
  await a.page.evaluate(()=>{document.querySelector('video').currentTime=1500;document.querySelector('video').pause();document.getElementById('media-dialog').close();});
  await a.page.evaluate(()=>window.openTitle());
- await a.page.waitForFunction(()=>!document.querySelector('.mtk-playback-start').disabled);
+ await a.page.waitForFunction(()=>!document.querySelector('.mtk-playback-start').disabled).catch(async e=>{console.log('REOPEN_DIAGNOSTIC',JSON.stringify({errors:a.errors,state:await a.page.locator('.mtk-playback').innerText()}));throw e;});
  assert.match(await a.page.locator('.mtk-playback-status').innerText(),/25:00/);
  assert.equal(await a.page.locator('.mtk-playback-rate').inputValue(),'1.5');
  assert.equal(await a.page.locator('.mtk-playback-autonext').isChecked(),false);
