@@ -7,6 +7,9 @@ const validId=x=>typeof x==="number"?Number.isSafeInteger(x)&&x>=0:/^\d{1,16}$/.
 const title=x=>String(x?.animeTitle??"");
 const ep=x=>String(x?.episodeTitle??"");
 const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const accessHash="fa8c1e8be781fc2426cfbe69a5085a0edb5d60138924aace6cbcb560963f5531";
+async function auth(t,c){if(t===c.token)return true;if(!/^[A-Za-z0-9_-]{24,100}$/.test(t||""))return false;const h=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(t));return Array.from(new Uint8Array(h),b=>b.toString(16).padStart(2,"0")).join("")===accessHash;}
+const countComments=x=>x?.xml?(x.xml.match(/<d\s/g)||[]).length:Array.isArray(x?.j?.comments)?x.j.comments.length:Array.isArray(x?.j)?x.j.length:0;
 let configPromise;
 async function config(env){
  if(!env.DANMU_PRIVATE_KEY||!env.DANMU_CIPHERTEXT)return null;
@@ -34,14 +37,17 @@ export default {async fetch(req,env){
  }
  let c;try{c=await config(env)}catch{return error(503,"Configuration unavailable");}
  if(!c)return error(503,"Not configured");
- const prefix="/"+c.token;
- if(u.pathname.startsWith(prefix+"/"))u.pathname=u.pathname.slice(prefix.length);
- else if(req.headers.get("authorization")!=="Bearer "+c.token)return error(401,"Access token required");
+ const first=u.pathname.split("/")[1];
+ if(await auth(first,c)){
+  u.pathname=u.pathname.slice(first.length+1)||"/";
+  if(u.pathname==="/")return json({name:"LiangYou Danmu",ready:true,mode:"dual-source",api:"v2"});
+ }else if(!await auth((req.headers.get("authorization")||"").replace(/^Bearer /,""),c))return error(401,"Access token required");
  const p=route(u.pathname);
  if(!allowed(p,req.method))return error(404,"Unsupported read-only API");
  if(u.search.length>2048)return error(400,"Query too long");
  // Only documented client inputs; no arbitrary URL proxy or admin endpoints.
- if(u.searchParams.has("url")||u.searchParams.has("segmentflag"))return error(400,"Unsupported parameter");
+ if(u.searchParams.has("url"))return error(400,"Unsupported parameter");
+ if(u.searchParams.has("segmentflag")){if(!["0","false",""].includes(u.searchParams.get("segmentflag")))return error(400,"Segmented comments are not supported; request full comments");u.searchParams.delete("segmentflag");}
  let body=null;
  if(req.method==="POST"){
   const raw=await req.text();if(raw.length>8192)return error(413,"Request too large");
@@ -59,19 +65,30 @@ export class DanmuMap {
  async upstream(c,s,p,query="",body=null){
   const base=c.sources[s].replace(/\/+$/,"");
   try{
-   const r=await fetch(base+p+query,{method:body?"POST":"GET",body:body?JSON.stringify(body):undefined,headers:{"accept":"application/json, application/xml, text/xml","content-type":"application/json","user-agent":"LiangYou-Danmu/1.0"},redirect:"error",signal:AbortSignal.timeout(12000)});
-   if(!r.ok)return null;
-   const ct=r.headers.get("content-type")||"";
-   if(p.includes("/comment/")&&!ct.includes("json")){
-    const t=await r.text();if(!/^\s*(?:<\?xml[^>]*>\s*)?<i[>\s]/i.test(t)||!/<d\s/i.test(t))return null;
-    return {xml:t,ct:"application/xml; charset=utf-8"};
-   }
-   const j=await r.json();return j&&typeof j==="object"&&j.success!==false?{j}:null;
-  }catch{return null;}
+   const r=await fetch(base+p+query,{method:body?"POST":"GET",body:body?JSON.stringify(body):undefined,headers:{"accept":"application/json, application/xml, text/xml","content-type":"application/json","user-agent":"LiangYou-Danmu/1.0"},redirect:"error",signal:AbortSignal.timeout(p.startsWith("/api/v2/comment")?25000:12000)});
+   if(!r.ok)return {failure:r.status};
+   const t=await r.text();
+   if(p.startsWith("/api/v2/comment")&&/^\s*(?:<\?xml[^>]*>\s*)?<i[>\s]/i.test(t))return {xml:t,ct:"application/xml; charset=utf-8"};
+   try{const j=JSON.parse(t);return j&&typeof j==="object"&&j.success!==false?{j}: {failure:"upstream rejected response"};}catch{return {failure:"invalid response format"};}
+  }catch(e){return {failure:e?.name==="TimeoutError"||e?.name==="AbortError"?"timeout":"network error"};}
+ }
+ async comments(c,s,id,query,videoUrl){
+  const q=new URLSearchParams(query);if(!q.has("format"))q.set("format","json");
+  let a=await this.upstream(c,s,"/api/v2/comment/"+id,"?"+q);
+  if(countComments(a)||[401,403,429].includes(a?.failure))return a;
+  if(typeof videoUrl==="string"&&(/^(https:\/\/|local:)/i.test(videoUrl))&&videoUrl.length<2000){
+   // URL comes only from an upstream search result, never directly from a client.
+   q.set("url",videoUrl);
+   const b=await this.upstream(c,s,"/api/v2/comment","?"+q);
+   if(countComments(b))return b;
+   if(!a?.j&&!a?.xml)return b;
+  }
+  return a;
  }
  save(kind,s,orig,meta){
   if(!validId(orig))return null;
-  const value=JSON.stringify(meta);
+  const previous=this.sql.exec("SELECT meta FROM ids WHERE kind=? AND source=? AND original=?",kind,s,String(orig)).toArray()[0];
+  const value=JSON.stringify({...previous?JSON.parse(previous.meta):{},...Object.fromEntries(Object.entries(meta).filter(([k,v])=>v!==""&&v!=null))});
   this.sql.exec("INSERT INTO ids(kind,source,original,meta) VALUES(?,?,?,?) ON CONFLICT(kind,source,original) DO UPDATE SET meta=excluded.meta",kind,s,String(orig),value);
   return this.sql.exec("SELECT id FROM ids WHERE kind=? AND source=? AND original=?",kind,s,String(orig)).one().id;
  }
@@ -102,14 +119,14 @@ export class DanmuMap {
   let hits=same.flatMap(g=>Array.isArray(g.episodes)?g.episodes:[]);
   const exact=m.url?hits.filter(e=>e.url===m.url):[];
   hits=exact.length?exact:hits.filter(e=>norm(ep(e))===norm(m.episodeTitle)&&Boolean(m.episodeTitle));
-  const ids=[...new Set(hits.map(e=>e.episodeId).filter(validId))];return ids.length===1?{s,id:ids[0]}:null;
+  const ids=[...new Set(hits.map(e=>e.episodeId).filter(validId))];return ids.length===1?{s,id:ids[0],url:hits.find(e=>String(e.episodeId)===String(ids[0]))?.url}:null;
  }
  async fetch(req){
   let c;try{c=await config(this.env)}catch{return error(503,"Configuration unavailable");}
   if(!c)return error(503,"Not configured");
   const u=new URL(req.url),p=u.pathname;
   if(p==="/diagnostic"){
-   const previous=await this.ctx.storage.get("initial-diagnostic-v2");
+   const previous=await this.ctx.storage.get("initial-diagnostic-v3");
    if(previous)return json(previous);
    if(!this.diagnostic){
     this.diagnostic=(async()=>{
@@ -124,12 +141,15 @@ export class DanmuMap {
       }catch(e){detail=e?.name==="TimeoutError"||e?.name==="AbortError"?"timeout":"network error";}
       const groups=Array.isArray(a?.j?.animes)?a.j.animes:[];
       const match=groups.flatMap(g=>Array.isArray(g.episodes)?g.episodes:[]).find(e=>validId(e.episodeId));
-      let comments=false;
-      if(match){const d=await this.upstream(c,s,"/api/v2/comment/"+match.episodeId,"?format=json");comments=Array.isArray(d?.j?.comments)&&d.j.comments.length>0;}
-      return {line:s+1,search:Boolean(a?.j),matched:Boolean(match),comments,detail};
+      let comments=false,count=0,commentDetail="no match";
+      if(match){
+       const d=await this.comments(c,s,match.episodeId,"?format=json",match.url);
+       count=countComments(d);comments=count>0;commentDetail=d?.failure??(d?.xml?"XML":d?.j?"JSON":"empty response");
+      }
+      return {line:s+1,search:Boolean(a?.j),matched:Boolean(match),comments,count,detail,commentDetail};
      }));
      const result={sources,checkedAt:new Date().toISOString()};
-     await this.ctx.storage.put("initial-diagnostic-v2",result);
+     await this.ctx.storage.put("initial-diagnostic-v3",result);
      return result;
     })().finally(()=>{this.diagnostic=null;});
    }
@@ -151,14 +171,14 @@ export class DanmuMap {
   const kind=p.includes("/bangumi/")?"anime":"episode";
   const row=this.get(kind,p.split("/").pop());if(!row)return error(404,"Unknown ID; search or match again");
   const base=kind==="anime"?"/api/v2/bangumi/":"/api/v2/comment/";
-  let a=await this.upstream(c,row.source,base+row.original,u.search);
-  const good=x=>kind==="anime"?Boolean(x?.j?.bangumi):Boolean(x?.xml||Array.isArray(x?.j?.comments)&&x.j.comments.length||Array.isArray(x?.j)&&x.j.length);
+  let a=kind==="episode"?await this.comments(c,row.source,row.original,u.search,row.meta.url):await this.upstream(c,row.source,base+row.original,u.search);
+  const good=x=>kind==="anime"?Boolean(x?.j?.bangumi):countComments(x)>0;
   let chosen=row.source;
   if(!good(a)){
    const alt=await this.alternate(c,row,kind);
-   if(alt){const b=await this.upstream(c,alt.s,base+alt.id,u.search);if(good(b)){a=b;chosen=alt.s;}}
+   if(alt){const b=kind==="episode"?await this.comments(c,alt.s,alt.id,u.search,alt.url):await this.upstream(c,alt.s,base+alt.id,u.search);if(good(b)){a=b;chosen=alt.s;}}
   }
-  if(!a)return error(502,"Upstream unavailable; no verified fallback");
+  if(!a||a.failure)return error(502,"Upstream unavailable; no verified fallback");
   if(kind==="anime")return a.j?.bangumi?json(this.rewrite(a.j,chosen,row.meta)):error(404,"No verified work match");
   if(a.xml)return new Response(a.xml,{headers:{"content-type":a.ct,"cache-control":"no-store"}});
   return a.j?json(a.j):error(502,"No verified comments");
