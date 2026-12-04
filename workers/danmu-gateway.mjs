@@ -59,7 +59,7 @@ export class DanmuMap {
  async upstream(c,s,p,query="",body=null){
   const base=c.sources[s].replace(/\/+$/,"");
   try{
-   const r=await fetch(base+p+query,{method:body?"POST":"GET",body:body?JSON.stringify(body):undefined,headers:{"accept":"application/json, application/xml, text/xml","content-type":"application/json"},redirect:"error",signal:AbortSignal.timeout(5000)});
+   const r=await fetch(base+p+query,{method:body?"POST":"GET",body:body?JSON.stringify(body):undefined,headers:{"accept":"application/json, application/xml, text/xml","content-type":"application/json","user-agent":"LiangYou-Danmu/1.0"},redirect:"error",signal:AbortSignal.timeout(12000)});
    if(!r.ok)return null;
    const ct=r.headers.get("content-type")||"";
    if(p.includes("/comment/")&&!ct.includes("json")){
@@ -109,21 +109,27 @@ export class DanmuMap {
   if(!c)return error(503,"Not configured");
   const u=new URL(req.url),p=u.pathname;
   if(p==="/diagnostic"){
-   const previous=await this.ctx.storage.get("initial-diagnostic-v1");
+   const previous=await this.ctx.storage.get("initial-diagnostic-v2");
    if(previous)return json(previous);
    if(!this.diagnostic){
     this.diagnostic=(async()=>{
      const sources=await Promise.all([0,1].map(async s=>{
       const query="?"+new URLSearchParams({anime:"凡人修仙传",episode:"1"});
-      const a=await this.upstream(c,s,"/api/v2/search/episodes",query);
+      let detail="unknown",a=null;
+      try{
+       const base=c.sources[s].replace(/\/+$/,"");
+       const r=await fetch(base+"/api/v2/search/episodes"+query,{headers:{"accept":"application/json","user-agent":"LiangYou-Danmu/1.0"},redirect:"manual",signal:AbortSignal.timeout(12000)});
+       detail="HTTP "+r.status;
+       if(r.ok){try{const j=await r.json();detail+=" "+(Array.isArray(j?.animes)?"episodes":"unexpected JSON");if(j?.success!==false)a={j};}catch{detail+=" invalid JSON";}}
+      }catch(e){detail=e?.name==="TimeoutError"||e?.name==="AbortError"?"timeout":"network error";}
       const groups=Array.isArray(a?.j?.animes)?a.j.animes:[];
       const match=groups.flatMap(g=>Array.isArray(g.episodes)?g.episodes:[]).find(e=>validId(e.episodeId));
       let comments=false;
       if(match){const d=await this.upstream(c,s,"/api/v2/comment/"+match.episodeId,"?format=json");comments=Array.isArray(d?.j?.comments)&&d.j.comments.length>0;}
-      return {line:s+1,search:Boolean(a?.j),matched:Boolean(match),comments};
+      return {line:s+1,search:Boolean(a?.j),matched:Boolean(match),comments,detail};
      }));
      const result={sources,checkedAt:new Date().toISOString()};
-     await this.ctx.storage.put("initial-diagnostic-v1",result);
+     await this.ctx.storage.put("initial-diagnostic-v2",result);
      return result;
     })().finally(()=>{this.diagnostic=null;});
    }
