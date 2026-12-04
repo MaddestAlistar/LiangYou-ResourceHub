@@ -1,0 +1,65 @@
+name: Deploy isolated LiangYou danmu gateway
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'workers/danmu-gateway.mjs'
+      - 'workers/danmu-config.enc'
+      - '.github/workflows/deploy-danmu-gateway.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: liangyou-danmu-worker
+  cancel-in-progress: false
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Validate isolated Worker and account
+        run: |
+          node --check workers/danmu-gateway.mjs
+          test -n "$CLOUDFLARE_API_TOKEN" && test -n "$CLOUDFLARE_ACCOUNT_ID"
+          curl -fsS -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/subdomain" | jq -e '.success and .result.subdomain == "maddestalistar"' >/dev/null
+      - name: Prepare Worker config
+        run: |
+          cat > wrangler-danmu.toml <<'EOF'
+          name = "liangyou-danmu"
+          main = "workers/danmu-gateway.mjs"
+          compatibility_date = "2026-11-01"
+          workers_dev = true
+          preview_urls = false
+          [[durable_objects.bindings]]
+          name = "DANMU_MAP"
+          class_name = "DanmuMap"
+          [[migrations]]
+          tag = "v1"
+          new_sqlite_classes = ["DanmuMap"]
+          EOF
+          if test -f workers/danmu-config.enc; then
+            printf '\n[vars]\nDANMU_CIPHERTEXT = "%s"\n' "$(tr -d '\n' < workers/danmu-config.enc)" >> wrangler-danmu.toml
+          fi
+      - name: Deploy independent Worker
+        run: npx --yes wrangler@4 deploy --config wrangler-danmu.toml --keep-vars
+      - name: Initialize secure configuration key if ciphertext is not yet present
+        if: ${{ hashFiles('workers/danmu-config.enc') == '' }}
+        run: |
+          umask 077
+          openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:3072 -out "$RUNNER_TEMP/danmu-key.pem" 2>/dev/null
+          openssl pkcs8 -topk8 -nocrypt -in "$RUNNER_TEMP/danmu-key.pem" -outform DER | base64 -w0 | npx --yes wrangler@4 secret put DANMU_PRIVATE_KEY --config wrangler-danmu.toml
+          echo 'DANMU_PUBLIC_KEY_BEGIN'
+          openssl pkey -in "$RUNNER_TEMP/danmu-key.pem" -pubout -outform DER | base64 -w0
+          echo
+          echo 'DANMU_PUBLIC_KEY_END'
+          rm -f "$RUNNER_TEMP/danmu-key.pem"
+      - name: Verify deployed health endpoint
+        run: |
+          curl --retry 3 --retry-delay 3 -fsS https://liangyou-danmu.maddestalistar.workers.dev/health | jq -e '.name == "LiangYou Danmu" and .mode == "dual-source"'
