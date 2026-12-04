@@ -1,0 +1,31 @@
+name: Verify short danmu entry
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/verify-danmu-short.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Verify short and original entry share healthy backend
+        run: |
+          short=https://dm.maddestalistar.workers.dev
+          long=https://liangyou-danmu.maddestalistar.workers.dev
+          for i in $(seq 1 10); do
+            status=$(curl -sS --max-time 10 -o /tmp/dm-health.json -w '%{http_code}' "$short/health" || true)
+            echo "Short entry health HTTP: $status"
+            if test "$status" = 200 && jq -e '.name=="LiangYou Danmu" and .ready==true' /tmp/dm-health.json >/dev/null; then break; fi
+            sleep 5
+          done
+          test "$status" = 200
+          jq -e '.name=="LiangYou Danmu" and .ready==true' /tmp/dm-health.json
+          curl -fsS --max-time 15 "$long/health" | jq -e '.name=="LiangYou Danmu" and .ready==true'
+          code=$(curl -sS -o /dev/null -w '%{http_code}' "$short/api/v2/search/anime?keyword=test")
+          echo "Unauthenticated search HTTP: $code"
+          test "$code" = 401
+          curl -fsS --max-time 90 "$short/health?probe=1" | jq -e '.ready and (.diagnostic.sources|length==2) and (.diagnostic.sources|all(.comments==true and .count>0))'
+          echo 'Short entry and shared backend health verified'
