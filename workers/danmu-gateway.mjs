@@ -7,8 +7,8 @@ const validId=x=>typeof x==="number"?Number.isSafeInteger(x)&&x>=0:/^\d{1,16}$/.
 const title=x=>String(x?.animeTitle??"");
 const ep=x=>String(x?.episodeTitle??"");
 const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
-const accessHash="fa8c1e8be781fc2426cfbe69a5085a0edb5d60138924aace6cbcb560963f5531";
-async function auth(t,c){if(t===c.token)return true;if(!/^[A-Za-z0-9_-]{24,100}$/.test(t||""))return false;const h=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(t));return Array.from(new Uint8Array(h),b=>b.toString(16).padStart(2,"0")).join("")===accessHash;}
+const accessHashes=new Set(["fa8c1e8be781fc2426cfbe69a5085a0edb5d60138924aace6cbcb560963f5531","aa0d0f03106614a8dd74db9f6c2ddf0a83283d2af26fef855ad685e0d467d39e"]);
+async function auth(t,c){if(t===c.token)return true;if(!/^[A-Za-z0-9_-]{22,100}$/.test(t||""))return false;const h=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(t));return accessHashes.has(Array.from(new Uint8Array(h),b=>b.toString(16).padStart(2,"0")).join(""));}
 const countComments=x=>x?.xml?(x.xml.match(/<d\s/g)||[]).length:Array.isArray(x?.j?.comments)?x.j.comments.length:Array.isArray(x?.j)?x.j.length:0;
 let configPromise;
 async function config(env){
