@@ -9,12 +9,12 @@ permissions:
 jobs:
   verify:
     runs-on: ubuntu-latest
-    timeout-minutes: 3
+    timeout-minutes: 4
     steps:
       - name: Verify decrypted configuration and both upstreams without exposing secrets
         run: |
-          for i in $(seq 1 12); do
-            if curl -fsS --max-time 25 'https://liangyou-danmu.maddestalistar.workers.dev/health?probe=1' -o "$RUNNER_TEMP/danmu-health.json" && jq -e '.ready == true and (.diagnostic.sources | length == 2)' "$RUNNER_TEMP/danmu-health.json" >/dev/null; then
+          for i in $(seq 1 3); do
+            if curl -fsS --max-time 90 'https://liangyou-danmu.maddestalistar.workers.dev/health?probe=1' -o "$RUNNER_TEMP/danmu-health.json" && jq -e '.ready == true and (.diagnostic.sources | length == 2) and (.diagnostic.sources | all(has("commentDetail")))' "$RUNNER_TEMP/danmu-health.json" >/dev/null; then
               jq '{name,ready,mode,diagnostic}' "$RUNNER_TEMP/danmu-health.json"
               jq -e '.diagnostic.sources | any(.search and .matched and .comments)' "$RUNNER_TEMP/danmu-health.json" >/dev/null
               exit $?
