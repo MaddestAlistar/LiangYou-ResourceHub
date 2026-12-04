@@ -23,7 +23,7 @@ async function config(env){
  })().catch(e=>{configPromise=null;throw e});
  return configPromise;
 }
-function route(p){return p.replace(/^\/(?:api\/)?(?:v2\/)?(?=(?:search\/|match$|bangumi\/|comment(?:\/|$)))/,"/api/v2/");}
+function route(p){return p.replace(/^\/(?:(?:api\/v2\/|api\/|v2\/))*(?=(?:search\/|match$|bangumi\/|comment(?:\/|$)))/,"/api/v2/");}
 function allowed(p,m){return m==="POST"&&p==="/api/v2/match"||m==="GET"&&(/^\/api\/v2\/(?:search\/(?:anime|episodes)|bangumi\/\d+|comment\/\d+)$/.test(p));}
 export default {async fetch(req,env){
  const u=new URL(req.url);
@@ -65,12 +65,22 @@ export class DanmuMap {
  async upstream(c,s,p,query="",body=null){
   const base=c.sources[s].replace(/\/+$/,"");
   try{
-   const r=await fetch(base+p+query,{method:body?"POST":"GET",body:body?JSON.stringify(body):undefined,headers:{"accept":"application/json, application/xml, text/xml","content-type":"application/json","user-agent":"LiangYou-Danmu/1.0"},redirect:"error",signal:AbortSignal.timeout(p.startsWith("/api/v2/comment")?25000:12000)});
+   const opts={method:body?"POST":"GET",body:body?JSON.stringify(body):undefined,headers:{"accept":"application/json, application/xml, text/xml","user-agent":"LiangYou-Danmu/1.0",...(body?{"content-type":"application/json"}:{})},redirect:"manual",signal:AbortSignal.timeout(p.startsWith("/api/v2/comment")?30000:18000)};
+   let current=new URL(base+p+query),r;
+   for(let i=0;i<3;i++){
+    r=await fetch(current,opts);
+    if(![301,302,303,307,308].includes(r.status))break;
+    const target=r.headers.get("location");
+    if(!target)return {failure:"redirect without destination"};
+    const next=new URL(target,current);
+    if(next.origin!==current.origin||!next.pathname.startsWith(new URL(base).pathname+"/")||next.username||next.password)return {failure:"redirect outside configured API"};
+    current=next;
+   }
    if(!r.ok)return {failure:r.status};
    const t=await r.text();
    if(p.startsWith("/api/v2/comment")&&/^\s*(?:<\?xml[^>]*>\s*)?<i[>\s]/i.test(t))return {xml:t,ct:"application/xml; charset=utf-8"};
    try{const j=JSON.parse(t);return j&&typeof j==="object"&&j.success!==false?{j}: {failure:"upstream rejected response"};}catch{return {failure:"invalid response format"};}
-  }catch(e){return {failure:e?.name==="TimeoutError"||e?.name==="AbortError"?"timeout":"network error"};}
+  }catch(e){const msg=String(e?.message||"");return {failure:e?.name==="TimeoutError"||e?.name==="AbortError"?"timeout":/connection|socket|disconnect|reset/i.test(msg)?"connection interrupted":/limit|subrequest/i.test(msg)?"worker request limit":/fetch|network/i.test(msg)?"fetch failed":"network error",errorType:String(e?.name||"Error").replace(/[^A-Za-z]/g,"").slice(0,40)};}
  }
  async comments(c,s,id,query,videoUrl){
   const q=new URLSearchParams(query);if(!q.has("format"))q.set("format","json");
@@ -81,14 +91,14 @@ export class DanmuMap {
    q.set("url",videoUrl);
    const b=await this.upstream(c,s,"/api/v2/comment","?"+q);
    if(countComments(b))return b;
-   if(!a?.j&&!a?.xml)return b;
+   if(!a?.j&&!a?.xml)return {...b,primaryFailure:a?.failure??"empty"};
   }
   return a;
  }
  save(kind,s,orig,meta){
   if(!validId(orig))return null;
   const previous=this.sql.exec("SELECT meta FROM ids WHERE kind=? AND source=? AND original=?",kind,s,String(orig)).toArray()[0];
-  const value=JSON.stringify({...previous?JSON.parse(previous.meta):{},...Object.fromEntries(Object.entries(meta).filter(([k,v])=>v!==""&&v!=null))});
+  const value=JSON.stringify({...(previous?JSON.parse(previous.meta):{}),...Object.fromEntries(Object.entries(meta).filter(([k,v])=>v!==""&&v!=null))});
   this.sql.exec("INSERT INTO ids(kind,source,original,meta) VALUES(?,?,?,?) ON CONFLICT(kind,source,original) DO UPDATE SET meta=excluded.meta",kind,s,String(orig),value);
   return this.sql.exec("SELECT id FROM ids WHERE kind=? AND source=? AND original=?",kind,s,String(orig)).one().id;
  }
@@ -126,30 +136,32 @@ export class DanmuMap {
   if(!c)return error(503,"Not configured");
   const u=new URL(req.url),p=u.pathname;
   if(p==="/diagnostic"){
-   const previous=await this.ctx.storage.get("initial-diagnostic-v3");
+   const previous=await this.ctx.storage.get("initial-diagnostic-v4");
    if(previous)return json(previous);
    if(!this.diagnostic){
     this.diagnostic=(async()=>{
      const sources=await Promise.all([0,1].map(async s=>{
-      const query="?"+new URLSearchParams({anime:"凡人修仙传",episode:"1"});
-      let detail="unknown",a=null;
-      try{
-       const base=c.sources[s].replace(/\/+$/,"");
-       const r=await fetch(base+"/api/v2/search/episodes"+query,{headers:{"accept":"application/json","user-agent":"LiangYou-Danmu/1.0"},redirect:"manual",signal:AbortSignal.timeout(12000)});
-       detail="HTTP "+r.status;
-       if(r.ok){try{const j=await r.json();detail+=" "+(Array.isArray(j?.animes)?"episodes":"unexpected JSON");if(j?.success!==false)a={j};}catch{detail+=" invalid JSON";}}
-      }catch(e){detail=e?.name==="TimeoutError"||e?.name==="AbortError"?"timeout":"network error";}
+      const query="?"+new URLSearchParams({keyword:"凡人修仙传"});
+      const a=await this.upstream(c,s,"/api/v2/search/anime",query);
       const groups=Array.isArray(a?.j?.animes)?a.j.animes:[];
-      const match=groups.flatMap(g=>Array.isArray(g.episodes)?g.episodes:[]).find(e=>validId(e.episodeId));
-      let comments=false,count=0,commentDetail="no match";
-      if(match){
-       const d=await this.comments(c,s,match.episodeId,"?format=json",match.url);
-       count=countComments(d);comments=count>0;commentDetail=d?.failure??(d?.xml?"XML":d?.j?"JSON":"empty response");
+      const work=groups.find(g=>validId(g.animeId)&&/动漫|动画/.test(g.type||""))||groups.find(g=>validId(g.animeId));
+      const detail=a?.failure??(a?.j?"HTTP 200 search":"empty");
+      let match=null,b=null,d=null,mapping=false;
+      if(work){
+       try{
+        const mapped=this.rewrite({animes:[work]},s,{query:"凡人修仙传"});
+        mapping=Boolean(this.get("anime",mapped.animes[0].animeId));
+       }catch(e){mapping=false;}
+       b=await this.upstream(c,s,"/api/v2/bangumi/"+work.animeId);
+       const episodes=b?.j?.bangumi?.episodes||[];
+       match=episodes.find(e=>validId(e.episodeId)&&/^第?0?1[集话話]?$/.test(norm(ep(e))))||episodes.find(e=>validId(e.episodeId));
+       if(match)d=await this.comments(c,s,match.episodeId,"?format=json&duration=true",match.url);
       }
-      return {line:s+1,search:Boolean(a?.j),matched:Boolean(match),comments,count,detail,commentDetail};
+      const count=countComments(d);
+      return {line:s+1,search:Boolean(groups.length),matched:Boolean(match),mapping,comments:count>0,count,detail,detailStage:b?.failure??(b?.j?"HTTP 200 details":"not reached"),commentDetail:d?.failure??(d?.xml?"XML":d?.j?"JSON":"no match"),primaryFailure:d?.primaryFailure??null,errorType:d?.errorType??null};
      }));
      const result={sources,checkedAt:new Date().toISOString()};
-     await this.ctx.storage.put("initial-diagnostic-v3",result);
+     await this.ctx.storage.put("initial-diagnostic-v4",result);
      return result;
     })().finally(()=>{this.diagnostic=null;});
    }
