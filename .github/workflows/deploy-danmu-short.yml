@@ -1,0 +1,60 @@
+name: Deploy short danmu entry
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/deploy-danmu-short.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: liangyou-danmu-short
+  cancel-in-progress: false
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Confirm namespace and check short name is unused or ours
+        run: |
+          api="https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/workers"
+          curl -fsS -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "$api/subdomain" | jq -e '.success and .result.subdomain == "maddestalistar"' >/dev/null
+          curl -fsS -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "$api/scripts" > scripts.json
+          jq -e '.success and (.result|type=="array")' scripts.json >/dev/null
+          if jq -e '.result | any(.id=="dm")' scripts.json >/dev/null; then
+            curl -fsS -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "$api/scripts/dm/settings" | jq -e '.success and (.result.bindings | any(.name=="DANMU_BACKEND" and .service=="liangyou-danmu"))' >/dev/null || { echo 'Short Worker name is already occupied; refusing to overwrite'; exit 1; }
+          fi
+      - name: Prepare short entry with internal service binding
+        run: |
+          cat > dm.mjs <<'EOF'
+          export default {async fetch(request,env) {
+            try { return await env.DANMU_BACKEND.fetch(request); }
+            catch { return Response.json({success:false,errorMessage:"Backend unavailable"},{status:502}); }
+          }};
+          EOF
+          cat > wrangler-dm.toml <<'EOF'
+          name = "dm"
+          main = "dm.mjs"
+          compatibility_date = "2026-11-01"
+          workers_dev = true
+          preview_urls = false
+          [[services]]
+          binding = "DANMU_BACKEND"
+          service = "liangyou-danmu"
+          EOF
+          node --check dm.mjs
+      - name: Deploy short entry
+        run: npx --yes wrangler@4 deploy --config wrangler-dm.toml
+      - name: Verify service binding and authorization
+        run: |
+          base=https://dm.maddestalistar.workers.dev
+          curl --retry 3 --retry-delay 3 -fsS "$base/health" | jq -e '.name=="LiangYou Danmu" and .ready==true' >/dev/null
+          code=$(curl -sS -o /dev/null -w '%{http_code}' "$base/api/v2/search/anime?keyword=test")
+          test "$code" = 401
+          echo "Short address service binding and unauthorized request rejection verified"
+          curl --max-time 90 -fsS "$base/health?probe=1" | jq -e '.ready and (.diagnostic.sources|all(.comments==true and .count>0))'
