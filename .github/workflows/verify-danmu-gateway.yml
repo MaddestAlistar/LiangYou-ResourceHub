@@ -1,0 +1,25 @@
+name: Verify LiangYou danmu live source readiness
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/verify-danmu-gateway.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Verify decrypted configuration and both upstreams without exposing secrets
+        run: |
+          for i in $(seq 1 12); do
+            if curl -fsS --max-time 25 'https://liangyou-danmu.maddestalistar.workers.dev/health?probe=1' -o "$RUNNER_TEMP/danmu-health.json" && jq -e '.ready == true and (.diagnostic.sources | length == 2)' "$RUNNER_TEMP/danmu-health.json" >/dev/null; then
+              jq '{name,ready,mode,diagnostic}' "$RUNNER_TEMP/danmu-health.json"
+              jq -e '.diagnostic.sources | any(.search and .matched and .comments)' "$RUNNER_TEMP/danmu-health.json" >/dev/null
+              exit $?
+            fi
+            sleep 5
+          done
+          echo 'No verified source diagnostic available'
+          exit 1
