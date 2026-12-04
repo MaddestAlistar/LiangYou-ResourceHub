@@ -24,7 +24,14 @@ function route(p){return p.replace(/^\/(?:api\/)?(?:v2\/)?(?=(?:search\/|match$|
 function allowed(p,m){return m==="POST"&&p==="/api/v2/match"||m==="GET"&&(/^\/api\/v2\/(?:search\/(?:anime|episodes)|bangumi\/\d+|comment\/\d+)$/.test(p));}
 export default {async fetch(req,env){
  const u=new URL(req.url);
- if(u.pathname==="/"||u.pathname==="/health")return json({name:"LiangYou Danmu",ready:Boolean(env.DANMU_PRIVATE_KEY&&env.DANMU_CIPHERTEXT),mode:"dual-source",api:"v2"});
+ if(u.pathname==="/"||u.pathname==="/health"){
+  let ready=false;try{ready=Boolean(await config(env))}catch{}
+  const status={name:"LiangYou Danmu",ready,mode:"dual-source",api:"v2"};
+  if(ready&&u.pathname==="/health"&&u.searchParams.get("probe")==="1"){
+   try{const obj=env.DANMU_MAP.get(env.DANMU_MAP.idFromName("gateway-v1"));const r=await obj.fetch("https://internal/diagnostic");status.diagnostic=await r.json();}catch{status.diagnostic={available:false};}
+  }
+  return json(status);
+ }
  let c;try{c=await config(env)}catch{return error(503,"Configuration unavailable");}
  if(!c)return error(503,"Not configured");
  const prefix="/"+c.token;
@@ -101,6 +108,27 @@ export class DanmuMap {
   let c;try{c=await config(this.env)}catch{return error(503,"Configuration unavailable");}
   if(!c)return error(503,"Not configured");
   const u=new URL(req.url),p=u.pathname;
+  if(p==="/diagnostic"){
+   const previous=await this.ctx.storage.get("initial-diagnostic-v1");
+   if(previous)return json(previous);
+   if(!this.diagnostic){
+    this.diagnostic=(async()=>{
+     const sources=await Promise.all([0,1].map(async s=>{
+      const query="?"+new URLSearchParams({anime:"凡人修仙传",episode:"1"});
+      const a=await this.upstream(c,s,"/api/v2/search/episodes",query);
+      const groups=Array.isArray(a?.j?.animes)?a.j.animes:[];
+      const match=groups.flatMap(g=>Array.isArray(g.episodes)?g.episodes:[]).find(e=>validId(e.episodeId));
+      let comments=false;
+      if(match){const d=await this.upstream(c,s,"/api/v2/comment/"+match.episodeId,"?format=json");comments=Array.isArray(d?.j?.comments)&&d.j.comments.length>0;}
+      return {line:s+1,search:Boolean(a?.j),matched:Boolean(match),comments};
+     }));
+     const result={sources,checkedAt:new Date().toISOString()};
+     await this.ctx.storage.put("initial-diagnostic-v1",result);
+     return result;
+    })().finally(()=>{this.diagnostic=null;});
+   }
+   return json(await this.diagnostic);
+  }
   if(!allowed(p,req.method))return error(404,"Unsupported read-only API");
   if(p.includes("/search/")||p.endsWith("/match")){
    const body=req.method==="POST"?await req.json():null;
