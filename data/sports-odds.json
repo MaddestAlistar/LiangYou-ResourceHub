@@ -2,55 +2,34 @@
   "schema": 1,
   "source_type": "bookmaker_reference",
   "odds_schema_version": 1,
-  "generated_at": "2026-12-05T01:50:19Z",
+  "generated_at": "2026-12-05T07:53:13Z",
   "quota_month": "2026-12",
-  "monthly_credits": 23,
+  "monthly_credits": 25,
   "monthly_cap": 210,
-  "provider_remaining": 477,
+  "provider_remaining": 475,
   "last_checked": {
-    "basketball_nba": "2026-12-05T01:50:19Z",
+    "basketball_nba": "2026-12-05T07:53:13Z",
     "soccer_epl": "2026-12-05T01:50:19Z",
-    "soccer_uefa_champs_league": "2026-12-04T04:16:26Z"
+    "soccer_uefa_champs_league": "2026-12-05T07:53:13Z"
   },
   "sources": [
     {
       "tag": "the-odds-api:basketball_nba",
       "status": "ok",
-      "count": 5
+      "count": 9
     },
     {
       "tag": "the-odds-api:soccer_epl",
-      "status": "ok",
+      "status": "recent",
       "count": 10
     },
     {
       "tag": "the-odds-api:soccer_uefa_champs_league",
-      "status": "recent",
-      "count": 0
+      "status": "ok",
+      "count": 18
     }
   ],
   "events": [
-    {
-      "id": "odds-efc7c7c4a8de1f77ebb8ecd5d7282038",
-      "provider": "the-odds-api",
-      "sport": "basketball",
-      "league": "NBA",
-      "home": "Dallas Mavericks",
-      "away": "San Antonio Spurs",
-      "start_time": "2026-12-05T02:40:00Z",
-      "bookmaker": "DraftKings",
-      "outcomes": [
-        {
-          "name": "Dallas Mavericks",
-          "decimal": 3.71
-        },
-        {
-          "name": "San Antonio Spurs",
-          "decimal": 1.3
-        }
-      ],
-      "quote_at": "2026-12-05T01:49:50Z"
-    },
     {
       "id": "odds-660e53501179ad96e6e960f9b259529e",
       "provider": "the-odds-api",
@@ -70,7 +49,7 @@
           "decimal": 2.55
         }
       ],
-      "quote_at": "2026-12-05T01:49:50Z"
+      "quote_at": "2026-12-05T07:52:58Z"
     },
     {
       "id": "odds-c831f17ecf92e2899770e70dd077daad",
@@ -84,14 +63,14 @@
       "outcomes": [
         {
           "name": "Memphis Grizzlies",
-          "decimal": 2.45
+          "decimal": 2.36
         },
         {
           "name": "Portland Trail Blazers",
-          "decimal": 1.58
+          "decimal": 1.62
         }
       ],
-      "quote_at": "2026-12-05T01:49:50Z"
+      "quote_at": "2026-12-05T07:52:58Z"
     },
     {
       "id": "odds-028e5ee425462599c489905e1781f155",
@@ -112,7 +91,91 @@
           "decimal": 4.15
         }
       ],
-      "quote_at": "2026-12-05T01:50:18Z"
+      "quote_at": "2026-12-05T07:53:06Z"
+    },
+    {
+      "id": "odds-98ce6561f79a35dda6053e2004aa78fc",
+      "provider": "the-odds-api",
+      "sport": "basketball",
+      "league": "NBA",
+      "home": "Utah Jazz",
+      "away": "Milwaukee Bucks",
+      "start_time": "2026-12-06T22:10:00Z",
+      "bookmaker": "FanDuel",
+      "outcomes": [
+        {
+          "name": "Milwaukee Bucks",
+          "decimal": 2.3
+        },
+        {
+          "name": "Utah Jazz",
+          "decimal": 1.65
+        }
+      ],
+      "quote_at": "2026-12-05T07:53:06Z"
+    },
+    {
+      "id": "odds-a0f9e8fe2bf16915a30b5f5033b2a519",
+      "provider": "the-odds-api",
+      "sport": "basketball",
+      "league": "NBA",
+      "home": "Cleveland Cavaliers",
+      "away": "Orlando Magic",
+      "start_time": "2026-12-06T23:10:00Z",
+      "bookmaker": "FanDuel",
+      "outcomes": [
+        {
+          "name": "Cleveland Cavaliers",
+          "decimal": 1.77
+        },
+        {
+          "name": "Orlando Magic",
+          "decimal": 2.1
+        }
+      ],
+      "quote_at": "2026-12-05T07:53:06Z"
+    },
+    {
+      "id": "odds-882987ed4060bb57d0b0e2304d93d5fd",
+      "provider": "the-odds-api",
+      "sport": "basketball",
+      "league": "NBA",
+      "home": "New York Knicks",
+      "away": "Washington Wizards",
+      "start_time": "2026-12-06T23:10:00Z",
+      "bookmaker": "FanDuel",
+      "outcomes": [
+        {
+          "name": "New York Knicks",
+          "decimal": 1.19
+        },
+        {
+          "name": "Washington Wizards",
+          "decimal": 5.0
+        }
+      ],
+      "quote_at": "2026-12-05T07:53:06Z"
+    },
+    {
+      "id": "odds-2f5dbee524f4b57f556d1f8f755f9fb5",
+      "provider": "the-odds-api",
+      "sport": "basketball",
+      "league": "NBA",
+      "home": "Minnesota Timberwolves",
+      "away": "Los Angeles Clippers",
+      "start_time": "2026-12-07T00:10:00Z",
+      "bookmaker": "FanDuel",
+      "outcomes": [
+        {
+          "name": "Los Angeles Clippers",
+          "decimal": 3.2
+        },
+        {
+          "name": "Minnesota Timberwolves",
+          "decimal": 1.37
+        }
+      ],
+      "quote_at": "2026-12-05T07:53:06Z"
     },
     {
       "id": "odds-4e4abcf8e47129e452d8e536f709a7bb",
@@ -126,14 +189,35 @@
       "outcomes": [
         {
           "name": "Los Angeles Lakers",
-          "decimal": 1.74
+          "decimal": 1.7
         },
         {
           "name": "Oklahoma City Thunder",
-          "decimal": 2.16
+          "decimal": 2.2
         }
       ],
-      "quote_at": "2026-12-05T01:50:18Z"
+      "quote_at": "2026-12-05T07:53:06Z"
+    },
+    {
+      "id": "odds-c7bd9abc529347daa96b4268f0fa8c77",
+      "provider": "the-odds-api",
+      "sport": "basketball",
+      "league": "NBA",
+      "home": "Denver Nuggets",
+      "away": "Sacramento Kings",
+      "start_time": "2026-12-07T02:10:00Z",
+      "bookmaker": "FanDuel",
+      "outcomes": [
+        {
+          "name": "Denver Nuggets",
+          "decimal": 1.12
+        },
+        {
+          "name": "Sacramento Kings",
+          "decimal": 6.6
+        }
+      ],
+      "quote_at": "2026-12-05T07:53:06Z"
     },
     {
       "id": "odds-04d179c8e39e54b01cb2a4477a92b5f5",
@@ -384,6 +468,456 @@
         }
       ],
       "quote_at": "2026-12-05T01:49:30Z"
+    },
+    {
+      "id": "odds-85c1782488b30523109ebc391efbd6b0",
+      "provider": "the-odds-api",
+      "sport": "football",
+      "league": "Champions League",
+      "home": "Viking FK",
+      "away": "Feyenoord",
+      "start_time": "2026-12-08T17:45:00Z",
+      "bookmaker": "BetMGM",
+      "outcomes": [
+        {
+          "name": "Feyenoord",
+          "decimal": 2.2
+        },
+        {
+          "name": "Viking FK",
+          "decimal": 2.55
+        },
+        {
+          "name": "Draw",
+          "decimal": 4.0
+        }
+      ],
+      "quote_at": "2026-12-05T07:52:33Z"
+    },
+    {
+      "id": "odds-0e4ac9baa85b97d437b08b2f6a66e633",
+      "provider": "the-odds-api",
+      "sport": "football",
+      "league": "Champions League",
+      "home": "Villarreal",
+      "away": "Sabah FK",
+      "start_time": "2026-12-08T17:45:00Z",
+      "bookmaker": "BetMGM",
+      "outcomes": [
+        {
+          "name": "Sabah FK",
+          "decimal": 10.0
+        },
+        {
+          "name": "Villarreal",
+          "decimal": 1.2
+        },
+        {
+          "name": "Draw",
+          "decimal": 8.25
+        }
+      ],
+      "quote_at": "2026-12-05T07:52:33Z"
+    },
+    {
+      "id": "odds-9aeb221243f84003c1857479e76c7c09",
+      "provider": "the-odds-api",
+      "sport": "football",
+      "league": "Champions League",
+      "home": "AEK Athens",
+      "away": "Galatasaray",
+      "start_time": "2026-12-08T20:00:00Z",
+      "bookmaker": "FanDuel",
+      "outcomes": [
+        {
+          "name": "AEK Athens",
+          "decimal": 2.5
+        },
+        {
+          "name": "Galatasaray",
+          "decimal": 2.6
+        },
+        {
+          "name": "Draw",
+          "decimal": 3.6
+        }
+      ],
+      "quote_at": "2026-12-05T07:52:56Z"
+    },
+    {
+      "id": "odds-c9c3058395e023c35505d79c505f7c23",
+      "provider": "the-odds-api",
+      "sport": "football",
+      "league": "Champions League",
+      "home": "AS Roma",
+      "away": "Sporting Lisbon",
+      "start_time": "2026-12-08T20:00:00Z",
+      "bookmaker": "BetMGM",
+      "outcomes": [
+        {
+          "name": "AS Roma",
+          "decimal": 1.53
+        },
+        {
+          "name": "Sporting Lisbon",
+          "decimal": 4.8
+        },
+        {
+          "name": "Draw",
+          "decimal": 4.75
+        }
+      ],
+      "quote_at": "2026-12-05T07:52:33Z"
+    },
+    {
+      "id": "odds-c37eddcccf96c6e365db48d92361243e",
+      "provider": "the-odds-api",
+      "sport": "football",
+      "league": "Champions League",
+      "home": "Aston Villa",
+      "away": "Paris Saint Germain",
+      "start_time": "2026-12-08T20:00:00Z",
+      "bookmaker": "BetMGM",
+      "outcomes": [
+        {
+          "name": "Aston Villa",
+          "decimal": 3.3
+        },
+        {
+          "name": "Paris Saint Germain",
+          "decimal": 1.83
+        },
+        {
+          "name": "Draw",
+          "decimal": 4.2
+        }
+      ],
+      "quote_at": "2026-12-05T07:52:33Z"
+    },
+    {
+      "id": "odds-2f13c5da1a2d2a94e4ceb59feca66992",
+      "provider": "the-odds-api",
+      "sport": "football",
+      "league": "Champions League",
+      "home": "Barcelona",
+      "away": "Manchester City",
+      "start_time": "2026-12-08T20:00:00Z",
+      "bookmaker": "BetMGM",
+      "outcomes": [
+        {
+          "name": "Barcelona",
+          "decimal": 1.71
+        },
+        {
+          "name": "Manchester City",
+          "decimal": 3.25
+        },
+        {
+          "name": "Draw",
+          "decimal": 4.5
+        }
+      ],
+      "quote_at": "2026-12-05T07:52:33Z"
+    },
+    {
+      "id": "odds-87632464088d5ba058a6778feb2dc1a7",
+      "provider": "the-odds-api",
+      "sport": "football",
+      "league": "Champions League",
+      "home": "Bayern Munich",
+      "away": "Slavia Praha",
+      "start_time": "2026-12-08T20:00:00Z",
+      "bookmaker": "BetMGM",
+      "outcomes": [
+        {
+          "name": "Bayern Munich",
+          "decimal": 1.17
+        },
+        {
+          "name": "Slavia Praha",
+          "decimal": 11.5
+        },
+        {
+          "name": "Draw",
+          "decimal": 9.25
+        }
+      ],
+      "quote_at": "2026-12-05T07:52:33Z"
+    },
+    {
+      "id": "odds-be2b45def43d95fa2344420b4290e22c",
+      "provider": "the-odds-api",
+      "sport": "football",
+      "league": "Champions League",
+      "home": "Napoli",
+      "away": "Club Brugge",
+      "start_time": "2026-12-08T20:00:00Z",
+      "bookmaker": "BetMGM",
+      "outcomes": [
+        {
+          "name": "Club Brugge",
+          "decimal": 3.6
+        },
+        {
+          "name": "Napoli",
+          "decimal": 1.74
+        },
+        {
+          "name": "Draw",
+          "decimal": 4.33
+        }
+      ],
+      "quote_at": "2026-12-05T07:52:33Z"
+    },
+    {
+      "id": "odds-afc6d69dfe736e86d3cab235f91c2c27",
+      "provider": "the-odds-api",
+      "sport": "football",
+      "league": "Champions League",
+      "home": "Manchester United",
+      "away": "RB Leipzig",
+      "start_time": "2026-12-08T20:00:00Z",
+      "bookmaker": "BetMGM",
+      "outcomes": [
+        {
+          "name": "Manchester United",
+          "decimal": 1.89
+        },
+        {
+          "name": "RB Leipzig",
+          "decimal": 3.1
+        },
+        {
+          "name": "Draw",
+          "decimal": 4.2
+        }
+      ],
+      "quote_at": "2026-12-05T07:52:33Z"
+    },
+    {
+      "id": "odds-8742d72bd33f03a724809542a766f7d4",
+      "provider": "the-odds-api",
+      "sport": "football",
+      "league": "Champions League",
+      "home": "Real Betis",
+      "away": "Como",
+      "start_time": "2026-12-09T17:45:00Z",
+      "bookmaker": "BetMGM",
+      "outcomes": [
+        {
+          "name": "Como",
+          "decimal": 2.3
+        },
+        {
+          "name": "Real Betis",
+          "decimal": 2.55
+        },
+        {
+          "name": "Draw",
+          "decimal": 3.8
+        }
+      ],
+      "quote_at": "2026-12-05T07:52:33Z"
+    },
+    {
+      "id": "odds-02ef18ded1d7ed2c53c83802f1b260a4",
+      "provider": "the-odds-api",
+      "sport": "football",
+      "league": "Champions League",
+      "home": "ŠK Slovan Bratislava",
+      "away": "Shakhtar Donetsk",
+      "start_time": "2026-12-09T17:45:00Z",
+      "bookmaker": "BetMGM",
+      "outcomes": [
+        {
+          "name": "Shakhtar Donetsk",
+          "decimal": 1.62
+        },
+        {
+          "name": "ŠK Slovan Bratislava",
+          "decimal": 4.6
+        },
+        {
+          "name": "Draw",
+          "decimal": 4.33
+        }
+      ],
+      "quote_at": "2026-12-05T07:52:33Z"
+    },
+    {
+      "id": "odds-90941f0ac4b961cf3e119d5dce65ccfa",
+      "provider": "the-odds-api",
+      "sport": "football",
+      "league": "Champions League",
+      "home": "Arsenal",
+      "away": "Real Madrid",
+      "start_time": "2026-12-09T20:00:00Z",
+      "bookmaker": "BetMGM",
+      "outcomes": [
+        {
+          "name": "Arsenal",
+          "decimal": 2.2
+        },
+        {
+          "name": "Real Madrid",
+          "decimal": 2.75
+        },
+        {
+          "name": "Draw",
+          "decimal": 3.9
+        }
+      ],
+      "quote_at": "2026-12-05T07:52:33Z"
+    },
+    {
+      "id": "odds-30e99708798a975dc6d3c7ae8f72062f",
+      "provider": "the-odds-api",
+      "sport": "football",
+      "league": "Champions League",
+      "home": "PSV Eindhoven",
+      "away": "Atlético Madrid",
+      "start_time": "2026-12-09T20:00:00Z",
+      "bookmaker": "BetMGM",
+      "outcomes": [
+        {
+          "name": "Atlético Madrid",
+          "decimal": 1.89
+        },
+        {
+          "name": "PSV Eindhoven",
+          "decimal": 3.2
+        },
+        {
+          "name": "Draw",
+          "decimal": 4.1
+        }
+      ],
+      "quote_at": "2026-12-05T07:52:33Z"
+    },
+    {
+      "id": "odds-a0b196dc9126e2ff5b24e07f0b7cbad1",
+      "provider": "the-odds-api",
+      "sport": "football",
+      "league": "Champions League",
+      "home": "RC Lens",
+      "away": "Bodø/Glimt",
+      "start_time": "2026-12-09T20:00:00Z",
+      "bookmaker": "BetMGM",
+      "outcomes": [
+        {
+          "name": "Bodø/Glimt",
+          "decimal": 2.7
+        },
+        {
+          "name": "RC Lens",
+          "decimal": 2.1
+        },
+        {
+          "name": "Draw",
+          "decimal": 4.0
+        }
+      ],
+      "quote_at": "2026-12-05T07:52:33Z"
+    },
+    {
+      "id": "odds-035ff956c73ea2a9700fef5aaa880268",
+      "provider": "the-odds-api",
+      "sport": "football",
+      "league": "Champions League",
+      "home": "Borussia Dortmund",
+      "away": "Inter Milan",
+      "start_time": "2026-12-09T20:00:00Z",
+      "bookmaker": "BetMGM",
+      "outcomes": [
+        {
+          "name": "Borussia Dortmund",
+          "decimal": 2.4
+        },
+        {
+          "name": "Inter Milan",
+          "decimal": 2.38
+        },
+        {
+          "name": "Draw",
+          "decimal": 4.0
+        }
+      ],
+      "quote_at": "2026-12-05T07:52:33Z"
+    },
+    {
+      "id": "odds-1acb765b628f5ee04071df556d5fe842",
+      "provider": "the-odds-api",
+      "sport": "football",
+      "league": "Champions League",
+      "home": "LASK",
+      "away": "Fenerbahce",
+      "start_time": "2026-12-09T20:00:00Z",
+      "bookmaker": "BetMGM",
+      "outcomes": [
+        {
+          "name": "Fenerbahce",
+          "decimal": 2.25
+        },
+        {
+          "name": "LASK",
+          "decimal": 2.6
+        },
+        {
+          "name": "Draw",
+          "decimal": 3.9
+        }
+      ],
+      "quote_at": "2026-12-05T07:52:33Z"
+    },
+    {
+      "id": "odds-2de9daab886f1298c62e23c7439b5a81",
+      "provider": "the-odds-api",
+      "sport": "football",
+      "league": "Champions League",
+      "home": "VfB Stuttgart",
+      "away": "Lille",
+      "start_time": "2026-12-09T20:00:00Z",
+      "bookmaker": "BetMGM",
+      "outcomes": [
+        {
+          "name": "Lille",
+          "decimal": 4.0
+        },
+        {
+          "name": "VfB Stuttgart",
+          "decimal": 1.69
+        },
+        {
+          "name": "Draw",
+          "decimal": 4.33
+        }
+      ],
+      "quote_at": "2026-12-05T07:52:33Z"
+    },
+    {
+      "id": "odds-d4ac366d8f949adc772695474ea5487e",
+      "provider": "the-odds-api",
+      "sport": "football",
+      "league": "Champions League",
+      "home": "Liverpool",
+      "away": "Porto",
+      "start_time": "2026-12-09T20:00:00Z",
+      "bookmaker": "BetMGM",
+      "outcomes": [
+        {
+          "name": "Liverpool",
+          "decimal": 1.48
+        },
+        {
+          "name": "Porto",
+          "decimal": 5.5
+        },
+        {
+          "name": "Draw",
+          "decimal": 4.8
+        }
+      ],
+      "quote_at": "2026-12-05T07:52:33Z"
     }
   ]
 }
