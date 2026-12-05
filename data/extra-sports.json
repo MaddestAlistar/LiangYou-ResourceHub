@@ -2,21 +2,21 @@
   "schema": 1,
   "extra_sports_version": 3,
   "source_type": "supplemental_fixtures",
-  "generated_at": "2026-12-05T07:52:50Z",
+  "generated_at": "2026-12-05T13:53:11Z",
   "interval_hours": 6,
   "sources": [
     {
       "tag": "dunkapi",
       "status": "ok",
       "count": 30,
-      "verified_at": "2026-12-05T07:52:50Z"
+      "verified_at": "2026-12-05T13:53:11Z"
     },
     {
       "tag": "football-data",
       "status": "ok",
       "count": 181,
       "standings": 5,
-      "verified_at": "2026-12-05T07:52:50Z"
+      "verified_at": "2026-12-05T13:53:11Z"
     }
   ],
   "status": "ok",
@@ -154,12 +154,12 @@
       "league": "Premier League",
       "stage": "Regular Season",
       "start_time": "2026-12-05T12:30:00Z",
-      "status": "scheduled",
-      "status_detail": "TIMED",
+      "status": "live",
+      "status_detail": "IN_PLAY",
       "home": "Chelsea FC",
       "away": "Liverpool FC",
-      "score_home": null,
-      "score_away": null,
+      "score_home": 1,
+      "score_away": 0,
       "best_of": null,
       "winner_id": null,
       "prominence": 190,
@@ -172,12 +172,12 @@
       "league": "Championship",
       "stage": "Regular Season",
       "start_time": "2026-12-05T12:30:00Z",
-      "status": "scheduled",
-      "status_detail": "SCHEDULED",
+      "status": "live",
+      "status_detail": "IN_PLAY",
       "home": "Bristol City FC",
       "away": "Swansea City AFC",
-      "score_home": null,
-      "score_away": null,
+      "score_home": 1,
+      "score_away": 3,
       "best_of": null,
       "winner_id": null,
       "prominence": 130,
@@ -190,12 +190,12 @@
       "league": "Championship",
       "stage": "Regular Season",
       "start_time": "2026-12-05T12:30:00Z",
-      "status": "scheduled",
-      "status_detail": "SCHEDULED",
+      "status": "live",
+      "status_detail": "IN_PLAY",
       "home": "Bolton Wanderers FC",
       "away": "Blackburn Rovers FC",
-      "score_home": null,
-      "score_away": null,
+      "score_home": 3,
+      "score_away": 1,
       "best_of": null,
       "winner_id": null,
       "prominence": 130,
@@ -208,12 +208,12 @@
       "league": "Championship",
       "stage": "Regular Season",
       "start_time": "2026-12-05T12:30:00Z",
-      "status": "scheduled",
-      "status_detail": "SCHEDULED",
+      "status": "live",
+      "status_detail": "IN_PLAY",
       "home": "Watford FC",
       "away": "Millwall FC",
-      "score_home": null,
-      "score_away": null,
+      "score_home": 1,
+      "score_away": 1,
       "best_of": null,
       "winner_id": null,
       "prominence": 130,
@@ -226,12 +226,12 @@
       "league": "Championship",
       "stage": "Regular Season",
       "start_time": "2026-12-05T12:30:00Z",
-      "status": "scheduled",
-      "status_detail": "SCHEDULED",
+      "status": "live",
+      "status_detail": "IN_PLAY",
       "home": "Middlesbrough FC",
       "away": "Derby County FC",
-      "score_home": null,
-      "score_away": null,
+      "score_home": 0,
+      "score_away": 1,
       "best_of": null,
       "winner_id": null,
       "prominence": 130,
@@ -244,12 +244,12 @@
       "league": "La Liga",
       "stage": "Regular Season",
       "start_time": "2026-12-05T13:00:00Z",
-      "status": "scheduled",
-      "status_detail": "TIMED",
+      "status": "live",
+      "status_detail": "IN_PLAY",
       "home": "Real Racing Club de Santander",
       "away": "RC Deportivo La Coruña",
-      "score_home": null,
-      "score_away": null,
+      "score_home": 1,
+      "score_away": 1,
       "best_of": null,
       "winner_id": null,
       "prominence": 190,
@@ -3561,7 +3561,7 @@
       ],
       "order_method": "win_pct",
       "prominence": 440,
-      "verified_at": "2026-12-05T07:52:50Z",
+      "verified_at": "2026-12-05T13:53:11Z",
       "status": "ok"
     },
     {
@@ -3595,10 +3595,10 @@
           "rank": 3,
           "team": "Liverpool FC",
           "wins": 7,
-          "losses": 2,
+          "losses": 3,
           "draws": 4,
           "points": 25,
-          "played": 13,
+          "played": 14,
           "group": ""
         },
         {
@@ -3623,6 +3623,16 @@
         },
         {
           "rank": 6,
+          "team": "Chelsea FC",
+          "wins": 7,
+          "losses": 6,
+          "draws": 1,
+          "points": 22,
+          "played": 14,
+          "group": ""
+        },
+        {
+          "rank": 7,
           "team": "Brentford FC",
           "wins": 5,
           "losses": 2,
@@ -3632,7 +3642,7 @@
           "group": ""
         },
         {
-          "rank": 7,
+          "rank": 8,
           "team": "Leeds United FC",
           "wins": 5,
           "losses": 3,
@@ -3642,21 +3652,11 @@
           "group": ""
         },
         {
-          "rank": 8,
+          "rank": 9,
           "team": "Tottenham Hotspur FC",
           "wins": 5,
           "losses": 4,
           "draws": 4,
-          "points": 19,
-          "played": 13,
-          "group": ""
-        },
-        {
-          "rank": 9,
-          "team": "Chelsea FC",
-          "wins": 6,
-          "losses": 6,
-          "draws": 1,
           "points": 19,
           "played": 13,
           "group": ""
@@ -3773,7 +3773,7 @@
         }
       ],
       "prominence": 170,
-      "verified_at": "2026-12-05T07:52:50Z",
+      "verified_at": "2026-12-05T13:53:11Z",
       "status": "ok"
     },
     {
@@ -3845,22 +3845,22 @@
         },
         {
           "rank": 7,
+          "team": "Real Racing Club de Santander",
+          "wins": 6,
+          "losses": 6,
+          "draws": 3,
+          "points": 21,
+          "played": 15,
+          "group": ""
+        },
+        {
+          "rank": 8,
           "team": "Deportivo Alavés",
           "wins": 5,
           "losses": 5,
           "draws": 5,
           "points": 20,
           "played": 15,
-          "group": ""
-        },
-        {
-          "rank": 8,
-          "team": "Real Racing Club de Santander",
-          "wins": 6,
-          "losses": 6,
-          "draws": 2,
-          "points": 20,
-          "played": 14,
           "group": ""
         },
         {
@@ -3895,21 +3895,21 @@
         },
         {
           "rank": 12,
+          "team": "RC Deportivo La Coruña",
+          "wins": 3,
+          "losses": 5,
+          "draws": 7,
+          "points": 16,
+          "played": 15,
+          "group": ""
+        },
+        {
+          "rank": 13,
           "team": "CA Osasuna",
           "wins": 4,
           "losses": 6,
           "draws": 4,
           "points": 16,
-          "played": 14,
-          "group": ""
-        },
-        {
-          "rank": 13,
-          "team": "RC Deportivo La Coruña",
-          "wins": 3,
-          "losses": 5,
-          "draws": 6,
-          "points": 15,
           "played": 14,
           "group": ""
         },
@@ -3985,7 +3985,7 @@
         }
       ],
       "prominence": 170,
-      "verified_at": "2026-12-05T07:52:50Z",
+      "verified_at": "2026-12-05T13:53:11Z",
       "status": "ok"
     },
     {
@@ -4177,7 +4177,7 @@
         }
       ],
       "prominence": 170,
-      "verified_at": "2026-12-05T07:52:50Z",
+      "verified_at": "2026-12-05T13:53:11Z",
       "status": "ok"
     },
     {
@@ -4389,7 +4389,7 @@
         }
       ],
       "prominence": 170,
-      "verified_at": "2026-12-05T07:52:50Z",
+      "verified_at": "2026-12-05T13:53:11Z",
       "status": "ok"
     },
     {
@@ -4581,7 +4581,7 @@
         }
       ],
       "prominence": 170,
-      "verified_at": "2026-12-05T07:52:50Z",
+      "verified_at": "2026-12-05T13:53:11Z",
       "status": "ok"
     }
   ],
