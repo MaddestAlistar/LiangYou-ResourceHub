@@ -1,21 +1,21 @@
-/* 良友有声书 V1.5.0 — 独立实现，未使用或解密第三方 Rex 模块。
+/* 良友有声书 V1.5.1 — 独立实现，未使用或解密第三方 Rex 模块。
  * 音源：LibriVox 公共领域录音、Apple Podcasts 索引及发布者公开 RSS。
  * 不提供付费内容解锁。请遵守音源条款及所在地版权规定。
  * Rex 模块文档：https://modules.rexnow.app/guide/
  */
 var WidgetMetadata = {
-  id: "com.liangyou.audiobook", title: "良友有声书", version: "1.5.0",
+  id: "com.liangyou.audiobook", title: "良友有声书", version: "1.5.1",
   requiredVersion: "0.0.7", contentType: "audiobook", continuousPlay: true,
-  author: "良友科技", icon: "https://raw.githubusercontent.com/MaddestAlistar/LiangYou-ResourceHub/main/rex-modules/liangyou-audiobook-v12.png", iconUrl: "https://raw.githubusercontent.com/MaddestAlistar/LiangYou-ResourceHub/main/rex-modules/liangyou-audiobook-v12.png", site: "https://maddestalistar.github.io/LiangYou-ResourceHub/", description: "中文长篇、玄幻修仙、都市小说、故事评书与世界经典；分类去重与多源封面。V1.5.0（31个栏目，全库去重与封面增强）",
+  author: "良友科技", icon: "https://raw.githubusercontent.com/MaddestAlistar/LiangYou-ResourceHub/main/rex-modules/liangyou-audiobook-v12.png", iconUrl: "https://raw.githubusercontent.com/MaddestAlistar/LiangYou-ResourceHub/main/rex-modules/liangyou-audiobook-v12.png", site: "https://maddestalistar.github.io/LiangYou-ResourceHub/", description: "中文长篇、玄幻修仙、都市小说、故事评书与世界经典；分类去重与多源封面。V1.5.1（31个栏目，四个栏目恢复）",
   detailCacheDuration: 900,
   modules: [
     {id:"selected",title:"良友听书精选",functionName:"loadSelected",cacheDuration:86400,params:[]},
     {"id":"longfiction","title":"良友中文长篇","functionName":"loadLongFictionV150","cacheDuration":1800,"params":[{"name":"page","title":"页码","type":"page"}]},
     {"id":"cultivation","title":"良友玄幻修仙","functionName":"loadCultivationV150","cacheDuration":1800,"params":[{"name":"page","title":"页码","type":"page"}]},
     {"id":"urban","title":"良友都市小说","functionName":"loadUrbanV150","cacheDuration":1800,"params":[{"name":"page","title":"页码","type":"page"}]},
-    {id:"novels",title:"良友经典小说",functionName:"loadNovels",cacheDuration:86400,params:[]},
-    {id:"culture",title:"良友国学历史",functionName:"loadCulture",cacheDuration:86400,params:[]},
-    {id:"literature",title:"良友文学诗词",functionName:"loadLiterature",cacheDuration:86400,params:[]},
+    {id:"novels",title:"良友经典小说",functionName:"loadNovelsV151",cacheDuration:900,params:[]},
+    {id:"culture",title:"良友国学历史",functionName:"loadCultureV151",cacheDuration:900,params:[]},
+    {id:"literature",title:"良友文学诗词",functionName:"loadLiteratureV151",cacheDuration:900,params:[]},
     {id:"children",title:"良友儿童故事",functionName:"loadChildren",cacheDuration:3600,params:[]},
     {id:"story",title:"良友故事与评书",functionName:"loadStoryV150",cacheDuration:1800,params:[{name:"page",title:"页码",type:"page"}]},
     {id:"history",title:"良友历史人文",functionName:"loadHistory",cacheDuration:3600,params:[]},
@@ -30,7 +30,7 @@ var WidgetMetadata = {
     {"id":"science","title":"良友科普百科","functionName":"loadScience","cacheDuration":3600,"params":[]},
     {"id":"business","title":"良友商业与成长","functionName":"loadBusiness","cacheDuration":3600,"params":[]},
     {"id":"english","title":"良友英语原声","functionName":"loadEnglish","cacheDuration":21600,"params":[{"name":"page","title":"页码","type":"page"}]},
-    {"id":"newbooks","title":"良友新书上架","functionName":"loadNewBooks","cacheDuration":21600,"params":[{"name":"page","title":"页码","type":"page"}]},
+    {"id":"newbooks","title":"良友新书上架","functionName":"loadNewBooksV151","cacheDuration":900,"params":[{"name":"page","title":"页码","type":"page"}]},
     {"id":"classics4","title":"良友四大名著","functionName":"loadFourClassics","cacheDuration":21600,"params":[]},
     {"id":"myths","title":"良友神话传说","functionName":"loadMyths","cacheDuration":21600,"params":[]},
     {"id":"shortfiction","title":"良友短篇故事","functionName":"loadShortFiction","cacheDuration":21600,"params":[{"name":"page","title":"页码","type":"page"}]},
@@ -146,7 +146,7 @@ async function lyGenre(genre,p){
   var b=await lyLib({genre:genre,limit:"24",offset:String((lyPage(p)-1)*24),sort_order:"desc"});
   return b.filter(function(x){return x.id&&x.title;}).map(lyBook);
 }
-async function loadNewBooks(p){return lyMerge([lyArchiveSearch(LY_CHINESE,lyPage(p),"publicdate desc"),loadWorld(p)],48);}
+async function loadNewBooks(p){return loadNewBooksV151(p);}
 function lyTerms(values){return values.map(function(t){return "title:"+lyQueryPhrase(t);}).join(" OR ");}
 async function loadFourClassics(){
   var names=["三国演义","三國演義","西游记","西遊記","水浒传","水滸傳","红楼梦","紅樓夢"];
@@ -456,4 +456,39 @@ async function loadStoryV150(p){
  var rows=chunks.reduce(function(a,b){return a.concat(b);},[]);
  if(page<=2){try{rows=rows.concat(await lyArchiveSearch(lyTerms(page===1?["三國演義","三国演义","隋唐演义","水浒传","狄公案"]:["聊齋志異","聊斋志异","老殘遊記","西游记","西遊記"]),1,"downloads desc"));}catch(e){}}
  return ly150Group(rows.filter(function(x){return /评书|評書|历史|歷史|说书|說書|故事|演义|演義|三国|三國|隋唐|水浒|水滸|岳飞|岳飛|杨家将|楊家將|单田芳|單田芳|刘兰芳|劉蘭芳|袁阔成|袁闊成|田连元|田連元|公案|传奇|傳奇|七侠五义|七俠五義|白眉大侠|白眉大俠|聊斋|聊齋|济公|濟公|封神|东周|東周/.test(x.title)||x.id.indexOf("ly:ia:")===0;})).slice(0,90);
+}
+
+/* 1.5.1 focused recovery of four shelves only. Stable IDs from the corresponding LibriVox catalog pages. */
+var LY151_CLASSICS={
+ novels:[["digongan_2406_librivox","狄公案","佚名"],["lao_can_you_ji_hc_librivox","老残游记","刘鹗"],["liaozhai_zhiyi_0906_librivox-1","聊斋志异","蒲松龄"]],
+ culture:[["three_chinese_classics_0907_librivox","三字经·百家姓·千字文","传统国学"],["art_of_war_chinese_1506_librivox","孙子兵法","孙武"],["di_zi_gui_0805_librivox","弟子规","李毓秀"]],
+ literature:[["chao_hua_si_she_jl_librivox","朝花夕拾","鲁迅"],["call_to_arms_jl_librivox","呐喊","鲁迅"],["panghuang_1910_librivox","彷徨","鲁迅"],["300_tang_poems_vol_1_librivox","唐诗三百首·卷一","孙洙编"]]
+};
+var LY151_TOPICS={
+ novels:["古典小說 有聲書","中國古典小說"],
+ culture:["國學經典","中國歷史 國學"],
+ literature:["唐詩宋詞","文學朗讀"]
+};
+function ly151Classic(row){
+ var item=lyArchiveItem({identifier:row[0],title:row[1],creator:row[2],language:"中文"});
+ return item;
+}
+async function ly151Classics(key){
+ var fixed=LY151_CLASSICS[key].map(ly151Classic),q=LY151_TOPICS[key],tasks=q.map(function(t){return lyFictionRegion(t,"TW");});
+ tasks.push(lyArchiveSearch(LY_CHINESE+" AND ("+lyTerms(key==="novels"?["小說","小说","演義","演义","聊齋","聊斋"]:key==="culture"?["論語","论语","道德經","道德经","史記","史记","孫子兵法"]:["唐詩","唐诗","宋詞","宋词","魯迅","鲁迅","詩詞","诗词"])+")",1,"downloads desc"));
+ var extra=[];try{extra=await lyMerge(tasks,60);}catch(e){}
+ return lyUnique(fixed.concat(extra));
+}
+async function loadNovelsV151(){return ly151Classics("novels");}
+async function loadCultureV151(){return ly151Classics("culture");}
+async function loadLiteratureV151(){return ly151Classics("literature");}
+async function loadNewBooksV151(p){
+ var page=lyPage(p),key="newbooks:v151:"+page,old=ly150Get(key);
+ var jobs=[
+ lyArchiveSearch(LY_CHINESE,page,"publicdate desc"),
+ lyArchiveSearch("collection:librivoxaudio",page,"publicdate desc"),
+ lyLib({limit:"24",offset:String((page-1)*24),sort_order:"desc"}).then(function(b){return b.filter(function(x){return x.id&&x.title;}).map(lyBook);})
+ ];
+ try{var a=await lyMerge(jobs,60);if(a.length){ly150Set(key,{at:Date.now(),items:a});return a;}if(old&&old.items&&old.items.length)return old.items;return [];}
+ catch(e){if(old&&old.items&&old.items.length)return old.items;throw new Error("新书音源暂不可用，请刷新重试");}
 }
