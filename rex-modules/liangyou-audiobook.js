@@ -1,26 +1,26 @@
-/* 良友有声书 V1.5.0 — 独立实现，未使用或解密第三方 Rex 模块。
+/* 良友有声书 V1.6.0 — 独立实现，未使用或解密第三方 Rex 模块。
  * 音源：LibriVox 公共领域录音、Apple Podcasts 索引及发布者公开 RSS。
  * 不提供付费内容解锁。请遵守音源条款及所在地版权规定。
  * Rex 模块文档：https://modules.rexnow.app/guide/
  */
 var WidgetMetadata = {
-  id: "com.liangyou.audiobook", title: "良友有声书", version: "1.5.0",
+  id: "com.liangyou.audiobook", title: "良友有声书", version: "1.6.0",
   requiredVersion: "0.0.7", contentType: "audiobook", continuousPlay: true,
-  author: "良友科技", icon: "https://raw.githubusercontent.com/MaddestAlistar/LiangYou-ResourceHub/main/rex-modules/liangyou-audiobook-v12.png", iconUrl: "https://raw.githubusercontent.com/MaddestAlistar/LiangYou-ResourceHub/main/rex-modules/liangyou-audiobook-v12.png", site: "https://maddestalistar.github.io/LiangYou-ResourceHub/", description: "中文长篇、玄幻修仙、都市小说、故事评书与世界经典；分类去重与多源封面。V1.5.0（31个栏目，全库去重与封面增强）",
+  author: "良友科技", icon: "https://raw.githubusercontent.com/MaddestAlistar/LiangYou-ResourceHub/main/rex-modules/liangyou-audiobook-v12.png", iconUrl: "https://raw.githubusercontent.com/MaddestAlistar/LiangYou-ResourceHub/main/rex-modules/liangyou-audiobook-v12.png", site: "https://maddestalistar.github.io/LiangYou-ResourceHub/", description: "中文长篇、玄幻修仙、都市小说、故事评书与世界经典；分类去重与多源封面。V1.6.0（固定分类目录、仓库封面、评书保底）",
   detailCacheDuration: 900,
   modules: [
     {id:"selected",title:"良友听书精选",functionName:"loadSelected",cacheDuration:86400,params:[]},
-    {"id":"longfiction","title":"良友中文长篇","functionName":"loadLongFictionV150","cacheDuration":1800,"params":[{"name":"page","title":"页码","type":"page"}]},
-    {"id":"cultivation","title":"良友玄幻修仙","functionName":"loadCultivationV150","cacheDuration":1800,"params":[{"name":"page","title":"页码","type":"page"}]},
-    {"id":"urban","title":"良友都市小说","functionName":"loadUrbanV150","cacheDuration":1800,"params":[{"name":"page","title":"页码","type":"page"}]},
+    {"id":"longfiction","title":"良友中文长篇","functionName":"loadLongFictionV160","cacheDuration":1800,"params":[{"name":"page","title":"页码","type":"page"}]},
+    {"id":"cultivation","title":"良友玄幻修仙","functionName":"loadCultivationV160","cacheDuration":1800,"params":[{"name":"page","title":"页码","type":"page"}]},
+    {"id":"urban","title":"良友都市小说","functionName":"loadUrbanV160","cacheDuration":1800,"params":[{"name":"page","title":"页码","type":"page"}]},
     {id:"novels",title:"良友经典小说",functionName:"loadNovels",cacheDuration:86400,params:[]},
     {id:"culture",title:"良友国学历史",functionName:"loadCulture",cacheDuration:86400,params:[]},
     {id:"literature",title:"良友文学诗词",functionName:"loadLiterature",cacheDuration:86400,params:[]},
     {id:"children",title:"良友儿童故事",functionName:"loadChildren",cacheDuration:3600,params:[]},
-    {id:"story",title:"良友故事与评书",functionName:"loadStoryV150",cacheDuration:1800,params:[{name:"page",title:"页码",type:"page"}]},
+    {id:"story",title:"良友故事与评书",functionName:"loadStoryV160",cacheDuration:1800,params:[{name:"page",title:"页码",type:"page"}]},
     {id:"history",title:"良友历史人文",functionName:"loadHistory",cacheDuration:3600,params:[]},
     {id:"podcasts",title:"良友公开播客",functionName:"loadPodcasts",cacheDuration:3600,params:[{name:"topic",title:"良友节目分类",type:"enumeration",enumOptions:[{title:"有声书",value:"有声书"},{title:"故事",value:"故事"},{title:"历史",value:"历史"},{title:"科普",value:"科普"},{title:"睡前故事",value:"睡前故事"},{title:"文学",value:"文学"}]}]},
-    {id:"world",title:"良友世界名著",functionName:"loadWorldV150",cacheDuration:900,params:[{name:"page",title:"页码",type:"page"}]},
+    {id:"world",title:"良友世界名著",functionName:"loadWorldV160",cacheDuration:900,params:[{name:"page",title:"页码",type:"page"}]},
     {"id":"chinese","title":"良友中文听书库","functionName":"loadChineseArchive","cacheDuration":21600,"params":[{"name":"page","title":"页码","type":"page"}]},
     {"id":"archive","title":"良友公共音频馆","functionName":"loadArchiveLibrary","cacheDuration":21600,"params":[{"name":"page","title":"页码","type":"page"}]},
     {"id":"detective","title":"良友悬疑推理","functionName":"loadDetective","cacheDuration":3600,"params":[]},
@@ -389,7 +389,7 @@ function ly150Image(url){
 }
 function ly150WorldCover(item){var raw=item.coverUrl||item.posterPath||LY_DEFAULT_COVER;var u=ly150Image(raw);lyCoverFieldsV14(item,u);return item;}
 async function loadWorldV150(p){var rows=await lyWorldV14(p);return rows.map(ly150WorldCover);}
-async function loadDetail(link){var item=await lyDetailV14(link);if(item&&/^ly:(?:ia|lv):/.test(lyStr(link))){ly150WorldCover(item);lyArray(item.tracks).forEach(function(t){lyCoverFieldsV14(t,item.coverUrl);});}return item;}
+async function lyDetailV150(link){var item=await lyDetailV14(link);if(item&&/^ly:(?:ia|lv):/.test(lyStr(link))){ly150WorldCover(item);lyArray(item.tracks).forEach(function(t){lyCoverFieldsV14(t,item.coverUrl);});}return item;}
 function ly150Normalize(t){
  var v=lyStr(t).normalize("NFKC").toLowerCase();
  v=v.replace(/(?:【[^】]*】|\[[^\]]*\]|（[^）]*）|\([^)]*\))/g,function(m){return /全本|免费|免費|完结|完結|多人|演播|有声|有聲|连载|連載|精品|ai|玄幻|都市|修仙|仙侠|仙俠|小说|小說|评书|評書/.test(m)?"":m;});
@@ -456,4 +456,63 @@ async function loadStoryV150(p){
  var rows=chunks.reduce(function(a,b){return a.concat(b);},[]);
  if(page<=2){try{rows=rows.concat(await lyArchiveSearch(lyTerms(page===1?["三國演義","三国演义","隋唐演义","水浒传","狄公案"]:["聊齋志異","聊斋志异","老殘遊記","西游记","西遊記"]),1,"downloads desc"));}catch(e){}}
  return ly150Group(rows.filter(function(x){return /评书|評書|历史|歷史|说书|說書|故事|演义|演義|三国|三國|隋唐|水浒|水滸|岳飞|岳飛|杨家将|楊家將|单田芳|單田芳|刘兰芳|劉蘭芳|袁阔成|袁闊成|田连元|田連元|公案|传奇|傳奇|七侠五义|七俠五義|白眉大侠|白眉大俠|聊斋|聊齋|济公|濟公|封神|东周|東周/.test(x.title)||x.id.indexOf("ly:ia:")===0;})).slice(0,90);
+}
+
+/* 1.6: fixed source-identified shelves; no per-shelf search overlap. */
+var LY160_BASE="https://raw.githubusercontent.com/MaddestAlistar/LiangYou-ResourceHub/main/rex-modules/";
+var LY160_WORLD=[
+ ["pride_and_prejudice_librivox","傲慢与偏见","Jane Austen","pride"],
+ ["jane_eyre_librivox","简·爱","Charlotte Brontë","jane"],
+ ["adventures_holmes","福尔摩斯探案集","Arthur Conan Doyle","sherlock"],
+ ["alice_in_wonderland_librivox","爱丽丝漫游奇境","Lewis Carroll","alice"],
+ ["treasureisland_librivox","金银岛","Robert Louis Stevenson","treasure"]
+];
+var LY160_STORYBOOKS=[
+ ["digongan_2406_librivox","狄公案","古典公案小说"],
+ ["liaozhai_zhiyi_0906_librivox-1","聊斋志异","蒲松龄"],
+ ["cowherd_and_weaver_girl_2007_librivox","牛郎织女传","朱名世"],
+ ["lao_can_you_ji_hc_librivox","老残游记","刘鹗"],
+ ["changshengdian_2502_librivox","长生殿","洪昇"]
+];
+var LY160_POD={
+ longfiction:[["1829915304","民国之谍影风云"],["1829907479","谋杀毕加索"],["1869187873","西蜀迷踪"],["1821136243","我写的盗墓小说成真了"]],
+ cultivation:[["1785578605","坑爹系统天天盼我死"],["1819214560","至尊神帝"],["1765054188","道界天下"],["1809125737","不朽剑神"],["1821140436","仙狂"],["1829910054","绝世丹尊"],["1830170619","宅妖记"]],
+ urban:[["1691672217","都市不败仙尊"],["1821390550","都市修仙之大圣归来"],["1834647915","长生三千年"],["1874257014","都市之修仙归来"],["1809125524","杀神萧凡"]],
+ story:[["1516990198","英雄说书"],["1583138915","三国那些人"],["877607820","野史下酒"],["1830784695","历史耳边风"],["1867144677","你不知道的三国"],["1765074720","单田芳·隋唐演义"],["1765074734","单田芳·三国演义"],["1829914121","单田芳·平原枪声"],["1867134768","古今中国悬疑奇案"]]
+};
+function ly160Archive(row,world){
+ var id="ly:ia:"+row[0],cover=world?LY160_BASE+"covers/"+row[3]+".png":"https://archive.org/services/img/"+encodeURIComponent(row[0]);
+ return lyCoverFieldsV14({id:id,link:id,type:"url",mediaType:"album",title:row[1],subtitle:row[2]+" · "+(world?"英语原声":"中文公开朗读"),coverRatio:1},cover);
+}
+function ly160Pin(row,meta){
+ var id="ly:pod:"+row[0],item=meta?lyFictionItem(meta):{id:id,link:id,type:"url",mediaType:"album",title:row[1],subtitle:"公开节目入口 · 播放时检查 RSS",coverRatio:1};
+ item.id=id;item.link=id;item.title=row[1];item.subtitle=meta?"仅公开音频 · 不含会员专享":item.subtitle;
+ return lyCoverFieldsV14(item,item.coverUrl||LY_DEFAULT_COVER);
+}
+async function ly160Pins(key){
+ var rows=LY160_POD[key],ids=rows.map(function(x){return x[0];}),map={};
+ // Static identity is independent of API search; optional lookup only enriches existing entries.
+ // Do not invent a media URL; details resolve the publisher feed using the existing loader.
+ try{var d=await lyGet("https://itunes.apple.com/lookup",{id:ids.join(","),country:key==="story"?"TW":"CN",entity:"podcast"});lyArray(d.results).forEach(function(p){if(lyUrl(p.feedUrl))map[lyStr(p.collectionId||p.trackId)]=p;});}catch(e){}
+ return rows.map(function(x){return ly160Pin(x,map[x[0]]);});
+}
+async function loadLongFictionV160(p){return lyPage(p)===1?ly160Pins("longfiction"):[];}
+async function loadCultivationV160(p){return lyPage(p)===1?ly160Pins("cultivation"):[];}
+async function loadUrbanV160(p){return lyPage(p)===1?ly160Pins("urban"):[];}
+async function loadStoryV160(p){
+ var page=lyPage(p);if(page>1)return [];
+ // All five book records are source-verified; no dependency on Apple search for the base catalog.
+ var books=LY160_STORYBOOKS.map(function(x){return ly160Archive(x,false);});
+ var pins=await ly160Pins("story");
+ return books.concat(pins);
+}
+async function loadWorldV160(p){return lyPage(p)===1?LY160_WORLD.map(function(x){return ly160Archive(x,true);}):[];}
+async function loadDetail(link){
+ var id=lyStr(link),world=LY160_WORLD.find(function(x){return id==="ly:ia:"+x[0];}),story=LY160_STORYBOOKS.find(function(x){return id==="ly:ia:"+x[0];});
+ if(world||story){
+  var row=world||story,item=await lyArchiveDetail(row[0]),base=ly160Archive(row,!!world);
+  item.title=base.title;item.subtitle=base.subtitle;lyCoverFieldsV14(item,base.coverUrl);
+  lyArray(item.tracks).forEach(function(t){lyCoverFieldsV14(t,base.coverUrl);});item.episodeItems=item.tracks;return item;
+ }
+ return lyDetailV14(link);
 }
