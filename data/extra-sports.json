@@ -2,21 +2,21 @@
   "schema": 1,
   "extra_sports_version": 3,
   "source_type": "supplemental_fixtures",
-  "generated_at": "2026-12-09T11:15:30Z",
+  "generated_at": "2026-12-09T19:10:44Z",
   "interval_hours": 6,
   "sources": [
     {
       "tag": "dunkapi",
       "status": "ok",
       "count": 30,
-      "verified_at": "2026-12-09T11:15:30Z"
+      "verified_at": "2026-12-09T19:10:44Z"
     },
     {
       "tag": "football-data",
       "status": "ok",
       "count": 108,
       "standings": 5,
-      "verified_at": "2026-12-09T11:15:30Z"
+      "verified_at": "2026-12-09T19:10:44Z"
     }
   ],
   "status": "ok",
@@ -334,12 +334,12 @@
       "league": "UEFA Champions League",
       "stage": "League Stage",
       "start_time": "2026-12-09T17:45:00Z",
-      "status": "scheduled",
-      "status_detail": "TIMED",
+      "status": "live",
+      "status_detail": "IN_PLAY",
       "home": "Real Betis Balompié",
       "away": "Como 1907",
-      "score_home": null,
-      "score_away": null,
+      "score_home": 0,
+      "score_away": 0,
       "best_of": null,
       "winner_id": null,
       "prominence": 130,
@@ -352,12 +352,12 @@
       "league": "UEFA Champions League",
       "stage": "League Stage",
       "start_time": "2026-12-09T17:45:00Z",
-      "status": "scheduled",
-      "status_detail": "TIMED",
+      "status": "live",
+      "status_detail": "IN_PLAY",
       "home": "ŠK Slovan Bratislava",
       "away": "FK Shakhtar Donetsk",
-      "score_home": null,
-      "score_away": null,
+      "score_home": 0,
+      "score_away": 3,
       "best_of": null,
       "winner_id": null,
       "prominence": 130,
@@ -370,12 +370,12 @@
       "league": "La Liga",
       "stage": "Regular Season",
       "start_time": "2026-12-09T19:00:00Z",
-      "status": "scheduled",
-      "status_detail": "TIMED",
+      "status": "live",
+      "status_detail": "IN_PLAY",
       "home": "Rayo Vallecano de Madrid",
       "away": "Athletic Club",
-      "score_home": null,
-      "score_away": null,
+      "score_home": 0,
+      "score_away": 0,
       "best_of": null,
       "winner_id": null,
       "prominence": 190,
@@ -2247,7 +2247,7 @@
       ],
       "order_method": "win_pct",
       "prominence": 440,
-      "verified_at": "2026-12-09T11:15:30Z",
+      "verified_at": "2026-12-09T19:10:44Z",
       "status": "ok"
     },
     {
@@ -2459,7 +2459,7 @@
         }
       ],
       "prominence": 170,
-      "verified_at": "2026-12-09T11:15:30Z",
+      "verified_at": "2026-12-09T19:10:44Z",
       "status": "ok"
     },
     {
@@ -2544,9 +2544,9 @@
           "team": "Athletic Club",
           "wins": 5,
           "losses": 4,
-          "draws": 5,
-          "points": 20,
-          "played": 14,
+          "draws": 6,
+          "points": 21,
+          "played": 15,
           "group": ""
         },
         {
@@ -2571,7 +2571,7 @@
         },
         {
           "rank": 11,
-          "team": "CA Osasuna",
+          "team": "Rayo Vallecano de Madrid",
           "wins": 5,
           "losses": 6,
           "draws": 4,
@@ -2581,22 +2581,22 @@
         },
         {
           "rank": 12,
+          "team": "CA Osasuna",
+          "wins": 5,
+          "losses": 6,
+          "draws": 4,
+          "points": 19,
+          "played": 15,
+          "group": ""
+        },
+        {
+          "rank": 13,
           "team": "RC Deportivo La Coruña",
           "wins": 4,
           "losses": 5,
           "draws": 6,
           "points": 18,
           "played": 15,
-          "group": ""
-        },
-        {
-          "rank": 13,
-          "team": "Rayo Vallecano de Madrid",
-          "wins": 5,
-          "losses": 6,
-          "draws": 3,
-          "points": 18,
-          "played": 14,
           "group": ""
         },
         {
@@ -2671,7 +2671,7 @@
         }
       ],
       "prominence": 170,
-      "verified_at": "2026-12-09T11:15:30Z",
+      "verified_at": "2026-12-09T19:10:44Z",
       "status": "ok"
     },
     {
@@ -2863,7 +2863,7 @@
         }
       ],
       "prominence": 170,
-      "verified_at": "2026-12-09T11:15:30Z",
+      "verified_at": "2026-12-09T19:10:44Z",
       "status": "ok"
     },
     {
@@ -3075,7 +3075,7 @@
         }
       ],
       "prominence": 170,
-      "verified_at": "2026-12-09T11:15:30Z",
+      "verified_at": "2026-12-09T19:10:44Z",
       "status": "ok"
     },
     {
@@ -3267,7 +3267,7 @@
         }
       ],
       "prominence": 170,
-      "verified_at": "2026-12-09T11:15:30Z",
+      "verified_at": "2026-12-09T19:10:44Z",
       "status": "ok"
     }
   ],
