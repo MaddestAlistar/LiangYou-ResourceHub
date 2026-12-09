@@ -1,0 +1,38 @@
+name: LiangYou Audiobook Catalog
+on:
+  schedule:
+    - cron: '35 19 * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'rex-modules/liangyou-audiobook.js'
+      - 'rex-modules/scripts/build-audiobook-index.cjs'
+      - '.github/workflows/liangyou-audiobook-catalog.yml'
+permissions:
+  contents: write
+concurrency:
+  group: liangyou-audiobook-catalog
+  cancel-in-progress: false
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Regression test
+        run: node rex-modules/scripts/build-audiobook-index.cjs --self-test
+      - name: Refresh public audiobook directory
+        run: node rex-modules/scripts/build-audiobook-index.cjs
+      - name: Publish only successful catalog
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add rex-modules/catalog/audiobook-index.json
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "Refresh public audiobook catalog"
+          git pull --rebase origin main
+          git push origin HEAD:main
