@@ -1,15 +1,19 @@
-/* 良友有声书 V1.2.0 — 独立实现，未使用或解密第三方 Rex 模块。
+/* 良友有声书 V1.3.0 — 独立实现，未使用或解密第三方 Rex 模块。
  * 音源：LibriVox 公共领域录音、Apple Podcasts 索引及发布者公开 RSS。
  * 不提供付费内容解锁。请遵守音源条款及所在地版权规定。
  * Rex 模块文档：https://modules.rexnow.app/guide/
  */
 var WidgetMetadata = {
-  id: "com.liangyou.audiobook", title: "良友有声书", version: "1.2.0",
+  id: "com.liangyou.audiobook", title: "良友有声书", version: "1.3.0",
   requiredVersion: "0.0.7", contentType: "audiobook", continuousPlay: true,
-  author: "良友科技", icon: "https://raw.githubusercontent.com/MaddestAlistar/LiangYou-ResourceHub/main/rex-modules/liangyou-audiobook-v12.png", iconUrl: "https://raw.githubusercontent.com/MaddestAlistar/LiangYou-ResourceHub/main/rex-modules/liangyou-audiobook-v12.png", site: "https://maddestalistar.github.io/LiangYou-ResourceHub/", description: "中文经典、公共领域录音与公开播客；多源搜索、分章播放。",
+  author: "良友科技", icon: "https://raw.githubusercontent.com/MaddestAlistar/LiangYou-ResourceHub/main/rex-modules/liangyou-audiobook-v12.png", iconUrl: "https://raw.githubusercontent.com/MaddestAlistar/LiangYou-ResourceHub/main/rex-modules/liangyou-audiobook-v12.png", site: "https://maddestalistar.github.io/LiangYou-ResourceHub/", description: "中文长篇、玄幻修仙、都市小说、历史评书、世界经典；公开章节与多源封面。",
   detailCacheDuration: 900,
   modules: [
     {id:"selected",title:"良友听书精选",functionName:"loadSelected",cacheDuration:86400,params:[]},
+    {"id":"longfiction","title":"良友中文长篇","functionName":"loadLongFiction","cacheDuration":14400,"params":[{"name":"page","title":"页码","type":"page"}]},
+    {"id":"cultivation","title":"良友玄幻修仙","functionName":"loadCultivation","cacheDuration":14400,"params":[{"name":"page","title":"页码","type":"page"}]},
+    {"id":"urban","title":"良友都市小说","functionName":"loadUrban","cacheDuration":14400,"params":[{"name":"page","title":"页码","type":"page"}]},
+    {"id":"historytelling","title":"良友历史评书","functionName":"loadHistoryTelling","cacheDuration":14400,"params":[{"name":"page","title":"页码","type":"page"}]},
     {id:"novels",title:"良友经典小说",functionName:"loadNovels",cacheDuration:86400,params:[]},
     {id:"culture",title:"良友国学历史",functionName:"loadCulture",cacheDuration:86400,params:[]},
     {id:"literature",title:"良友文学诗词",functionName:"loadLiterature",cacheDuration:86400,params:[]},
@@ -68,18 +72,18 @@ function lyUnique(a){var seen={};return a.filter(function(x){if(seen[x.id])retur
 function lyKnown(id){return LY_BOOKS.find(function(b){return String(b[0])===String(id);});}
 async function lyGet(url,params){var r=await Widget.http.get(url,{params:params||{},headers:{Accept:"application/json"}});var d=r.data;if(typeof d==="string")d=JSON.parse(d);return d||{};}
 async function lyLib(params){try{var r=await lyGet(LY_API,Object.assign({format:"json",coverart:"1"},params));return lyArray(r.books);}catch(e){if(/HTTP 404/.test(lyStr(e.message)))return [];throw e;}}
-function lyBook(b){var k=lyKnown(b.id);var a=lyArray(b.authors).map(function(x){return [x.first_name,x.last_name].filter(Boolean).join(" ");}).join("、");var item={id:"ly:lv:"+b.id,type:"url",mediaType:"album",link:"ly:lv:"+b.id,title:k?k[1]:lyText(b.title),subtitle:[k?k[2]:a,b.num_sections?b.num_sections+"章":"",b.language].filter(Boolean).join(" · "),coverRatio:1,description:lyText(b.description)};var cover=lyUrl(b.coverart_jpg)||lyUrl(b.coverart_thumbnail);if(cover){item.posterPath=cover;item.coverUrl=cover;}return item;}
+function lyBookBase(b){var k=lyKnown(b.id);var a=lyArray(b.authors).map(function(x){return [x.first_name,x.last_name].filter(Boolean).join(" ");}).join("、");var item={id:"ly:lv:"+b.id,type:"url",mediaType:"album",link:"ly:lv:"+b.id,title:k?k[1]:lyText(b.title),subtitle:[k?k[2]:a,b.num_sections?b.num_sections+"章":"",b.language].filter(Boolean).join(" · "),coverRatio:1,description:lyText(b.description)};var cover=lyUrl(b.coverart_jpg)||lyUrl(b.coverart_thumbnail);if(cover){item.posterPath=cover;item.coverUrl=cover;}return item;}
 function lyLocal(k){return lyBook({id:k[0],title:k[1],language:"中文"});}
 async function lyCurated(rows){return Promise.all(rows.map(async function(k){try{var c=Widget.storage.get("coverbook:"+k[0]);if(c&&c.at&&Date.now()-c.at<86400000&&c.item)return c.item;}catch(e){}try{var a=await lyLib({id:String(k[0])});if(a.length){var item=lyBook(a[0]);try{Widget.storage.set("coverbook:"+k[0],{at:Date.now(),item:item});}catch(e){}return item;}}catch(e){console.warn("LibriVox 封面暂不可用",k[0]);}return lyLocal(k);}));}
 async function loadSelected(){return lyCurated([LY_BOOKS[0],LY_BOOKS[1],LY_BOOKS[2],LY_BOOKS[3],LY_BOOKS[7],LY_BOOKS[8]]);}
-async function loadNovels(){return lyCurated(LY_BOOKS.filter(function(b){return b[3]==="novel";}));}
+async function lyOldNovels(){return lyCurated(LY_BOOKS.filter(function(b){return b[3]==="novel";}));}
 async function loadCulture(){return lyCurated(LY_BOOKS.filter(function(b){return b[3]==="culture";}));}
 async function loadLiterature(){return lyCurated(LY_BOOKS.filter(function(b){return b[3]==="literature";}));}
-async function loadWorld(p){var books=await lyLib({limit:"24",offset:String((lyPage(p)-1)*24),sort_order:"desc"});return books.filter(function(b){return b.id&&b.title;}).map(lyBook);}
+async function lyOldWorld(p){var books=await lyLib({limit:"24",offset:String((lyPage(p)-1)*24),sort_order:"desc"});return books.filter(function(b){return b.id&&b.title;}).map(lyBook);}
 function lyPodcast(p){var id=lyStr(p.collectionId||p.trackId);var cover=lyUrl(p.artworkUrl600)||lyUrl(p.artworkUrl100);var item={id:"ly:pod:"+id,type:"url",mediaType:"album",link:"ly:pod:"+id,title:lyText(p.collectionName||p.trackName),subtitle:[p.artistName,p.primaryGenreName].filter(Boolean).join(" · "),coverRatio:1};if(cover){item.posterPath=cover;item.coverUrl=cover;}return item;}
 async function lyOriginalPodSearch(q){var data=await lyGet("https://itunes.apple.com/search",{term:q,media:"podcast",entity:"podcast",country:"TW",limit:"40",explicit:"No"});return lyUnique(lyArray(data.results).filter(function(p){return /^\d+$/.test(lyStr(p.collectionId||p.trackId))&&lyUrl(p.feedUrl)&&p.collectionExplicitness!=="explicit"&&p.trackExplicitness!=="explicit"&&(p.collectionName||p.trackName);}).map(lyPodcast));}
 async function loadChildren(){return lyPodSearch("兒童故事");}
-async function loadStory(){return lyPodSearch("評書 故事");}
+async function lyOldStory(){return lyPodSearch("評書 故事");}
 async function loadHistory(){return lyPodSearch("歷史");}
 async function loadPodcasts(p){return lyPodSearch(lyStr(p&&p.topic)||"有聲書");}
 async function lyOriginalSearch(p){var q=lyStr(p&&p.keyword).trim();if(!q)return [];var n=q.toLowerCase();var local=LY_BOOKS.filter(function(k){return (k[1]+" "+k[2]+" "+k[4]).toLowerCase().indexOf(n)>=0;});var results=await Promise.allSettled([lyCurated(local),lyLib({title:q,limit:"30"}),lyPodSearch(q)]);var data=[];if(results[0].status==="fulfilled")data=data.concat(results[0].value);if(results[1].status==="fulfilled")data=data.concat(results[1].value.filter(function(b){return b.id&&b.title;}).map(lyBook));if(results[2].status==="fulfilled")data=data.concat(results[2].value);if(!data.length&&results[1].status==="rejected"&&results[2].status==="rejected")throw new Error("公开音源暂时无法连接，请稍后重试");return lyUnique(data);}
@@ -88,7 +92,7 @@ function lyAttribute(tag,name){var m=new RegExp("(?:^|\\s)"+name+"\\s*=\\s*([\"'
 function lyTrack(id,title,url,duration,index,cover){var t={id:id,type:"url",mediaType:"song",title:title||"第 "+index+" 章",episode:index,videoUrl:url,playerType:"system"};if(duration>0)t.duration=duration;if(cover){t.posterPath=cover;t.coverUrl=cover;}return t;}
 function lyRSS(xml,id,cover){var nodes=lyStr(xml).match(/<item(?:\s[^>]*)?>[\s\S]*?<\/item\s*>/gi)||[];var tracks=[];nodes.forEach(function(node){var tags=node.match(/<enclosure\b[^>]*>/gi)||[];var url="";for(var i=0;i<tags.length;i++){var u=lyUrl(lyAttribute(tags[i],"url")),typ=lyAttribute(tags[i],"type");if(u&&(/^audio\//i.test(typ)||(!typ&&/\.(mp3|m4a|aac|ogg|wav|flac)(?:[?#]|$)/i.test(u))||(/^application\/octet-stream$/i.test(typ)&&/\.(mp3|m4a|aac|ogg|wav|flac)(?:[?#]|$)/i.test(u)))){url=u;break;}}if(!url)return;var guid=lyText(lyTag(node,"guid"))||url;var t=lyTrack(id+":"+lyHash(guid),lyText(lyTag(node,"title")),url,lyDuration(lyText(lyTag(node,"itunes:duration"))),tracks.length+1,cover);tracks.push(t);});return lyUnique(tracks);}
 async function lyBookDetail(id){var books=await lyLib({id:id,extended:"1"});if(!books.length)throw new Error("未找到该有声书");var b=books[0];var item=lyBook(b),cover=item.coverUrl;var sections=lyArray(b.sections).slice().sort(function(a,b){return Number(a.section_number)-Number(b.section_number);});var tracks=sections.filter(function(s){return lyUrl(s.listen_url);}).map(function(s,i){return lyTrack(item.id+":"+(s.id||s.section_number||i+1),lyText(s.title),lyUrl(s.listen_url),lyDuration(s.playtime),i+1,cover);});if(!tracks.length&&lyUrl(b.url_rss)){var r=await Widget.http.request({url:b.url_rss,method:"GET",decodable:false});tracks=lyRSS(r.data,item.id,cover);}if(!tracks.length)throw new Error("该有声书暂无公开可播放章节");item.tracks=tracks;item.episodeItems=tracks;return item;}
-async function lyPodcastDetail(id){var p=await lyLookupPodcast(id);if(!p)throw new Error("未找到该节目的公开 RSS");var item=lyPodcast(p);var response=await Widget.http.request({url:lyUrl(p.feedUrl),method:"GET",headers:{Accept:"application/rss+xml, application/xml, text/xml, */*"},decodable:false,timeout:20});var xml=lyStr(response.data);var tracks=lyRSS(xml,item.id,item.coverUrl);if(/<itunes:type\b[^>]*>\s*serial\s*<\/itunes:type>/i.test(xml))tracks.reverse();tracks=tracks.map(function(t,i){t.episode=i+1;return t;});if(!tracks.length)throw new Error("节目未提供公开音频，或 RSS 暂不可用");var channel=lyTag(xml,"channel").split(/<item\b/i)[0];item.description=lyText(lyTag(channel,"description")||lyTag(channel,"itunes:summary"));item.tracks=tracks;item.episodeItems=tracks;return item;}
+async function lyPodcastDetail(id){var p=await lyLookupPodcast(id);if(!p)throw new Error("未找到该节目的公开 RSS");var item=lyPodcast(p);var response=await Widget.http.request({url:lyUrl(p.feedUrl),method:"GET",headers:{Accept:"application/rss+xml, application/xml, text/xml, */*"},decodable:false,timeout:20});var xml=lyStr(response.data);var tracks=lyRSS(xml,item.id,item.coverUrl);if(/<itunes:type\b[^>]*>\s*serial\s*<\/itunes:type>/i.test(xml))tracks.reverse();tracks=lyOrderStoryTracks(tracks);tracks=tracks.map(function(t,i){t.episode=i+1;return t;});if(!tracks.length)throw new Error("节目未提供公开音频，或 RSS 暂不可用");var channel=lyTag(xml,"channel").split(/<item\b/i)[0];item.description=lyText(lyTag(channel,"description")||lyTag(channel,"itunes:summary"));item.tracks=tracks;item.episodeItems=tracks;return item;}
 async function lyOriginalDetail(link){var m=/^ly:(lv|pod):(\d+)$/.exec(lyStr(link));if(!m)throw new Error("无法识别良友有声书详情链接");return m[1]==="lv"?lyBookDetail(m[2]):lyPodcastDetail(m[2]);}
 
 /* 1.1: archive.org public-domain and CC0 audio; public podcast discovery. */
@@ -135,7 +139,7 @@ async function loadDrama(){return lyTopic("廣播劇","有聲劇");}
 async function loadBedtime(){return lyTopic("睡前故事","晚安故事");}
 async function loadScience(){return lyTopic("科普","科學故事");}
 async function loadBusiness(){return lyTopic("商業","個人成長");}
-async function search(p){var q=lyStr(p&&p.keyword).trim();if(!q)return [];return lyMerge([lyOriginalSearch(p),lyArchiveSearch("title:"+lyQueryPhrase(q)+" OR creator:"+lyQueryPhrase(q),1,"downloads desc")],100);}
+async function lySearchV12(p){var q=lyStr(p&&p.keyword).trim();if(!q)return [];return lyMerge([lyOriginalSearch(p),lyArchiveSearch("title:"+lyQueryPhrase(q)+" OR creator:"+lyQueryPhrase(q),1,"downloads desc")],100);}
 async function loadDetail(link){var s=lyStr(link);return s.indexOf("ly:ia:")===0?lyArchiveDetail(s.slice(6)):lyOriginalDetail(s);}
 
 /* 1.2: separate book genres, publisher RSS discovery and fresh releases. */
@@ -161,3 +165,81 @@ async function loadCantonese(){return lyMerge([lyPinnedPodcast("599928962"),lyPo
 async function loadKidsEnglish(){return lyMerge([lyPinnedPodcast("94571049"),lyPodRegion("fairy tales for kids","GB"),lyGenre("Myths, Legends & Fairy Tales",{page:1})],55);}
 async function loadComedy(){return lyTopic("相聲 曲藝","相声 小品");}
 async function loadBookTalk(){return lyTopic("名著解讀","讀書 說書");}
+
+/* 1.3 — long-form fiction discovery and cover recovery. Only published public RSS enclosures are played. */
+var LY_DEFAULT_COVER=WidgetMetadata.icon;
+function lyHttpsImage(v){var u=lyUrl(v);return u.replace(/^http:\/\//i,"https://");}
+function lyArchiveCoverId(b){
+ var u=lyStr(b.url_iarchive)||lyStr(b.url_zip_file),m=/(?:archive\.org|\.archive\.org)\/(?:details|download|serve)\/([^/?#]+)/i.exec(u);
+ if(!m)return "";try{var id=decodeURIComponent(m[1]);return lyArchiveId(id)?id:"";}catch(e){return "";}
+}
+function lyBook(b){
+ var item=lyBookBase(b),id=lyArchiveCoverId(b),cover=lyHttpsImage(b.coverart_jpg)||lyHttpsImage(b.coverart_thumbnail)||(id?"https://archive.org/services/img/"+encodeURIComponent(id):LY_DEFAULT_COVER);
+ item.posterPath=cover;item.coverUrl=cover;return item;
+}
+async function loadWorld(p){
+ var page=lyPage(p);
+ // Archive catalog uses stable image endpoints; retain classic titles from original LibriVox catalog.
+ return lyMerge([lyArchiveSearch("collection:librivoxaudio",page,"downloads desc"),lyLib({genre:"General Fiction",limit:"24",offset:String((page-1)*24),sort_order:"desc"}).then(function(b){return b.filter(function(x){return x.id&&x.title;}).map(lyBook);})],48);
+}
+var LY_FICTION={
+ longfiction:{queries:["长篇有声小说","全本免费 有声小说","完结 有声小说","長篇小說 有聲書","多人有声剧","经典长篇小说","历史穿越 有声书","免费有声小说"],pins:["1785578605","1691672217","1829638141","1834644103"]},
+ cultivation:{queries:["玄幻修仙","修仙 有声小说","仙侠 有声书","修真小说","穿越修仙","系统爽文","玄幻多人有声剧","洪荒 修真"],pins:["1785578605","1834647848","1691672217"]},
+ urban:{queries:["都市有声小说","都市爽文","都市逆袭","都市修仙","都市言情 有声小说","都市异能","都市重生","現代小說 有聲書"],pins:["1691672217","1821390550","1834647848","1834394755"]},
+ historytelling:{queries:["历史评书","历史故事 评书","三国演义 评书","隋唐演义 评书","水浒传 评书","明朝 历史 评书","單田芳 評書","历史演义 有声书"],pins:["1765074734","1765074720","1785584041","1785584186"]}
+};
+function lyStoryRank(p){
+ var t=lyStr(p.title),n=Number(p.lyTrackCount)||0,score=Math.min(n,300)/15;
+ if(/全本免费|全本免費|免费全集|免費全集/.test(t))score+=22;
+ if(/有声小说|有聲小說|有声书|有聲書|有声剧|有聲劇|评书|評書|演义|演義|多播/.test(t))score+=9;
+ if(/付费|付費|VIP|试听|試聽|会员专享|會員專享/i.test(t))score-=12;
+ if(n>=30)score+=8;return score;
+}
+function lyFictionItem(p){
+ var item=lyPodcast(p),n=Number(p.trackCount)||0;item.lyTrackCount=n;
+ item.subtitle=[p.artistName,n?n+"集（目录）":"公开节目","仅公开章节"].filter(Boolean).join(" · ");
+ if(!item.posterPath){item.posterPath=LY_DEFAULT_COVER;item.coverUrl=LY_DEFAULT_COVER;}return item;
+}
+async function lyFictionRegion(q,region){
+ var d=await lyGet("https://itunes.apple.com/search",{term:q,media:"podcast",entity:"podcast",country:region,limit:"50",explicit:"No"});
+ return lyArray(d.results).filter(function(p){return /^\d+$/.test(lyStr(p.collectionId||p.trackId))&&lyUrl(p.feedUrl)&&p.collectionExplicitness!=="explicit"&&p.trackExplicitness!=="explicit"&&(p.collectionName||p.trackName);}).map(lyFictionItem);
+}
+async function lyFictionPins(ids){
+ if(!ids.length)return [];
+ // Batch lookup; avoid individual requests for every recommended title.
+ var d=await lyGet("https://itunes.apple.com/lookup",{id:ids.join(","),country:"CN",entity:"podcast"});
+ return lyArray(d.results).filter(function(p){return ids.indexOf(lyStr(p.collectionId||p.trackId))>=0&&lyUrl(p.feedUrl)&&p.collectionExplicitness!=="explicit"&&p.trackExplicitness!=="explicit";}).map(lyFictionItem);
+}
+async function lyFictionShelf(key,p){
+ var cfg=LY_FICTION[key],page=lyPage(p);
+ if(page>4)return [];
+ var q=cfg.queries.slice((page-1)*2,page*2),tasks=[];
+ if(page===1)tasks.push(lyFictionPins(cfg.pins));
+ q.forEach(function(t){tasks.push(lyFictionRegion(t,"CN"));tasks.push(lyFictionRegion(t,"TW"));});
+ if(page===1&&key==="historytelling")tasks.push(lyArchiveSearch(lyTerms(["三國演義","三国演义","隋唐演義","隋唐演义","水滸傳","水浒传"]),1,"downloads desc"));
+ if(page===1&&key==="longfiction")tasks.push(lyArchiveSearch(LY_CHINESE+" AND ("+lyTerms(["紅樓夢","红楼梦","西遊記","西游记","老殘遊記","老残游记"])+")",1,"downloads desc"));
+ var items=await lyMerge(tasks,180);
+ var re={longfiction:/小说|小說|有声书|有聲書|有声剧|有聲劇|评书|評書|演义|演義|长篇|長篇|多播|完结|完結|全本/,cultivation:/玄幻|修仙|仙侠|仙俠|修真|仙尊|仙帝|神祇|洪荒|穿越|系统|系統|异界|異界/,urban:/都市|现代|現代|总裁|總裁|重生|逆袭|逆襲|异能|異能|神医|神醫|仙尊/,historytelling:/历史|歷史|评书|評書|演义|演義|三国|三國|隋唐|水浒|水滸|明朝|单田芳|單田芳|史记|史記/}[key];
+ var pinned={};cfg.pins.forEach(function(id){pinned["ly:pod:"+id]=true;});
+ return items.filter(function(x){return pinned[x.id]||re.test(x.title)||x.id.indexOf("ly:ia:")===0;}).sort(function(a,b){return (pinned[b.id]?30:0)+lyStoryRank(b)-(pinned[a.id]?30:0)-lyStoryRank(a);}).slice(0,80);
+}
+async function loadLongFiction(p){return lyFictionShelf("longfiction",p);}
+async function loadCultivation(p){return lyFictionShelf("cultivation",p);}
+async function loadUrban(p){return lyFictionShelf("urban",p);}
+async function loadHistoryTelling(p){return lyFictionShelf("historytelling",p);}
+async function loadNovels(){return lyMerge([lyOldNovels(),loadLongFiction({page:1})],72);}
+async function loadStory(){return lyMerge([lyOldStory(),loadHistoryTelling({page:1})],72);}
+function lyChapterNum(s){
+ var m=/(?:第\s*)?(\d{1,6})\s*(?:章|集|回|话|話|节|節|期)/.exec(s)||/(?:^|[\s_丨|])0*(\d{2,6})(?=[\s_丨|:：、.\-]|$)/.exec(s);
+ return m?Number(m[1]):null;
+}
+function lyOrderStoryTracks(tracks){
+ // Only sort confidently numbered, single-series feeds; preserve normal podcast chronology.
+ var n=tracks.map(function(t){return lyChapterNum(t.title);}),known=n.filter(function(x){return x!==null;});
+ if(known.length<3||known.length/tracks.length<0.8||new Set(known).size/known.length<0.9)return tracks;
+ return tracks.map(function(t,i){return {t:t,n:n[i],i:i};}).sort(function(a,b){return (a.n===null?1e9:a.n)-(b.n===null?1e9:b.n)||a.i-b.i;}).map(function(x){return x.t;});
+}
+async function search(p){
+ var q=lyStr(p&&p.keyword).trim();if(!q)return [];
+ return lyMerge([lySearchV12(p),lyFictionRegion(q,"CN")],100);
+}
