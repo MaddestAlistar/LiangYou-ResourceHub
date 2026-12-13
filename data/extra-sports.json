@@ -2,21 +2,21 @@
   "schema": 1,
   "extra_sports_version": 3,
   "source_type": "supplemental_fixtures",
-  "generated_at": "2026-12-13T07:38:09Z",
+  "generated_at": "2026-12-13T13:52:11Z",
   "interval_hours": 6,
   "sources": [
     {
       "tag": "dunkapi",
       "status": "ok",
       "count": 30,
-      "verified_at": "2026-12-13T07:38:09Z"
+      "verified_at": "2026-12-13T13:52:11Z"
     },
     {
       "tag": "football-data",
       "status": "ok",
       "count": 138,
       "standings": 5,
-      "verified_at": "2026-12-13T07:38:09Z"
+      "verified_at": "2026-12-13T13:52:11Z"
     }
   ],
   "status": "ok",
@@ -694,12 +694,12 @@
       "league": "Eredivisie",
       "stage": "Regular Season",
       "start_time": "2026-12-13T11:15:00Z",
-      "status": "scheduled",
-      "status_detail": "TIMED",
+      "status": "finished",
+      "status_detail": "FINISHED",
       "home": "PSV",
       "away": "Telstar 1963",
-      "score_home": null,
-      "score_away": null,
+      "score_home": 4,
+      "score_away": 1,
       "best_of": null,
       "winner_id": null,
       "prominence": 130,
@@ -712,12 +712,12 @@
       "league": "Serie A",
       "stage": "Regular Season",
       "start_time": "2026-12-13T11:30:00Z",
-      "status": "scheduled",
-      "status_detail": "TIMED",
+      "status": "finished",
+      "status_detail": "FINISHED",
       "home": "SS Lazio",
       "away": "AS Roma",
-      "score_home": null,
-      "score_away": null,
+      "score_home": 2,
+      "score_away": 1,
       "best_of": null,
       "winner_id": null,
       "prominence": 190,
@@ -730,12 +730,12 @@
       "league": "La Liga",
       "stage": "Regular Season",
       "start_time": "2026-12-13T13:00:00Z",
-      "status": "scheduled",
-      "status_detail": "TIMED",
+      "status": "live",
+      "status_detail": "IN_PLAY",
       "home": "Club Atlético de Madrid",
       "away": "Valencia CF",
-      "score_home": null,
-      "score_away": null,
+      "score_home": 2,
+      "score_away": 2,
       "best_of": null,
       "winner_id": null,
       "prominence": 190,
@@ -748,12 +748,12 @@
       "league": "Eredivisie",
       "stage": "Regular Season",
       "start_time": "2026-12-13T13:30:00Z",
-      "status": "scheduled",
-      "status_detail": "TIMED",
+      "status": "live",
+      "status_detail": "IN_PLAY",
       "home": "FC Groningen",
       "away": "Feyenoord Rotterdam",
-      "score_home": null,
-      "score_away": null,
+      "score_home": 1,
+      "score_away": 0,
       "best_of": null,
       "winner_id": null,
       "prominence": 130,
@@ -766,12 +766,12 @@
       "league": "Eredivisie",
       "stage": "Regular Season",
       "start_time": "2026-12-13T13:30:00Z",
-      "status": "scheduled",
-      "status_detail": "TIMED",
+      "status": "live",
+      "status_detail": "IN_PLAY",
       "home": "Willem II Tilburg",
       "away": "ADO Den Haag",
-      "score_home": null,
-      "score_away": null,
+      "score_home": 0,
+      "score_away": 0,
       "best_of": null,
       "winner_id": null,
       "prominence": 130,
@@ -2787,7 +2787,7 @@
       ],
       "order_method": "win_pct",
       "prominence": 440,
-      "verified_at": "2026-12-13T07:38:09Z",
+      "verified_at": "2026-12-13T13:52:11Z",
       "status": "ok"
     },
     {
@@ -2999,7 +2999,7 @@
         }
       ],
       "prominence": 170,
-      "verified_at": "2026-12-13T07:38:09Z",
+      "verified_at": "2026-12-13T13:52:11Z",
       "status": "ok"
     },
     {
@@ -3034,9 +3034,9 @@
           "team": "Club Atlético de Madrid",
           "wins": 11,
           "losses": 4,
-          "draws": 1,
-          "points": 34,
-          "played": 16,
+          "draws": 2,
+          "points": 35,
+          "played": 17,
           "group": ""
         },
         {
@@ -3154,9 +3154,9 @@
           "team": "Valencia CF",
           "wins": 4,
           "losses": 7,
-          "draws": 4,
-          "points": 16,
-          "played": 15,
+          "draws": 5,
+          "points": 17,
+          "played": 16,
           "group": ""
         },
         {
@@ -3211,7 +3211,7 @@
         }
       ],
       "prominence": 170,
-      "verified_at": "2026-12-13T07:38:09Z",
+      "verified_at": "2026-12-13T13:52:11Z",
       "status": "ok"
     },
     {
@@ -3403,7 +3403,7 @@
         }
       ],
       "prominence": 170,
-      "verified_at": "2026-12-13T07:38:09Z",
+      "verified_at": "2026-12-13T13:52:11Z",
       "status": "ok"
     },
     {
@@ -3416,21 +3416,21 @@
         {
           "rank": 1,
           "team": "SS Lazio",
-          "wins": 11,
+          "wins": 12,
           "losses": 0,
           "draws": 3,
-          "points": 36,
-          "played": 14,
+          "points": 39,
+          "played": 15,
           "group": ""
         },
         {
           "rank": 2,
           "team": "AS Roma",
           "wins": 10,
-          "losses": 1,
+          "losses": 2,
           "draws": 3,
           "points": 33,
-          "played": 14,
+          "played": 15,
           "group": ""
         },
         {
@@ -3615,7 +3615,7 @@
         }
       ],
       "prominence": 170,
-      "verified_at": "2026-12-13T07:38:09Z",
+      "verified_at": "2026-12-13T13:52:11Z",
       "status": "ok"
     },
     {
@@ -3807,7 +3807,7 @@
         }
       ],
       "prominence": 170,
-      "verified_at": "2026-12-13T07:38:09Z",
+      "verified_at": "2026-12-13T13:52:11Z",
       "status": "ok"
     }
   ],
