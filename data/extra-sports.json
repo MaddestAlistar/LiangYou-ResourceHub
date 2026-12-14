@@ -2,21 +2,21 @@
   "schema": 1,
   "extra_sports_version": 3,
   "source_type": "supplemental_fixtures",
-  "generated_at": "2026-12-14T13:59:15Z",
+  "generated_at": "2026-12-14T23:00:51Z",
   "interval_hours": 6,
   "sources": [
     {
       "tag": "dunkapi",
       "status": "ok",
       "count": 30,
-      "verified_at": "2026-12-14T13:59:15Z"
+      "verified_at": "2026-12-14T23:00:51Z"
     },
     {
       "tag": "football-data",
       "status": "ok",
       "count": 103,
       "standings": 5,
-      "verified_at": "2026-12-14T13:59:15Z"
+      "verified_at": "2026-12-14T23:00:51Z"
     }
   ],
   "status": "ok",
@@ -550,12 +550,12 @@
       "league": "Serie A",
       "stage": "Regular Season",
       "start_time": "2026-12-14T17:30:00Z",
-      "status": "scheduled",
-      "status_detail": "TIMED",
+      "status": "finished",
+      "status_detail": "FINISHED",
       "home": "Atalanta BC",
       "away": "Genoa CFC",
-      "score_home": null,
-      "score_away": null,
+      "score_home": 3,
+      "score_away": 0,
       "best_of": null,
       "winner_id": null,
       "prominence": 190,
@@ -568,12 +568,12 @@
       "league": "Serie A",
       "stage": "Regular Season",
       "start_time": "2026-12-14T19:45:00Z",
-      "status": "scheduled",
-      "status_detail": "TIMED",
+      "status": "finished",
+      "status_detail": "FINISHED",
       "home": "Juventus FC",
       "away": "AC Monza",
-      "score_home": null,
-      "score_away": null,
+      "score_home": 1,
+      "score_away": 2,
       "best_of": null,
       "winner_id": null,
       "prominence": 190,
@@ -586,12 +586,12 @@
       "league": "Premier League",
       "stage": "Regular Season",
       "start_time": "2026-12-14T20:00:00Z",
-      "status": "scheduled",
-      "status_detail": "TIMED",
+      "status": "finished",
+      "status_detail": "FINISHED",
       "home": "Hull City AFC",
       "away": "Tottenham Hotspur FC",
-      "score_home": null,
-      "score_away": null,
+      "score_home": 2,
+      "score_away": 0,
       "best_of": null,
       "winner_id": null,
       "prominence": 190,
@@ -604,12 +604,12 @@
       "league": "La Liga",
       "stage": "Regular Season",
       "start_time": "2026-12-14T20:00:00Z",
-      "status": "scheduled",
-      "status_detail": "TIMED",
+      "status": "finished",
+      "status_detail": "FINISHED",
       "home": "RCD Espanyol de Barcelona",
       "away": "RC Celta de Vigo",
-      "score_home": null,
-      "score_away": null,
+      "score_home": 1,
+      "score_away": 1,
       "best_of": null,
       "winner_id": null,
       "prominence": 190,
@@ -622,12 +622,12 @@
       "league": "Primeira Liga",
       "stage": "Regular Season",
       "start_time": "2026-12-14T20:15:00Z",
-      "status": "scheduled",
-      "status_detail": "TIMED",
+      "status": "finished",
+      "status_detail": "FINISHED",
       "home": "Sport Lisboa e Benfica",
       "away": "Sporting Clube de Braga",
-      "score_home": null,
-      "score_away": null,
+      "score_home": 3,
+      "score_away": 2,
       "best_of": null,
       "winner_id": null,
       "prominence": 130,
@@ -2157,7 +2157,7 @@
       ],
       "order_method": "win_pct",
       "prominence": 440,
-      "verified_at": "2026-12-14T13:59:15Z",
+      "verified_at": "2026-12-14T23:00:51Z",
       "status": "ok"
     },
     {
@@ -2219,7 +2219,7 @@
         },
         {
           "rank": 6,
-          "team": "Leeds United FC",
+          "team": "Hull City AFC",
           "wins": 6,
           "losses": 3,
           "draws": 6,
@@ -2229,6 +2229,16 @@
         },
         {
           "rank": 7,
+          "team": "Leeds United FC",
+          "wins": 6,
+          "losses": 3,
+          "draws": 6,
+          "points": 24,
+          "played": 15,
+          "group": ""
+        },
+        {
+          "rank": 8,
           "team": "Chelsea FC",
           "wins": 7,
           "losses": 6,
@@ -2238,7 +2248,7 @@
           "group": ""
         },
         {
-          "rank": 8,
+          "rank": 9,
           "team": "Aston Villa FC",
           "wins": 5,
           "losses": 3,
@@ -2248,7 +2258,7 @@
           "group": ""
         },
         {
-          "rank": 9,
+          "rank": 10,
           "team": "Newcastle United FC",
           "wins": 6,
           "losses": 5,
@@ -2258,7 +2268,7 @@
           "group": ""
         },
         {
-          "rank": 10,
+          "rank": 11,
           "team": "AFC Bournemouth",
           "wins": 6,
           "losses": 5,
@@ -2268,23 +2278,13 @@
           "group": ""
         },
         {
-          "rank": 11,
-          "team": "Hull City AFC",
-          "wins": 5,
-          "losses": 3,
-          "draws": 6,
-          "points": 21,
-          "played": 14,
-          "group": ""
-        },
-        {
           "rank": 12,
           "team": "Tottenham Hotspur FC",
           "wins": 5,
-          "losses": 4,
+          "losses": 5,
           "draws": 5,
           "points": 20,
-          "played": 14,
+          "played": 15,
           "group": ""
         },
         {
@@ -2369,7 +2369,7 @@
         }
       ],
       "prominence": 170,
-      "verified_at": "2026-12-14T13:59:15Z",
+      "verified_at": "2026-12-14T23:00:51Z",
       "status": "ok"
     },
     {
@@ -2501,22 +2501,22 @@
         },
         {
           "rank": 13,
-          "team": "Rayo Vallecano de Madrid",
-          "wins": 5,
-          "losses": 8,
-          "draws": 3,
+          "team": "RCD Espanyol de Barcelona",
+          "wins": 4,
+          "losses": 6,
+          "draws": 6,
           "points": 18,
           "played": 16,
           "group": ""
         },
         {
           "rank": 14,
-          "team": "RCD Espanyol de Barcelona",
-          "wins": 4,
-          "losses": 6,
-          "draws": 5,
-          "points": 17,
-          "played": 15,
+          "team": "Rayo Vallecano de Madrid",
+          "wins": 5,
+          "losses": 8,
+          "draws": 3,
+          "points": 18,
+          "played": 16,
           "group": ""
         },
         {
@@ -2534,9 +2534,9 @@
           "team": "RC Celta de Vigo",
           "wins": 2,
           "losses": 6,
-          "draws": 7,
-          "points": 13,
-          "played": 15,
+          "draws": 8,
+          "points": 14,
+          "played": 16,
           "group": ""
         },
         {
@@ -2581,7 +2581,7 @@
         }
       ],
       "prominence": 170,
-      "verified_at": "2026-12-14T13:59:15Z",
+      "verified_at": "2026-12-14T23:00:51Z",
       "status": "ok"
     },
     {
@@ -2773,7 +2773,7 @@
         }
       ],
       "prominence": 170,
-      "verified_at": "2026-12-14T13:59:15Z",
+      "verified_at": "2026-12-14T23:00:51Z",
       "status": "ok"
     },
     {
@@ -2847,10 +2847,10 @@
           "rank": 7,
           "team": "Juventus FC",
           "wins": 7,
-          "losses": 4,
+          "losses": 5,
           "draws": 3,
           "points": 24,
-          "played": 14,
+          "played": 15,
           "group": ""
         },
         {
@@ -2865,6 +2865,16 @@
         },
         {
           "rank": 9,
+          "team": "Atalanta BC",
+          "wins": 6,
+          "losses": 5,
+          "draws": 4,
+          "points": 22,
+          "played": 15,
+          "group": ""
+        },
+        {
+          "rank": 10,
           "team": "SSC Napoli",
           "wins": 5,
           "losses": 5,
@@ -2874,23 +2884,13 @@
           "group": ""
         },
         {
-          "rank": 10,
-          "team": "Atalanta BC",
-          "wins": 5,
-          "losses": 5,
-          "draws": 4,
-          "points": 19,
-          "played": 14,
-          "group": ""
-        },
-        {
           "rank": 11,
           "team": "Genoa CFC",
           "wins": 5,
-          "losses": 7,
+          "losses": 8,
           "draws": 2,
           "points": 17,
-          "played": 14,
+          "played": 15,
           "group": ""
         },
         {
@@ -2916,11 +2916,11 @@
         {
           "rank": 14,
           "team": "AC Monza",
-          "wins": 4,
+          "wins": 5,
           "losses": 9,
           "draws": 1,
-          "points": 13,
-          "played": 14,
+          "points": 16,
+          "played": 15,
           "group": ""
         },
         {
@@ -2985,7 +2985,7 @@
         }
       ],
       "prominence": 170,
-      "verified_at": "2026-12-14T13:59:15Z",
+      "verified_at": "2026-12-14T23:00:51Z",
       "status": "ok"
     },
     {
@@ -3177,7 +3177,7 @@
         }
       ],
       "prominence": 170,
-      "verified_at": "2026-12-14T13:59:15Z",
+      "verified_at": "2026-12-14T23:00:51Z",
       "status": "ok"
     }
   ],
