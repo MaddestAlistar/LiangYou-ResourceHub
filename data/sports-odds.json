@@ -2,30 +2,30 @@
   "schema": 1,
   "source_type": "bookmaker_reference",
   "odds_schema_version": 1,
-  "generated_at": "2026-12-15T13:53:57Z",
+  "generated_at": "2026-12-15T23:03:41Z",
   "quota_month": "2026-12",
-  "monthly_credits": 83,
+  "monthly_credits": 85,
   "monthly_cap": 210,
-  "provider_remaining": 417,
+  "provider_remaining": 415,
   "last_checked": {
-    "basketball_nba": "2026-12-15T13:53:57Z",
+    "basketball_nba": "2026-12-15T23:03:41Z",
     "soccer_epl": "2026-12-15T13:53:57Z",
-    "soccer_uefa_champs_league": "2026-12-14T23:01:00Z"
+    "soccer_uefa_champs_league": "2026-12-15T23:03:41Z"
   },
   "sources": [
     {
       "tag": "the-odds-api:basketball_nba",
       "status": "ok",
-      "count": 2
+      "count": 6
     },
     {
       "tag": "the-odds-api:soccer_epl",
-      "status": "ok",
+      "status": "recent",
       "count": 10
     },
     {
       "tag": "the-odds-api:soccer_uefa_champs_league",
-      "status": "recent",
+      "status": "ok",
       "count": 0
     }
   ],
@@ -42,14 +42,14 @@
       "outcomes": [
         {
           "name": "Cleveland Cavaliers",
-          "decimal": 2.62
+          "decimal": 2.88
         },
         {
           "name": "San Antonio Spurs",
-          "decimal": 1.52
+          "decimal": 1.44
         }
       ],
-      "quote_at": "2026-12-15T13:53:39Z"
+      "quote_at": "2026-12-15T23:03:36Z"
     },
     {
       "id": "odds-bade1318616ed803656414ff90a37fb5",
@@ -63,14 +63,98 @@
       "outcomes": [
         {
           "name": "Denver Nuggets",
-          "decimal": 1.81
+          "decimal": 1.78
         },
         {
           "name": "Portland Trail Blazers",
-          "decimal": 2.05
+          "decimal": 2.09
         }
       ],
-      "quote_at": "2026-12-15T13:52:47Z"
+      "quote_at": "2026-12-15T23:03:06Z"
+    },
+    {
+      "id": "odds-7cf4e4adc40a4d2ac7eeaae1ef52e091",
+      "provider": "the-odds-api",
+      "sport": "basketball",
+      "league": "NBA",
+      "home": "Charlotte Hornets",
+      "away": "Los Angeles Clippers",
+      "start_time": "2026-12-17T00:00:00Z",
+      "bookmaker": "FanDuel",
+      "outcomes": [
+        {
+          "name": "Charlotte Hornets",
+          "decimal": 1.68
+        },
+        {
+          "name": "Los Angeles Clippers",
+          "decimal": 2.24
+        }
+      ],
+      "quote_at": "2026-12-15T23:03:36Z"
+    },
+    {
+      "id": "odds-049474ab261099ef149b8dd94d7668fa",
+      "provider": "the-odds-api",
+      "sport": "basketball",
+      "league": "NBA",
+      "home": "Boston Celtics",
+      "away": "Washington Wizards",
+      "start_time": "2026-12-17T00:10:00Z",
+      "bookmaker": "FanDuel",
+      "outcomes": [
+        {
+          "name": "Boston Celtics",
+          "decimal": 1.17
+        },
+        {
+          "name": "Washington Wizards",
+          "decimal": 5.4
+        }
+      ],
+      "quote_at": "2026-12-15T23:03:36Z"
+    },
+    {
+      "id": "odds-2d35573021ca035b35bd0414818bedd9",
+      "provider": "the-odds-api",
+      "sport": "basketball",
+      "league": "NBA",
+      "home": "Detroit Pistons",
+      "away": "Phoenix Suns",
+      "start_time": "2026-12-17T00:10:00Z",
+      "bookmaker": "FanDuel",
+      "outcomes": [
+        {
+          "name": "Detroit Pistons",
+          "decimal": 1.54
+        },
+        {
+          "name": "Phoenix Suns",
+          "decimal": 2.54
+        }
+      ],
+      "quote_at": "2026-12-15T23:03:36Z"
+    },
+    {
+      "id": "odds-22473e82c56f0132a1d7b7f6a17369b2",
+      "provider": "the-odds-api",
+      "sport": "basketball",
+      "league": "NBA",
+      "home": "Memphis Grizzlies",
+      "away": "Miami Heat",
+      "start_time": "2026-12-17T01:10:00Z",
+      "bookmaker": "FanDuel",
+      "outcomes": [
+        {
+          "name": "Memphis Grizzlies",
+          "decimal": 2.14
+        },
+        {
+          "name": "Miami Heat",
+          "decimal": 1.75
+        }
+      ],
+      "quote_at": "2026-12-15T23:03:36Z"
     },
     {
       "id": "odds-fc73f0c76cc7c7d2a4c371486578dddd",
