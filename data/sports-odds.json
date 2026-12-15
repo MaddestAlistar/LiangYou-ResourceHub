@@ -2,13 +2,13 @@
   "schema": 1,
   "source_type": "bookmaker_reference",
   "odds_schema_version": 1,
-  "generated_at": "2026-12-14T23:01:00Z",
+  "generated_at": "2026-12-15T05:13:33Z",
   "quota_month": "2026-12",
-  "monthly_credits": 80,
+  "monthly_credits": 81,
   "monthly_cap": 210,
-  "provider_remaining": 420,
+  "provider_remaining": 419,
   "last_checked": {
-    "basketball_nba": "2026-12-14T23:01:00Z",
+    "basketball_nba": "2026-12-15T05:13:33Z",
     "soccer_epl": "2026-12-14T23:01:00Z",
     "soccer_uefa_champs_league": "2026-12-14T23:01:00Z"
   },
@@ -16,250 +16,61 @@
     {
       "tag": "the-odds-api:basketball_nba",
       "status": "ok",
-      "count": 11
+      "count": 2
     },
     {
       "tag": "the-odds-api:soccer_epl",
-      "status": "ok",
+      "status": "recent",
       "count": 10
     },
     {
       "tag": "the-odds-api:soccer_uefa_champs_league",
-      "status": "ok",
+      "status": "recent",
       "count": 0
     }
   ],
   "events": [
     {
-      "id": "odds-f4d948ed327d7ce30cc713731b47fee0",
+      "id": "odds-e57194a2289b9f9bbc6466242a468a0b",
       "provider": "the-odds-api",
       "sport": "basketball",
       "league": "NBA",
-      "home": "Detroit Pistons",
-      "away": "Brooklyn Nets",
-      "start_time": "2026-12-15T00:10:00Z",
+      "home": "Cleveland Cavaliers",
+      "away": "San Antonio Spurs",
+      "start_time": "2026-12-16T01:11:00Z",
       "bookmaker": "FanDuel",
       "outcomes": [
         {
-          "name": "Brooklyn Nets",
-          "decimal": 3.8
+          "name": "Cleveland Cavaliers",
+          "decimal": 2.66
         },
         {
-          "name": "Detroit Pistons",
-          "decimal": 1.29
+          "name": "San Antonio Spurs",
+          "decimal": 1.51
         }
       ],
-      "quote_at": "2026-12-14T23:00:40Z"
+      "quote_at": "2026-12-15T05:13:14Z"
     },
     {
-      "id": "odds-a3ab4b705b9367f188a0e2d2d6f99258",
+      "id": "odds-bade1318616ed803656414ff90a37fb5",
       "provider": "the-odds-api",
       "sport": "basketball",
       "league": "NBA",
-      "home": "Charlotte Hornets",
-      "away": "Toronto Raptors",
-      "start_time": "2026-12-15T00:10:00Z",
-      "bookmaker": "FanDuel",
-      "outcomes": [
-        {
-          "name": "Charlotte Hornets",
-          "decimal": 1.98
-        },
-        {
-          "name": "Toronto Raptors",
-          "decimal": 1.86
-        }
-      ],
-      "quote_at": "2026-12-14T23:00:40Z"
-    },
-    {
-      "id": "odds-8c46b2e825f00219fbdec92b9216d252",
-      "provider": "the-odds-api",
-      "sport": "basketball",
-      "league": "NBA",
-      "home": "Orlando Magic",
-      "away": "Philadelphia 76ers",
-      "start_time": "2026-12-15T00:10:00Z",
-      "bookmaker": "FanDuel",
-      "outcomes": [
-        {
-          "name": "Orlando Magic",
-          "decimal": 2.08
-        },
-        {
-          "name": "Philadelphia 76ers",
-          "decimal": 1.79
-        }
-      ],
-      "quote_at": "2026-12-14T23:00:40Z"
-    },
-    {
-      "id": "odds-d046e964a12354295244efb4fedeff55",
-      "provider": "the-odds-api",
-      "sport": "basketball",
-      "league": "NBA",
-      "home": "Boston Celtics",
-      "away": "Washington Wizards",
-      "start_time": "2026-12-15T00:40:00Z",
-      "bookmaker": "FanDuel",
-      "outcomes": [
-        {
-          "name": "Boston Celtics",
-          "decimal": 1.33
-        },
-        {
-          "name": "Washington Wizards",
-          "decimal": 3.45
-        }
-      ],
-      "quote_at": "2026-12-14T23:00:40Z"
-    },
-    {
-      "id": "odds-c4840ea749393e514e5c22fa27b3ee75",
-      "provider": "the-odds-api",
-      "sport": "basketball",
-      "league": "NBA",
-      "home": "Chicago Bulls",
-      "away": "Miami Heat",
-      "start_time": "2026-12-15T01:10:00Z",
-      "bookmaker": "FanDuel",
-      "outcomes": [
-        {
-          "name": "Chicago Bulls",
-          "decimal": 3.65
-        },
-        {
-          "name": "Miami Heat",
-          "decimal": 1.3
-        }
-      ],
-      "quote_at": "2026-12-14T23:00:40Z"
-    },
-    {
-      "id": "odds-c1a10c3775ac149135effcb2e95d48e8",
-      "provider": "the-odds-api",
-      "sport": "basketball",
-      "league": "NBA",
-      "home": "Dallas Mavericks",
-      "away": "Milwaukee Bucks",
-      "start_time": "2026-12-15T01:10:00Z",
-      "bookmaker": "FanDuel",
-      "outcomes": [
-        {
-          "name": "Dallas Mavericks",
-          "decimal": 1.34
-        },
-        {
-          "name": "Milwaukee Bucks",
-          "decimal": 3.4
-        }
-      ],
-      "quote_at": "2026-12-14T23:00:40Z"
-    },
-    {
-      "id": "odds-288428111619a0d62ffbfe45224bf9f9",
-      "provider": "the-odds-api",
-      "sport": "basketball",
-      "league": "NBA",
-      "home": "Memphis Grizzlies",
-      "away": "Golden State Warriors",
-      "start_time": "2026-12-15T01:10:00Z",
-      "bookmaker": "FanDuel",
-      "outcomes": [
-        {
-          "name": "Golden State Warriors",
-          "decimal": 1.96
-        },
-        {
-          "name": "Memphis Grizzlies",
-          "decimal": 1.89
-        }
-      ],
-      "quote_at": "2026-12-14T23:00:40Z"
-    },
-    {
-      "id": "odds-ed41f375a2f17a48806f9238016f5ff9",
-      "provider": "the-odds-api",
-      "sport": "basketball",
-      "league": "NBA",
-      "home": "Houston Rockets",
-      "away": "New York Knicks",
-      "start_time": "2026-12-15T01:40:00Z",
-      "bookmaker": "FanDuel",
-      "outcomes": [
-        {
-          "name": "Houston Rockets",
-          "decimal": 1.65
-        },
-        {
-          "name": "New York Knicks",
-          "decimal": 2.3
-        }
-      ],
-      "quote_at": "2026-12-14T23:00:40Z"
-    },
-    {
-      "id": "odds-18b48d840f42cf5c005542fcfa5aa5d3",
-      "provider": "the-odds-api",
-      "sport": "basketball",
-      "league": "NBA",
-      "home": "Phoenix Suns",
-      "away": "Atlanta Hawks",
-      "start_time": "2026-12-15T02:10:00Z",
-      "bookmaker": "FanDuel",
-      "outcomes": [
-        {
-          "name": "Atlanta Hawks",
-          "decimal": 2.0
-        },
-        {
-          "name": "Phoenix Suns",
-          "decimal": 1.85
-        }
-      ],
-      "quote_at": "2026-12-14T23:00:40Z"
-    },
-    {
-      "id": "odds-522e09623b9c203304b3d3d82d727fd4",
-      "provider": "the-odds-api",
-      "sport": "basketball",
-      "league": "NBA",
-      "home": "Utah Jazz",
-      "away": "Minnesota Timberwolves",
-      "start_time": "2026-12-15T02:10:00Z",
+      "home": "Portland Trail Blazers",
+      "away": "Denver Nuggets",
+      "start_time": "2026-12-16T04:10:00Z",
       "bookmaker": "DraftKings",
       "outcomes": [
         {
-          "name": "Minnesota Timberwolves",
-          "decimal": 1.5
+          "name": "Denver Nuggets",
+          "decimal": 1.83
         },
         {
-          "name": "Utah Jazz",
-          "decimal": 2.68
+          "name": "Portland Trail Blazers",
+          "decimal": 2.02
         }
       ],
-      "quote_at": "2026-12-14T23:00:37Z"
-    },
-    {
-      "id": "odds-d14b3874b13c4a8222d11b881936eb0f",
-      "provider": "the-odds-api",
-      "sport": "basketball",
-      "league": "NBA",
-      "home": "Los Angeles Lakers",
-      "away": "New Orleans Pelicans",
-      "start_time": "2026-12-15T03:10:00Z",
-      "bookmaker": "FanDuel",
-      "outcomes": [
-        {
-          "name": "Los Angeles Lakers",
-          "decimal": 1.36
-        },
-        {
-          "name": "New Orleans Pelicans",
-          "decimal": 3.3
-        }
-      ],
-      "quote_at": "2026-12-14T23:00:40Z"
+      "quote_at": "2026-12-15T05:12:58Z"
     },
     {
       "id": "odds-fc73f0c76cc7c7d2a4c371486578dddd",
