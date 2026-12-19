@@ -1,6 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
+import {wikiEntry} from '../emby-wiki-directory.mjs';
 import {serveEmbyWiki} from '../workers/emby-wiki.mjs';
 import {validateWiki,chinaDate,hasCompleteCountColumn} from '../emby-wiki-schema.mjs';
 import {localizeNotice,shortLabels} from '../emby-wiki-lang.mjs';
@@ -61,7 +62,7 @@ test('daily submit throttling uses an HMAC tag, admin listing omits it',async()=
 });
 test('integration entry points are correctly ordered and escaped user content uses textContent',()=>{
  const home=readFileSync('index.html','utf8'),admin=readFileSync('icon-review-admin.html','utf8');assert.ok(home.indexOf('aria-label="图标自助投稿入口"')<home.indexOf('aria-label="Emby Wiki 自助投稿入口"'));assert.ok(admin.indexOf('id="tech-news-admin"')<admin.indexOf('id="emby-wiki-admin"'));
- for(const file of ['index.html','icon-review-admin.html','emby-wiki-submit.html']){const content=readFileSync(file,'utf8'),ids=[...content.matchAll(/\bid="([^"]+)"/g)].map(x=>x[1]);assert.equal(ids.length,new Set(ids).size,file+' unique IDs')}
+ for(const file of ['index.html','icon-review-admin.html','emby-wiki.html','emby-wiki-submit.html']){const content=readFileSync(file,'utf8'),ids=[...content.matchAll(/\bid="([^"]+)"/g)].map(x=>x[1]);assert.equal(ids.length,new Set(ids).size,file+' unique IDs')}
  assert.ok(readFileSync('emby-wiki-ui.mjs','utf8').includes('n.textContent=text'));
 });
 
@@ -322,4 +323,29 @@ test('catalog overrides are independent from submissions, enforce auth and versi
  const hidden=(await (await call(pub)).json()).items;assert.equal(applyCatalogOverrides([base],hidden).length,0);assert.equal(applyCatalogOverrides([base],hidden,{includeHidden:true}).length,1);
  assert.equal((await call(admin,{...body,version:2,patch:{}},true)).status,200);
  const reset=(await (await call(pub)).json()).items;assert.equal(applyCatalogOverrides([base],reset)[0].summary,'Original');
+});
+
+test('standalone Wiki links, shared profiles and submissions stay independent of the hub',()=>{
+ const hub=readFileSync('index.html','utf8');
+ const links=[...hub.matchAll(/<a\b[^>]*href="\.\/emby-wiki(?:-submit)?\.html"[^>]*>/g)];
+ assert.ok(links.length>=2);
+ for(const [tag] of links){
+  assert.match(tag,/target="_blank"/);
+  assert.match(tag,/rel="noopener noreferrer"/);
+ }
+ assert.doesNotMatch(hub,/id="emby-wiki"/);
+ for(const [page,dest] of [['emby-wiki.html','emby-wiki-submit.html'],['emby-wiki-submit.html','emby-wiki.html']]){
+  const content=readFileSync(page,'utf8');
+  const anchors=[...content.matchAll(/<a\b[^>]*href="([^"]+)"/g)];
+  assert.ok(anchors.length&&anchors.every(([,href])=>href==='./'+dest));
+  assert.doesNotMatch(content,/ly-discover\.js|site-i18n\.js|navigation\.js|#emby-wiki/);
+ }
+ for(const catalogKey of ['omega','折纸','a.b+','a&b#c']){
+  const profile=wikiEntry({name:'Display name',catalogKey});
+  const url=new URL(profile.url);
+  assert.equal(url.pathname,new URL('../emby-wiki.html',import.meta.url).pathname);
+  assert.deepEqual([...url.searchParams],[['emby',catalogKey]]);
+  assert.equal(url.hash,'');
+  assert.equal(profile.id,'emby:'+catalogKey);
+ }
 });

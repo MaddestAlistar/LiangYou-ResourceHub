@@ -87,3 +87,16 @@ export function filterDirectory(records,{query='',nature,state,stats,honor,saved
  else if(name)rows.sort((a,b)=>rank(a)-rank(b));
  return rows;
 }
+
+// Identical links and identifiers for search results, local stars and shared profiles.
+export function wikiEntry(x){
+ const url=new URL('./emby-wiki.html',import.meta.url);
+ url.searchParams.set('emby',x.catalogKey);
+ return {
+  id:'emby:'+(x.id||x.catalogKey),category:'emby',source:'emby',title:x.name,
+  url:url.href,term:x.name,desc:String(x.summary||'').slice(0,650),
+  tags:[x.nature,x.state,...(x.wikiHonorTags||[]),...(x.contents||[]),...(x.qualities||[])].filter(Boolean),
+  updated:x.updatedAt||x.statsDate||'',names:x.aliases||[],
+  metric:[x.state,x.registration].filter(Boolean).join(' · ').slice(0,160)
+ };
+}

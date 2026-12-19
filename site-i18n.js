@@ -121,7 +121,7 @@
     "把你了解的 Emby 服，整理成一份档案。": "Turn what you know about an Emby server into a useful profile.",
     "记录资源特色、媒体库统计与开号方式。社区自助投稿，审核后公开展示。": "Share library highlights, media counts and account access details. Community submissions appear after review.",
     "Emby Wiki 投稿 ↗": "Submit to Emby Wiki ↗",
-    "浏览档案 ↓": "Browse server profiles ↓",
+    "浏览档案 ↗": "Browse server profiles ↗",
     "Emby Wiki 自助投稿入口": "Emby Wiki submission entry"
   });
   const original = new WeakMap();

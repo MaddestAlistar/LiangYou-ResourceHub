@@ -81,9 +81,9 @@
 #emby-wiki .wk-head{flex-wrap:nowrap;gap:10px}
 #emby-wiki .wk-head .wk-eyebrow{display:flex;gap:9px;align-items:center;font-size:10px;letter-spacing:.17em;color:var(--wk-accent)}
 #emby-wiki .wk-head .wk-eyebrow::before{content:'';width:22px;height:2px;background:currentColor}
-#emby-wiki h2{letter-spacing:-.025em;line-height:1.25;overflow-wrap:anywhere}
-#emby-wiki .wk-head h2{font-size:clamp(24px,3vw,34px);margin:7px 0 0}
-#emby-wiki h2 span{font-size:.71em;letter-spacing:.035em;color:#c5d5e9;font-weight:550;margin-left:.14em}
+#emby-wiki :is(h1,h2){letter-spacing:-.025em;line-height:1.25;overflow-wrap:anywhere}
+#emby-wiki .wk-head h1{font-size:clamp(24px,3vw,34px);margin:7px 0 0}
+#emby-wiki h1 span{font-size:.71em;letter-spacing:.035em;color:#c5d5e9;font-weight:550;margin-left:.14em}
 #emby-wiki .wk-head a{width:auto;background:linear-gradient(115deg,#f4dcac,#dcb77b);font-size:14px;flex:none;min-height:42px;padding:9px 16px}
 #emby-wiki .wk-tools{grid-template-columns:minmax(0,1fr) 15% 15% 16%;gap:9px;margin:22px 0 10px}
 #emby-wiki :is(input,select){border:1px solid #3b5069;background-color:var(--wk-ink);min-height:46px}
@@ -232,9 +232,9 @@ body:has(#wiki-detail[open]){overflow:hidden}
  #emby-wiki .wk-shell{padding:17px 11px;border-radius:21px}
  #emby-wiki .wk-head .wk-eyebrow{font-size:9px;letter-spacing:.085em;gap:7px}
  #emby-wiki .wk-head .wk-eyebrow::before{width:15px}
- #emby-wiki .wk-head h2{font-size:23px}
- #emby-wiki .wk-head h2 span{font-size:16px;white-space:nowrap}
- html[lang=en] #emby-wiki .wk-head h2 span{display:block;font-size:14px;margin:3px 0 0}
+ #emby-wiki .wk-head h1{font-size:23px}
+ #emby-wiki .wk-head h1 span{font-size:16px;white-space:nowrap}
+ html[lang=en] #emby-wiki .wk-head h1 span{display:block;font-size:14px;margin:3px 0 0}
  html[lang=en] #emby-wiki .wk-tools select{font-size:12px}
  #emby-wiki .wk-head a{font-size:13px;padding:8px 10px;min-height:40px}
  #emby-wiki .wk-tools select{font-size:13px;padding:8px 18px 8px 8px;background-position:right 6px center;background-size:10px;min-height:42px}
@@ -276,7 +276,42 @@ body:has(#wiki-detail[open]){overflow:hidden}
  #emby-wiki .wk-grid{grid-template-columns:1fr}
  .wk-directory-header{align-items:center}
  #emby-wiki .wk-directory-card h3{flex:1;order:0}
- #emby-wiki .wk-head h2 span{display:block;margin:3px 0 0;font-size:14px}
+ #emby-wiki .wk-head h1 span{display:block;margin:3px 0 0;font-size:14px}
  #emby-wiki .wk-head .wk-eyebrow{display:none}
  #emby-wiki #wiki-pages button{padding:6px 8px;font-size:12px}
 }
+
+/* The directory runs without the hub theme, navigation or scripts. */
+.wk-standalone{
+ color-scheme:dark;margin:0;min-height:100vh;min-height:100dvh;
+ background:radial-gradient(ellipse at 12% 0,#16365688,transparent 48%),
+ radial-gradient(ellipse at 95% 5%,#32266466,transparent 36%),#080f1d;
+ color:#f4f7ff;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+ padding:max(0px,env(safe-area-inset-top)) max(0px,env(safe-area-inset-right)) env(safe-area-inset-bottom) max(0px,env(safe-area-inset-left))
+}
+.wk-standalone *, .wk-standalone *::before,.wk-standalone *::after{box-sizing:border-box}
+.wk-standalone :is(.wk-masthead,#emby-wiki){width:min(1160px,calc(100% - 40px));margin-inline:auto}
+.wk-standalone #emby-wiki{--wk-offset:12px}
+.wk-standalone :is(.wk-masthead,.wk-signature,.wk-lang-switch){display:flex;align-items:center}
+.wk-standalone .wk-masthead{min-height:80px;justify-content:space-between;gap:8px}
+.wk-signature{gap:10px;font-size:16px;letter-spacing:.035em}
+.wk-signature span{color:#acbdce;padding-left:12px;border-left:1px solid #435268;font-size:13px;letter-spacing:.025em}
+.wk-emblem{flex:none}
+.wk-standalone .wk-lang-switch{background:#0c1929;padding:3px;border:1px solid #3a5066;gap:2px;border-radius:24px}
+.wk-standalone .wk-lang-switch button{min-height:34px;min-width:44px;padding:6px 11px;border:none;border-radius:18px;font:inherit;font-size:13px;line-height:1.3;font-weight:600;color:#bdcde2;background:transparent;cursor:pointer}
+.wk-standalone .wk-lang-switch button[aria-pressed=true]{background:linear-gradient(120deg,#f4dfb5,#e7c285);color:#152032;font-weight:700}
+.wk-standalone .wk-lang-switch button:focus-visible{outline:2px solid #91d6cf}
+.wk-standalone .wk-head h1{font-weight:730}
+.wk-standalone .wk-directory-image{display:block}
+.wk-standalone .wk-dialog{margin:auto}
+.wk-standalone .wk-directory-card h3{font-weight:680}
+.wiki-page #wiki-browse{margin:0 8px 8px 0}
+@media(max-width:600px){
+ .wk-standalone :is(.wk-masthead,#emby-wiki){width:calc(100% - 20px)}
+ .wk-standalone .wk-masthead{min-height:63px;padding-inline:4px}
+ .wk-signature{font-size:14px;gap:6px;letter-spacing:0}
+ .wk-signature span{font-size:11px;padding-left:7px}
+ .wk-emblem{width:27px}
+ .wk-standalone .wk-lang-switch button{font-size:12px;min-height:32px;min-width:38px;padding:6px}
+}
+@media(max-width:370px){.wk-signature span{display:none}}

@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#0a1222">
+  <meta name="referrer" content="no-referrer">
+  <title>Emby Wiki · 服务器档案</title>
+  <meta name="description" content="查询 Emby 服务器档案，按分类、运营状态和媒体库规模筛选，收藏、对比或提交服务器资料。">
+  <link rel="stylesheet" href="./emby-wiki.css?v=20261220.standalone1">
+  <script type="module" src="./emby-wiki.js?v=20261220.standalone1"></script>
+</head>
+<body class="wk-standalone">
+  <header class="wk-masthead">
+    <div class="wk-signature">
+      <svg class="wk-emblem" viewBox="0 0 36 36" width="34" height="34" aria-hidden="true" fill="none">
+      <path d="m4 22 14 8 14-8" stroke="#8aabf0" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="m4 16 14 8 14-8" stroke="#7be4d4" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M18 3 33 11 18 19 3 11Z" fill="#efd299"/><path d="m16 8 6 3-6 3z" fill="#17263e"/>
+    </svg>
+      <strong id="wiki-brand">良友科技</strong>
+      <span>Amazing Group</span>
+    </div>
+    <div class="wk-lang-switch" role="group" aria-label="Language / 语言"><button type="button" data-wiki-lang="zh" aria-pressed="true">中文</button><button type="button" data-wiki-lang="en" aria-pressed="false">EN</button></div>
+  </header>
+  <main class="wiki" id="emby-wiki" aria-labelledby="wiki-title">
+    <div class="wk-shell">
+      <header class="wk-head">
+        <div>
+          <p class="wk-eyebrow">LIANGYOU · COMMUNITY ARCHIVE</p>
+          <h1 id="wiki-title">Emby Wiki <span>服务器档案</span></h1>
+        </div>
+        <a class="wk-button" href="./emby-wiki-submit.html">＋ 自助投稿</a>
+      </header>
+      <div class="wk-tools">
+        <label class="wk-search-box">
+          <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+          <input id="wiki-search" type="search" maxlength="100" autocomplete="off" enterkeyhint="search" placeholder="搜名称、别名、线路、开号" aria-label="搜索 Emby 服务器">
+        </label>
+        <select id="wiki-nature" aria-label="服务器性质"></select>
+        <select id="wiki-state" aria-label="运营状态"></select>
+        <select id="wiki-sort" aria-label="档案排序"></select>
+      </div>
+      <div class="wk-toolbar">
+        <div class="wk-filters">
+          <button type="button" id="wiki-saved" aria-pressed="false"></button>
+          <button type="button" id="wiki-honor" aria-pressed="false">三幻神</button>
+          <button type="button" id="wiki-stats" aria-pressed="false">有统计</button>
+          <button type="button" id="wiki-reset" hidden>重置</button>
+        </div>
+        <p id="wiki-count" class="wk-count" role="status">正在准备服务器档案…</p>
+      </div>
+      <div class="wk-feedback" hidden><span id="wiki-message" role="status"></span><button id="wiki-retry" class="wk-quiet" type="button" hidden>重新加载</button></div>
+      <div id="wiki-list" class="wk-grid" aria-busy="true"><p class="wk-empty">正在读取档案…</p></div>
+      <nav id="wiki-pages" aria-label="档案翻页" hidden>
+        <button type="button" class="wk-quiet" id="wiki-prev">上一页</button>
+        <select id="wiki-page" aria-label="跳转到指定页"></select>
+        <button type="button" class="wk-quiet" id="wiki-more">下一页</button>
+      </nav>
+      <button type="button" id="wiki-back" hidden>↑ 返回筛选</button>
+      <p id="wiki-note" class="wk-hint">运营状态与片库数量为档案记录，实际情况请以官方公告为准。</p>
+      <div id="wiki-tray" hidden>
+        <div id="wiki-picked"></div>
+        <div class="wk-tray-actions">
+          <button type="button" id="wiki-clear" class="wk-quiet">清空</button>
+          <button type="button" id="wiki-compare" class="wk-button">对比</button>
+        </div>
+      </div>
+      <noscript><p>请开启 JavaScript 查看服务器档案。</p></noscript>
+    </div>
+    <dialog id="wiki-detail" class="wk-dialog" aria-labelledby="wiki-detail-title">
+      <div class="wk-dialog-head">
+        <div><p id="wiki-detail-meta" class="wk-eyebrow"></p><h2 id="wiki-detail-title">服务器档案</h2></div>
+        <button id="wiki-detail-close" type="button" class="wk-quiet" aria-label="关闭档案">关闭 ×</button>
+      </div>
+      <div id="wiki-detail-content"></div>
+    </dialog>
+  </main>
+</body>
+</html>

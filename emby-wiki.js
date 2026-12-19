@@ -1,4 +1,6 @@
-import {getDirectory,indexRecord,filterDirectory} from './emby-wiki-directory.mjs?v=20261220.directory1';
+import {getDirectory,indexRecord,filterDirectory,wikiEntry} from './emby-wiki-directory.mjs?v=20261220.standalone1';
+import {preferredLanguage,setPreferredLanguage} from './emby-wiki-lang.mjs?v=20261112.square1';
+import {catalogKey} from './emby-wiki-overrides.mjs?v=20261130.cms1';
 import {avatarSources,attachWikiAvatar} from './emby-wiki-icons.mjs?v=20261130.paid19';
 import {NATURES,STATES} from './emby-wiki-schema.mjs';
 import {el,details,safeCover} from './emby-wiki-ui.mjs?v=20261220.directory1';
@@ -11,7 +13,8 @@ if(root){
  const pageSize=12, picks=new Set(),numberFormat=new Intl.NumberFormat('zh-CN');
  let rows=[],matches=[],favorites=new Set(),page=1,active=null,loading=false,loaded=false,partial=false,failed=false;
  let requested=new URL(location.href).searchParams.get('emby'),notice='';
- let language=document.documentElement.lang==='en'?'en':'zh';
+ let language=preferredLanguage();
+ const langButtons=document.querySelectorAll('[data-wiki-lang]');
  const tr=(zh,en)=>language==='en'?en:zh;
  // Translate only known interface labels and server category values.
  // Never perform partial word replacement on contributor-written content.
@@ -77,9 +80,13 @@ if(root){
   if(pairs.some(([key])=>key===value))control.value=value;
  }
  function syncStatic(){
+  document.documentElement.lang=tr('zh-CN','en');
+  document.title=tr('Emby Wiki · 服务器档案','Emby Wiki · Server Directory');
+  $('wiki-brand').textContent=tr('良友科技','LiangYou Tech');
+  for(const b of langButtons)setPressed(b,b.dataset.wikiLang===language);
   $('wiki-title').replaceChildren('Emby Wiki ',el('span',tr('服务器档案','Server directory')));
   root.querySelector('.wk-head a').textContent=tr('＋ 自助投稿','＋ Submit');
-  search.placeholder=tr('搜名称、别名、线路或开号条件','Name, alias, network or access');
+  search.placeholder=tr('搜名称、别名、线路、开号','Name, alias or network');
   search.setAttribute('aria-label',tr('搜索 Emby 服务器','Search Emby servers'));
   options(nature,tr('服务器性质','Category'),[['',tr('全部分类','Category')],...NATURES.map(n=>[n,t(n)]),['unknown',t('未分类')]]);
   options(state,t('运营状态'),[['',tr('全部状态','Status')],...[...STATES,'待核实'].map(s=>[s,t(s)])]);
@@ -87,8 +94,7 @@ if(root){
    ['series',tr('剧集最多','Most series')],['statsDate',tr('最新统计','Latest stats')],['updatedAt',tr('最近更新','Updated')]]);
   sort.title=tr('名称按 A–Z 及拼音排列，同系列相邻，数字在后','A–Z and pinyin, grouped by family, numbers last');
   honor.textContent=t('三幻神');stats.textContent=tr('有统计','With stats');reset.textContent=tr('重置','Reset');
-  saved.hidden=!window.LiangYouWikiSaved;
-  saved.title=tr('当前浏览器的「我的良友」收藏','Saved in My Hub on this browser');
+  saved.title=tr('查看当前浏览器收藏的服务器','View servers saved in this browser');
   $('wiki-retry').textContent=tr('重新加载','Retry');
   $('wiki-pages').setAttribute('aria-label',tr('档案翻页','Pages'));
   pageSelect.setAttribute('aria-label',tr('跳转到指定页','Go to page'));
@@ -114,8 +120,30 @@ if(root){
  }
  const keyOf=r=>r.x.catalogKey;
  const find=key=>rows.find(r=>keyOf(r)===key);
+ // Share the existing favorites format without loading any hub UI or search modules.
+ const savedKey='liangyou-discover-v1';
+ let memory=null;
+ function readSaved(){
+  if(memory)return memory;
+  try{
+   const data=JSON.parse(localStorage.getItem(savedKey)||'{"version":1,"favorites":[]}');
+   if(data?.version===1&&Array.isArray(data.favorites))return data;
+  }catch{}
+  // Preserve unrecognised backups and allow in-memory use in restricted browsers.
+  return memory={version:1,favorites:[]};
+ }
+ function toggleSaved(x){
+  const data=readSaved(),entry=wikiEntry(x);
+  const index=data.favorites.findIndex(item=>item?.id===entry.id);
+  if(index>=0)data.favorites.splice(index,1);
+  else if(data.favorites.length<500)data.favorites.unshift(entry);
+  else return 'full';
+  if(!memory)try{localStorage.setItem(savedKey,JSON.stringify(data))}catch{memory=data}
+  refreshSaved();
+  return memory?'memory':'ok';
+ }
  function syncSaved(){
-  const ids=window.LiangYouWikiSaved?.ids()||new Set();
+  const ids=new Set(readSaved().favorites.filter(x=>x?.category==='emby').map(x=>x.id));
   favorites=new Set(rows.filter(({x})=>ids.has('emby:'+(x.id||x.catalogKey))).map(keyOf));
   saved.textContent=tr('收藏 ','Saved ')+favorites.size;
  }
@@ -140,16 +168,15 @@ if(root){
  }
  function saveButton(r){
   const b=action('',()=>{
-   const result=window.LiangYouWikiSaved.toggle(r.x);
+   const result=toggleSaved(r.x);
    if(result!=='ok'){
-    const message=result==='full'?tr('收藏已满，请先整理「我的良友」。','My Hub is full.'):
+    const message=result==='full'?tr('收藏已满，请先取消部分收藏。','Remove a saved item to free up space.'):
      tr('浏览器未允许存储，本次收藏仅在当前页面有效。','Storage unavailable. Saved for this page only.');
     if(dialog.open)$('wiki-share-status').textContent=message;
     else {notice=message;feedback()}
    }
   },'wk-star');
   b.dataset.save=keyOf(r);
-  b.hidden=!window.LiangYouWikiSaved;
   b.innerHTML='<svg viewBox="0 0 24 24" width="19" height="19" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="m12 2 3.05 6.35 6.95.95-5 4.95 1.2 6.95-6.2-3.3-6.2 3.3L7 14.25 2 9.3l6.95-.95Z"/></svg>';
   return b;
  }
@@ -265,7 +292,6 @@ if(root){
   for(const b of [saved,honor,stats])setPressed(b,false);
  }
  function clearAll(){clearFilters();changed();search.focus({preventScroll:true})}
- search.addEventListener('wiki:reset',clearFilters);
  search.oninput=e=>{if(!e.isComposing)changed()};
  search.addEventListener('compositionend',changed);
  nature.onchange=state.onchange=sort.onchange=changed;
@@ -282,12 +308,12 @@ if(root){
  $('wiki-more').onclick=()=>turn(page+1);
  pageSelect.onchange=()=>turn(Number(pageSelect.value));
  $('wiki-clear').onclick=()=>{picks.clear();syncActions()};
- window.addEventListener('liangyou:wiki-saved',()=>{
+ function refreshSaved(){
   if(!loaded)return;
   const old=favorites;syncSaved();
   if(pressed(saved)&&(old.size!==favorites.size||[...old].some(k=>!favorites.has(k))))render();
   else syncActions();
- });
+ }
 
  function present(title,meta,content,compare=false){
   $('wiki-detail-title').textContent=title;
@@ -299,13 +325,12 @@ if(root){
   dialog.scrollTop=top;
  }
  async function copyProfile(r,output){
-  const url=new URL(location.pathname,location.origin);
-  url.searchParams.set('emby',keyOf(r));url.hash='emby-wiki';
+  const url=wikiEntry(r.x).url;
   try{
-   await navigator.clipboard.writeText(url.href);
+   await navigator.clipboard.writeText(url);
    output.textContent=tr('已复制档案链接','Profile link copied');
   }catch{
-   const input=el('input');input.readOnly=true;input.value=url.href;
+   const input=el('input');input.readOnly=true;input.value=url;
    input.setAttribute('aria-label',tr('档案链接','Profile URL'));
    output.replaceChildren(tr('请长按复制链接','Select and copy the link'),input);
    input.focus();input.select();
@@ -317,6 +342,12 @@ if(root){
   const output=el('div',undefined,'wk-hint');output.id='wiki-share-status';output.setAttribute('role','status');
   bar.append(saveButton(r),pickButton(r),action(tr('复制档案链接','Copy profile link'),()=>copyProfile(r,output)));
   const content=details(x,{compact:true});
+  // Even links supplied by contributors must not lead back to the resource hub.
+  const project=new URL('./',location.href);
+  for(const a of content.querySelectorAll('a[href]')){
+   const url=new URL(a.href);
+   if(url.origin===project.origin&&(url.pathname.startsWith(project.pathname)||url.pathname===project.pathname.slice(0,-1)))a.remove();
+  }
   const alt=content.querySelector('.wk-detail-cover');if(alt)alt.alt='';
   if(x.historicalStats&&language==='en'){
    for(const p of content.querySelectorAll('p.wk-hint'))if(p.textContent.startsWith('历史统计 · '))p.textContent='Historical figures · '+(x.statsDate||'Undated')+' · Not live';
@@ -365,7 +396,7 @@ if(root){
  $('wiki-detail-close').onclick=()=>dialog.close();
  dialog.addEventListener('close',()=>{
   active=null;body.replaceChildren();
-  if(location.hash==='#emby-wiki'&&new URL(location.href).searchParams.has('emby')){
+  if(new URL(location.href).searchParams.has('emby')){
    const url=new URL(location.href);url.searchParams.delete('emby');history.replaceState(history.state,'',url);
   }
  });
@@ -385,8 +416,14 @@ if(root){
   language=next;syncStatic();render();refreshDialog();
   if(failed&&!loaded)renderError();
  }
- window.addEventListener('liangyou:languagechange',e=>syncLanguage(e.detail?.language));
- window.addEventListener('storage',e=>{if(e.key==='liangyou-site-language')syncLanguage(e.newValue)});
+ for(const b of langButtons)b.onclick=()=>{setPreferredLanguage(b.dataset.wikiLang);syncLanguage(b.dataset.wikiLang)};
+ window.addEventListener('storage',e=>{
+  if(e.key==='liangyou-site-language')syncLanguage(e.newValue);
+  if(e.key===savedKey||e.key===null)refreshSaved();
+ });
+ window.addEventListener('pageshow',e=>{
+  if(e.persisted){syncLanguage(preferredLanguage());refreshSaved()}
+ });
  function renderError(){
   $('wiki-count').textContent=tr('档案暂时无法加载','Profiles unavailable');
   list.replaceChildren(el('p',tr('请检查网络后重新加载。','Check your connection and try again.'),'wk-empty'));
@@ -406,8 +443,9 @@ if(root){
    let preview;
    const result=await getDirectory({force,onPreview:data=>{preview=data;receive(data)}});
    if(result!==preview)receive(result);
-   if(requested&&location.hash==='#emby-wiki'){
-    const r=find(requested);
+   if(requested){
+    const name=catalogKey(requested);
+    const r=find(name)||rows.find(({x})=>catalogKey(x.name)===name);
     if(r){requested=null;open(r)}
     else notice=tr('这份档案暂不可用，可以试试搜索名称。','This profile is unavailable. Try searching by name.');
    }
@@ -420,40 +458,6 @@ if(root){
  }
  $('wiki-retry').onclick=()=>load(true);
 
- // Account for both the sticky header and the site's existing scroll padding.
- const header=document.querySelector('.site-header'),gallery=$('projectGrid');
- function measure(){
-  const padding=parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop)||0;
-  root.style.setProperty('--wk-offset',Math.max(0,(header?.offsetHeight||0)+12-padding)+'px');
- }
- measure();
- if(header&&'ResizeObserver'in window)new ResizeObserver(measure).observe(header);
- let pending=false;
- function align(){
-  if(!pending||gallery?.getAttribute('aria-busy')==='true')return;
-  requestAnimationFrame(()=>{
-   if(!pending||location.hash!=='#emby-wiki')return;
-   pending=false;measure();root.scrollIntoView({block:'start',behavior:'instant'});
-  });
- }
- function fromHash(){
-  pending=location.hash==='#emby-wiki';
-  if(pending){if(!loaded)load();align()}
- }
- for(const type of ['wheel','touchstart','pointerdown','keydown'])window.addEventListener(type,()=>{pending=false},{passive:true});
- window.addEventListener('hashchange',fromHash);
- document.addEventListener('hub:render',align);
- if(gallery&&'MutationObserver'in window){
-  const observer=new MutationObserver(()=>{
-   if(gallery.getAttribute('aria-busy')!=='true'){align();observer.disconnect()}
-  });
-  observer.observe(gallery,{attributes:true,attributeFilter:['aria-busy']});
- }
- syncStatic();syncSaved();fromHash();
- if('IntersectionObserver'in window){
-  const observer=new IntersectionObserver(entries=>{
-   if(entries.some(e=>e.isIntersecting)){observer.disconnect();if(!loaded&&!failed)load()}
-  },{rootMargin:'400px'});
-  observer.observe(root);
- }else if(!loaded)load();
+ syncSaved();
+ load();
 }

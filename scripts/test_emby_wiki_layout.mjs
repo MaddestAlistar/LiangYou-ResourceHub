@@ -20,8 +20,13 @@ try{
    return route.abort();
   });
   const page=await context.newPage();
-  await page.goto(`http://127.0.0.1:${server.address().port}/index.html#emby-wiki`);
+  const base=`http://127.0.0.1:${server.address().port}`;
+  const url=base+'/emby-wiki.html';
+  await page.goto(width===320?base+'/index.html#emby-wiki':url,{waitUntil:'commit'});
+  await page.waitForURL(url);
   await page.locator('.wk-directory-card').first().waitFor();
+  assert.deepEqual(await page.locator('a[href]').evaluateAll(nodes=>nodes.map(a=>a.href)),[base+'/emby-wiki-submit.html']);
+  assert.equal(await page.locator('.site-header,#ly-discover,#library').count(),0);
   assert.equal(await page.locator('#wiki-sort').inputValue(),'name');
   await page.locator('#wiki-search').fill('Omega');
   const honorCard=page.getByRole('button',{name:'查看 Omega 的完整档案',exact:true});
@@ -54,6 +59,16 @@ try{
   assert.ok(body.includes('7,374')&&body.includes('2026-10-01'));
   assert.ok(!body.includes('资料来源')&&!body.includes('测试来源名称')&&!body.includes('原始消息'));
   assert.equal(await page.locator('#wiki-detail a[href="https://example.com/source"]').count(),0);
+  await page.locator('#wiki-detail-close').click();
+  await page.locator('.wk-head a').click();
+  await page.waitForURL(base+'/emby-wiki-submit.html');
+  await page.locator('#wiki-name').waitFor();
+  const links=await page.locator('a[href]').evaluateAll(nodes=>nodes.map(a=>a.href));
+  assert.ok(links.length>=2&&links.every(href=>href===url));
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+1),`${width}px form overflow`);
+  await page.locator('.wk-back').click();
+  await page.waitForURL(url);
+  await page.locator('.wk-directory-card').first().waitFor();
   await context.close();console.log(`PASS ${width}px: full card and detail counts`);
  }
 }finally{await browser.close();await new Promise(r=>server.close(r))}
