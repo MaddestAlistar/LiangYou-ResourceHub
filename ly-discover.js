@@ -85,7 +85,12 @@ const adapters=[
  adapter('projects','resource','资源目录','Resource catalog',async add=>{const d=await get('data/projects.json');for(const x of expect(d.projects))add(x.id,x.title,x.id==='sports'?'#sports':'#resource-'+x.id,x.description,{tags:[...field(x.apps),...field(x.keywords)],updated:x.updated,image:arr(x.images)[0],names:[x.en,x.short],keys:[linkKey(x.repo)?.key,...arr(x.imports).map(v=>linkKey(v.url)?.key)]});for(const x of arr(d.future))add('lab:'+x.id,x.title,'#lab',x.description,{tags:[x.format,x.audience],metric:x.contents});for(const x of arr(d.collabs))add('collab:'+x.id,x.name,'#collabs',x.description,{image:x.image});for(const x of arr(d.offers?.items))add('offer:'+x.name,x.name,'#offers',x.description);return timeOf(d)}),
  adapter('reviews','app','良友 APP 指南','App reviews',async add=>{const d=await get('data/lyx-reviews.json');for(const x of expect(d.reviews))if(x.status==='published'){const scores=arr(x.scores),weights=[.30,.20,.20,.10,.10,.10];const score=scores.length===6&&scores.every(n=>typeof n==='number'&&n>=0&&n<=100)?Math.round(scores.reduce((n,s,i)=>n+s*weights[i],0)*10)/10:null;add(x.id,x.name,'lyx-review.html#detail/'+encodeURIComponent(x.id),x.summary||x.review,{tags:[x.platform,x.category,...field(x.tags)],score,updated:x.updatedAt,image:x.icon,names:[x.name,x.subtitle,x.tagline],keys:[linkKey(x.url)?.key,linkKey(x.appStoreUrl)?.key]})}return timeOf(d)}),
  adapter('cloud','cloud','云存储 Wiki','Cloud Wiki',async add=>{const html=await get('cloud-wiki.html',false),match=html.match(/const DATA\s*=\s*(\[[\s\S]*?\]);/);if(!match)throw Error('Cloud index unavailable');for(const x of expect(JSON.parse(match[1])))add(x.name,x.name,'cloud-wiki.html?item='+encodeURIComponent(x.name),x.desc,{tags:[x.category,...field(x.tags),...field(x.related)]});return ''}),
- adapter('emby','emby','Emby Wiki','Emby Wiki',async add=>{const d=await get('https://liangyou-icon-review.maddestalistar.workers.dev/emby-wiki-feed');if(!d.ok)throw Error('Wiki unavailable');for(const x of expect(d.items)){const name=x.name||x.serverName||x.title;if(name)add(x.id||name,name,'#emby-wiki',x.summary||x.description,{term:name,tags:[x.nature,...field(x.contents),...field(x.qualities)],updated:x.updatedAt,metric:[x.status,x.registration].filter(v=>typeof v==='string').join(' · ')})}return timeOf(d)}),
+ adapter('emby','emby','Emby Wiki','Emby Wiki',async add=>{
+  const {getDirectory}=await import('./emby-wiki-directory.mjs?v=20261220.directory1');
+  const d=await getDirectory();
+  for(const x of d.items)add(x.id||x.catalogKey,x.name,'#emby-wiki',x.summary,wikiFields(x));
+  return timeOf(d);
+ }),
  adapter('apple','free','Apple 限免','Apple offers',async add=>{const d=await get('data/daily-free.json');if(!d.regions||typeof d.regions!=='object')throw Error('Invalid Apple feed');for(const [region,v] of Object.entries(d.regions))for(const x of expect(v.items))add(region+':'+x.id,x.name,'#daily-free',x.genre,{tags:[region.toUpperCase(),x.platform],image:x.icon,metric:x.original_price,updated:x.discovered_at,keys:['apple:'+x.id,linkKey(x.url)?.key]});return timeOf(d)}),
  adapter('android','free','Android 限免','Android offers',async add=>{const d=await get('data/android-free.json');for(const x of expect(d.items))add('android:'+x.package,x.name,'#daily-free',x.genre,{tags:[x.platform],image:x.icon,metric:x.original_price,keys:['android:'+x.package,linkKey(x.url)?.key]});return timeOf(d)}),
  adapter('games','free','游戏限免','Game offers',async add=>{const d=await get('data/game-free.json');if(!d.platforms||typeof d.platforms!=='object')throw Error('Invalid games feed');for(const [p,v] of Object.entries(d.platforms))for(const x of expect(v.items))add(p+':'+x.id,x.name,'#daily-free',x.kind,{tags:[x.platform],image:x.icon,metric:[x.original_price,x.ends_at].filter(Boolean).join(' · '),keys:[linkKey(x.url)?.key]});return timeOf(d)}),
@@ -134,9 +139,26 @@ function renderHome(){
  home.append(shortcuts);
 }
 function record(x){if(state.privateMode)return;state.history=[x,...state.history.filter(y=>y.id!==x.id)].slice(0,100);if(Object.hasOwn(state.visits,x.id)||Object.keys(state.visits).length<500)state.visits[x.id]=Math.min(100000,(state.visits[x.id]||0)+1);save()}
-function jump(x){record(x);const u=new URL(x.url);if(u.pathname!==location.pathname)return;dialog.close();if(x.category==='media'&&x.variant){const b=document.querySelector('#media-tabs [data-mi-tab="'+x.variant+'"]');if(b&&b.getAttribute('aria-pressed')!=='true')b.click()}const id={emby:'wiki-search',media:'media-search',sports:'officialFixturesSearch'}[x.category];const input=id&&document.getElementById(id);if(input&&x.term){input.value=x.term;input.dispatchEvent(new Event('input',{bubbles:true}))}if(u.hash===location.hash)document.getElementById(u.hash.slice(1))?.scrollIntoView({block:'start'})}
+function jump(x){record(x);const u=new URL(x.url);if(u.pathname!==location.pathname)return;dialog.close();if(x.category==='media'&&x.variant){const b=document.querySelector('#media-tabs [data-mi-tab="'+x.variant+'"]');if(b&&b.getAttribute('aria-pressed')!=='true')b.click()}const id={emby:'wiki-search',media:'media-search',sports:'officialFixturesSearch'}[x.category];const input=id&&document.getElementById(id);if(input&&x.term){if(x.category==='emby')input.dispatchEvent(new Event('wiki:reset'));input.value=x.term;input.dispatchEvent(new Event('input',{bubbles:true}))}if(u.hash===location.hash)document.getElementById(u.hash.slice(1))?.scrollIntoView({block:'start'})}
 function anchor(x,caption){const a=N('a',caption||x.title);a.href=x.url;a.addEventListener('click',e=>{if(e.button===0&&!e.metaKey&&!e.ctrlKey&&!e.shiftKey&&!e.altKey)jump(x)});return a}
-function favorite(x){const i=state.favorites.findIndex(y=>y.id===x.id);if(i>=0)state.favorites.splice(i,1);else if(state.favorites.length<500)state.favorites.unshift(x);else return;save();renderHome();render()}
+function favorite(x){const i=state.favorites.findIndex(y=>y.id===x.id);if(i>=0)state.favorites.splice(i,1);else if(state.favorites.length<500)state.favorites.unshift(x);else return;save();renderHome();if(dialog.open)render();
+ if(x.category==='emby')window.dispatchEvent(new Event('liangyou:wiki-saved'));
+}
+// Use the same identifiers, saved list and backup format as site search.
+function wikiFields(x){
+ return {term:x.name,tags:[x.nature,x.state,...field(x.wikiHonorTags),...field(x.contents),...field(x.qualities)],
+  updated:x.updatedAt||x.statsDate,names:arr(x.aliases),metric:[x.state,x.registration].filter(Boolean).join(' · ')};
+}
+window.LiangYouWikiSaved={
+ ids:()=>new Set(state.favorites.filter(x=>x.category==='emby').map(x=>x.id)),
+ toggle(x){
+  const item=normalize({id:'emby:'+(x.id||x.catalogKey),title:x.name,url:'#emby-wiki',
+   desc:x.summary,source:'emby',category:'emby',...wikiFields(x)});
+  if(!item||(!state.favorites.some(y=>y.id===item.id)&&state.favorites.length>=500))return 'full';
+  favorite(item);
+  return storageOK?'ok':'memory';
+ }
+};
 function tracked(x){return state.tracks.find(y=>y.item.id===x.id)}
 function track(x){const a=tracked(x);if(a)state.tracks=state.tracks.filter(y=>y!==a);else if(state.tracks.length<300)state.tracks.unshift({item:x,baseline:sig(x)});save();renderHome();render()}
 function freshness(x){return x.source?health.get(x.source)?.state:'live'}
@@ -232,7 +254,7 @@ function render(){
 }
 file.addEventListener('change',async()=>{try{const f=file.files?.[0];if(!f)return;if(f.size>3000000)throw Error('Too large');const x=parseState(JSON.parse(await f.text()));if(!confirm(t('将备份合并到现有收藏和订阅，不清除原记录。继续？','Merge backup into current saved items and tracking?')))return;state=parseState({...state,favorites:[...state.favorites,...x.favorites],history:[...state.history,...x.history],tracks:[...state.tracks,...x.tracks],follows:[...state.follows,...x.follows],queries:[...state.queries,...x.queries],searches:[...state.searches,...x.searches]});save();renderHome();render()}catch{status.textContent=t('备份无效，未修改现有数据。','Invalid backup; existing data unchanged.')}finally{file.value=''}});
 search.addEventListener('input',()=>{limit=30;render()});search.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();rememberQuery();render()}});search.addEventListener('change',rememberQuery);select.addEventListener('change',()=>{limit=30;render()});sort.addEventListener('change',()=>{limit=30;render()});
-dialog.addEventListener('close',()=>{rememberQuery();renderHome();if(lastTrigger?.isConnected)lastTrigger.focus({preventScroll:true})});dialog.addEventListener('click',e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close()}});
+dialog.addEventListener('close',()=>{window.dispatchEvent(new Event('liangyou:wiki-saved'));rememberQuery();renderHome();if(lastTrigger?.isConnected)lastTrigger.focus({preventScroll:true})});dialog.addEventListener('click',e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close()}});
 document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'&&!dialog.open){e.preventDefault();open('search',searchBtn)}});
 new MutationObserver(translations).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
 translations();

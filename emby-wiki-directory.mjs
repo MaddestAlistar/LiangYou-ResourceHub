@@ -1,0 +1,89 @@
+// The directory and site-wide search must agree on exclusions, edits and statistics.
+import {api} from './emby-wiki-ui.mjs?v=20261220.directory1';
+import {applyCatalogOverrides} from './emby-wiki-overrides.mjs?v=20261130.cms1';
+import {editorialSummary} from './emby-wiki-editorial.mjs?v=20261130.community40';
+import {mergeWikiCatalog,fetchWikiSupplement,libraryView} from './emby-wiki-catalog.mjs?v=20261130.cms2';
+import {compareWikiNames,nameKey} from './emby-wiki-sort.mjs?v=20261220.directory1';
+
+const sources=new Map();
+let request, snapshot;
+const listeners=new Set();
+async function readFeed(path) {
+ const data=await api(path,{},7000);
+ if(!Array.isArray(data.items))throw Error('Invalid Wiki feed');
+ return data;
+}
+function assemble(partial) {
+ const feed=sources.get('feed'), supplement=sources.get('supplement');
+ if(!feed&&!supplement)throw Error('Wiki unavailable');
+ const merged=mergeWikiCatalog(feed?.items,supplement?.items);
+ const records=applyCatalogOverrides(merged.map(x=>({...x,summary:editorialSummary(x)})),sources.get('edits')?.items);
+ const items=records.map(x=>libraryView(x)).sort(compareWikiNames);
+ return {items,partial:partial||!!supplement?.partial,updatedAt:feed?.updatedAt||'',at:Date.now()};
+}
+async function refresh() {
+ // Wait for editorial visibility decisions before publishing any new snapshot.
+ // A failed retry must not erase data obtained from another healthy source.
+ const settled=new Set(),failed=new Set();
+ let preview;
+ await Promise.all([
+  ['edits',readFeed('/emby-wiki-catalog-feed')],
+  ['supplement',fetchWikiSupplement()],
+  ['feed',readFeed('/emby-wiki-feed')]
+ ].map(async ([key,pending])=>{
+  try{sources.set(key,await pending)}catch{failed.add(key)}
+  settled.add(key);
+  if(settled.size===2&&!settled.has('feed')&&sources.has('supplement')&&!snapshot&&listeners.size){
+   preview=assemble(true);
+   for(const fn of listeners)fn(preview);
+  }
+ }));
+ if(!sources.has('supplement')&&failed.has('feed'))throw Error('Wiki unavailable');
+ snapshot=preview&&failed.has('feed')?preview:assemble(failed.size>0);
+ return snapshot;
+}
+export async function getDirectory({force=false,onPreview}={}){
+ if(!force&&!request&&snapshot&&!snapshot.partial&&Date.now()-snapshot.at<300000)return snapshot;
+ if(onPreview)listeners.add(onPreview);
+ try{
+  request??=refresh().finally(()=>{request=null});
+  return await request;
+ }finally{listeners.delete(onPreview)}
+}
+
+const normalize=value=>String(value??'').normalize('NFKC').toLowerCase();
+const compact=value=>normalize(value).replace(/[\s._·—\-｜|/【】()（）’']/gu,'');
+const countKeys={
+ movies:['movies','moviesWithVersions','reportedMovies'],
+ series:['series','seriesWithVersions','reportedSeries'],
+ episodes:['episodes','episodesWithVersions','reportedEpisodes']
+};
+export function metric(x,kind) {
+ const column=countKeys[kind].findIndex(key=>Number.isSafeInteger(x[key])&&x[key]>=0);
+ if(column>=0)return {value:x[countKeys[kind][column]],method:['不含多版本','包含多版本','口径未注明'][column]};
+ if(kind==='movies'&&Number.isSafeInteger(x.movieSupplement?.minimum))return {value:x.movieSupplement.minimum,method:'公布下限',minimum:true};
+ return {value:null,method:''};
+}
+export function indexRecord(x,translate) {
+ const names=[x.name,x.catalogBaseName,...(x.aliases||[])].filter(Boolean);
+ const tags=[x.nature,x.state||'待核实',...(x.wikiHonorTags||[]),...(x.contents||[]),...(x.qualities||[])].filter(Boolean);
+ const fields=[...names,...names.map(nameKey),...tags,...tags.map(translate),x.summary,x.network,x.pricing,
+  x.registration,x.retention,x.extraContent,x.extraQuality];
+ const counts=Object.fromEntries(Object.keys(countKeys).map(k=>[k,metric(x,k)]));
+ return {x,counts,names:names.map(compact),text:fields.filter(Boolean).map(compact).join(' '),
+  hasStats:Object.values(counts).some(m=>m.value!=null)};
+}
+export function filterDirectory(records,{query='',nature,state,stats,honor,saved,sort='name'}={}) {
+ const words=normalize(query).split(/\s+/).map(compact).filter(Boolean);
+ const name=compact(query);
+ const rank=record=>record.names.includes(name)?0:record.names.some(n=>n.startsWith(name))?1:record.names.some(n=>n.includes(name))?2:3;
+ const rows=records.filter(({x,hasStats,text})=>
+  (!nature||(x.nature||'unknown')===nature)&&(!state||(x.state||'待核实')===state)
+  &&(!stats||hasStats)&&(!honor||x.wikiHonorTags?.includes('三幻神'))
+  &&(!saved||saved.has(x.catalogKey))&&words.every(word=>text.includes(word)));
+ // Stable ties preserve the curated family order. Missing data sorts after zero.
+ if(sort==='movies'||sort==='series')rows.sort((a,b)=>(b.counts[sort].value??-1)-(a.counts[sort].value??-1));
+ else if(sort==='updatedAt'||sort==='statsDate')rows.sort((a,b)=>String(b.x[sort]||'').localeCompare(String(a.x[sort]||'')));
+ else if(name)rows.sort((a,b)=>rank(a)-rank(b));
+ return rows;
+}

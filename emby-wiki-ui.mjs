@@ -3,7 +3,7 @@ import {libraryView} from './emby-wiki-catalog.mjs?v=20261130.cms2';
 import {NATURES,CONTENTS,QUALITIES,STATES,ROLES,COUNT_FIELDS,chinaDate,publicURL} from './emby-wiki-schema.mjs';
 export const ROOT='https://liangyou-icon-review.maddestalistar.workers.dev';
 export function el(tag,text,cls){const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n}
-export async function api(path,options={}){const r=await fetch(ROOT+path,{...options,signal:AbortSignal.timeout(60000),cache:'no-store'});let data;try{data=await r.json()}catch{throw Error('服务暂时不可用，请稍后重试')}if(!r.ok||!data.ok)throw Error(data.error||'请求失败');return data}
+export async function api(path,options={},timeout=60000){const r=await fetch(ROOT+path,{...options,signal:AbortSignal.timeout(timeout),cache:'no-store'});let data;try{data=await r.json()}catch{throw Error('服务暂时不可用，请稍后重试')}if(!r.ok||!data.ok)throw Error(data.error||'请求失败');return data}
 export function buildForm(host,prefix='wiki'){
  const input=(name,label,{type='text',max=100,required=false,help='',placeholder=''}={})=>`<label class="wk-field" for="${prefix}-${name}"><span>${label} <small class="${required?'wk-required':''}">${required?'必填':'选填'}</small></span><input id="${prefix}-${name}" name="${name}" type="${type}" ${required?'required':''} ${type==='number'?'min="0" max="100000000" step="1" inputmode="numeric"':`maxlength="${max}"`} ${type==='date'?`min="2000-01-01" max="${chinaDate()}"`:''} placeholder="${placeholder}">${help?'<small>'+help+'</small>':''}</label>`;
  const area=(name,label,max,required=false,help='')=>`<label class="wk-field"><span>${label} <small class="${required?'wk-required':''}">${required?'必填':'选填'}</small></span><textarea name="${name}" maxlength="${max}" rows="3" ${required?'required':''}></textarea>${help?'<small>'+help+'</small>':''}</label>`;
@@ -94,7 +94,7 @@ export function stats(item){
  if(item.others!=null){const other=el('p','其他媒体 '+value('others')+' 项','wk-version-other');box.append(other)}
  return box;
 }
-export function details(item){item=libraryView(item);const box=el('div',undefined,'wk-detail-body');
+export function details(item,{compact=false}={}){item=libraryView(item);const box=el('div',undefined,'wk-detail-body');
  const sources=avatarSources(item,safeCover(item.coverUrl)?item.coverUrl:'');
  if(sources.length||item.summary){
   const hero=el('div',undefined,'wk-detail-hero');
@@ -116,10 +116,14 @@ export function details(item){item=libraryView(item);const box=el('div',undefine
  }
  const dl=el('dl');
  const fields=[[item.ownerStatsActive?'录入日期':'统计日期',item.statsDate],['统计口径',item.statsNote||'未提供'],['资源内容',[...(item.contents||[]),item.extraContent].filter(Boolean).join('、')],['画质与规格',[...(item.qualities||[]),item.extraQuality].filter(Boolean).join('、')||'未提供'],['开号条件',item.registration],['保号规则',item.retention||'未提供'],['费用说明',item.pricing||'未提供'],['线路与访问',item.network||'未提供'],['简介',item.summary||'未提供'],['投稿人',(item.nickname||'')+(item.role?' · '+item.role:'')],['投稿日期',item.submissionDate]];
- for(const [k,v] of fields){dl.append(el('dt',k),el('dd',v))}box.append(dl);
+ for(const [k,v] of fields){
+  if(compact&&(k==='简介'||!v||v==='未提供'))continue;
+  dl.append(el('dt',k),el('dd',v));
+ }
+ if(dl.childElementCount)box.append(dl);
  const links=el('div',undefined,'wk-links');for(const [k,label] of [['website','官方网站'],['channel','频道'],['group','群组'],['bot','机器人'],['evidence','统计凭证']]){if(!item[k])continue;try{const a=el('a',label+' ↗','wk-button wk-secondary');a.href=publicURL(item[k],label,['channel','group','bot'].includes(k));a.target='_blank';a.rel='noopener noreferrer nofollow';links.append(a)}catch{}}
  if(safeEvidence(item.evidenceImageUrl)){const proof=el('div',undefined,'wk-evidence-proof');proof.append(el('strong','统计凭证截图'));const link=el('a');link.href=item.evidenceImageUrl;link.target='_blank';link.rel='noopener noreferrer nofollow';const img=el('img');img.src=item.evidenceImageUrl;img.alt='统计凭证截图，点击查看原图';img.loading='lazy';link.append(img);proof.append(link);box.append(proof)}
- box.append(links);return box;
+ if(compact)box.prepend(links);else box.append(links);return box;
 }
 export function safeCover(url){return typeof url==='string'&&/^https:\/\/raw\.githubusercontent\.com\/MaddestAlistar\/Icon-Review-Queue\/main\/emby-wiki\/covers\/wiki-[a-f0-9-]+(?:-r[a-f0-9]{12})?\.jpg$/.test(url)}
 

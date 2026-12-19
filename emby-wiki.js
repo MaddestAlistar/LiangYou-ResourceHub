@@ -1,22 +1,23 @@
-import {applyCatalogOverrides} from './emby-wiki-overrides.mjs?v=20261130.cms1';
-import {editorialSummary} from './emby-wiki-editorial.mjs?v=20261130.community40';
-import {compareWikiNames} from './emby-wiki-sort.mjs?v=20261130.premium1';
+import {getDirectory,indexRecord,filterDirectory} from './emby-wiki-directory.mjs?v=20261220.directory1';
 import {avatarSources,attachWikiAvatar} from './emby-wiki-icons.mjs?v=20261130.paid19';
-import {mergeWikiCatalog,fetchWikiSupplement,libraryView} from './emby-wiki-catalog.mjs?v=20261130.cms2';
-import {NATURES} from './emby-wiki-schema.mjs?v=20261110.5';
-import {el,api,stats,details,safeCover} from './emby-wiki-ui.mjs?v=20261130.cms2';
+import {NATURES,STATES} from './emby-wiki-schema.mjs';
+import {el,details,safeCover} from './emby-wiki-ui.mjs?v=20261220.directory1';
 
 const $=id=>document.getElementById(id),root=$('emby-wiki');
 if(root){
- let items=[],limit=8,loaded=false,loading=false,activeItem=null,loadError='';
- let language='zh';
- try{language=localStorage.getItem('liangyou-site-language')==='en'?'en':'zh'}catch{}
- const list=$('wiki-list'),search=$('wiki-search'),nature=$('wiki-nature'),sort=$('wiki-sort'),more=$('wiki-more'),dialog=$('wiki-detail');
+ const list=$('wiki-list'),search=$('wiki-search'),nature=$('wiki-nature'),state=$('wiki-state'),sort=$('wiki-sort');
+ const dialog=$('wiki-detail'),body=$('wiki-detail-content'),pageSelect=$('wiki-page');
+ const saved=$('wiki-saved'),honor=$('wiki-honor'),stats=$('wiki-stats'),reset=$('wiki-reset');
+ const pageSize=12, picks=new Set(),numberFormat=new Intl.NumberFormat('zh-CN');
+ let rows=[],matches=[],favorites=new Set(),page=1,active=null,loading=false,loaded=false,partial=false,failed=false;
+ let requested=new URL(location.href).searchParams.get('emby'),notice='';
+ let language=document.documentElement.lang==='en'?'en':'zh';
+ const tr=(zh,en)=>language==='en'?en:zh;
  // Translate only known interface labels and server category values.
  // Never perform partial word replacement on contributor-written content.
  const labels={
-  '公益服':'Community server','公费服':'Sponsored server','机场服':'Proxy-provider server',
-  '正常运营':'Operating','维护中':'Under maintenance','待核实':'Unverified','暂时停服':'Temporarily offline','已停服':'Closed',
+  '公益服':'Community','公费服':'Sponsored','机场服':'Provider',
+  '正常运营':'Operating','维护中':'Maintenance','待核实':'Unverified','暂时停服':'Offline','已停服':'Closed',
   '电影':'Movies','电视剧':'TV shows','动漫':'Anime','综艺':'Variety','纪录片':'Documentaries',
   '短剧':'Short dramas','体育':'Sports','音乐':'Music','原盘 / REMUX':'Blu-ray / REMUX','杜比视界':'Dolby Vision',
   '腐竹本人':'Server owner','管理员':'Administrator','普通用户':'Regular user','资料整理者':'Contributor',
@@ -30,7 +31,7 @@ if(root){
   '统计凭证':'Statistics evidence','统计凭证截图':'Statistics screenshot',
   '统计凭证截图，点击查看原图':'Statistics screenshot — open original'
  };
- const t=value=>language==='en'?(labels[value]||value):value;
+ const t=value=>language==='en'&&Object.hasOwn(labels,value)?labels[value]:value;
  function localizeText(value){
   if(language!=='en')return value;
   if(Object.prototype.hasOwnProperty.call(labels,value))return labels[value];
@@ -58,209 +59,401 @@ if(root){
   }
   return node;
  }
- NATURES.forEach(n=>{const option=el('option',n);option.value=n;nature.append(option)});
+ Object.assign(labels,{
+  '三幻神':'Big Three','未分类':'Unclassified','录入日期':'Recorded on','原文统计（口径未注明）':'Method unspecified',
+  '口径未注明':'Method unspecified','公布下限':'Reported minimum','电影（频道公布下限）':'Movies (reported minimum)',
+  '集数':'Episodes','剧集':'Series','分类':'Category','运营状态':'Status','统计时间':'Date',
+  '官方网站 ↗':'Website ↗','频道 ↗':'Channel ↗','群组 ↗':'Group ↗','机器人 ↗':'Bot ↗','统计凭证 ↗':'Evidence ↗'
+ });
+ const pressed=b=>b.getAttribute('aria-pressed')==='true';
+ const setPressed=(b,value)=>b.setAttribute('aria-pressed',String(value));
+ const action=(label,fn,cls='wk-quiet')=>{
+  const b=el('button',label,cls);b.type='button';b.onclick=fn;return b;
+ };
+ function options(control,label,pairs){
+  const value=control.value;
+  control.setAttribute('aria-label',label);
+  control.replaceChildren(...pairs.map(([key,text])=>new Option(text,key)));
+  if(pairs.some(([key])=>key===value))control.value=value;
+ }
  function syncStatic(){
-  $('wiki-title').textContent=language==='en'?'Emby Wiki · Server Directory':'Emby Wiki · 服务器档案';
-  root.querySelector('.wk-head .wk-hint').textContent=language==='en'
-   ?'Explore server libraries and account requirements. Missing information is left blank.'
-   :'从片库规模到开号规则，按需了解一台服务器。按名称 A–Z 排列，中文按拼音；缺失信息留空。';
-  root.querySelector('.wk-head a').textContent=language==='en'?'＋ Submit a Server':'＋ 自助投稿';
-  search.placeholder=language==='en'?'Search servers, libraries or account access':'搜索服务器、资源或开号方式';
-  search.setAttribute('aria-label',language==='en'?'Search Emby servers':'搜索 Emby 服务器');
-  nature.setAttribute('aria-label',language==='en'?'Server category':'服务器性质');
-  nature.options[0].textContent=language==='en'?'All Categories':'全部分类';
-  for(const option of nature.options)if(option.value)option.textContent=t(option.value);
-  sort.setAttribute('aria-label',language==='en'?'Sort server profiles':'档案排序');
-  const sortLabels={
-   updatedAt:language==='en'?'Recently Updated':'最近更新',
-   statsDate:language==='en'?'Latest Statistics':'最新统计',
-   name:language==='en'?'Name (A–Z)':'名称 A–Z（中文按拼音）'
-  };
-  for(const option of sort.options)option.textContent=sortLabels[option.value]||option.textContent;
-  $('wiki-retry').textContent=language==='en'?'Try Again':'重新加载';
-  more.textContent=language==='en'?'Load More Profiles':'加载更多档案';
-  root.querySelector('.wk-shell > p.wk-hint').textContent=language==='en'
-   ?'Library figures reflect the stated statistics date. Server rules may change; refer to official announcements.'
-   :'媒体库数量以标注的统计日期为准；服务规则可能变化，请以官方公告为准。';
-  $('wiki-detail-close').textContent=language==='en'?'Close ×':'关闭 ×';
-  $('wiki-detail-close').setAttribute('aria-label',language==='en'?'Close server profile':'关闭档案');
-  if(!dialog.open)$('wiki-detail-title').textContent=language==='en'?'Server Profile':'服务器档案';
-  if(!loaded&&!loading&&!loadError){
-   $('wiki-count').textContent=language==='en'?'Preparing server profiles…':'正在准备服务器档案…';
-   list.replaceChildren(el('p',language==='en'?'Loading server profiles…':'正在读取档案…','wk-empty'));
+  $('wiki-title').replaceChildren('Emby Wiki ',el('span',tr('服务器档案','Server directory')));
+  root.querySelector('.wk-head a').textContent=tr('＋ 自助投稿','＋ Submit');
+  search.placeholder=tr('搜名称、别名、线路或开号条件','Name, alias, network or access');
+  search.setAttribute('aria-label',tr('搜索 Emby 服务器','Search Emby servers'));
+  options(nature,tr('服务器性质','Category'),[['',tr('全部分类','Category')],...NATURES.map(n=>[n,t(n)]),['unknown',t('未分类')]]);
+  options(state,t('运营状态'),[['',tr('全部状态','Status')],...[...STATES,'待核实'].map(s=>[s,t(s)])]);
+  options(sort,tr('档案排序','Sort by'),[['name',tr('名称 A–Z','Name A–Z')],['movies',tr('电影最多','Most movies')],
+   ['series',tr('剧集最多','Most series')],['statsDate',tr('最新统计','Latest stats')],['updatedAt',tr('最近更新','Updated')]]);
+  sort.title=tr('名称按 A–Z 及拼音排列，同系列相邻，数字在后','A–Z and pinyin, grouped by family, numbers last');
+  honor.textContent=t('三幻神');stats.textContent=tr('有统计','With stats');reset.textContent=tr('重置','Reset');
+  saved.hidden=!window.LiangYouWikiSaved;
+  saved.title=tr('当前浏览器的「我的良友」收藏','Saved in My Hub on this browser');
+  $('wiki-retry').textContent=tr('重新加载','Retry');
+  $('wiki-pages').setAttribute('aria-label',tr('档案翻页','Pages'));
+  pageSelect.setAttribute('aria-label',tr('跳转到指定页','Go to page'));
+  $('wiki-prev').textContent=tr('上一页','Previous');$('wiki-more').textContent=tr('下一页','Next');
+  $('wiki-back').textContent=tr('↑ 返回筛选','↑ Back to filters');
+  $('wiki-clear').textContent=tr('清空','Clear');
+  $('wiki-detail-close').textContent=tr('关闭 ×','Close ×');
+  $('wiki-detail-close').setAttribute('aria-label',tr('关闭档案','Close dialog'));
+  $('wiki-note').textContent=tr('运营状态与片库数量为档案记录，非实时监测。统计日期和多版本口径可能不同，请以官方公告为准。',
+   'These records are not live. Dates and counting methods vary. Check official announcements for current rules.');
+  if(!loaded&&!failed){
+   $('wiki-count').textContent=tr('正在读取档案…','Loading profiles…');
+   list.replaceChildren(el('p',tr('正在读取档案…','Loading profiles…'),'wk-empty'));
   }
  }
- function open(item,show=true){
-  activeItem=item;
-  $('wiki-detail-title').textContent=item.name;
-  $('wiki-detail-meta').textContent=[t(item.nature),t(item.state)].filter(Boolean).join(' · ');
-  $('wiki-detail-content').replaceChildren(localizeDisplay(details(item)));
-  if(show&&!dialog.open)dialog.showModal();
-  if(show)dialog.scrollTop=0;
+ function feedback(){
+  const msg=$('wiki-message'),retry=$('wiki-retry');
+  const text=notice||(loading&&loaded?tr('正在同步最新资料…','Refreshing profiles…'):
+   !loading&&(partial||failed)?tr('部分资料暂未同步，当前显示可用档案。','Some sources are unavailable. Showing available records.'):'');
+  msg.textContent=failed&&!loaded?'':text;
+  retry.hidden=loading||!(failed||partial);
+  msg.parentElement.hidden=!msg.textContent&&retry.hidden;
  }
+ const keyOf=r=>r.x.catalogKey;
+ const find=key=>rows.find(r=>keyOf(r)===key);
+ function syncSaved(){
+  const ids=window.LiangYouWikiSaved?.ids()||new Set();
+  favorites=new Set(rows.filter(({x})=>ids.has('emby:'+(x.id||x.catalogKey))).map(keyOf));
+  saved.textContent=tr('收藏 ','Saved ')+favorites.size;
+ }
+ const value=m=>m.value===null?'—':numberFormat.format(m.value)+(m.minimum?'+':'');
+ function method(r){
+  const types=[...new Set([r.counts.movies,r.counts.series].map(m=>m.method).filter(Boolean))];
+  return types.length>1?tr('多种口径','Mixed methods'):t(types[0]||'');
+ }
+ function dateLabel(x){
+  if(!x.statsDate)return '';
+  return (x.ownerStatsActive?tr('录入 ','Recorded '):x.historicalStats?tr('历史 ','Historical '):tr('统计 ','Stats '))+x.statsDate;
+ }
+ function cover(x){
+  const box=el('span',undefined,'wk-directory-cover'),initials=el('span',Array.from(x.name.trim()).slice(0,2).join(''),'wk-directory-initials');
+  box.setAttribute('aria-hidden','true');box.append(initials);
+  const sources=avatarSources(x,safeCover(x.coverUrl)?x.coverUrl:'');
+  if(sources.length){
+   const image=el('img',undefined,'wk-directory-image');box.append(image);
+   attachWikiAvatar(image,sources,{onLoad:()=>{initials.hidden=true},onFail:()=>{initials.hidden=false}});
+  }
+  return box;
+ }
+ function saveButton(r){
+  const b=action('',()=>{
+   const result=window.LiangYouWikiSaved.toggle(r.x);
+   if(result!=='ok'){
+    const message=result==='full'?tr('收藏已满，请先整理「我的良友」。','My Hub is full.'):
+     tr('浏览器未允许存储，本次收藏仅在当前页面有效。','Storage unavailable. Saved for this page only.');
+    if(dialog.open)$('wiki-share-status').textContent=message;
+    else {notice=message;feedback()}
+   }
+  },'wk-star');
+  b.dataset.save=keyOf(r);
+  b.hidden=!window.LiangYouWikiSaved;
+  b.innerHTML='<svg viewBox="0 0 24 24" width="19" height="19" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="m12 2 3.05 6.35 6.95.95-5 4.95 1.2 6.95-6.2-3.3-6.2 3.3L7 14.25 2 9.3l6.95-.95Z"/></svg>';
+  return b;
+ }
+ function pickButton(r){
+  const b=action('',()=>{
+   const key=keyOf(r);
+   if(picks.has(key))picks.delete(key);
+   else if(picks.size<3)picks.add(key);
+   syncActions();
+  },'wk-pick');
+  b.dataset.pick=keyOf(r);return b;
+ }
+ function syncActions(){
+  for(const b of root.querySelectorAll('[data-save]')){
+   const yes=favorites.has(b.dataset.save);
+   setPressed(b,yes);
+   b.title=(yes?tr('取消收藏 ','Remove from saved: '):tr('收藏 ','Save '))+(find(b.dataset.save)?.x.name||'');
+   b.setAttribute('aria-label',b.title);
+  }
+  for(const b of root.querySelectorAll('[data-pick]')){
+   const yes=picks.has(b.dataset.pick);
+   setPressed(b,yes);b.disabled=!yes&&picks.size>=3;
+   b.textContent=yes?tr('✓ 已选','✓ Added'):tr('＋ 对比','＋ Compare');
+   b.title=b.disabled?tr('最多选择 3 台','Choose up to 3'):(yes?tr('取消对比 ','Remove '):tr('加入对比 ','Compare '))+(find(b.dataset.pick)?.x.name||'');
+   b.setAttribute('aria-label',b.title);
+  }
+  const tray=$('wiki-tray'),compare=$('wiki-compare');
+  tray.hidden=picks.size===0;
+  compare.disabled=picks.size<2;
+  compare.textContent=picks.size===1?tr('再选 1 台','Pick one more'):tr('对比 ','Compare ')+picks.size+tr(' 台','');
+  $('wiki-picked').replaceChildren(...[...picks].map(key=>{
+   const name=find(key).x.name;
+   const b=action(name+' ×',()=>{picks.delete(key);syncActions()},'wk-remove');
+   b.setAttribute('aria-label',tr('移除 ','Remove ')+name);return b;
+  }));
+ }
+ function card(r){
+  const {x,counts}=r,box=el('article',undefined,'wk-card wk-directory-card');
+  const header=el('div',undefined,'wk-directory-header'),title=el('h3');
+  const link=action(x.name,()=>open(r),'wk-directory-action');
+  link.setAttribute('aria-label',tr('查看 '+x.name+' 的完整档案','View full profile for '+x.name));
+  link.setAttribute('aria-haspopup','dialog');
+  // Prefer natural break points to splitting an edition name mid-word.
+  if(/[.·｜]/u.test(x.name)){
+   link.replaceChildren();
+   for(const part of x.name.split(/([.·｜])/u)){
+    link.append(part);
+    if(/^[.·｜]$/u.test(part))link.append(el('wbr'));
+   }
+  }
+  title.append(link);header.append(cover(x),title,saveButton(r));
+  const badges=el('div',undefined,'wk-directory-badges');
+  const status=el('span',t(x.state||'待核实'),'wk-directory-status');
+  if(x.state==='正常运营')status.classList.add('is-active');
+  if(['维护中','暂时停服'].includes(x.state))status.classList.add('is-paused');
+  if(x.state==='已停服')status.classList.add('is-closed');
+  badges.append(el('span',t(x.nature||'未分类'),'wk-directory-nature'),status);
+  for(const tag of x.wikiHonorTags||[])badges.append(el('span',t(tag),'wk-honor-tag'));
+  const numbers=el('div',undefined,'wk-directory-counts');
+  if([counts.movies,counts.series].some(m=>value(m).length>=7))numbers.classList.add('wk-big-counts');
+  if(counts.movies.value===null&&counts.series.value===null){
+   numbers.classList.add('wk-no-counts');
+   numbers.append(el('span',tr('电影、剧集数量暂无统计','No movie or series figures')));
+  }else for(const [label,m] of [['电影',counts.movies],['剧集',counts.series]]){
+   const cell=el('div',undefined,'wk-directory-count');
+   cell.append(el('span',t(label)),el('strong',value(m)));numbers.append(cell);
+  }
+  const meta=el('div',undefined,'wk-directory-method');
+  if(dateLabel(x))meta.append(el('span',dateLabel(x)));
+  if(method(r))meta.append(el('span',method(r)));
+  const footer=el('div',undefined,'wk-directory-footer');
+  footer.append(el('span',tr('详情 →','Details →'),'wk-directory-link'),pickButton(r));
+  box.append(header,badges,numbers,meta,footer);return box;
+ }
+ function showPage(){
+  const total=matches.length,pages=Math.ceil(total/pageSize);
+  page=Math.max(1,Math.min(page,pages));
+  const start=(page-1)*pageSize,end=Math.min(start+pageSize,total);
+  $('wiki-count').textContent=tr('收录 '+rows.length+' 台 · 匹配 '+total+' 台',rows.length+' servers · '+total+' matches');
+  $('wiki-back').hidden=total<=4;
+  $('wiki-pages').hidden=pages<=1;
+  $('wiki-prev').disabled=page===1;$('wiki-more').disabled=page>=pages;
+  pageSelect.replaceChildren(...Array.from({length:pages},(_,i)=>{
+   const label=(i+1)+' / '+pages;
+   const o=new Option(label,String(i+1));
+   o.title=matches[i*pageSize].x.name+' – '+matches[Math.min(total,(i+1)*pageSize)-1].x.name;
+   return o;
+  }));
+  pageSelect.value=String(page);
+  if(total)list.replaceChildren(...matches.slice(start,end).map(card));
+  else{
+   const empty=el('div',undefined,'wk-empty');
+   const noneSaved=pressed(saved)&&!favorites.size;
+   empty.append(el('h3',noneSaved?tr('还没有收藏','No saved profiles'):tr('没有匹配的档案','No matches')),
+    el('p',noneSaved?tr('点卡片上的星标，即可在这里找到。','Select a star to save a profile here.'):
+     tr('试试更短的名称，或减少筛选条件。','Try a shorter name or remove a filter.')),
+    action(tr('查看全部','Show all'),clearAll,'wk-button wk-secondary'));
+   list.replaceChildren(empty);
+  }
+  syncActions();
+ }
+ function render(){
+  reset.hidden=!search.value&&!nature.value&&!state.value&&sort.value==='name'&&![stats,honor,saved].some(pressed);
+  syncSaved();feedback();
+  if(!loaded)return;
+  matches=filterDirectory(rows,{query:search.value,nature:nature.value,state:state.value,
+   stats:pressed(stats),honor:pressed(honor),saved:pressed(saved)?favorites:null,sort:sort.value});
+  showPage();
+ }
+ function changed(){page=1;notice='';render()}
+ function clearFilters(){
+  search.value=nature.value=state.value='';sort.value='name';
+  for(const b of [saved,honor,stats])setPressed(b,false);
+ }
+ function clearAll(){clearFilters();changed();search.focus({preventScroll:true})}
+ search.addEventListener('wiki:reset',clearFilters);
+ search.oninput=e=>{if(!e.isComposing)changed()};
+ search.addEventListener('compositionend',changed);
+ nature.onchange=state.onchange=sort.onchange=changed;
+ for(const b of [saved,honor,stats])b.onclick=()=>{setPressed(b,!pressed(b));changed()};
+ reset.onclick=clearAll;
+ function turn(next){
+  page=next;showPage();
+  const first=list.querySelector('.wk-directory-action');
+  first?.focus({preventScroll:true});
+  list.scrollIntoView({block:'start',behavior:'instant'});
+ }
+ $('wiki-back').onclick=()=>{root.scrollIntoView({block:'start',behavior:'instant'});search.focus({preventScroll:true})};
+ $('wiki-prev').onclick=()=>turn(page-1);
+ $('wiki-more').onclick=()=>turn(page+1);
+ pageSelect.onchange=()=>turn(Number(pageSelect.value));
+ $('wiki-clear').onclick=()=>{picks.clear();syncActions()};
+ window.addEventListener('liangyou:wiki-saved',()=>{
+  if(!loaded)return;
+  const old=favorites;syncSaved();
+  if(pressed(saved)&&(old.size!==favorites.size||[...old].some(k=>!favorites.has(k))))render();
+  else syncActions();
+ });
+
+ function present(title,meta,content,compare=false){
+  $('wiki-detail-title').textContent=title;
+  $('wiki-detail-meta').textContent=meta;
+  dialog.classList.toggle('wk-comparison',compare);
+  const top=dialog.open?dialog.scrollTop:0;
+  body.replaceChildren(content);
+  if(!dialog.open)dialog.showModal();
+  dialog.scrollTop=top;
+ }
+ async function copyProfile(r,output){
+  const url=new URL(location.pathname,location.origin);
+  url.searchParams.set('emby',keyOf(r));url.hash='emby-wiki';
+  try{
+   await navigator.clipboard.writeText(url.href);
+   output.textContent=tr('已复制档案链接','Profile link copied');
+  }catch{
+   const input=el('input');input.readOnly=true;input.value=url.href;
+   input.setAttribute('aria-label',tr('档案链接','Profile URL'));
+   output.replaceChildren(tr('请长按复制链接','Select and copy the link'),input);
+   input.focus();input.select();
+  }
+ }
+ function open(r){
+  const {x}=r;active=keyOf(r);
+  const fragment=document.createDocumentFragment(),bar=el('div',undefined,'wk-profile-actions');
+  const output=el('div',undefined,'wk-hint');output.id='wiki-share-status';output.setAttribute('role','status');
+  bar.append(saveButton(r),pickButton(r),action(tr('复制档案链接','Copy profile link'),()=>copyProfile(r,output)));
+  const content=details(x,{compact:true});
+  const alt=content.querySelector('.wk-detail-cover');if(alt)alt.alt='';
+  if(x.historicalStats&&language==='en'){
+   for(const p of content.querySelectorAll('p.wk-hint'))if(p.textContent.startsWith('历史统计 · '))p.textContent='Historical figures · '+(x.statsDate||'Undated')+' · Not live';
+  }
+  fragment.append(bar,output,localizeDisplay(content));
+  present(x.name,[t(x.nature||'未分类'),t(x.state||'待核实')].join(' · '),fragment);
+  syncActions();
+ }
+ function compare(){
+  const chosen=[...picks].map(find);
+  if(chosen.length<2)return;
+  active='compare';
+  const table=el('table'),head=table.createTHead().insertRow(),tbody=table.createTBody();
+  table.className='wk-table';
+  head.append(el('th',tr('项目','Field')));
+  for(const {x} of chosen){
+   const cell=el('th',x.name);cell.scope='col';head.append(cell);
+  }
+  function field(label,get){
+   const values=chosen.map(get);
+   if(values.every(v=>!v))return;
+   const row=tbody.insertRow(),cell=el('th',label);cell.scope='row';row.append(cell);
+   for(const v of values)row.append(el('td',v||'—'));
+  }
+  field(t('分类'),({x})=>t(x.nature||'未分类'));
+  field(t('运营状态'),({x})=>t(x.state||'待核实'));
+  for(const [key,label] of [['movies','电影'],['series','剧集'],['episodes','集数']]){
+   field(t(label),({counts})=>{
+    const m=counts[key];return m.value==null?'':value(m)+'\n'+t(m.method);
+   });
+  }
+  field(t('统计时间'),({x})=>dateLabel(x));
+  for(const [key,label] of [['qualities','画质与规格'],['contents','资源内容']]){
+   field(t(label),({x})=>[...(x[key]||[]).map(t),key==='qualities'?x.extraQuality:x.extraContent].filter(Boolean).join(' · '));
+  }
+  for(const [key,label] of [['registration','开号条件'],['retention','保号规则'],['pricing','费用说明'],['network','线路与访问']])field(t(label),({x})=>x[key]);
+  const wrap=el('div',undefined,'wk-table-wrap');wrap.tabIndex=0;
+  if(chosen.length===3)wrap.classList.add('wk-three');
+  wrap.append(table);
+  const content=document.createDocumentFragment();
+  content.append(el('p',tr('优先展示不含多版本的数量。横线表示缺少资料，日期和统计口径可能不同。','Counts exclude alternate versions when available. A dash means missing data. Dates and methods may differ.'),'wk-hint'),wrap);
+  if(chosen.length===3)content.prepend(el('p',tr('左右滑动查看全部 3 台 →','Swipe sideways to see all three →'),'wk-swipe-hint'));
+  present(tr('服务器对比','Compare servers'),'EMBY WIKI  /  '+chosen.length,content,true);
+ }
+ $('wiki-compare').onclick=compare;
  $('wiki-detail-close').onclick=()=>dialog.close();
- dialog.addEventListener('close',()=>{activeItem=null});
- dialog.addEventListener('click',e=>{
-  if(e.target===dialog){
-   const bounds=dialog.getBoundingClientRect();
-   if(e.clientX<bounds.left||e.clientX>bounds.right||e.clientY<bounds.top||e.clientY>bounds.bottom)dialog.close();
+ dialog.addEventListener('close',()=>{
+  active=null;body.replaceChildren();
+  if(location.hash==='#emby-wiki'&&new URL(location.href).searchParams.has('emby')){
+   const url=new URL(location.href);url.searchParams.delete('emby');history.replaceState(history.state,'',url);
   }
  });
- function render(){
-  const q=search.value.trim().toLowerCase();
-  const filtered=items.filter(x=>{
-   if(nature.value&&x.nature!==nature.value)return false;
-   const fields=[x.name,x.summary,x.extraContent,x.registration,...(x.contents||[]),...(x.qualities||[])];
-   if(language==='en')fields.push(...(x.contents||[]).map(t),...(x.qualities||[]).map(t),t(x.nature),t(x.state));
-   return fields.join(' ').toLowerCase().includes(q);
-  });
-  filtered.sort((a,b)=>sort.value==='name'?compareWikiNames(a,b):(libraryView(b)[sort.value]||'').localeCompare(libraryView(a)[sort.value]||''));
-  list.replaceChildren();
-  $('wiki-count').textContent=language==='en'
-   ?items.length+' servers · '+filtered.length+' matches'
-   :'已收录 '+items.length+' 台 · 当前匹配 '+filtered.length+' 台';
-  more.hidden=filtered.length<=limit;
-  if(!filtered.length){
-   const box=el('div',undefined,'wk-empty');
-   box.append(
-    el('h3',language==='en'?(items.length?'No Matching Servers':'No Server Listings Yet'):(items.length?'没有找到匹配的服务器':'等待第一份服务器档案')),
-    el('p',language==='en'
-     ?(items.length?'Try another search or switch to All Categories.':'Be the first to submit a verified profile. Approved server cards and library statistics will appear here.')
-     :(items.length?'试试其他名称，或切换为全部分类。':'欢迎提交真实资料。审核通过后，服务器卡片与媒体库统计会显示在这里。'))
-   );
-   if(items.length){
-    const button=el('button',language==='en'?'Clear Filters':'清除筛选','wk-button wk-secondary');
-    button.onclick=()=>{search.value='';nature.value='';render()};
-    box.append(button);
-   }
-   list.append(box);
-   return;
-  }
-  const numberFormat=new Intl.NumberFormat(language==='en'?'en-US':'zh-CN');
-  const metric=(item,plain,multi)=>{
-   const value=[item[plain],item[multi],item[plain==='movies'?'reportedMovies':'reportedSeries']].find(v=>v!==null&&v!==undefined&&v!=='');
-   if(value===null||value===undefined||value===''){if(plain==='movies'&&Number.isSafeInteger(item.movieSupplement?.minimum))return numberFormat.format(item.movieSupplement.minimum)+'+';return '—';}
-   return numberFormat.format(Number(value));
-  };
-  for(const record of filtered.slice(0,limit)){
-   const x=libraryView(record);
-   const card=el('article',undefined,'wk-card wk-directory-card');
-   const button=el('button',undefined,'wk-directory-action');
-   button.type='button';
-   button.setAttribute('aria-label',language==='en'?'View full profile for '+x.name:'查看 '+x.name+' 的完整档案');
-   button.onclick=()=>open(x);
-   const header=el('div',undefined,'wk-directory-header');
-   const cover=el('div',undefined,'wk-directory-cover');
-   const initials=el('span',x.name.trim().slice(0,2)||'LY','wk-directory-initials');
-   cover.append(initials);
-   const sources=avatarSources(x,safeCover(x.coverUrl)?x.coverUrl:'');
-   if(sources.length){
-    const img=el('img',undefined,'wk-directory-image');
-    cover.append(img);
-    attachWikiAvatar(img,sources,{onLoad:()=>{initials.hidden=true},onFail:()=>{initials.hidden=false}});
-   }
-   const intro=el('div',undefined,'wk-directory-intro');
-   intro.append(el('h3',x.name));
-   const badges=el('div',undefined,'wk-directory-badges');
-   const state=el('span',t(x.state),'wk-directory-status');
-   if(x.state==='正常运营')state.classList.add('is-active');
-   badges.append(el('span',t(x.nature),'wk-directory-nature'),state);
-   for(const tag of x.wikiHonorTags||[])badges.append(el('span',tag,'wk-honor-tag'));
-   header.append(cover,intro);
-   const counts=el('div',undefined,'wk-directory-counts');
-   for(const [label,plain,multi] of [
-    [language==='en'?'Movies':'电影','movies','moviesWithVersions'],
-    [language==='en'?'Series':'剧集','series','seriesWithVersions']
-   ]){
-    const cell=el('div',undefined,'wk-directory-count');
-    cell.append(el('span',label),el('strong',metric(x,plain,multi)));
-    counts.append(cell);
-   }
-   const footer=el('div',undefined,'wk-directory-footer');
-   footer.append(el('span',(x.ownerStatsActive?(language==='en'?'Recorded: ':'录入 '):x.historicalStats?(language==='en'?'Historical: ':'历史统计 '):(language==='en'?'Stats: ':'统计 '))+(x.statsDate||'—')));
-   footer.append(el('span',language==='en'?'View details ↗':'查看详情 ↗','wk-directory-link'));
-   button.append(header,badges,counts);
-   const method=x.movieSupplement?(language==='en'?'Channel-reported minimum':'电影数量为频道公布下限'):x.catalogStats&&[x.reportedMovies,x.reportedSeries,x.reportedEpisodes].some(v=>v!=null)?(language==='en'?'Counting method unspecified':'未注明多版本口径'):x.historicalStats?(x.publicStats?.method==='includingVersions'?(language==='en'?'Including versions':'包含多版本'):x.publicStats?.method==='excludingVersions'?(language==='en'?'Excluding versions':'不含多版本'):(language==='en'?'Counting method unspecified':'未注明多版本口径')):'';
-   button.append(el('p',method,'wk-hint wk-directory-method'));
-   button.append(footer);card.append(button);list.append(card);
-  }
- }
- function renderError(){
-  $('wiki-count').textContent=language==='en'?'Unable to load profiles':'档案暂时无法加载';
-  list.replaceChildren(el('p',language==='en'?'Unable to retrieve server profiles. Please try again.':loadError,'wk-empty'));
-  $('wiki-retry').hidden=false;
+ dialog.addEventListener('click',e=>{
+  if(e.target!==dialog)return;
+  const b=dialog.getBoundingClientRect();
+  if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)dialog.close();
+ });
+ function refreshDialog(){
+  if(!dialog.open)return;
+  if(active==='compare'&&picks.size>=2)compare();
+  else if(find(active))open(find(active));
+  else dialog.close();
  }
  function syncLanguage(next){
-  if(next!=='en'&&next!=='zh')return;
-  language=next;
-  syncStatic();
-  if(loaded)render();
-  else if(loadError)renderError();
-  else if(loading)$('wiki-count').textContent=language==='en'?'Loading server profiles…':'正在读取服务器档案…';
-  if(activeItem&&dialog.open)open(activeItem,false);
+  if(!['en','zh'].includes(next)||language===next)return;
+  language=next;syncStatic();render();refreshDialog();
+  if(failed&&!loaded)renderError();
  }
  window.addEventListener('liangyou:languagechange',e=>syncLanguage(e.detail?.language));
  window.addEventListener('storage',e=>{if(e.key==='liangyou-site-language')syncLanguage(e.newValue)});
- const changed=()=>{limit=8;render()};
- search.oninput=changed;nature.onchange=changed;sort.onchange=changed;
- more.onclick=()=>{limit+=8;render()};
- async function load(){
-  if(loading)return;
-  loading=true;loadError='';
-  list.setAttribute('aria-busy','true');$('wiki-retry').hidden=true;
-  $('wiki-count').textContent=language==='en'?'Loading server profiles…':'正在读取服务器档案…';
-  let feed=null,supplement=null,feedError=null,supplementError=null,overrides=null,overridesError=null;
-  function showAvailable(){
-   if((!feed&&!supplement)||overrides===null)return;
-   items=applyCatalogOverrides(mergeWikiCatalog(feed?.items||[],supplement?.items||[]).map(item=>({...item,summary:editorialSummary(item)})),overrides);
-   loaded=true;render();
-  }
-  try{
-   await Promise.all([
-    api('/emby-wiki-feed').then(value=>{feed=value;showAvailable()},error=>{feedError=error}),
-    fetchWikiSupplement().then(value=>{supplement=value;showAvailable()},error=>{supplementError=error}),
-    api('/emby-wiki-catalog-feed').then(value=>{overrides=value.items;showAvailable()},error=>{overrides=[];overridesError=error;showAvailable()})
-   ]);
-   if(!feed&&!supplement)throw feedError||supplementError||Error('档案暂时无法加载');
-   if(feedError||supplementError||supplement?.partial||overridesError){
-    $('wiki-count').append(document.createTextNode(language==='en'?' · Some profiles could not load':' · 部分资料未加载，请重试'));
-    $('wiki-retry').hidden=false;
-   }
-  }
-  catch(e){loadError=e.message;if(!loaded)renderError();else $('wiki-retry').hidden=false}
-  finally{loading=false;list.setAttribute('aria-busy','false')}
+ function renderError(){
+  $('wiki-count').textContent=tr('档案暂时无法加载','Profiles unavailable');
+  list.replaceChildren(el('p',tr('请检查网络后重新加载。','Check your connection and try again.'),'wk-empty'));
  }
- $('wiki-retry').onclick=load;
- // Align direct section links after the async project gallery settles.
- let anchorPending=location.hash==='#emby-wiki';
- function alignAnchor(){
-  if(!anchorPending||location.hash!=='#emby-wiki')return;
-  if($('projectGrid')?.getAttribute('aria-busy')==='true')return;
-  anchorPending=false;
-  requestAnimationFrame(()=>{if(location.hash==='#emby-wiki')root.scrollIntoView({block:'start'})});
+ function receive(data){
+  rows=data.items.map(x=>indexRecord(x,v=>labels[v]||v));
+  for(const key of picks)if(!find(key))picks.delete(key);
+  loaded=true;partial=data.partial;
+  render();refreshDialog();
+ }
+ async function load(force=false){
+  if(loading)return;
+  loading=true;failed=false;notice='';feedback();
+  list.setAttribute('aria-busy','true');
+  if(!loaded)syncStatic();
+  try{
+   let preview;
+   const result=await getDirectory({force,onPreview:data=>{preview=data;receive(data)}});
+   if(result!==preview)receive(result);
+   if(requested&&location.hash==='#emby-wiki'){
+    const r=find(requested);
+    if(r){requested=null;open(r)}
+    else notice=tr('这份档案暂不可用，可以试试搜索名称。','This profile is unavailable. Try searching by name.');
+   }
+  }catch(error){
+   failed=true;if(!loaded)renderError();
+   console.warn('Emby Wiki:',error);
+  }finally{
+   loading=false;list.setAttribute('aria-busy','false');feedback();
+  }
+ }
+ $('wiki-retry').onclick=()=>load(true);
+
+ // Account for both the sticky header and the site's existing scroll padding.
+ const header=document.querySelector('.site-header'),gallery=$('projectGrid');
+ function measure(){
+  const padding=parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop)||0;
+  root.style.setProperty('--wk-offset',Math.max(0,(header?.offsetHeight||0)+12-padding)+'px');
+ }
+ measure();
+ if(header&&'ResizeObserver'in window)new ResizeObserver(measure).observe(header);
+ let pending=false;
+ function align(){
+  if(!pending||gallery?.getAttribute('aria-busy')==='true')return;
+  requestAnimationFrame(()=>{
+   if(!pending||location.hash!=='#emby-wiki')return;
+   pending=false;measure();root.scrollIntoView({block:'start',behavior:'instant'});
+  });
  }
  function fromHash(){
-  if(location.hash!=='#emby-wiki'){anchorPending=false;return}
-  anchorPending=true;if(!loaded)load();alignAnchor();
+  pending=location.hash==='#emby-wiki';
+  if(pending){if(!loaded)load();align()}
  }
+ for(const type of ['wheel','touchstart','pointerdown','keydown'])window.addEventListener(type,()=>{pending=false},{passive:true});
  window.addEventListener('hashchange',fromHash);
- document.addEventListener('hub:render',alignAnchor);
- const gallery=$('projectGrid');
+ document.addEventListener('hub:render',align);
  if(gallery&&'MutationObserver'in window){
   const observer=new MutationObserver(()=>{
-   if(gallery.getAttribute('aria-busy')!=='true'){alignAnchor();observer.disconnect()}
+   if(gallery.getAttribute('aria-busy')!=='true'){align();observer.disconnect()}
   });
   observer.observe(gallery,{attributes:true,attributeFilter:['aria-busy']});
  }
- if(document.readyState!=='complete')window.addEventListener('load',()=>{
-  if(location.hash==='#emby-wiki'){anchorPending=true;alignAnchor()}
- },{once:true});
- syncStatic();
- fromHash();
+ syncStatic();syncSaved();fromHash();
  if('IntersectionObserver'in window){
   const observer=new IntersectionObserver(entries=>{
-   if(entries.some(e=>e.isIntersecting)&&!loaded){observer.disconnect();load()}
-  },{rootMargin:'300px'});
+   if(entries.some(e=>e.isIntersecting)){observer.disconnect();if(!loaded&&!failed)load()}
+  },{rootMargin:'400px'});
   observer.observe(root);
- }else load();
+ }else if(!loaded)load();
 }
