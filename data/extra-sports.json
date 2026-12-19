@@ -2,21 +2,21 @@
   "schema": 1,
   "extra_sports_version": 3,
   "source_type": "supplemental_fixtures",
-  "generated_at": "2026-12-19T02:15:22Z",
+  "generated_at": "2026-12-19T08:25:50Z",
   "interval_hours": 6,
   "sources": [
     {
       "tag": "dunkapi",
       "status": "ok",
       "count": 30,
-      "verified_at": "2026-12-19T02:15:22Z"
+      "verified_at": "2026-12-19T08:25:50Z"
     },
     {
       "tag": "football-data",
       "status": "ok",
       "count": 92,
       "standings": 5,
-      "verified_at": "2026-12-19T02:15:22Z"
+      "verified_at": "2026-12-19T08:25:50Z"
     }
   ],
   "status": "ok",
@@ -28,12 +28,12 @@
       "league": "Serie A",
       "stage": "Regular Season",
       "start_time": "2026-12-18T17:30:00Z",
-      "status": "scheduled",
-      "status_detail": "TIMED",
+      "status": "finished",
+      "status_detail": "FINISHED",
       "home": "Frosinone Calcio",
       "away": "SS Lazio",
-      "score_home": null,
-      "score_away": null,
+      "score_home": 2,
+      "score_away": 6,
       "best_of": null,
       "winner_id": null,
       "prominence": 190,
@@ -46,12 +46,12 @@
       "league": "Eredivisie",
       "stage": "Regular Season",
       "start_time": "2026-12-18T19:00:00Z",
-      "status": "scheduled",
-      "status_detail": "TIMED",
+      "status": "finished",
+      "status_detail": "FINISHED",
       "home": "Telstar 1963",
       "away": "Willem II Tilburg",
-      "score_home": null,
-      "score_away": null,
+      "score_home": 2,
+      "score_away": 0,
       "best_of": null,
       "winner_id": null,
       "prominence": 130,
@@ -64,12 +64,12 @@
       "league": "Bundesliga",
       "stage": "Regular Season",
       "start_time": "2026-12-18T19:30:00Z",
-      "status": "scheduled",
-      "status_detail": "TIMED",
+      "status": "finished",
+      "status_detail": "FINISHED",
       "home": "FC Bayern München",
       "away": "SV Werder Bremen",
-      "score_home": null,
-      "score_away": null,
+      "score_home": 2,
+      "score_away": 0,
       "best_of": null,
       "winner_id": null,
       "prominence": 190,
@@ -82,12 +82,12 @@
       "league": "Serie A",
       "stage": "Regular Season",
       "start_time": "2026-12-18T19:45:00Z",
-      "status": "scheduled",
-      "status_detail": "TIMED",
+      "status": "finished",
+      "status_detail": "FINISHED",
       "home": "US Lecce",
       "away": "FC Internazionale Milano",
-      "score_home": null,
-      "score_away": null,
+      "score_home": 1,
+      "score_away": 5,
       "best_of": null,
       "winner_id": null,
       "prominence": 190,
@@ -100,12 +100,12 @@
       "league": "Championship",
       "stage": "Regular Season",
       "start_time": "2026-12-18T20:00:00Z",
-      "status": "scheduled",
-      "status_detail": "SCHEDULED",
+      "status": "finished",
+      "status_detail": "FINISHED",
       "home": "West Bromwich Albion FC",
       "away": "Sheffield United FC",
-      "score_home": null,
-      "score_away": null,
+      "score_home": 2,
+      "score_away": 0,
       "best_of": null,
       "winner_id": null,
       "prominence": 130,
@@ -1690,46 +1690,46 @@
           "team": "San Antonio Spurs",
           "group": "Western Conference",
           "wins": 23,
-          "losses": 5,
-          "played": 28,
-          "win_pct": 0.8214,
+          "losses": 6,
+          "played": 29,
+          "win_pct": 0.7931,
           "rank": 1
         },
         {
           "team": "Los Angeles Lakers",
           "group": "Western Conference",
-          "wins": 20,
+          "wins": 21,
           "losses": 6,
-          "played": 26,
-          "win_pct": 0.7692,
+          "played": 27,
+          "win_pct": 0.7778,
           "rank": 2
         },
         {
           "team": "Houston Rockets",
           "group": "Western Conference",
-          "wins": 20,
+          "wins": 21,
           "losses": 7,
-          "played": 27,
-          "win_pct": 0.7407,
+          "played": 28,
+          "win_pct": 0.75,
           "rank": 3
+        },
+        {
+          "team": "Boston Celtics",
+          "group": "Eastern Conference",
+          "wins": 20,
+          "losses": 8,
+          "played": 28,
+          "win_pct": 0.7143,
+          "rank": 1
         },
         {
           "team": "Minnesota Timberwolves",
           "group": "Western Conference",
           "wins": 20,
-          "losses": 8,
-          "played": 28,
-          "win_pct": 0.7143,
+          "losses": 9,
+          "played": 29,
+          "win_pct": 0.6897,
           "rank": 4
-        },
-        {
-          "team": "Boston Celtics",
-          "group": "Eastern Conference",
-          "wins": 19,
-          "losses": 8,
-          "played": 27,
-          "win_pct": 0.7037,
-          "rank": 1
         },
         {
           "team": "Philadelphia 76ers",
@@ -1741,22 +1741,22 @@
           "rank": 2
         },
         {
+          "team": "Miami Heat",
+          "group": "Eastern Conference",
+          "wins": 18,
+          "losses": 9,
+          "played": 27,
+          "win_pct": 0.6667,
+          "rank": 3
+        },
+        {
           "team": "Memphis Grizzlies",
           "group": "Western Conference",
           "wins": 19,
-          "losses": 9,
-          "played": 28,
-          "win_pct": 0.6786,
+          "losses": 10,
+          "played": 29,
+          "win_pct": 0.6552,
           "rank": 5
-        },
-        {
-          "team": "Miami Heat",
-          "group": "Eastern Conference",
-          "wins": 17,
-          "losses": 9,
-          "played": 26,
-          "win_pct": 0.6538,
-          "rank": 3
         },
         {
           "team": "Atlanta Hawks",
@@ -1768,6 +1768,15 @@
           "rank": 4
         },
         {
+          "team": "Detroit Pistons",
+          "group": "Eastern Conference",
+          "wins": 16,
+          "losses": 11,
+          "played": 27,
+          "win_pct": 0.5926,
+          "rank": 5
+        },
+        {
           "team": "Portland Trail Blazers",
           "group": "Western Conference",
           "wins": 16,
@@ -1775,15 +1784,6 @@
           "played": 27,
           "win_pct": 0.5926,
           "rank": 6
-        },
-        {
-          "team": "Detroit Pistons",
-          "group": "Eastern Conference",
-          "wins": 15,
-          "losses": 11,
-          "played": 26,
-          "win_pct": 0.5769,
-          "rank": 5
         },
         {
           "team": "Dallas Mavericks",
@@ -1804,61 +1804,61 @@
           "rank": 8
         },
         {
+          "team": "Orlando Magic",
+          "group": "Eastern Conference",
+          "wins": 14,
+          "losses": 12,
+          "played": 26,
+          "win_pct": 0.5385,
+          "rank": 6
+        },
+        {
           "team": "New York Knicks",
           "group": "Eastern Conference",
           "wins": 15,
-          "losses": 12,
-          "played": 27,
-          "win_pct": 0.5556,
-          "rank": 6
+          "losses": 13,
+          "played": 28,
+          "win_pct": 0.5357,
+          "rank": 7
         },
         {
           "team": "Oklahoma City Thunder",
           "group": "Western Conference",
           "wins": 14,
-          "losses": 12,
-          "played": 26,
-          "win_pct": 0.5385,
+          "losses": 13,
+          "played": 27,
+          "win_pct": 0.5185,
           "rank": 9
         },
         {
           "team": "Golden State Warriors",
           "group": "Western Conference",
           "wins": 14,
-          "losses": 12,
-          "played": 26,
-          "win_pct": 0.5385,
+          "losses": 13,
+          "played": 27,
+          "win_pct": 0.5185,
           "rank": 9
-        },
-        {
-          "team": "Orlando Magic",
-          "group": "Eastern Conference",
-          "wins": 13,
-          "losses": 12,
-          "played": 25,
-          "win_pct": 0.52,
-          "rank": 7
         },
         {
           "team": "Phoenix Suns",
           "group": "Western Conference",
-          "wins": 12,
+          "wins": 13,
           "losses": 14,
-          "played": 26,
-          "win_pct": 0.4615,
+          "played": 27,
+          "win_pct": 0.4815,
           "rank": 11
         },
         {
           "team": "Chicago Bulls",
           "group": "Eastern Conference",
-          "wins": 11,
+          "wins": 12,
           "losses": 15,
-          "played": 26,
-          "win_pct": 0.4231,
+          "played": 27,
+          "win_pct": 0.4444,
           "rank": 8
         },
         {
-          "team": "Cleveland Cavaliers",
+          "team": "Toronto Raptors",
           "group": "Eastern Conference",
           "wins": 11,
           "losses": 16,
@@ -1876,90 +1876,90 @@
           "rank": 9
         },
         {
-          "team": "Toronto Raptors",
+          "team": "Cleveland Cavaliers",
           "group": "Eastern Conference",
-          "wins": 10,
-          "losses": 16,
-          "played": 26,
-          "win_pct": 0.3846,
+          "wins": 11,
+          "losses": 17,
+          "played": 28,
+          "win_pct": 0.3929,
           "rank": 11
         },
         {
-          "team": "Brooklyn Nets",
+          "team": "Washington Wizards",
+          "group": "Eastern Conference",
+          "wins": 10,
+          "losses": 18,
+          "played": 28,
+          "win_pct": 0.3571,
+          "rank": 12
+        },
+        {
+          "team": "Charlotte Hornets",
           "group": "Eastern Conference",
           "wins": 9,
           "losses": 17,
           "played": 26,
           "win_pct": 0.3462,
-          "rank": 12
+          "rank": 13
         },
         {
-          "team": "Washington Wizards",
+          "team": "Brooklyn Nets",
           "group": "Eastern Conference",
           "wins": 9,
           "losses": 18,
           "played": 27,
           "win_pct": 0.3333,
-          "rank": 13
-        },
-        {
-          "team": "Charlotte Hornets",
-          "group": "Eastern Conference",
-          "wins": 8,
-          "losses": 17,
-          "played": 25,
-          "win_pct": 0.32,
           "rank": 14
         },
         {
           "team": "New Orleans Pelicans",
           "group": "Western Conference",
           "wins": 8,
-          "losses": 20,
-          "played": 28,
-          "win_pct": 0.2857,
+          "losses": 21,
+          "played": 29,
+          "win_pct": 0.2759,
           "rank": 12
         },
         {
           "team": "Utah Jazz",
           "group": "Western Conference",
           "wins": 7,
-          "losses": 21,
-          "played": 28,
-          "win_pct": 0.25,
+          "losses": 22,
+          "played": 29,
+          "win_pct": 0.2414,
           "rank": 13
         },
         {
           "team": "LA Clippers",
           "group": "Western Conference",
           "wins": 5,
-          "losses": 20,
-          "played": 25,
-          "win_pct": 0.2,
+          "losses": 21,
+          "played": 26,
+          "win_pct": 0.1923,
           "rank": 14
         },
         {
           "team": "Milwaukee Bucks",
           "group": "Eastern Conference",
           "wins": 5,
-          "losses": 23,
-          "played": 28,
-          "win_pct": 0.1786,
+          "losses": 24,
+          "played": 29,
+          "win_pct": 0.1724,
           "rank": 15
         },
         {
           "team": "Sacramento Kings",
           "group": "Western Conference",
-          "wins": 3,
+          "wins": 4,
           "losses": 22,
-          "played": 25,
-          "win_pct": 0.12,
+          "played": 26,
+          "win_pct": 0.1538,
           "rank": 15
         }
       ],
       "order_method": "win_pct",
       "prominence": 440,
-      "verified_at": "2026-12-19T02:15:22Z",
+      "verified_at": "2026-12-19T08:25:50Z",
       "status": "ok"
     },
     {
@@ -2171,7 +2171,7 @@
         }
       ],
       "prominence": 170,
-      "verified_at": "2026-12-19T02:15:22Z",
+      "verified_at": "2026-12-19T08:25:50Z",
       "status": "ok"
     },
     {
@@ -2383,7 +2383,7 @@
         }
       ],
       "prominence": 170,
-      "verified_at": "2026-12-19T02:15:22Z",
+      "verified_at": "2026-12-19T08:25:50Z",
       "status": "ok"
     },
     {
@@ -2575,7 +2575,7 @@
         }
       ],
       "prominence": 170,
-      "verified_at": "2026-12-19T02:15:22Z",
+      "verified_at": "2026-12-19T08:25:50Z",
       "status": "ok"
     },
     {
@@ -2787,7 +2787,7 @@
         }
       ],
       "prominence": 170,
-      "verified_at": "2026-12-19T02:15:22Z",
+      "verified_at": "2026-12-19T08:25:50Z",
       "status": "ok"
     },
     {
@@ -2979,7 +2979,7 @@
         }
       ],
       "prominence": 170,
-      "verified_at": "2026-12-19T02:15:22Z",
+      "verified_at": "2026-12-19T08:25:50Z",
       "status": "ok"
     }
   ],
