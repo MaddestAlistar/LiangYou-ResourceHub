@@ -2,34 +2,55 @@
   "schema": 1,
   "source_type": "bookmaker_reference",
   "odds_schema_version": 1,
-  "generated_at": "2026-12-19T02:15:30Z",
+  "generated_at": "2026-12-19T08:25:57Z",
   "quota_month": "2026-12",
-  "monthly_credits": 104,
+  "monthly_credits": 106,
   "monthly_cap": 210,
-  "provider_remaining": 396,
+  "provider_remaining": 394,
   "last_checked": {
-    "basketball_nba": "2026-12-19T02:15:30Z",
+    "basketball_nba": "2026-12-19T08:25:57Z",
     "soccer_epl": "2026-12-19T02:15:30Z",
-    "soccer_uefa_champs_league": "2026-12-18T05:17:52Z"
+    "soccer_uefa_champs_league": "2026-12-19T08:25:57Z"
   },
   "sources": [
     {
       "tag": "the-odds-api:basketball_nba",
       "status": "ok",
-      "count": 2
+      "count": 4
     },
     {
       "tag": "the-odds-api:soccer_epl",
-      "status": "ok",
+      "status": "recent",
       "count": 10
     },
     {
       "tag": "the-odds-api:soccer_uefa_champs_league",
-      "status": "recent",
+      "status": "ok",
       "count": 0
     }
   ],
   "events": [
+    {
+      "id": "odds-6fd275fee7cbf5509870e05b57267375",
+      "provider": "the-odds-api",
+      "sport": "basketball",
+      "league": "NBA",
+      "home": "Charlotte Hornets",
+      "away": "Portland Trail Blazers",
+      "start_time": "2026-12-19T23:10:00Z",
+      "bookmaker": "FanDuel",
+      "outcomes": [
+        {
+          "name": "Charlotte Hornets",
+          "decimal": 2.52
+        },
+        {
+          "name": "Portland Trail Blazers",
+          "decimal": 1.56
+        }
+      ],
+      "quote_at": "2026-12-19T08:25:38Z"
+    },
     {
       "id": "odds-eb144fd68b70fe42e639abfb73c195cd",
       "provider": "the-odds-api",
@@ -42,14 +63,14 @@
       "outcomes": [
         {
           "name": "Atlanta Hawks",
-          "decimal": 1.58
+          "decimal": 1.51
         },
         {
           "name": "Orlando Magic",
-          "decimal": 2.44
+          "decimal": 2.64
         }
       ],
-      "quote_at": "2026-12-19T02:15:20Z"
+      "quote_at": "2026-12-19T08:25:38Z"
     },
     {
       "id": "odds-eda6e3b9d9b1bbf5672382761b9196bf",
@@ -63,14 +84,35 @@
       "outcomes": [
         {
           "name": "Chicago Bulls",
-          "decimal": 3.15
+          "decimal": 3.05
         },
         {
           "name": "Dallas Mavericks",
-          "decimal": 1.38
+          "decimal": 1.4
         }
       ],
-      "quote_at": "2026-12-19T02:15:20Z"
+      "quote_at": "2026-12-19T08:25:38Z"
+    },
+    {
+      "id": "odds-8da3d43eeaf0f9bfd42607bad6dd5899",
+      "provider": "the-odds-api",
+      "sport": "basketball",
+      "league": "NBA",
+      "home": "Denver Nuggets",
+      "away": "Los Angeles Lakers",
+      "start_time": "2026-12-20T02:10:00Z",
+      "bookmaker": "FanDuel",
+      "outcomes": [
+        {
+          "name": "Denver Nuggets",
+          "decimal": 1.56
+        },
+        {
+          "name": "Los Angeles Lakers",
+          "decimal": 2.52
+        }
+      ],
+      "quote_at": "2026-12-19T08:25:38Z"
     },
     {
       "id": "odds-fc73f0c76cc7c7d2a4c371486578dddd",
