@@ -26,11 +26,21 @@ try{
   await page.locator('#wiki-search').fill('Omega');
   const honorCard=page.getByRole('button',{name:'查看 Omega 的完整档案',exact:true});
   await honorCard.waitFor();
-  const badges=await honorCard.locator('.wk-directory-badges').evaluate(n=>({right:n.getBoundingClientRect().right,items:[...n.children].map(x=>({text:x.textContent,y:x.getBoundingClientRect().top+x.getBoundingClientRect().height/2,right:x.getBoundingClientRect().right}))}));
+  // The profile action and star/compare controls are independent sibling buttons.
+  const card=page.getByRole('article').filter({has:honorCard});
+  const badges=await card.locator('.wk-directory-badges').evaluate(n=>({right:n.getBoundingClientRect().right,items:[...n.children].map(x=>({text:x.textContent,y:x.getBoundingClientRect().top+x.getBoundingClientRect().height/2,right:x.getBoundingClientRect().right}))}));
   assert.deepEqual(badges.items.map(x=>x.text),['公费服','正常运营','三幻神']);
   assert.ok(badges.items.every(x=>Math.abs(x.y-badges.items[0].y)<2&&x.right<=badges.right+1),`${width}px honor badge wraps or clips: ${JSON.stringify(badges)}`);
+  await card.getByRole('button',{name:'加入对比 Omega',exact:true}).click();
   await page.locator('#wiki-search').fill('长数字排版测试');
   await page.getByRole('button',{name:'查看 长数字排版测试 的完整档案',exact:true}).waitFor();
+  await page.getByRole('button',{name:'加入对比 长数字排版测试',exact:true}).click();
+  await page.locator('#wiki-compare').click();
+  const comparison=page.getByRole('dialog',{name:'服务器对比'});
+  assert.deepEqual(await comparison.locator('thead th').allTextContents(),['项目','Omega','长数字排版测试']);
+  assert.ok((await comparison.innerText()).includes('100,000,000'));
+  await comparison.getByRole('button',{name:'关闭档案'}).click();
+  await page.locator('#wiki-clear').click();
   const metrics=await page.locator('.wk-directory-count>strong').evaluateAll(nodes=>nodes.map(n=>({text:n.textContent,width:n.clientWidth,scroll:n.scrollWidth,overflow:getComputedStyle(n).overflow,whiteSpace:getComputedStyle(n).whiteSpace})));
   assert.deepEqual(metrics.map(x=>x.text),['100,000,000','99,999,999']);
   for(const n of metrics)assert.ok(n.scroll<=n.width+1,`${width}px card clipped: ${JSON.stringify(n)}`);
