@@ -387,3 +387,17 @@ body:has(#wiki-detail[open]){overflow:hidden}
  #emby-wiki .wk-unified-actions button{padding:6px 2px;min-height:36px;font-size:clamp(10px,3.1vw,12px)}
  html[lang=en] #emby-wiki .wk-unified-actions button{font-size:clamp(9px,2.7vw,11px)}
 }
+
+/* Profile actions: one row for public destinations, one for personal actions. */
+#emby-wiki .wk-profile-hero .wk-links{display:flex;flex-wrap:nowrap;gap:7px;margin:8px 0 10px;overflow-x:auto;scrollbar-width:thin;scroll-padding-inline:3px;padding:2px 2px 4px}
+#emby-wiki .wk-profile-hero .wk-links a{flex:1 0 auto;min-width:0;white-space:nowrap;justify-content:center;padding:7px 10px;min-height:38px;font-size:13px}
+#emby-wiki .wk-profile-hero .wk-profile-actions{display:grid;grid-template-columns:minmax(38px,.65fr) minmax(0,1fr) minmax(0,1.45fr) minmax(0,1.45fr);align-items:stretch;gap:7px;margin:0}
+#emby-wiki .wk-profile-hero .wk-profile-actions button{width:100%;min-width:0;height:auto;min-height:38px;margin:0;padding:6px 3px;white-space:nowrap;text-align:center;font-size:13px}
+#emby-wiki .wk-profile-hero .wk-profile-actions .wk-star{min-width:0;border-radius:9px}
+@media(max-width:600px){
+ #emby-wiki .wk-profile-hero .wk-links{gap:5px}
+ #emby-wiki .wk-profile-hero .wk-links a{font-size:clamp(10px,3.1vw,12px);padding:6px 5px}
+ #emby-wiki .wk-profile-hero .wk-profile-actions{gap:5px;grid-template-columns:minmax(32px,.6fr) minmax(0,1fr) minmax(0,1.35fr) minmax(0,1.35fr)}
+ #emby-wiki .wk-profile-hero .wk-profile-actions button{font-size:clamp(10px,3vw,12px);padding:6px 1px}
+ html[lang=en] #emby-wiki .wk-profile-hero .wk-profile-actions button{font-size:clamp(9px,2.7vw,11px)}
+}
