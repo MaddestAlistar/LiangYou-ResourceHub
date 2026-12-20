@@ -51,6 +51,16 @@ jobs:
           assert.equal(preflight.status,204);
           assert.match(preflight.headers.get('Access-Control-Allow-Headers'),/x-admin-key/i);
           const headers={Origin:origin};
+          const pg=await fetch(endpoint+'?mode=page&page=1',{headers,signal:AbortSignal.timeout(40000)});
+          assert.equal(pg.status,200,'Page endpoint');const pg1=await pg.json();
+          assert.equal(pg1.page,1);assert.equal(pg1.pageSize,12);assert.equal(pg1.items.length,12);assert.ok(pg1.total>100);
+          const pg2=await (await fetch(endpoint+'?mode=page&page=2',{headers,signal:AbortSignal.timeout(30000)})).json();
+          assert.equal(pg2.page,2);assert.equal(pg2.total,pg1.total);
+          assert.ok(pg2.items.every(x=>!pg1.items.some(y=>y.catalogKey===x.catalogKey)));
+          const searchPage=await (await fetch(endpoint+'?mode=page&q='+encodeURIComponent(pg1.items[0].name),{headers,signal:AbortSignal.timeout(30000)})).json();
+          assert.ok(searchPage.items.some(x=>x.catalogKey===pg1.items[0].catalogKey));
+          const noMonitor=await fetch(endpoint+'?mode=monitor',{headers,signal:AbortSignal.timeout(15000)});
+          assert.equal(noMonitor.status,401,'Monitoring requires admin authentication');
           const denied=await fetch(endpoint,{signal:AbortSignal.timeout(20000)});
           assert.equal(denied.status,403,'Direct requests without Origin must be rejected');
           const response=await fetch(endpoint+'?mode=directory',{headers,signal:AbortSignal.timeout(40000)});
