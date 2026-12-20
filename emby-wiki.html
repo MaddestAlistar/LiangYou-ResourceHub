@@ -8,8 +8,8 @@
   <meta name="referrer" content="no-referrer">
   <title>Emby Wiki · 服务器档案</title>
   <meta name="description" content="查询 Emby 服务器档案，按分类、运营状态和媒体库规模筛选，收藏、对比或提交服务器资料。">
-  <link rel="stylesheet" href="./emby-wiki.css?v=20261221.community7">
-  <script type="module" src="./emby-wiki.js?v=20261221.community7"></script>
+  <link rel="stylesheet" href="./emby-wiki.css?v=20261221.ui30">
+  <script type="module" src="./emby-wiki.js?v=20261221.ui30"></script>
 </head>
 <body class="wk-standalone">
   <header class="wk-masthead">
@@ -34,15 +34,20 @@
         <div>
           <p class="wk-eyebrow">LIANGYOU · COMMUNITY ARCHIVE</p>
           <h1 id="wiki-title">Emby Wiki <span>服务器档案</span></h1>
+          <p id="wiki-tagline">服务器档案 · 社区评价 · 数据对比</p>
         </div>
         <a class="wk-button" href="./emby-wiki-submit.html">＋ 自助投稿</a>
       </header>
-      <section id="wiki-overview" class="wk-overview" aria-label="档案总览" hidden></section>
-      <div class="wk-tools">
+      <div class="wk-tools wk-search-tools">
         <label class="wk-search-box">
           <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
           <input id="wiki-search" type="search" maxlength="100" autocomplete="off" enterkeyhint="search" placeholder="搜名称、别名、线路、开号" aria-label="搜索 Emby 服务器">
         </label>
+      </div>
+      <section id="wiki-overview" class="wk-overview" aria-label="档案总览" hidden></section>
+      <div class="wk-directory-heading"><h2 id="wiki-directory-title">服务器目录</h2><button id="wiki-filter-toggle" type="button" class="wk-quiet" aria-expanded="false" aria-controls="wiki-advanced-filters">筛选与排序</button></div>
+      <div id="wiki-quick-categories" class="wk-quick-categories" aria-label="服务器分类"></div>
+      <div id="wiki-advanced-filters" class="wk-tools wk-advanced-filters" hidden>
         <select id="wiki-nature" aria-label="服务器性质"></select>
         <select id="wiki-state" aria-label="运营状态"></select>
         <select id="wiki-sort" aria-label="档案排序"></select>
