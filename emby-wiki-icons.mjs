@@ -1761,6 +1761,287 @@ export const wikiIcons=[
     ],
     "name": "X",
     "url": "https://emby-icon.vercel.app/icons/X.PNG"
+  },
+  {
+    "names": [
+      "星幕社区"
+    ],
+    "name": "NookReel XingMu",
+    "url": "https://raw.githubusercontent.com/sooyaaabo/IconLibrary/main/Emby/NookReel.png"
+  },
+  {
+    "names": [
+      "飞幕"
+    ],
+    "name": "FeiMu",
+    "url": "https://raw.githubusercontent.com/sooyaaabo/IconLibrary/main/Emby/FeimuTV.png"
+  },
+  {
+    "names": [
+      "周三晚"
+    ],
+    "name": "ZhouSanWan 01",
+    "url": "https://raw.githubusercontent.com/sooyaaabo/IconLibrary/main/Emby/ZhouSanWan-01.png"
+  },
+  {
+    "names": [
+      "钟陌"
+    ],
+    "name": "钟陌",
+    "url": "https://raw.githubusercontent.com/MaddestAlistar/LiangYou-IconLibrary/main/icons/liangyou/submission-20261113162543923-9de1668f.png"
+  },
+  {
+    "names": [
+      "Hualu"
+    ],
+    "name": "HuaLu 01",
+    "url": "https://raw.githubusercontent.com/sooyaaabo/IconLibrary/main/Emby/HualuEmby-01.png"
+  },
+  {
+    "names": [
+      "一起乐呵乐呵"
+    ],
+    "name": "lehelehe-emby",
+    "url": "https://raw.githubusercontent.com/lige47/QuanX-icon-rule/main/icon/emby/lehelehe-emby.png"
+  },
+  {
+    "names": [
+      "NON"
+    ],
+    "name": "NON",
+    "url": "https://raw.githubusercontent.com/sooyaaabo/IconLibrary/main/Emby/NONEmby.png"
+  },
+  {
+    "names": [
+      "神秘礼物"
+    ],
+    "name": "shenmiliwu｜神秘礼物透明版 01",
+    "url": "https://raw.githubusercontent.com/MaddestAlistar/LiangYou-IconLibrary/main/icons/liangyou/shenmiliwu-transparent-01.png"
+  },
+  {
+    "names": [
+      "蜗牛emby"
+    ],
+    "name": "蜗牛-蓝 02",
+    "url": "https://raw.githubusercontent.com/MaddestAlistar/LiangYou-IconLibrary/main/icons/liangyou/submission-20261113164227928-2626a77a.png"
+  },
+  {
+    "names": [
+      "挂壁影视"
+    ],
+    "name": "GuaBi",
+    "url": "https://raw.githubusercontent.com/sooyaaabo/IconLibrary/main/Emby/GuabiTV.png"
+  },
+  {
+    "names": [
+      "一柱擎天"
+    ],
+    "name": "YiZhuQingTian ZMFS ZMGS",
+    "url": "https://raw.githubusercontent.com/sooyaaabo/IconLibrary/main/Emby/YiZhuQingTian.png"
+  },
+  {
+    "names": [
+      "phoenix"
+    ],
+    "name": "Phoenix",
+    "url": "https://s3.bmp.ovh/2026/09/26/fUnb7pzr.png"
+  },
+  {
+    "names": [
+      "Miorina"
+    ],
+    "name": "Miorina 01",
+    "url": "https://raw.githubusercontent.com/sooyaaabo/IconLibrary/main/Emby/Miorina.png"
+  },
+  {
+    "names": [
+      "猫窝115",
+      "猫窝GD"
+    ],
+    "name": "MaoWoYingShi 01",
+    "url": "https://raw.githubusercontent.com/sooyaaabo/IconLibrary/main/Emby/MaoWoYingShi-01.png"
+  },
+  {
+    "names": [
+      "Marmot"
+    ],
+    "name": "Marmot 02",
+    "url": "https://raw.githubusercontent.com/Softlyx/Fileball/main/FANG/Marmot.png"
+  },
+  {
+    "names": [
+      "Ai"
+    ],
+    "name": "AI",
+    "url": "https://raw.githubusercontent.com/sooyaaabo/IconLibrary/main/Emby/AiEmby.png"
+  },
+  {
+    "names": [
+      "PlayZ"
+    ],
+    "name": "PlayZ 01",
+    "url": "https://raw.githubusercontent.com/sooyaaabo/IconLibrary/main/Emby/PlayzEmby-01.png"
+  },
+  {
+    "names": [
+      "M 臻享"
+    ],
+    "name": "M_Entertainment",
+    "url": "https://raw.githubusercontent.com/ginibond/ginibond/main/Icons/collection/M_Entertainment.png"
+  },
+  {
+    "names": [
+      "Polo"
+    ],
+    "name": "polo-emby 01",
+    "url": "https://raw.githubusercontent.com/lige47/QuanX-icon-rule/main/icon/emby/polo-emby.png"
+  },
+  {
+    "names": [
+      "Robo"
+    ],
+    "name": "Robo-emby",
+    "url": "https://raw.githubusercontent.com/lige47/QuanX-icon-rule/main/icon/emby/Robo-emby.png"
+  },
+  {
+    "names": [
+      "炊烟袅袅"
+    ],
+    "name": "ChuiYanNiaoNiao Cynn",
+    "url": "https://raw.githubusercontent.com/sooyaaabo/IconLibrary/main/Emby/ChuiYanNiaoNiao.png"
+  },
+  {
+    "names": [
+      "算艺轩"
+    ],
+    "name": "suanyixuan-emby",
+    "url": "https://raw.githubusercontent.com/lige47/QuanX-icon-rule/main/icon/emby/suanyixuan-emby.png"
+  },
+  {
+    "names": [
+      "Temby"
+    ],
+    "name": "Temby 01",
+    "url": "https://raw.githubusercontent.com/sooyaaabo/IconLibrary/main/Emby/Temby.png"
+  },
+  {
+    "names": [
+      "Raisemby-众筹"
+    ],
+    "name": "zhongchouraise-emby",
+    "url": "https://raw.githubusercontent.com/lige47/QuanX-icon-rule/main/icon/emby/zhongchouraise-emby.png"
+  },
+  {
+    "names": [
+      "Raisemby-众影"
+    ],
+    "name": "Raise-emby",
+    "url": "https://raw.githubusercontent.com/lige47/QuanX-icon-rule/main/icon/emby/Raise-emby.png"
+  },
+  {
+    "names": [
+      "鲲鹏ROC"
+    ],
+    "name": "Roc 01",
+    "url": "https://raw.githubusercontent.com/sooyaaabo/IconLibrary/main/Emby/RocEmby-01.png"
+  },
+  {
+    "names": [
+      "VODY 影视公益"
+    ],
+    "name": "vody 01",
+    "url": "https://raw.githubusercontent.com/MaddestAlistar/LiangYou-IconLibrary/main/icons/liangyou/vody-01.png"
+  },
+  {
+    "names": [
+      "登高CLIMB HIGH"
+    ],
+    "name": "ClimbHigh DengGao 01",
+    "url": "https://raw.githubusercontent.com/sooyaaabo/IconLibrary/main/Emby/ClimbHigh-01.png"
+  },
+  {
+    "names": [
+      "叶子网盘"
+    ],
+    "name": "叶子网盘服",
+    "url": "https://s3.bmp.ovh/imgs/2026/01/01/2e6a9750873d7035.jpeg"
+  },
+  {
+    "names": [
+      "营养快线旗舰店"
+    ],
+    "name": "yingyangkuaixian｜营养快线透明版 01",
+    "url": "https://raw.githubusercontent.com/MaddestAlistar/LiangYou-IconLibrary/main/icons/liangyou/yingyangkuaixian-transparent-01.png"
+  },
+  {
+    "names": [
+      "启映"
+    ],
+    "name": "启映",
+    "url": "https://raw.githubusercontent.com/MaddestAlistar/LiangYou-IconLibrary/main/icons/liangyou/submission-20261216172914229-9460942c.png"
+  },
+  {
+    "names": [
+      "橘映"
+    ],
+    "name": "JuYing 01",
+    "url": "https://raw.githubusercontent.com/sooyaaabo/IconLibrary/main/Emby/JuYing-01.png"
+  },
+  {
+    "names": [
+      "悦通（悦视频）"
+    ],
+    "name": "Yuetong",
+    "url": "https://raw.githubusercontent.com/lige47/QuanX-icon-rule/main/icon/06jichang/Yuetong.png"
+  },
+  {
+    "names": [
+      "棒棒堂"
+    ],
+    "name": "Lollipop BangBangTang 01",
+    "url": "https://raw.githubusercontent.com/sooyaaabo/IconLibrary/main/Emby/LollipopEmby-01.png"
+  },
+  {
+    "names": [
+      "二次鸢"
+    ],
+    "name": "IrisACG YuanWei",
+    "url": "https://raw.githubusercontent.com/sooyaaabo/IconLibrary/main/Emby/IrisACG.png"
+  },
+  {
+    "names": [
+      "蛋卷の家"
+    ],
+    "name": "蛋卷",
+    "url": "https://raw.githubusercontent.com/MaddestAlistar/LiangYou-IconLibrary/main/icons/liangyou/submission-batch-9e8e8401-f0a8-4e54-8c43-8b16b3a1d3f2.png"
+  },
+  {
+    "names": [
+      "Xiaola"
+    ],
+    "name": "XiaoLa",
+    "url": "https://raw.githubusercontent.com/sooyaaabo/IconLibrary/main/Emby/XiaolaEmby.png"
+  },
+  {
+    "names": [
+      "TOTORO猴赛雷"
+    ],
+    "name": "TOTORO",
+    "url": "https://raw.githubusercontent.com/MaddestAlistar/LiangYou-IconLibrary/main/icons/liangyou/submission-20261025190638756-42c68922.png"
+  },
+  {
+    "names": [
+      "飞喵"
+    ],
+    "name": "feimiao-emby",
+    "url": "https://raw.githubusercontent.com/lige47/QuanX-icon-rule/main/icon/emby/feimiao-emby.png"
+  },
+  {
+    "names": [
+      "新映视界"
+    ],
+    "name": "Gimy JuMi XinYingShiJie",
+    "url": "https://raw.githubusercontent.com/sooyaaabo/IconLibrary/main/Emby/GimyEmby.png"
   }
 ];
 const key=value=>String(value||'').normalize('NFKC').toLowerCase().replace(/[\s._·-]+/g,'');
