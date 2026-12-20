@@ -58,15 +58,15 @@ async function reviewForm(host,server,refresh){
  if(mine&&mine.status!=='hidden')form.append(btn('撤回我的评价',async()=>{if(!confirm('确认撤回这份评价？'))return;try{await call('withdraw',{server});await refresh()}catch(e){msg.textContent=e.message}}));host.append(form);
 }
 export function mountComments(server,{preview=false}={}){
- const root=node('section',undefined,'wk-profile-section');root.hidden=true;
+ const root=node('section',undefined,'wk-profile-section');root.hidden=false;root.classList.add('wk-community');root.append(p('正在读取社区评价…'));
  let version=0;async function refresh(){const turn=++version;try{const data=preview?await call('previewFeed'):await feed(server);if(turn!==version)return;if(!data.enabled){root.hidden=true;return}
- root.hidden=false;root.replaceChildren(node('h3',preview?'管理员私有测试区':'用户体验评价'),p(preview?'此处仅管理员可访问，测试内容不会出现在正式服务器档案。':'邮箱已验证不代表已核实片库使用经历。评论经管理员审核后公开。'));
+ root.hidden=false;root.replaceChildren(node('h3',preview?'管理员私有测试区':'社区评价'),p(preview?'此处仅管理员可访问，测试内容不会出现在正式服务器档案。':'邮箱已验证不代表已核实片库使用经历。评论经管理员审核后公开。'));
  root.append(p(data.rating_count+' 人评分 · '+data.review_count+' 条公开评价'));
  if(data.scores){root.append(node('strong','综合体验 '+data.scores.overall+' / 10'),p(scoreFields.map(([k,label])=>label+' '+data.scores[k]).join(' · ')))}else root.append(p('有效评分不足5人，暂不显示综合评分。'));
  const list=node('div');root.append(list);for(const r of data.items||[])showReview(list,r,{refresh,server});if(!data.items?.length)list.append(p('暂无公开评价'));
  let offset=(data.items||[]).length;if(!preview&&offset<data.review_count){const more=btn('查看更多评价',async()=>{more.disabled=true;try{const next=await feed(server,offset);for(const r of next.items||[])showReview(list,r,{refresh,server});offset+=(next.items||[]).length;more.hidden=offset>=next.review_count||!(next.items||[]).length}catch{more.textContent='加载失败，点击重试'}finally{more.disabled=false}});root.append(more)}
- if(!preview)loginUI(root,refresh);if(token())await reviewForm(root,server,refresh);
- }catch(e){if(turn===version){root.hidden=!preview;if(preview)root.replaceChildren(p('测试区暂不可用：'+e.message))}}}
+ if(!preview){const panel=node('details',undefined,'wk-community-login');panel.append(node('summary',token()?'账户设置':'登录并发表评价'));root.append(panel);loginUI(panel,refresh)}if(token())await reviewForm(root,server,refresh);
+ }catch(e){if(turn===version){root.hidden=false;root.replaceChildren(p(preview?'测试区暂不可用：'+e.message:'社区评价暂时无法加载'),btn('重新加载',refresh))}}}
  refresh();return root;
 }
 export function mountCommentModeration(root){
