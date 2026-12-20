@@ -8,8 +8,8 @@
   <meta name="referrer" content="no-referrer">
   <title>Emby Wiki · 服务器档案</title>
   <meta name="description" content="查询 Emby 服务器档案，按分类、运营状态和媒体库规模筛选，收藏、对比或提交服务器资料。">
-  <link rel="stylesheet" href="./emby-wiki.css?v=20261220.standalone1">
-  <script type="module" src="./emby-wiki.js?v=20261220.standalone1"></script>
+  <link rel="stylesheet" href="./emby-wiki.css?v=20261220.profile2">
+  <script type="module" src="./emby-wiki.js?v=20261220.profile2"></script>
 </head>
 <body class="wk-standalone">
   <header class="wk-masthead">
@@ -33,6 +33,7 @@
         </div>
         <a class="wk-button" href="./emby-wiki-submit.html">＋ 自助投稿</a>
       </header>
+      <section id="wiki-overview" class="wk-overview" aria-label="档案总览" hidden></section>
       <div class="wk-tools">
         <label class="wk-search-box">
           <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
@@ -49,7 +50,7 @@
           <button type="button" id="wiki-stats" aria-pressed="false">有统计</button>
           <button type="button" id="wiki-reset" hidden>重置</button>
         </div>
-        <p id="wiki-count" class="wk-count" role="status">正在准备服务器档案…</p>
+        <div class="wk-view-actions"><button type="button" id="wiki-refresh" class="wk-quiet">刷新资料</button><button type="button" id="wiki-view" class="wk-quiet" aria-pressed="false">列表视图</button><p id="wiki-count" class="wk-count" role="status">正在准备服务器档案…</p></div>
       </div>
       <div class="wk-feedback" hidden><span id="wiki-message" role="status"></span><button id="wiki-retry" class="wk-quiet" type="button" hidden>重新加载</button></div>
       <div id="wiki-list" class="wk-grid" aria-busy="true"><p class="wk-empty">正在读取档案…</p></div>
