@@ -3,7 +3,7 @@ import {api,publicWikiText} from './emby-wiki-ui.mjs?v=20261220.meowmerge1';
 import {applyCatalogOverrides} from './emby-wiki-overrides.mjs?v=20261130.cms1';
 import {editorialSummary} from './emby-wiki-editorial.mjs?v=20261220.meowmerge1';
 import {mergeWikiCatalog,fetchWikiSupplement,libraryView} from './emby-wiki-catalog.mjs?v=20261220.meowmerge1';
-import {compareWikiNames,nameKey} from './emby-wiki-sort.mjs?v=20261220.directory1';
+import {compareWikiNames,nameKey} from './emby-wiki-sort.mjs?v=20261220.meowsearch1';
 
 const sources=new Map();
 let request, snapshot;
@@ -68,11 +68,12 @@ export function indexRecord(x,translate) {
  const names=[x.name,x.catalogBaseName,...(x.aliases||[])].filter(Boolean);
  const tags=[x.nature,x.state||'待核实',...(x.wikiHonorTags||[]),...(x.contents||[]),...(x.qualities||[])].filter(Boolean);
  const fields=[...names,...names.map(nameKey),...tags,...tags.map(translate),x.summary,x.network,x.pricing,
-  x.registration,x.retention,x.extraContent,x.extraQuality,x.archiveProfile?.registration,x.archiveProfile?.storage,x.archiveProfile?.nature,x.archiveProfile?.summary,...(x.archiveProfile?.tags||[])];
+  x.operatorFamily,x.registration,x.retention,x.extraContent,x.extraQuality,x.archiveProfile?.registration,x.archiveProfile?.storage,x.archiveProfile?.nature,x.archiveProfile?.summary,...(x.archiveProfile?.tags||[])];
  const counts=Object.fromEntries(Object.keys(countKeys).map(k=>[k,metric(x,k)]));
  return {x,counts,names:names.map(compact),text:fields.filter(Boolean).map(compact).join(' '),
   hasStats:Object.values(counts).some(m=>m.value!=null)};
 }
+export function exactNameMatches(records,query){const name=compact(query);return name?records.filter(record=>record.names.includes(name)):[];}
 export function filterDirectory(records,{query='',nature,state,stats,honor,saved,sort='name'}={}) {
  const words=normalize(query).split(/\s+/).map(compact).filter(Boolean);
  const name=compact(query);
