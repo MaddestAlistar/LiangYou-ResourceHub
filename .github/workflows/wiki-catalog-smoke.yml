@@ -3,6 +3,10 @@ on:
   push:
     paths:
       - '.github/workflows/wiki-catalog-smoke.yml'
+      - 'assets/data/emby-*.json'
+      - 'emby-wiki*.mjs'
+      - 'emby-wiki.js'
+      - 'ly-discover.js'
   workflow_dispatch:
 permissions:
   contents: read
@@ -12,9 +16,14 @@ jobs:
     timeout-minutes: 3
     steps:
       - uses: actions/checkout@v4
-      - name: Verify active source dependency inventory
+      - name: Guard against reintroducing retired public sources
         run: |
-          git grep -nE 'emby-(atlas|telegram|statistics)\.json|emby-wiki-(catalog|editorial)\.mjs' -- '*.js' '*.mjs' '*.html' '*.py' '*.yml' '*.json' ':!emby-wiki-catalog.mjs' ':!emby-wiki-editorial.mjs' ':!.github/workflows/wiki-catalog-smoke.yml' || true
+          for p in assets/data/emby-atlas.json assets/data/emby-telegram.json assets/data/emby-statistics.json emby-wiki-catalog.mjs emby-wiki-editorial.mjs; do
+            test ! -e "$p" || { echo "Retired source exists: $p"; exit 1; }
+          done
+          if git grep -nE 'emby-(atlas|telegram|statistics)\.json|emby-wiki-(catalog|editorial)\.mjs' -- '*.js' '*.mjs' '*.html' '*.py' '*.yml' '*.json' ':!.github/workflows/wiki-catalog-smoke.yml'; then
+            echo "Retired public source still referenced"; exit 1
+          fi
       - name: Verify production protected catalog and anonymous rejection
         shell: bash
         run: |
