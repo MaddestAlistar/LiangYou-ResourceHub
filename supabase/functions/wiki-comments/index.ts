@@ -1,4 +1,5 @@
 const ORIGIN='https://maddestalistar.github.io';
+const PREVIEW='__wiki_private_preview__';
 const url=Deno.env.get('SUPABASE_URL')||'';
 const service=Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')||'';
 const anon=Deno.env.get('SUPABASE_ANON_KEY')||'';
@@ -22,7 +23,7 @@ async function user(req:Request){
  requireOK(uuid(u.id)&&typeof u.email==='string'&&u.email_confirmed_at&&!u.is_anonymous,'请使用已验证邮箱的账户',403);return u.id as string;
 }
 async function moderator(id:string){return (await db('wiki_comment_moderators',{query:{select:'user_id',user_id:'eq.'+id,limit:'1'}})).length===1}
-async function enabled(){const r=await db('wiki_comment_settings',{query:{select:'enabled',singleton:'eq.true',limit:'1'}});return r[0]?.enabled===true}
+async function settings(){const r=await db('wiki_comment_settings',{query:{select:'enabled,captcha_site_key',singleton:'eq.true',limit:'1'}});return {enabled:r[0]?.enabled===true,captchaSiteKey:r[0]?.captcha_site_key||''}}
 async function read(req:Request){
  requireOK(req.headers.get('content-type')?.startsWith('application/json'),'请使用 JSON 请求');
  const reader=req.body?.getReader();requireOK(reader,'请求内容为空');
@@ -31,7 +32,7 @@ async function read(req:Request){
  const bytes=new Uint8Array(length);let offset=0;for(const part of parts){bytes.set(part,offset);offset+=part.length}
  try{const b=JSON.parse(new TextDecoder().decode(bytes));requireOK(b&&typeof b==='object'&&!Array.isArray(b));return b}catch{throw new ApiError(400,'请求格式无效')}
 }
-async function approved(reviewId:string,uid:string){const r=await db('wiki_reviews',{query:{select:'id,user_id',id:'eq.'+reviewId,status:'eq.approved',limit:'1'}});requireOK(r.length===1,'评价不存在或尚未公开',404);requireOK(r[0].user_id!==uid,'不能对自己的评价点赞或举报');}
+async function approved(reviewId:string,uid:string){const r=await db('wiki_reviews',{query:{select:'id,user_id',id:'eq.'+reviewId,status:'eq.approved',server_key:'neq.'+PREVIEW,limit:'1'}});requireOK(r.length===1,'评价不存在或尚未公开',404);requireOK(r[0].user_id!==uid,'不能对自己的评价点赞或举报');}
 Deno.serve(async(req:Request)=>{
  const origin=req.headers.get('Origin')||'';
  const headers={'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Access-Control-Allow-Origin':origin===ORIGIN?ORIGIN:'null','Access-Control-Allow-Methods':'GET, POST, OPTIONS','Access-Control-Allow-Headers':'authorization, apikey, content-type, x-client-info','Vary':'Origin'};
@@ -41,7 +42,7 @@ Deno.serve(async(req:Request)=>{
   requireOK(!origin||origin===ORIGIN,'来源不允许',403);
   requireOK(url&&service,'评价服务暂不可用',503);
   if(req.method==='GET'){
-   const p=new URL(req.url).searchParams;const key=p.get('server');requireOK(server(key),'服务器编号无效');
+   const p=new URL(req.url).searchParams;const config=await settings();if(p.get('config')==='1')return reply({ok:true,...config});const key=p.get('server');requireOK(server(key)&&key!==PREVIEW,'服务器编号无效');if(!config.enabled)return reply({ok:true,enabled:false,review_count:0,rating_count:0,scores:null,items:[]});
    const offset=Number(p.get('offset')||0);requireOK(Number.isInteger(offset)&&offset>=0&&offset<=10000);
    const result=await db('rpc/wiki_review_feed',{method:'POST',body:{p_server:key,p_offset:offset}});
    return reply({ok:true,...result});
@@ -66,7 +67,14 @@ Deno.serve(async(req:Request)=>{
    const rows=await db('wiki_reviews',{method:'PATCH',query:{id:'eq.'+b.id,status:'eq.'+old,updated_at:'eq.'+b.updated_at},body:{status:b.status,moderation_note:(b.note||'').trim(),reviewed_at:new Date().toISOString()}});
    requireOK(rows.length===1,'评价已变化，请刷新后审核',409);return reply({ok:true});
   }
-  requireOK(await enabled(),'评价功能暂未开放',503);
+  if(b.action==='previewFeed'){
+   requireOK(await moderator(uid),'没有审核权限',403);
+   const result=await db('rpc/wiki_review_feed',{method:'POST',body:{p_server:PREVIEW,p_offset:0}});
+   return reply({ok:true,...result,enabled:true});
+  }
+  if(b.server===PREVIEW){
+   requireOK(['mine','submit','withdraw'].includes(b.action)&&await moderator(uid),'没有审核权限',403);
+  }else requireOK((await settings()).enabled,'评价功能暂未开放',503);
   if(b.action==='mine'){
    requireOK(server(b.server));const items=await db('wiki_reviews',{query:{select:fields,server_key:'eq.'+b.server,user_id:'eq.'+uid,limit:'1'}});return reply({ok:true,item:items[0]||null});
   }

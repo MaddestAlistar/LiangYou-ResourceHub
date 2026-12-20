@@ -1,5 +1,8 @@
 // Email OTP and review gateway. Only a publishable key is shipped to browsers.
 const ROOT='https://edojyfbjjicrvexnmqyt.supabase.co',KEY="sb_publishable_rK9tV2NBiPjg33jWigvXJQ_Nmk_EpZe",API=ROOT+'/functions/v1/wiki-comments',STORE='ly-wiki-review-session-v1';
+const PREVIEW='__wiki_private_preview__';
+let turnstilePromise;
+function loadTurnstile(){if(window.turnstile)return Promise.resolve(window.turnstile);if(!turnstilePromise)turnstilePromise=new Promise((resolve,reject)=>{const script=document.createElement('script');script.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';script.async=true;script.onload=()=>window.turnstile?.ready(()=>resolve(window.turnstile));script.onerror=()=>{turnstilePromise=undefined;reject(Error('人机验证加载失败'))};document.head.append(script)});return turnstilePromise}
 const scoreFields=[['stability','线路稳定性'],['library','片库丰富度'],['updates','资源更新速度'],['playback','播放流畅度'],['service','运营与服务']];
 const roles={user:'普通用户',owner:'腐竹本人',admin:'管理员',editor:'资料整理者'},periods={trial:'刚开始体验',month:'使用1个月以内',quarter:'使用1至3个月',long:'使用3个月以上'};
 const statuses={pending:'待审核',approved:'已公开',rejected:'未通过',hidden:'已隐藏'};
@@ -23,10 +26,13 @@ function loginUI(host,after){
  section.append(p('浏览无需登录。发表评价、点赞、举报时需验证邮箱；邮箱不会公开展示。'));
  const email=field(section,'邮箱',input('email','QQ / 163 / Outlook / Gmail',254));email.autocomplete='email';
  const otp=field(section,'邮箱验证码',input('text','输入邮件中的完整验证码（6至8位）',8));otp.inputMode='numeric';otp.autocomplete='one-time-code';
- const msg=notice(section);let busy=false,last=0,sent='';
- const send=btn('发送验证码',async()=>{if(busy)return;const value=email.value.trim();if(!email.checkValidity()||!value){msg.textContent='请输入有效邮箱';return}if(Date.now()-last<60000){msg.textContent='请在60秒后重试';return}busy=true;send.disabled=true;try{await auth('otp',{email:value,create_user:true});sent=value;last=Date.now();msg.textContent='验证码发送请求已受理，请检查邮件及垃圾邮件文件夹。'}catch(e){msg.textContent='暂未能发送验证码，请稍后再试。'}finally{busy=false;send.disabled=false}});
+ const captcha=node('div');section.append(captcha);const msg=notice(section);let busy=false,last=0,sent='',captchaToken='',captchaRequired=false,configReady=false,widget=null;
+ function resetCaptcha(){captchaToken='';if(widget!==null)try{window.turnstile.reset(widget)}catch{}}
+ function updateSend(){send.disabled=busy||!configReady||(captchaRequired&&!captchaToken)}
+ const send=btn('发送验证码',async()=>{if(busy||!configReady||(captchaRequired&&!captchaToken))return;const value=email.value.trim();if(!email.checkValidity()||!value){msg.textContent='请输入有效邮箱';return}if(Date.now()-last<60000){msg.textContent='请在60秒后重试';return}busy=true;send.disabled=true;try{await auth('otp',{email:value,create_user:true,...(captchaRequired?{gotrue_meta_security:{captcha_token:captchaToken}}:{})});sent=value;last=Date.now();msg.textContent='验证码发送请求已受理，请检查邮件及垃圾邮件文件夹。'}catch(e){msg.textContent='暂未能发送验证码，请稍后再试。'}finally{busy=false;if(captchaRequired)resetCaptcha();updateSend()}});
  const verify=btn('验证并登录',async()=>{if(busy)return;if(email.value.trim()!==sent||!/^\d{6,8}$/.test(otp.value.trim())){msg.textContent='请先发送验证码，并输入邮件中的完整6至8位数字';return}busy=true;verify.disabled=true;try{const data=await auth('verify',{email:sent,token:otp.value.trim(),type:'email'});if(!data.access_token||!data.user?.email_confirmed_at)throw Error('邮箱验证未完成');saveSession({token:data.access_token,exp:Date.now()+Math.min(Number(data.expires_in)||3600,3600)*1000});email.value='';otp.value='';after()}catch(e){msg.textContent='验证失败，请检查验证码是否正确或过期。'}finally{busy=false;verify.disabled=false}});
- section.append(send,verify);
+ section.append(send,verify);updateSend();
+ req(API+'?config=1',{headers:{apikey:KEY}}).then(async config=>{if(!section.isConnected)return;captchaRequired=!!config.captchaSiteKey;configReady=true;if(captchaRequired){const ts=await loadTurnstile();if(!section.isConnected)return;widget=ts.render(captcha,{sitekey:config.captchaSiteKey,theme:'auto',callback:t=>{captchaToken=t;updateSend()},'expired-callback':()=>{captchaToken='';updateSend()},'error-callback':()=>{captchaToken='';msg.textContent='人机验证加载异常，请刷新页面重试。';updateSend()}})}updateSend()}).catch(()=>{configReady=false;updateSend();msg.textContent='安全验证配置暂时无法读取，请刷新页面重试。'});
 }
 function showReview(parent,r,{refresh,server}){
  const article=node('article',undefined,'wk-form-section');article.append(node('strong',r.nickname),p((roles[r.relationship]||'用户')+'（自述） · '+(periods[r.usage_period]||'使用时长未注明')+' · '+String(r.updated_at||'').slice(0,10)));
@@ -51,23 +57,23 @@ async function reviewForm(host,server,refresh){
  form.onsubmit=async e=>{e.preventDefault();submit.disabled=true;try{await call('submit',{server,nickname:nick.value.trim(),relationship:role.value,usage_period:period.value,body:body.value.trim(),scores:Object.fromEntries([...controls].map(([k,n])=>[k,Number(n.value)]))});msg.textContent='已提交，审核通过后才公开';await refresh()}catch(e){msg.textContent=e.message}finally{submit.disabled=false}};
  if(mine&&mine.status!=='hidden')form.append(btn('撤回我的评价',async()=>{if(!confirm('确认撤回这份评价？'))return;try{await call('withdraw',{server});await refresh()}catch(e){msg.textContent=e.message}}));host.append(form);
 }
-export function mountComments(server){
+export function mountComments(server,{preview=false}={}){
  const root=node('section',undefined,'wk-profile-section');root.hidden=true;
- let version=0;async function refresh(){const turn=++version;try{const data=await feed(server);if(turn!==version)return;if(!data.enabled){root.hidden=true;return}
- root.hidden=false;root.replaceChildren(node('h3','用户体验评价'),p('邮箱已验证不代表已核实片库使用经历。评论经管理员审核后公开。'));
+ let version=0;async function refresh(){const turn=++version;try{const data=preview?await call('previewFeed'):await feed(server);if(turn!==version)return;if(!data.enabled){root.hidden=true;return}
+ root.hidden=false;root.replaceChildren(node('h3',preview?'管理员私有测试区':'用户体验评价'),p(preview?'此处仅管理员可访问，测试内容不会出现在正式服务器档案。':'邮箱已验证不代表已核实片库使用经历。评论经管理员审核后公开。'));
  root.append(p(data.rating_count+' 人评分 · '+data.review_count+' 条公开评价'));
  if(data.scores){root.append(node('strong','综合体验 '+data.scores.overall+' / 10'),p(scoreFields.map(([k,label])=>label+' '+data.scores[k]).join(' · ')))}else root.append(p('有效评分不足5人，暂不显示综合评分。'));
  const list=node('div');root.append(list);for(const r of data.items||[])showReview(list,r,{refresh,server});if(!data.items?.length)list.append(p('暂无公开评价'));
- let offset=(data.items||[]).length;if(offset<data.review_count){const more=btn('查看更多评价',async()=>{more.disabled=true;try{const next=await feed(server,offset);for(const r of next.items||[])showReview(list,r,{refresh,server});offset+=(next.items||[]).length;more.hidden=offset>=next.review_count||!(next.items||[]).length}catch{more.textContent='加载失败，点击重试'}finally{more.disabled=false}});root.append(more)}
- loginUI(root,refresh);if(token())await reviewForm(root,server,refresh);
- }catch{if(turn===version)root.hidden=true}}
+ let offset=(data.items||[]).length;if(!preview&&offset<data.review_count){const more=btn('查看更多评价',async()=>{more.disabled=true;try{const next=await feed(server,offset);for(const r of next.items||[])showReview(list,r,{refresh,server});offset+=(next.items||[]).length;more.hidden=offset>=next.review_count||!(next.items||[]).length}catch{more.textContent='加载失败，点击重试'}finally{more.disabled=false}});root.append(more)}
+ if(!preview)loginUI(root,refresh);if(token())await reviewForm(root,server,refresh);
+ }catch(e){if(turn===version){root.hidden=!preview;if(preview)root.replaceChildren(p('测试区暂不可用：'+e.message))}}}
  refresh();return root;
 }
 export function mountCommentModeration(root){
  async function render(){root.replaceChildren(node('h2','Emby Wiki 评论审核'),p('独立邮箱管理员登录。仅获得评论管理权限的账户可以审核；原有投稿审核不受影响。'));loginUI(root,render);if(!token())return;
  const status=select(statuses);const results=node('div'),msg=notice(root);
- const load=async()=>{results.replaceChildren();msg.textContent='正在读取评价…';try{const data=await call('moderationList',{status:status.value});msg.textContent='评价 '+data.items.length+' 条 · 待处理举报 '+data.reports.length+' 条';
- for(const r of data.items){const card=node('article',undefined,'wk-form-section');card.append(node('strong',r.server_key+' · '+r.nickname),p((roles[r.relationship]||'')+' · '+(periods[r.usage_period]||'')+' · '+String(r.updated_at).slice(0,10)),node('p',r.body));if(r.relationship==='user')card.append(p(scoreFields.map(([k,label])=>label+' '+r[k]).join(' · ')));
+ const load=async()=>{results.replaceChildren();msg.textContent='正在读取评价…';try{const data=await call('moderationList',{status:status.value});if(!root.querySelector('[data-wiki-preview]')){const panel=node('div');panel.dataset.wikiPreview='1';const open=btn('打开私有评论测试区',()=>{const existing=panel.querySelector('section');if(existing)existing.remove();panel.append(mountComments(PREVIEW,{preview:true}))});panel.append(open);root.append(panel)}msg.textContent='评价 '+data.items.length+' 条 · 待处理举报 '+data.reports.length+' 条';
+ for(const r of data.items){const card=node('article',undefined,'wk-form-section');card.append(node('strong',(r.server_key===PREVIEW?'私有测试（不会公开）':r.server_key)+' · '+r.nickname),p((roles[r.relationship]||'')+' · '+(periods[r.usage_period]||'')+' · '+String(r.updated_at).slice(0,10)),node('p',r.body));if(r.relationship==='user')card.append(p(scoreFields.map(([k,label])=>label+' '+r[k]).join(' · ')));
  const note=field(card,'审核备注（选填）',node('textarea'));note.maxLength=500;const act=async s=>{try{await call('moderate',{id:r.id,status:s,note:note.value,updated_at:r.updated_at});await load()}catch(e){msg.textContent=e.message}};if(r.status==='pending')card.append(btn('通过并公开',()=>act('approved')),btn('拒绝',()=>act('rejected')));if(r.status==='approved')card.append(btn('隐藏评论',()=>act('hidden')));results.append(card)}
  if(!data.items.length)results.append(p('暂无该状态评价'));for(const r of data.reports){const item=node('article',undefined,'wk-form-section');item.append(node('strong','举报 · '+r.review_id),p(r.reason));for(const [s,label] of [['resolved','标记已处理'],['dismissed','驳回举报']])item.append(btn(label,async()=>{try{await call('resolveReport',{id:r.review_id,status:s});await load()}catch(e){msg.textContent=e.message}}));results.append(item)}
  }catch(e){msg.textContent=e.message}};root.append(status,btn('刷新评价',load),results);status.onchange=load;await load()}
