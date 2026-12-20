@@ -5,7 +5,7 @@ import {avatarSources,attachWikiAvatar} from './emby-wiki-icons.mjs?v=20261220.a
 import {NATURES,STATES} from './emby-wiki-schema.mjs';
 import {el,details,safeCover,archiveProfileFields,publicWikiText} from './emby-wiki-ui.mjs?v=20261220.avatarEdit1';
 
-import {mountComments} from './emby-wiki-comments.mjs?v=20261221.community5';
+import {mountComments} from './emby-wiki-comments.mjs?v=20261221.community6';
 
 const $=id=>document.getElementById(id),root=$('emby-wiki');
 if(root){
