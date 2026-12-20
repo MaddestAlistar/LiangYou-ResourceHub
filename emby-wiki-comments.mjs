@@ -23,7 +23,7 @@ async function call(action,body={}){const t=token();if(!t)throw Error('请先验
 function loginUI(host,after){
  const section=node('div',undefined,'wk-form-section');host.append(section);
  if(token()){section.append(p('邮箱已验证 · 当前会话有效'),btn('退出登录',async()=>{const t=token();saveSession(null);try{if(t)await auth('logout?scope=local',{},t)}catch{}after()}));return}
- section.append(p('浏览无需登录。发表评价、点赞、举报时需验证邮箱；邮箱不会公开展示。'));
+ section.append(p('浏览无需登录。发表评价、点赞、举报时需验证邮箱；邮箱不会公开展示。若未收到验证码，请检查垃圾邮件文件夹。'));
  const email=field(section,'邮箱',input('email','QQ / 163 / Outlook / Gmail',254));email.autocomplete='email';
  const otp=field(section,'邮箱验证码',input('text','输入邮件中的完整验证码（6至8位）',8));otp.inputMode='numeric';otp.autocomplete='one-time-code';
  const captcha=node('div');section.append(captcha);const msg=notice(section);let busy=false,last=0,sent='',captchaToken='',captchaRequired=false,configReady=false,widget=null;
