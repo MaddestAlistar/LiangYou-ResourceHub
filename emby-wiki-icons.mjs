@@ -2042,6 +2042,20 @@ export const wikiIcons=[
     ],
     "name": "Gimy JuMi XinYingShiJie",
     "url": "https://raw.githubusercontent.com/sooyaaabo/IconLibrary/main/Emby/GimyEmby.png"
+  },
+  {
+    "names": [
+      "云栖emby"
+    ],
+    "name": "YunXi 01",
+    "url": "https://raw.githubusercontent.com/sooyaaabo/IconLibrary/main/Emby/YunxiEmby-01.png"
+  },
+  {
+    "names": [
+      "ONE Emby"
+    ],
+    "name": "ONE",
+    "url": "https://cdn.imgos.cn/vip/2026/02/14/699018218b36e.jpg"
   }
 ];
 const key=value=>String(value||'').normalize('NFKC').toLowerCase().replace(/[\s._·-]+/g,'');
