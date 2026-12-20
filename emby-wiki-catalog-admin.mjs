@@ -1,9 +1,7 @@
 import {el,api,archiveProfileFields,safeCover} from './emby-wiki-ui.mjs?v=20261220.avatarEdit1';
 import {avatarSources,attachWikiAvatar} from './emby-wiki-icons.mjs?v=20261220.avatarEdit1';
-import {mergeWikiCatalog,fetchWikiSupplement,libraryView} from './emby-wiki-catalog.mjs?v=20261220.echofamily1';
-import {editorialSummary} from './emby-wiki-editorial.mjs?v=20261220.echofamily1';
-import {compareWikiNames} from './emby-wiki-sort.mjs?v=20261130.premium1';
-import {applyCatalogOverrides,validateCatalogPatch,catalogCountFields,catalogKey,safeCorrectionAvatar} from './emby-wiki-overrides.mjs?v=20261220.avatarEdit1';
+import {libraryView} from './emby-wiki-library-view.mjs?v=20261221.private1';
+import {validateCatalogPatch,catalogCountFields,catalogKey,safeCorrectionAvatar} from './emby-wiki-overrides.mjs?v=20261220.avatarEdit1';
 import {NATURES,STATES,CONTENTS,QUALITIES} from './emby-wiki-schema.mjs';
 const $=id=>document.getElementById(id),host=$('wiki-catalog-list'),notice=$('wiki-catalog-message'),search=$('wiki-catalog-search'),filter=$('wiki-catalog-filter');
 import {labels,correctionSnapshot,snapshotStats,same,mergeCorrection} from './emby-wiki-correction.mjs';
@@ -11,10 +9,10 @@ let records=[],corrections=[],page=1,busy=false;
 const message=(s,error=false)=>{notice.textContent=s;notice.className=error?'wk-notice wk-error':'wk-hint'};
 function headers(){const key=$('key').value;if(key.length<24)throw Error('请在页面上方输入管理员密钥');return {'Content-Type':'application/json','X-Admin-Key':key}}
 async function load(){if(busy)return;busy=true;records=[];corrections=[];render();renderCorrections();message('正在同步完整 Wiki 目录…');try{
- const [feed,supplement,overrides]=await Promise.all([api('/emby-wiki-feed'),fetchWikiSupplement(),api('/emby-wiki-catalog-admin',{headers:headers()})]);
- if(supplement.partial)throw Error('部分静态档案未加载，请刷新后再编辑');
- records=applyCatalogOverrides(mergeWikiCatalog(feed.items,supplement.items).map(x=>({...x,summary:editorialSummary(x)})),overrides.items,{includeHidden:true}).sort(compareWikiNames);
- corrections=overrides.corrections||[];message('已加载 '+records.length+' 份档案；保存后将在公开 Wiki 生效。');page=1;
+ const response=await fetch('https://edojyfbjjicrvexnmqyt.supabase.co/functions/v1/wiki-catalog?mode=admin',{headers:headers(),signal:AbortSignal.timeout(30000),cache:'no-store'});
+ let data;try{data=await response.json()}catch{throw Error('档案服务暂不可用')}
+ if(!response.ok||!data.ok||!Array.isArray(data.items))throw Error(data.error||'档案加载失败');
+ records=data.items;corrections=data.corrections||[];message('已加载 '+records.length+' 份档案；保存后将在公开 Wiki 生效。');page=1;
  }catch(e){message(e.message,true)}finally{busy=false;render();renderCorrections()}}
 function button(label,click){const b=el('button',label,'wk-button wk-secondary');b.type='button';b.onclick=click;return b}
 function renderCorrections(){
