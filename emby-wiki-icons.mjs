@@ -2050,6 +2050,8 @@ export function wikiIcon(item){for(const name of [item.name,...(item.aliases||[]
 
 /** Prefer the approved cover, then its library alternative; prefer local WebP within each source. */
 export function avatarSources(item,approvedCover=''){
+ // Owner-provided avatar takes priority for this exact service.
+ if([item.name,...(item.aliases||[])].some(name=>key(name)===key('光了个鸭')))return [new URL('./assets/emby-wiki-avatars/echo-guanglegeya-20261220.webp',import.meta.url).href,...new Set([approvedCover,wikiIcon(item)].filter(Boolean))];
  const urls=[...new Set([approvedCover,wikiIcon(item)].filter(Boolean))];
  return urls.flatMap(url=>{
   const file=avatarCache[url];
