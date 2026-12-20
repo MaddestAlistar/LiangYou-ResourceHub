@@ -305,14 +305,25 @@ function render(){
   card.append(actions);wrap.append(card);
  }
 }
+async function readIconPage(url,key){
+ let last;
+ for(let attempt=0;attempt<2;attempt++){
+  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),30000);
+  try{return await fetch(url,{headers:{"X-Admin-Key":key},signal:controller.signal,cache:"no-store"})}
+  catch(e){last=e;if(attempt===0)await new Promise(resolve=>setTimeout(resolve,800))}
+  finally{clearTimeout(timer)}
+ }
+ throw Error(last?.name==="AbortError"?"图标接口请求超时，请重试":"无法连接图标接口，请检查网络或使用 Safari 打开；此错误不代表密钥错误");
+}
 $("load").onclick=async()=>{
- if(busy)return;if(!$("key").value){$("message").textContent="请输入管理员密钥";return}
+ if(busy)return;if(!$("key").value.trim()){$("message").textContent="请输入管理员密钥";return}
+ $("key").value=$("key").value.trim();
  busy=true;$("load").disabled=true;render();$("message").textContent="正在加载投稿记录…";
  try{
   let cursor=null,loaded=[],pages=0;
   do{
-   const r=await fetch(API+(cursor===null?"":"?cursor="+cursor),{headers:{"X-Admin-Key":$("key").value},signal:AbortSignal.timeout(30000)});
-   const data=await r.json();if(!r.ok||!data.ok)throw Error(data.error||"读取失败");
+   const r=await readIconPage(API+(cursor===null?"":"?cursor="+cursor),$("key").value);
+   const data=await r.json();if(!r.ok||!data.ok)throw Error(r.status===401||r.status===403?"管理员密钥未通过验证":data.error||"读取失败");
    loaded.push(...(data.items||[]));cursor=data.nextCursor??null;
    if(++pages>100)throw Error("投稿记录过多，请缩小审核队列后重试");
   }while(cursor!==null);
