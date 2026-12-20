@@ -75,6 +75,8 @@ const pinyinNames={
   "非越": "feiyue",
   "风月阁": "fengyuege",
   "飞了个喵": "feilegemiao",
+  "飞喵 Next": "feimiao next",
+  "飞喵": "feimiao",
   "驭龍": "yulong",
   "麦当劳MDL": "maidanglaomdl",
   "黑猫影视": "heimaoyingshi",
