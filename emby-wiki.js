@@ -5,7 +5,7 @@ import {avatarSources,attachWikiAvatar} from './emby-wiki-icons.mjs?v=20261220.a
 import {NATURES,STATES} from './emby-wiki-schema.mjs';
 import {el,details,safeCover,archiveProfileFields,publicWikiText} from './emby-wiki-ui.mjs?v=20261221.private1';
 
-import {mountComments,fetchRatingDirectory} from './emby-wiki-comments.mjs?v=20261221.otp60';
+import {mountComments,fetchRatingDirectory} from './emby-wiki-comments.mjs?v=20261221.archive1';
 
 const $=id=>document.getElementById(id),root=$('emby-wiki');
 if(root){
@@ -16,6 +16,13 @@ if(root){
  const overview=$('wiki-overview'),view=$('wiki-view'),refresh=$('wiki-refresh');
  let listMode=matchMedia('(max-width:600px)').matches;
  try{const stored=localStorage.getItem('liangyou-wiki-view');if(stored)listMode=stored==='list'}catch{}
+ function ratingParts(r){
+  if(!r)return [];
+  const parts=[];
+  if(r.verified!==false)parts.push([tr('已验证','Verified'),r]);
+  if(r.history)parts.push([tr('历史','History'),r.history]);
+  return parts;
+ }
  const ratingMap=new Map();let ratingsReady=false,ratingsLoading=false,detailTab='profile';
  let detailSeq=0,searchTimer,loadSeq=0;
  let pageInfo={total:0,overview:{all:0,operating:0,community:0,sponsored:0},hidden:[]};
@@ -258,7 +265,9 @@ if(root){
    cell.append(el('span',t(label)),el('strong',value(m)));numbers.append(cell);
   }
   const rating=ratingMap.get(keyOf(r)),score=el('div',undefined,'wk-directory-count wk-directory-rating');
-  score.append(el('span',tr('评分','Rating')),el('strong',rating?'★ '+rating.score.toFixed(1):'—'));score.title=rating?tr(rating.count+' 人评分',rating.count+' ratings'):tr(ratingsReady?'暂无评分':'评分暂未加载',ratingsReady?'Not rated':'Rating unavailable');numbers.append(score);
+  for(const [label,value] of ratingParts(rating))score.append(el('span',label),el('strong','★ '+value.score.toFixed(1)));
+  if(!rating)score.append(el('span',tr('评分','Rating')),el('strong','—'));
+  score.title=rating?ratingParts(rating).map(([label,v])=>label+' '+v.score.toFixed(1)+' ('+v.count+')').join(' · '):tr(ratingsReady?'暂无评分':'评分暂未加载',ratingsReady?'Not rated':'Rating unavailable');numbers.append(score);
   const meta=el('div',undefined,'wk-directory-method');
   if(dateLabel(x))meta.append(el('span',dateLabel(x)));
   if(method(r))meta.append(el('span',method(r)));
@@ -426,7 +435,12 @@ if(root){
   head.append(bar,output);
   const metrics=el('section',undefined,'wk-profile-metrics');
   const scoreCell=el('button',undefined,'wk-profile-metric wk-profile-rating');scoreCell.type='button';const scoreNumber=el('strong','—'),scoreNote=el('small',tr('暂无评分','Not rated'));scoreCell.append(el('span',tr('社区评分','Rating')),scoreNumber,scoreNote);metrics.append(scoreCell);
-  const paintScore=rating=>{scoreNumber.textContent=rating?'★ '+rating.score.toFixed(1):'—';scoreNote.textContent=rating?tr(rating.count+' 人评分',rating.count+' ratings'):tr('暂无评分','Not rated')};paintScore(ratingMap.get(keyOf(r)));
+  const paintScore=rating=>{
+   const parts=ratingParts(rating);
+   scoreNumber.textContent=parts.length?parts[0][0]+' ★ '+parts[0][1].score.toFixed(1):'—';
+   scoreNumber.style.fontSize='1rem';
+   scoreNote.textContent=parts.length>1?parts[1][0]+' ★ '+parts[1][1].score.toFixed(1):parts.length?parts[0][1].count+tr(' 条评分',' ratings'):tr('暂无评分','Not rated');
+  };paintScore(ratingMap.get(keyOf(r)));
   for(const [label,m,unit] of [[t('电影'),r.counts.movies,tr('部','titles')],[t('剧集'),r.counts.series,tr('部','titles')],[t('集数'),r.counts.episodes,tr('集','episodes')]]){
    const cell=el('div',undefined,'wk-profile-metric');
    cell.append(el('span',label),el('strong',value(m)),el('small',m.value===null?tr('未提供','Not provided'):unit+' · '+t(m.method)));metrics.append(cell);
