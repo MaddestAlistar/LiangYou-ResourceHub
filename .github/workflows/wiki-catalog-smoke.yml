@@ -1,0 +1,59 @@
+name: Wiki protected catalog smoke test
+on:
+  push:
+    paths:
+      - '.github/workflows/wiki-catalog-smoke.yml'
+      - 'assets/data/emby-*.json'
+      - 'emby-wiki*.mjs'
+      - 'emby-wiki.js'
+      - 'ly-discover.js'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - name: Guard against reintroducing retired public sources
+        run: |
+          for p in assets/data/emby-atlas.json assets/data/emby-telegram.json assets/data/emby-statistics.json emby-wiki-catalog.mjs emby-wiki-editorial.mjs; do
+            test ! -e "$p" || { echo "Retired source exists: $p"; exit 1; }
+          done
+          if git grep -nE 'emby-(atlas|telegram|statistics)\.json|emby-wiki-(catalog|editorial)\.mjs' -- '*.js' '*.mjs' '*.html' '*.py' '*.yml' '*.json' ':!.github/workflows/wiki-catalog-smoke.yml'; then
+            echo "Retired public source still referenced"; exit 1
+          fi
+      - name: Verify production protected catalog and anonymous rejection
+        shell: bash
+        run: |
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          const endpoint='https://edojyfbjjicrvexnmqyt.supabase.co/functions/v1/wiki-catalog';
+          const origin='https://maddestalistar.github.io';
+          const deniedAdmin=await fetch(endpoint+'?mode=admin',{headers:{Origin:origin},signal:AbortSignal.timeout(20000)});
+          assert.equal(deniedAdmin.status,401,'Admin catalog requires a key');
+          const invalidAdmin=await fetch(endpoint+'?mode=admin',{headers:{Origin:origin,'X-Admin-Key':'invalid-smoke-test-key-000000000000'},signal:AbortSignal.timeout(20000)});
+          assert.equal(invalidAdmin.status,401,'Wrong admin key cannot retrieve archives');
+          const preflight=await fetch(endpoint+'?mode=admin',{method:'OPTIONS',headers:{Origin:origin,'Access-Control-Request-Method':'GET','Access-Control-Request-Headers':'x-admin-key'},signal:AbortSignal.timeout(20000)});
+          assert.equal(preflight.status,204);
+          assert.match(preflight.headers.get('Access-Control-Allow-Headers'),/x-admin-key/i);
+          const headers={Origin:origin};
+          const denied=await fetch(endpoint,{signal:AbortSignal.timeout(20000)});
+          assert.equal(denied.status,403,'Direct requests without Origin must be rejected');
+          const response=await fetch(endpoint+'?mode=directory',{headers,signal:AbortSignal.timeout(40000)});
+          assert.equal(response.status,200,'Directory response');
+          const d=await response.json();
+          assert.ok(d.ok&&Array.isArray(d.items)&&d.items.length>100,'Directory returned substantive records');
+          assert.ok(d.items.every(x=>!('summary' in x)&&!('pricing' in x)&&!('group' in x)),'Directory must not leak full detail');
+          const target=d.items.find(x=>x.name.toLowerCase()==='omega')||d.items[0];
+          const detail=await fetch(endpoint+'?mode=profile&key='+encodeURIComponent(target.catalogKey),{headers,signal:AbortSignal.timeout(20000)});
+          assert.equal(detail.status,200);
+          const p=await detail.json();
+          assert.equal(p.item.catalogKey,target.catalogKey);
+          assert.ok(!('catalogPatch' in p.item)&&!('sources' in p.item),'Internal reconciliation metadata excluded');
+          assert.equal(p.item.name,target.name);
+          const search=await fetch(endpoint+'?mode=search&q='+encodeURIComponent(target.name),{headers,signal:AbortSignal.timeout(20000)});
+          assert.equal(search.status,200);assert.ok((await search.json()).keys.includes(target.catalogKey));
+          console.log('Protected catalog live smoke test passed; directory records:',d.items.length);
+          JS

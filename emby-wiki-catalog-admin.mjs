@@ -1,20 +1,51 @@
-import {el,api} from './emby-wiki-ui.mjs?v=20261130.cms2';
-import {mergeWikiCatalog,fetchWikiSupplement,libraryView} from './emby-wiki-catalog.mjs?v=20261130.cms2';
-import {editorialSummary} from './emby-wiki-editorial.mjs?v=20261130.community40';
-import {compareWikiNames} from './emby-wiki-sort.mjs?v=20261130.premium1';
-import {applyCatalogOverrides,validateCatalogPatch,catalogCountFields,catalogKey} from './emby-wiki-overrides.mjs?v=20261130.cms1';
+import {el,api,archiveProfileFields,safeCover} from './emby-wiki-ui.mjs?v=20261221.private1';
+import {avatarSources,attachWikiAvatar} from './emby-wiki-icons.mjs?v=20261220.avatarEdit1';
+import {libraryView} from './emby-wiki-library-view.mjs?v=20261221.private1';
+import {validateCatalogPatch,catalogCountFields,catalogKey,safeCorrectionAvatar} from './emby-wiki-overrides.mjs?v=20261220.avatarEdit1';
 import {NATURES,STATES,CONTENTS,QUALITIES} from './emby-wiki-schema.mjs';
 const $=id=>document.getElementById(id),host=$('wiki-catalog-list'),notice=$('wiki-catalog-message'),search=$('wiki-catalog-search'),filter=$('wiki-catalog-filter');
-let records=[],page=1,busy=false;
+import {labels,correctionSnapshot,snapshotStats,same,mergeCorrection} from './emby-wiki-correction.mjs';
+let records=[],corrections=[],page=1,busy=false;
 const message=(s,error=false)=>{notice.textContent=s;notice.className=error?'wk-notice wk-error':'wk-hint'};
 function headers(){const key=$('key').value;if(key.length<24)throw Error('请在页面上方输入管理员密钥');return {'Content-Type':'application/json','X-Admin-Key':key}}
-async function load(){if(busy)return;busy=true;records=[];render();message('正在同步完整 Wiki 目录…');try{
- const [feed,supplement,overrides]=await Promise.all([api('/emby-wiki-feed'),fetchWikiSupplement(),api('/emby-wiki-catalog-admin',{headers:headers()})]);
- if(supplement.partial)throw Error('部分静态档案未加载，请刷新后再编辑');
- records=applyCatalogOverrides(mergeWikiCatalog(feed.items,supplement.items).map(x=>({...x,summary:editorialSummary(x)})),overrides.items,{includeHidden:true}).sort(compareWikiNames);
- message('已加载 '+records.length+' 份档案；保存后将在公开 Wiki 生效。');page=1;
- }catch(e){message(e.message,true)}finally{busy=false;render()}}
+async function load(){if(busy)return;busy=true;records=[];corrections=[];render();renderCorrections();message('正在同步完整 Wiki 目录…');try{
+ const response=await fetch('https://edojyfbjjicrvexnmqyt.supabase.co/functions/v1/wiki-catalog?mode=admin',{headers:headers(),signal:AbortSignal.timeout(30000),cache:'no-store'});
+ let data;try{data=await response.json()}catch{throw Error('档案服务暂不可用')}
+ if(!response.ok||!data.ok||!Array.isArray(data.items))throw Error(data.error||'档案加载失败');
+ records=data.items;corrections=data.corrections||[];message('已加载 '+records.length+' 份档案；保存后将在公开 Wiki 生效。');page=1;
+ }catch(e){message(e.message,true)}finally{busy=false;render();renderCorrections()}}
 function button(label,click){const b=el('button',label,'wk-button wk-secondary');b.type='button';b.onclick=click;return b}
+function renderCorrections(){
+ const root=$('wiki-corrections-list');if(!root)return;root.replaceChildren();const pending=corrections.filter(r=>r.status==='pending');$('wiki-corrections-count').textContent='待审核 '+pending.length+' 条';
+ const fmt=v=>Array.isArray(v)?v.join('、')||'未填写':v==null||v===''?'未填写':String(v);
+ for(const r of pending){
+  const x=records.find(x=>x.catalogKey===r.key&&String(x.id||'')===r.sourceId&&!x.catalogHidden),view=x&&libraryView(x),snap=view&&correctionSnapshot(view);
+  const article=el('section',undefined,'wk-form-section');article.append(el('h3',x?.name||r.key),el('p',r.submittedAt||'','wk-hint'));
+  article.append(el('p','投稿人：'+(r.nickname||'未登记')+' · 声明身份：'+(r.role||'未登记（旧投稿）'),'wk-hint'));
+  if(r.submissionDate)article.append(el('p','投稿日期：'+r.submissionDate,'wk-hint'));
+  const dl=el('dl');let conflict=!x;
+  for(const [k,v] of Object.entries(r.changes||{})){const changed=!snap||!same(snap[k],r.before[k]);if(changed)conflict=true;dl.append(el('dt',labels[k]||k),el('dd',fmt(r.before[k])+' → '+fmt(v)+(changed?'（当前值：'+fmt(snap?.[k])+'，需重新核对）':'')))}
+  if(r.avatarUrl){
+   if(!safeCorrectionAvatar(r.avatarUrl)||(x?.avatarOverrideUrl||'')!==(r.avatarBefore||''))conflict=true;
+   const images=el('div',undefined,'wk-cols');const old=el('div'),fresh=el('div');old.append(el('p','当前头像','wk-hint'));fresh.append(el('p','申请更换的头像','wk-hint'));
+   const src=x?avatarSources(x,safeCover(x.coverUrl)?x.coverUrl:''):[];if(src.length){const img=el('img',undefined,'wk-upload-preview');img.width=112;img.height=112;old.append(img);attachWikiAvatar(img,src,{alt:'当前头像',onFail:()=>old.append(el('p','头像未加载','wk-hint'))})}else old.append(el('p','暂无头像','wk-hint'));
+   if(safeCorrectionAvatar(r.avatarUrl)){const link=el('a');link.href=r.avatarUrl;link.target='_blank';link.rel='noopener noreferrer';const img=el('img',undefined,'wk-upload-preview');img.src=r.avatarUrl;img.alt='新头像';img.width=112;img.height=112;link.append(img);fresh.append(link)}images.append(old,fresh);article.append(images);
+  }
+  article.append(dl);if(r.reason)article.append(el('p','修改依据：'+r.reason,'wk-hint'));
+  if(typeof r.evidenceImageUrl==='string'&&/^https:\/\/raw\.githubusercontent\.com\/MaddestAlistar\/Icon-Review-Queue\/main\/emby-wiki\/evidence\/correction-[a-f0-9-]{36}-[a-f0-9]{24}\.jpg$/i.test(r.evidenceImageUrl)){
+   const link=el('a');link.href=r.evidenceImageUrl;link.target='_blank';link.rel='noopener noreferrer';const img=el('img',undefined,'wk-upload-preview');img.src=r.evidenceImageUrl;img.alt='用户提交的图片凭证';img.loading='lazy';link.append(img);article.append(el('p','图片凭证（点击查看原图）','wk-hint'),link);
+  }
+  const err=el('p',conflict?'原档案或相关字段已有变化，不能直接通过，请核对后在档案管理中手动修改。':'审核通过仅更新列出的字段。','wk-hint');article.append(err);
+  const act=async action=>{if(busy||!confirm(action==='approveCorrection'?'确认通过这份纠错并更新原档案？':'确认拒绝这份纠错？'))return;
+   busy=true;try{if(action==='approveCorrection'){if(conflict||!x)throw Error('请核对档案冲突');const proposed=Object.keys(r.changes||{}).length?mergeCorrection(x.catalogPatch||{},r.changes,snapshotStats(snap)):x.catalogPatch||{};if(proposed.name&&records.some(y=>y.catalogKey!==x.catalogKey&&catalogKey(y.name)===catalogKey(proposed.name)))throw Error('已有同名档案')}
+    await api('/emby-wiki-catalog-admin',{method:'POST',headers:headers(),body:JSON.stringify({action,id:r.id,sourceId:r.sourceId,version:x?.catalogVersion||0,baseStats:snap?snapshotStats(snap):undefined})});
+    busy=false;await load();
+   }catch(e){err.textContent=e.message;err.className='wk-notice wk-error'}finally{busy=false}
+  };
+  const controls=el('div',undefined,'wk-admin-tools'),approve=button('通过并更新本服',()=>act('approveCorrection'));approve.disabled=conflict;controls.append(approve,button('拒绝',()=>act('rejectCorrection')));article.append(controls);root.append(article);
+ }
+ if(!pending.length)root.append(el('p','暂无待审核纠错','wk-hint'));
+}
 function render(){
  const q=search.value.trim().toLowerCase();
  const list=records.filter(x=>[x.name,x.catalogBaseName,...(x.aliases||[])].join(' ').toLowerCase().includes(q)&&(filter.value==='all'||filter.value==='hidden'&&x.catalogHidden||filter.value==='visible'&&!x.catalogHidden||filter.value==='missing'&&!x.catalogHidden&&!['website','channel','group','bot'].some(k=>x[k])||filter.value==='edited'&&Object.keys(x.catalogPatch).length));
@@ -54,6 +85,7 @@ function edit(x){
  field(stats,'date','统计日期',view.statsDate,{type:'date'},true);field(stats,'note','统计说明',view.statsNote,{long:true,max:300},true);
  const links=group('公开入口和规则');for(const [f,label] of [['website','官网'],['channel','TG 频道'],['group','TG 群组'],['bot','TG 机器人'],['evidence','统计凭证链接']])field(links,f,label,x[f]);
  for(const [f,label,max] of [['registration','开号条件',500],['retention','保号规则',500],['network','线路与访问',300],['pricing','费用说明',200]])field(links,f,label,x[f],{long:true,max});
+ if(x.archiveProfile){const ref=group('采集参考资料（只读）');ref.append(el('p','用于核对来源及录入正式统计；正式字段和手动修订仍可在上方修改。','wk-hint'));const dl=el('dl');for(const [k,v] of archiveProfileFields(x))dl.append(el('dt',k),el('dd',v));ref.append(dl);}
  const status=el('p','','wk-hint');status.setAttribute('role','status');const actions=el('div',undefined,'wk-admin-tools');const save=el('button','保存修改','wk-button');save.type='submit';
  const persist=async patch=>{if(busy)return;busy=true;save.disabled=true;status.textContent='正在保存…';try{
   const validated=validateCatalogPatch(patch);

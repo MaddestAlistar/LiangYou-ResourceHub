@@ -1,6 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
+import {wikiEntry} from '../emby-wiki-directory.mjs';
 import {serveEmbyWiki} from '../workers/emby-wiki.mjs';
 import {validateWiki,chinaDate,hasCompleteCountColumn} from '../emby-wiki-schema.mjs';
 import {localizeNotice,shortLabels} from '../emby-wiki-lang.mjs';
@@ -61,7 +62,7 @@ test('daily submit throttling uses an HMAC tag, admin listing omits it',async()=
 });
 test('integration entry points are correctly ordered and escaped user content uses textContent',()=>{
  const home=readFileSync('index.html','utf8'),admin=readFileSync('icon-review-admin.html','utf8');assert.ok(home.indexOf('aria-label="图标自助投稿入口"')<home.indexOf('aria-label="Emby Wiki 自助投稿入口"'));assert.ok(admin.indexOf('id="tech-news-admin"')<admin.indexOf('id="emby-wiki-admin"'));
- for(const file of ['index.html','icon-review-admin.html','emby-wiki-submit.html']){const content=readFileSync(file,'utf8'),ids=[...content.matchAll(/\bid="([^"]+)"/g)].map(x=>x[1]);assert.equal(ids.length,new Set(ids).size,file+' unique IDs')}
+ for(const file of ['index.html','icon-review-admin.html','emby-wiki.html','emby-wiki-submit.html']){const content=readFileSync(file,'utf8'),ids=[...content.matchAll(/\bid="([^"]+)"/g)].map(x=>x[1]);assert.equal(ids.length,new Set(ids).size,file+' unique IDs')}
  assert.ok(readFileSync('emby-wiki-ui.mjs','utf8').includes('n.textContent=text'));
 });
 
@@ -301,7 +302,7 @@ test('admin editor exposes independent image inputs, previews, and removal actio
 test('catalog overrides are independent from submissions, enforce auth and version, and preserve unknown counts',async()=>{
  const {serveCatalogOverrides}=await import('../workers/emby-wiki-catalog-admin.mjs');
  const {applyCatalogOverrides,validateCatalogPatch}=await import('../emby-wiki-overrides.mjs');
- const {libraryView}=await import('../emby-wiki-catalog.mjs');
+ const {libraryView}=await import('../emby-wiki-library-view.mjs');
  const db=database(),admin='/emby-wiki-catalog-admin',pub='/emby-wiki-catalog-feed';
  const call=(path,body,authenticated=false)=>serveCatalogOverrides(req(path,body,{admin:authenticated}),env,context(db));
  assert.equal((await call(admin)).status,401);
@@ -322,4 +323,95 @@ test('catalog overrides are independent from submissions, enforce auth and versi
  const hidden=(await (await call(pub)).json()).items;assert.equal(applyCatalogOverrides([base],hidden).length,0);assert.equal(applyCatalogOverrides([base],hidden,{includeHidden:true}).length,1);
  assert.equal((await call(admin,{...body,version:2,patch:{}},true)).status,200);
  const reset=(await (await call(pub)).json()).items;assert.equal(applyCatalogOverrides([base],reset)[0].summary,'Original');
+});
+
+test('standalone Wiki links, shared profiles and submissions stay independent of the hub',()=>{
+ const hub=readFileSync('index.html','utf8');
+ const links=[...hub.matchAll(/<a\b[^>]*href="\.\/emby-wiki(?:-submit)?\.html"[^>]*>/g)];
+ assert.ok(links.length>=2);
+ for(const [tag] of links){
+  assert.match(tag,/target="_blank"/);
+  assert.match(tag,/rel="noopener noreferrer"/);
+ }
+ assert.doesNotMatch(hub,/id="emby-wiki"/);
+ for(const [page,dest] of [['emby-wiki.html','emby-wiki-submit.html'],['emby-wiki-submit.html','emby-wiki.html']]){
+  const content=readFileSync(page,'utf8');
+  const anchors=[...content.matchAll(/<a\b[^>]*href="([^"]+)"/g)];
+  assert.ok(anchors.length&&anchors.every(([,href])=>href==='./'+dest));
+  assert.doesNotMatch(content,/ly-discover\.js|site-i18n\.js|navigation\.js|#emby-wiki/);
+ }
+ for(const catalogKey of ['omega','折纸','a.b+','a&b#c']){
+  const profile=wikiEntry({name:'Display name',catalogKey});
+  const url=new URL(profile.url);
+  assert.equal(url.pathname,new URL('../emby-wiki.html',import.meta.url).pathname);
+  assert.deepEqual([...url.searchParams],[['emby',catalogKey]]);
+  assert.equal(url.hash,'');
+  assert.equal(profile.id,'emby:'+catalogKey);
+ }
+});
+
+test('profile correction is pending, changes only selected fields, and never creates a submission',async()=>{
+ const {serveCatalogOverrides}=await import('../workers/emby-wiki-catalog-admin.mjs');
+ const db=database(),admin='/emby-wiki-catalog-admin',pub='/emby-wiki-catalog-feed',suggest='/emby-wiki-correction';
+ const call=(path,body,authenticated=false)=>serveCatalogOverrides(req(path,body,{admin:authenticated}),env,context(db));
+ const id='correction-'+crypto.randomUUID();
+ const body={id,key:'omega',sourceId:'stats-omega',version:0,changes:{summary:'new','stats.movies':15},before:{summary:'old','stats.movies':12},reason:'verified',nickname:'测试用户',role:'普通用户',confirm:true};
+ assert.equal((await call(suggest,{...body,changes:{hidden:true},before:{hidden:false}})).status,400);
+ for(const bad of [{nickname:''},{nickname:' '.repeat(8)},{nickname:'x'.repeat(41)},{role:''},{role:'任意身份'}])assert.equal((await call(suggest,{...body,...bad})).status,400);
+ assert.equal((await call(suggest,body)).status,201);assert.equal((await call(suggest,body)).status,200);
+ assert.equal((await call(suggest,{...body,role:'管理员'})).status,409);
+ const pending=await (await call(pub)).json();assert.deepEqual(pending.items,[]);assert.equal(pending.corrections,undefined);
+ const adminList=await (await call(admin,undefined,true)).json();assert.equal(adminList.corrections.length,1);assert.equal(adminList.corrections[0].clientTag,undefined);assert.equal(adminList.corrections[0].nickname,'测试用户');assert.equal(adminList.corrections[0].role,'普通用户');assert.equal(adminList.corrections[0].submissionDate,chinaDate());
+ const review={action:'approveCorrection',id,version:0,sourceId:'stats-omega',baseStats:{movies:12,series:9,episodes:100,date:chinaDate()}};
+ assert.equal((await call(admin,review)).status,401);assert.equal((await call(admin,review,true)).status,200);
+ const updated=(await (await call(pub)).json()).items;assert.equal(updated.length,1);assert.equal(updated[0].patch.summary,'new');assert.equal(updated[0].patch.stats.movies,15);assert.equal(updated[0].patch.stats.series,9);assert.equal(updated[0].patch.stats.episodes,100);assert.equal(updated[0].patch.nickname,undefined);assert.equal(updated[0].patch.role,undefined);
+ assert.equal((await call(admin,review,true)).status,409);
+ assert.equal((await call(suggest,{...body,id:'correction-'+crypto.randomUUID()})).status,409);
+ const second={...body,id:'correction-'+crypto.randomUUID(),version:1,changes:{pricing:'1元'},before:{pricing:''}};
+ assert.equal((await call(suggest,second)).status,201);
+ assert.equal((await call(admin,{action:'rejectCorrection',id:second.id},true)).status,200);
+ assert.equal((await (await call(pub)).json()).items[0].patch.pricing,undefined);
+});
+
+test('correction image is validated, attached to pending review, and kept out of public catalog feed',async()=>{
+ const {serveCatalogOverrides}=await import('../workers/emby-wiki-catalog-admin.mjs');
+ const db=database(),admin='/emby-wiki-catalog-admin',pub='/emby-wiki-catalog-feed',suggest='/emby-wiki-correction';
+ const call=(path,body,authenticated=false)=>serveCatalogOverrides(req(path,body,{admin:authenticated}),env,context(db));
+ const bytes=Buffer.alloc(140);bytes[0]=255;bytes[1]=216;bytes[138]=255;bytes[139]=217;
+ const evidenceData='data:image/jpeg;base64,'+bytes.toString('base64');
+ const id='correction-'+crypto.randomUUID(),body={id,key:'omega',sourceId:'stats-omega',version:0,changes:{summary:'updated'},before:{summary:'old'},nickname:'测试管理',role:'管理员',confirm:true,evidenceData};
+ assert.equal((await call(suggest,{...body,evidenceData:'data:image/svg+xml;base64,xyz'})).status,400);
+ assert.equal((await call(suggest,body)).status,201);
+ assert.equal((await call(suggest,body)).status,200);
+ assert.equal((await call(suggest,{...body,evidenceData:''})).status,409);
+ const list=(await (await call(admin,undefined,true)).json()).corrections;assert.equal(list.length,1);assert.match(list[0].evidenceImageUrl,/\/evidence\/correction-[a-f0-9-]{36}-[a-f0-9]{24}\.jpg$/);assert.equal(list[0].evidenceData,undefined);
+ const feed=await (await call(pub)).json();assert.deepEqual(feed.items,[]);assert.equal(feed.corrections,undefined);
+ assert.equal((await call(admin,{action:'approveCorrection',id,sourceId:body.sourceId,version:0},true)).status,200);
+ const after=await (await call(pub)).json();assert.equal(after.items[0].patch.summary,'updated');assert.equal(after.items[0].patch.evidenceImageUrl,undefined);
+});
+
+test('avatar-only correction is moderated, validates square size, preserves original profile and publishes approved avatar only',async()=>{
+ const {serveCatalogOverrides}=await import('../workers/emby-wiki-catalog-admin.mjs');
+ const {applyCatalogOverrides,validateCatalogPatch}=await import('../emby-wiki-overrides.mjs');
+ const {avatarSources}=await import('../emby-wiki-icons.mjs');
+ const db=database(),admin='/emby-wiki-catalog-admin',pub='/emby-wiki-catalog-feed',suggest='/emby-wiki-correction';
+ const call=(path,body,authenticated=false)=>serveCatalogOverrides(req(path,body,{admin:authenticated}),env,context(db));
+ const bytes=Buffer.alloc(140);bytes.set([255,216,255,192,0,11,8,2,208,2,208,1,1,17,0]);bytes[138]=255;bytes[139]=217;
+ const avatarData='data:image/jpeg;base64,'+bytes.toString('base64');
+ const id='correction-'+crypto.randomUUID(),body={id,key:'omega',sourceId:'stats-omega',version:0,changes:{},before:{},nickname:'用户',role:'普通用户',confirm:true,avatarData,avatarBefore:''};
+ assert.equal((await call(suggest,{...body,avatarData:''})).status,400);
+ const bad=Buffer.from(bytes);bad[10]=209;
+ assert.equal((await call(suggest,{...body,avatarData:'data:image/jpeg;base64,'+bad.toString('base64')})).status,400);
+ assert.equal((await call(suggest,body)).status,201);assert.equal((await call(suggest,body)).status,200);
+ assert.deepEqual((await (await call(pub)).json()).items,[]);
+ const entry=(await (await call(admin,undefined,true)).json()).corrections[0];assert.match(entry.avatarUrl,/\/covers\/correction-/);
+ assert.equal((await call(admin,{action:'approveCorrection',id,sourceId:body.sourceId,version:0})).status,401);
+ assert.equal((await call(admin,{action:'approveCorrection',id,sourceId:body.sourceId,version:0},true)).status,200);
+ const records=(await (await call(pub)).json()).items;assert.deepEqual(records[0].patch,{avatarOverrideUrl:entry.avatarUrl});
+ const base={id:'stats-omega',name:'Omega',summary:'unchanged'};const edited=applyCatalogOverrides([base],records)[0];assert.equal(edited.summary,'unchanged');assert.equal(avatarSources(edited)[0],entry.avatarUrl);
+ assert.throws(()=>validateCatalogPatch({avatarOverrideUrl:'https://example.org/unknown.jpg'}));
+ const second={...body,id:'correction-'+crypto.randomUUID(),version:1,avatarBefore:entry.avatarUrl};
+ assert.equal((await call(suggest,second)).status,201);
+ assert.equal((await call(admin,{action:'rejectCorrection',id:second.id},true)).status,200);
+ assert.equal((await (await call(pub)).json()).items[0].patch.avatarOverrideUrl,entry.avatarUrl);
 });

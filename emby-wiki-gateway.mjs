@@ -1,0 +1,78 @@
+// Public, limited projections from the private catalog gateway; never request the raw archive.
+import {publicWikiText} from './emby-wiki-ui.mjs?v=20261221.private1';
+import {nameKey} from './emby-wiki-sort.mjs?v=20261220.meowsearch1';
+const API='https://edojyfbjjicrvexnmqyt.supabase.co/functions/v1/wiki-catalog';
+let snapshot=null,pending=null;const profiles=new Map(),searches=new Map();
+async function request(mode,params={}){
+ const url=new URL(API);url.searchParams.set('mode',mode);for(const [k,v] of Object.entries(params))url.searchParams.set(k,String(v));
+ const r=await fetch(url,{signal:AbortSignal.timeout(25000),cache:'no-store'});
+ let data;try{data=await r.json()}catch{}
+ if(!r.ok||!data?.ok){const err=new Error(data?.error||'档案服务暂不可用，请稍后重试');err.status=r.status;throw err}
+ return data;
+}
+export async function getDirectory({force=false}={}){
+ if(!force&&snapshot&&Date.now()-snapshot.cachedAt<120000)return snapshot;
+ if(pending)return pending;
+ pending=request('directory').then(data=>{if(!Array.isArray(data.items))throw Error('档案格式无效');profiles.clear();searches.clear();return snapshot={...data,cachedAt:Date.now()}}).finally(()=>{pending=null});return pending;
+}
+export async function getProfile(key,{force=false}={}){
+ const old=profiles.get(key);if(!force&&old&&Date.now()-old.cachedAt<120000)return old;
+ const d=await request('profile',{key});if(!d.item||d.item.catalogKey!==key)throw Error('档案编号不一致');
+ const result={...d,cachedAt:Date.now()};profiles.set(key,result);return result;
+}
+export async function searchDirectory(q){
+ const key=String(q||'').trim().slice(0,100);if(!key)return [];
+ const old=searches.get(key);if(old&&Date.now()-old.at<120000)return old.keys;
+ const d=await request('search',{q:key});if(!Array.isArray(d.keys))throw Error('搜索服务暂不可用');
+ if(searches.size>=60)searches.clear();searches.set(key,{keys:d.keys,at:Date.now()});return d.keys;
+}
+const normalize=value=>String(value??'').normalize('NFKC').toLowerCase();
+const compact=value=>normalize(value).replace(/[\s._·—\-｜|/【】()（）’']/gu,'');
+const countKeys={
+ movies:['movies','moviesWithVersions','reportedMovies'],
+ series:['series','seriesWithVersions','reportedSeries'],
+ episodes:['episodes','episodesWithVersions','reportedEpisodes']
+};
+export function metric(x,kind) {
+ const column=countKeys[kind].findIndex(key=>Number.isSafeInteger(x[key])&&x[key]>=0);
+ if(column>=0)return {value:x[countKeys[kind][column]],method:['不含多版本','包含多版本','口径未注明'][column]};
+ if(kind==='movies'&&Number.isSafeInteger(x.movieSupplement?.minimum))return {value:x.movieSupplement.minimum,method:'公布下限',minimum:true};
+ return {value:null,method:''};
+}
+export function indexRecord(x,translate) {
+ const names=[x.name,x.catalogBaseName,...(x.aliases||[])].filter(Boolean);
+ const tags=[x.nature,x.state||'待核实',...(x.wikiHonorTags||[]),...(x.contents||[]),...(x.qualities||[])].filter(Boolean);
+ const fields=[...names,...names.map(nameKey),...tags,...tags.map(translate),x.summary,x.network,x.pricing,
+  x.operatorFamily,x.devicePolicy,x.clientPolicy,x.registration,x.retention,x.extraContent,x.extraQuality,x.archiveProfile?.registration,x.archiveProfile?.storage,x.archiveProfile?.nature,x.archiveProfile?.summary,...(x.archiveProfile?.tags||[])];
+ const counts=Object.fromEntries(Object.keys(countKeys).map(k=>[k,metric(x,k)]));
+ return {x,counts,names:[...new Set([...names,...names.map(nameKey)].map(compact).filter(Boolean))],text:fields.filter(Boolean).map(compact).join(' '),
+  hasStats:Object.values(counts).some(m=>m.value!=null)};
+}
+export function exactNameMatches(records,query){const name=compact(query);return name?records.filter(record=>record.names.includes(name)):[];}
+export function filterDirectory(records,{query='',nature,state,stats,honor,saved,sort='name'}={}) {
+ const words=normalize(query).split(/\s+/).map(compact).filter(Boolean);
+ const name=compact(query);
+ const rank=record=>record.names.includes(name)?0:record.names.some(n=>n.startsWith(name))?1:record.names.some(n=>n.includes(name))?2:3;
+ const rows=records.filter(({x,hasStats,text})=>
+  (!nature||(x.nature||'unknown')===nature)&&(!state||(x.state||'待核实')===state)
+  &&(!stats||hasStats)&&(!honor||x.wikiHonorTags?.includes('三幻神'))
+  &&(!saved||saved.has(x.catalogKey))&&words.every(word=>text.includes(word)));
+ // Stable ties preserve the curated family order. Missing data sorts after zero.
+ if(sort==='movies'||sort==='series')rows.sort((a,b)=>(b.counts[sort].value??-1)-(a.counts[sort].value??-1));
+ else if(sort==='updatedAt'||sort==='statsDate')rows.sort((a,b)=>String(b.x[sort]||'').localeCompare(String(a.x[sort]||'')));
+ else if(name)rows.sort((a,b)=>rank(a)-rank(b));
+ return rows;
+}
+
+// Identical links and identifiers for search results, local stars and shared profiles.
+export function wikiEntry(x){
+ const url=new URL('./emby-wiki.html',import.meta.url);
+ url.searchParams.set('emby',x.catalogKey);
+ return {
+  id:'emby:'+(x.id||x.catalogKey),category:'emby',source:'emby',title:x.name,
+  url:url.href,term:x.name,desc:String(publicWikiText(x.summary||'')).slice(0,650),
+  tags:[x.nature,x.state,...(x.wikiHonorTags||[]),...(x.contents||[]),...(x.qualities||[])].filter(Boolean),
+  updated:x.updatedAt||x.statsDate||'',names:x.aliases||[],
+  metric:[x.state,x.registration].filter(Boolean).join(' · ').slice(0,160)
+ };
+}

@@ -75,6 +75,8 @@ const pinyinNames={
   "非越": "feiyue",
   "风月阁": "fengyuege",
   "飞了个喵": "feilegemiao",
+  "飞喵 Next": "feimiao next",
+  "飞喵": "feimiao",
   "驭龍": "yulong",
   "麦当劳MDL": "maidanglaomdl",
   "黑猫影视": "heimaoyingshi",
@@ -83,8 +85,8 @@ const pinyinNames={
 const latin=new Intl.Collator('en',{numeric:true,sensitivity:'base'});
 const chinese=new Intl.Collator('zh-CN-u-co-pinyin',{numeric:true,sensitivity:'base'});
 const clean=value=>String(value||'').normalize('NFKC').replace(/^[^\p{L}\p{N}]+/u,'').toLowerCase();
-function nameKey(name){
- const text=clean(name),known=pinyinNames[name];
+export function nameKey(name){
+ const text=clean(name),known=Object.hasOwn(pinyinNames,name)?pinyinNames[name]:null;
  if(known)return clean(known);
  if(/^[a-z0-9]/.test(text))return text;
  // New Chinese submissions get the correct initial bucket before a reviewed full key is added.

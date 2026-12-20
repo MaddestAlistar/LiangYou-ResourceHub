@@ -13,37 +13,104 @@ const browser=await chromium.launch({headless:true,args:['--no-sandbox']});
 try{
  for(const width of [320,360,390,430,768,1280]){
   const context=await browser.newContext({viewport:{width,height:900}});
+  let correctionPayload;const rawRequests=[],profileRequests=[];
+  const fixture=[{name:'Omega',catalogKey:'omega',nature:'公费服',state:'正常运营',movies:13477,series:20117,wikiHonorTags:['三幻神'],summary:'用于验证按需加载的详情资料'},{name:'长数字排版测试',catalogKey:'长数字排版测试',movies:100000000,series:99999999,episodes:100000000,moviesWithVersions:100000000,seriesWithVersions:100000000,episodesWithVersions:100000000,statsDate:'2026-11-28'},{name:'历史统计展示测试',catalogKey:'历史统计展示测试',reportedMovies:7374,reportedSeries:1234,reportedEpisodes:56789,statsDate:'2026-10-01',historicalStats:true,publicStats:{movies:7374,series:1234,episodes:56789,date:'2026-10-01',method:'unspecified',sourceName:'测试来源名称',sourceUrl:'https://example.com/source'}}];
   await context.route('**/*',async route=>{
    const url=new URL(route.request().url());
+   if(/\/assets\/data\/emby-(atlas|telegram|statistics)\.json$/.test(url.pathname))rawRequests.push(url.pathname);
+   if(url.pathname.endsWith('/functions/v1/wiki-catalog')){
+    const mode=url.searchParams.get('mode');
+    if(mode==='directory')return route.fulfill({json:{ok:true,partial:false,items:fixture.map(({summary,publicStats,...rest})=>rest)}});
+    if(mode==='search')return route.fulfill({json:{ok:true,keys:fixture.filter(x=>(x.name+' '+(x.summary||'')).toLowerCase().includes((url.searchParams.get('q')||'').toLowerCase())).map(x=>x.catalogKey)}});
+    const key=url.searchParams.get('key');profileRequests.push(key);const item=fixture.find(x=>x.catalogKey===key);return route.fulfill({status:item?200:404,json:{ok:!!item,item,partial:false}});
+   }
    if(url.pathname==='/emby-wiki-feed')return route.fulfill({json:{ok:true,items:[{name:'Omega',nature:'公费服',state:'正常运营',movies:13477,series:20117},{name:'长数字排版测试',movies:100000000,series:99999999,episodes:100000000,moviesWithVersions:100000000,seriesWithVersions:100000000,episodesWithVersions:100000000,statsDate:'2026-11-28'},{name:'历史统计展示测试',publicStats:{movies:7374,series:1234,episodes:56789,date:'2026-10-01',method:'unspecified',sourceName:'测试来源名称',sourceUrl:'https://example.com/source'}}]}});
+   if(url.pathname==='/emby-wiki-catalog-feed')return route.fulfill({json:{ok:true,items:[]}});
+   if(url.pathname.endsWith('/functions/v1/wiki-comments')){if(url.searchParams.get('ratings')==='1')return route.fulfill({json:{ok:true,enabled:true,ratings:{omega:{score:4.2,count:2}}}});return route.fulfill({json:{ok:true,enabled:true,review_count:0,rating_count:0,scores:null,distribution:[0,0,0,0,0],items:[]}})}
+   if(url.pathname==='/emby-wiki-correction'){correctionPayload=route.request().postDataJSON();return route.fulfill({json:{ok:true,id:correctionPayload.id,status:'pending'}})}
    if(url.hostname==='127.0.0.1')return route.continue();
    return route.abort();
   });
   const page=await context.newPage();
-  await page.goto(`http://127.0.0.1:${server.address().port}/index.html#emby-wiki`);
+  const base=`http://127.0.0.1:${server.address().port}`;
+  const url=base+'/emby-wiki.html';
+  await page.goto(width===320?base+'/index.html#emby-wiki':url,{waitUntil:'commit'});
+  await page.waitForURL(url);
   await page.locator('.wk-directory-card').first().waitFor();
+  assert.deepEqual(await page.locator('a[href]').evaluateAll(nodes=>nodes.map(a=>a.href)),[base+'/emby-wiki-submit.html']);
+  assert.equal(await page.locator('.site-header,#ly-discover,#library').count(),0);
   assert.equal(await page.locator('#wiki-sort').inputValue(),'name');
+  assert.equal(profileRequests.length,0,'Directory does not retrieve detailed profiles');
+  assert.equal(await page.locator('#wiki-advanced-filters').isVisible(),false);
+  await page.locator('#wiki-filter-toggle').click();assert.equal(await page.locator('#wiki-advanced-filters').isVisible(),true);assert.ok(await page.locator('#wiki-sort option[value=rating]').count());await page.locator('#wiki-filter-toggle').click();
   await page.locator('#wiki-search').fill('Omega');
   const honorCard=page.getByRole('button',{name:'查看 Omega 的完整档案',exact:true});
   await honorCard.waitFor();
-  const badges=await honorCard.locator('.wk-directory-badges').evaluate(n=>({right:n.getBoundingClientRect().right,items:[...n.children].map(x=>({text:x.textContent,y:x.getBoundingClientRect().top+x.getBoundingClientRect().height/2,right:x.getBoundingClientRect().right}))}));
+  // The profile action and star/compare controls are independent sibling buttons.
+  const card=page.getByRole('article').filter({has:honorCard});
+  const badges=await card.locator('.wk-directory-badges').evaluate(n=>({right:n.getBoundingClientRect().right,items:[...n.children].map(x=>({text:x.textContent,y:x.getBoundingClientRect().top+x.getBoundingClientRect().height/2,right:x.getBoundingClientRect().right}))}));
   assert.deepEqual(badges.items.map(x=>x.text),['公费服','正常运营','三幻神']);
   assert.ok(badges.items.every(x=>Math.abs(x.y-badges.items[0].y)<2&&x.right<=badges.right+1),`${width}px honor badge wraps or clips: ${JSON.stringify(badges)}`);
+  await card.getByRole('button',{name:'加入对比 Omega',exact:true}).click();
   await page.locator('#wiki-search').fill('长数字排版测试');
   await page.getByRole('button',{name:'查看 长数字排版测试 的完整档案',exact:true}).waitFor();
+  await page.getByRole('button',{name:'加入对比 长数字排版测试',exact:true}).click();
+  await page.locator('#wiki-compare').click();
+  const comparison=page.getByRole('dialog',{name:'服务器对比'});
+  await comparison.locator('thead th').first().waitFor();
+  assert.deepEqual(await comparison.locator('thead th').allTextContents(),['项目','Omega','长数字排版测试']);
+  assert.ok((await comparison.innerText()).includes('100,000,000'));
+  await comparison.getByRole('button',{name:'关闭档案'}).click();
+  await page.locator('#wiki-clear').click();
   const metrics=await page.locator('.wk-directory-count>strong').evaluateAll(nodes=>nodes.map(n=>({text:n.textContent,width:n.clientWidth,scroll:n.scrollWidth,overflow:getComputedStyle(n).overflow,whiteSpace:getComputedStyle(n).whiteSpace})));
-  assert.deepEqual(metrics.map(x=>x.text),['100,000,000','99,999,999']);
+  assert.deepEqual(metrics.map(x=>x.text),['100,000,000','99,999,999','—']);
   for(const n of metrics)assert.ok(n.scroll<=n.width+1,`${width}px card clipped: ${JSON.stringify(n)}`);
   await page.getByRole('button',{name:'查看 长数字排版测试 的完整档案',exact:true}).click();
+  await page.locator('.wk-profile-tabs button').first().waitFor();
+  assert.equal(await page.locator('.wk-profile-tabs button').count(),4);
+  await page.locator('.wk-profile-tab[data-tab=stats]').click();
   const detail=await page.locator('.wk-version-row strong').evaluateAll(nodes=>nodes.map(n=>({text:n.textContent,width:n.clientWidth,scroll:n.scrollWidth,wrap:getComputedStyle(n).whiteSpace})));
   for(const n of detail){assert.ok(n.scroll<=n.width+1,`${width}px detail clipped`);assert.equal(n.wrap,'nowrap')}
   await page.getByRole('button',{name:'关闭档案',exact:true}).click();
   await page.locator('#wiki-search').fill('历史统计展示测试');
   await page.getByRole('button',{name:'查看 历史统计展示测试 的完整档案',exact:true}).click();
+  await page.locator('.wk-profile-tab[data-tab=stats]').click();
   const body=await page.locator('#wiki-detail').innerText();
   assert.ok(body.includes('7,374')&&body.includes('2026-10-01'));
   assert.ok(!body.includes('资料来源')&&!body.includes('测试来源名称')&&!body.includes('原始消息'));
   assert.equal(await page.locator('#wiki-detail a[href="https://example.com/source"]').count(),0);
+  await page.locator('.wk-correction-link').click();
+  await page.waitForURL(u=>u.pathname==='/emby-wiki-edit.html'&&u.searchParams.get('emby')==='历史统计展示测试');
+  await page.locator('#correction-name').waitFor();
+  assert.equal(await page.locator('#correction-name').inputValue(),'历史统计展示测试');
+  assert.equal(await page.locator('[id="correction-stats.reportedMovies"]').inputValue(),'7374');
+  const originalSummary=await page.locator('#correction-summary').inputValue();
+  assert.equal(await page.locator('#edit-submit').isDisabled(),true);
+  await page.locator('#correction-summary').fill('测试纠错简介');
+  assert.deepEqual(await page.locator('#edit-role option').allTextContents(),['请选择','腐竹本人','管理员','普通用户','资料整理者']);
+  await page.locator('#edit-nickname').fill('纠错测试用户');
+  await page.locator('#edit-role').selectOption('普通用户');
+  await page.locator('#edit-confirm').check();
+  await page.locator('#edit-submit').click();
+  await page.getByText('修改已提交，等待管理员审核。',{exact:false}).waitFor();
+  assert.equal(correctionPayload.key,'历史统计展示测试');
+  assert.deepEqual(correctionPayload.changes,{summary:'测试纠错简介'});
+  assert.deepEqual(correctionPayload.before,{summary:originalSummary});
+  assert.equal(correctionPayload.nickname,'纠错测试用户');assert.equal(correctionPayload.role,'普通用户');
+  await page.locator('#edit-back').click();
+  await page.waitForURL(u=>u.pathname==='/emby-wiki.html');
+  await page.locator('#wiki-detail-close').click();
+  await page.locator('.wk-head a').click();
+  await page.waitForURL(base+'/emby-wiki-submit.html');
+  await page.locator('#wiki-name').waitFor();
+  const links=await page.locator('a[href]').evaluateAll(nodes=>nodes.map(a=>a.href));
+  assert.ok(links.length>=2&&links.every(href=>href===url));
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+1),`${width}px form overflow`);
+  await page.locator('.wk-back').click();
+  await page.waitForURL(url);
+  await page.locator('.wk-directory-card').first().waitFor();
+  assert.ok(profileRequests.includes('omega')&&profileRequests.includes('历史统计展示测试'),'Details are fetched individually');
+  assert.equal(rawRequests.length,0,'Public raw catalog files are not fetched');
   await context.close();console.log(`PASS ${width}px: full card and detail counts`);
  }
 }finally{await browser.close();await new Promise(r=>server.close(r))}
