@@ -70,12 +70,16 @@ try{
   const originalSummary=await page.locator('#correction-summary').inputValue();
   assert.equal(await page.locator('#edit-submit').isDisabled(),true);
   await page.locator('#correction-summary').fill('测试纠错简介');
+  assert.deepEqual(await page.locator('#edit-role option').allTextContents(),['请选择','腐竹本人','管理员','普通用户','资料整理者']);
+  await page.locator('#edit-nickname').fill('纠错测试用户');
+  await page.locator('#edit-role').selectOption('普通用户');
   await page.locator('#edit-confirm').check();
   await page.locator('#edit-submit').click();
   await page.getByText('修改已提交，等待管理员审核。',{exact:false}).waitFor();
   assert.equal(correctionPayload.key,'历史统计展示测试');
   assert.deepEqual(correctionPayload.changes,{summary:'测试纠错简介'});
   assert.deepEqual(correctionPayload.before,{summary:originalSummary});
+  assert.equal(correctionPayload.nickname,'纠错测试用户');assert.equal(correctionPayload.role,'普通用户');
   await page.locator('#edit-back').click();
   await page.waitForURL(u=>u.pathname==='/emby-wiki.html');
   await page.locator('#wiki-detail-close').click();

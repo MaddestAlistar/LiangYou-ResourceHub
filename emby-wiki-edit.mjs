@@ -1,9 +1,12 @@
+import {ROLES,chinaDate} from './emby-wiki-schema.mjs';
 import {getDirectory} from './emby-wiki-directory.mjs?v=20261220.echofamily1';
 import {api,el} from './emby-wiki-ui.mjs?v=20261220.liminalpolicy1';
 import {profileFields,statFields,labels,same,correctionSnapshot,validateChanges,mergeCorrection,snapshotStats} from './emby-wiki-correction.mjs';
 const $=id=>document.getElementById(id),form=$('edit-form'),host=$('edit-fields'),status=$('edit-status'),submit=$('edit-submit');
 const key=new URLSearchParams(location.search).get('emby')||'',nodes=new Map();let x,original,busy=false,done=false,id,evidenceData='',imageBusy=false,imageRun=0;
 const back=new URL('./emby-wiki.html',location.href);if(key)back.searchParams.set('emby',key);$('edit-back').href=back.href;
+for(const role of ROLES){const option=el('option',role);option.value=role;$('edit-role').append(option)}
+$('edit-submission-date').value=chinaDate();
 function field(group,[k,label,type,options]){
  const wrap=el('label',undefined,'wk-field');wrap.append(el('span',label));let n;
  if(type==='select'||type==='multi'){
@@ -43,8 +46,8 @@ $('edit-evidence-remove').onclick=()=>{if(!busy&&!done)clearEvidence()};
 form.addEventListener('input',preview);form.addEventListener('change',preview);
 $('edit-reset').onclick=()=>{if(!busy&&!done){fill();clearEvidence();preview()}};
 form.onsubmit=async e=>{e.preventDefault();if(busy||done||imageBusy||!x)return;try{
- const patch=validateChanges(changes());mergeCorrection({},patch,snapshotStats(original));if(!$('edit-confirm').checked)throw Error('请确认资料可公开');
- busy=true;$('edit-evidence-file').disabled=true;$('edit-evidence-remove').disabled=true;preview();status.textContent='正在提交修改…';const data=await api('/emby-wiki-correction',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id,key:x.catalogKey,sourceId:String(x.id||''),version:x.catalogVersion||0,changes:patch,before:Object.fromEntries(Object.keys(patch).map(k=>[k,original[k]])),reason:$('edit-reason').value.trim(),evidenceData,confirm:true})});
+ const patch=validateChanges(changes());mergeCorrection({},patch,snapshotStats(original));const nickname=$('edit-nickname').value.trim(),role=$('edit-role').value;if(!nickname||nickname.length>40)throw Error('请填写投稿人昵称');if(!ROLES.includes(role))throw Error('请选择你与服务器的关系');if(!$('edit-confirm').checked)throw Error('请确认资料可公开');
+ busy=true;$('edit-evidence-file').disabled=true;$('edit-evidence-remove').disabled=true;preview();status.textContent='正在提交修改…';const data=await api('/emby-wiki-correction',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id,key:x.catalogKey,sourceId:String(x.id||''),version:x.catalogVersion||0,changes:patch,before:Object.fromEntries(Object.keys(patch).map(k=>[k,original[k]])),reason:$('edit-reason').value.trim(),nickname,role,evidenceData,confirm:true})});
  done=true;form.querySelectorAll('input,textarea,select,button').forEach(n=>n.disabled=true);status.textContent='修改已提交，等待管理员审核。审核通过后只更新本服资料。编号：'+data.id;status.className='wk-notice wk-success';status.scrollIntoView({block:'center'});
  }catch(err){status.textContent=err.message;status.className='wk-notice wk-error';status.scrollIntoView({block:'center'})}finally{busy=false;if(!done){$('edit-evidence-file').disabled=false;$('edit-evidence-remove').disabled=false}preview()}};
 init();

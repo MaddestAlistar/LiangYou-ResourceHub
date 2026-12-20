@@ -22,6 +22,8 @@ function renderCorrections(){
  for(const r of pending){
   const x=records.find(x=>x.catalogKey===r.key&&String(x.id||'')===r.sourceId&&!x.catalogHidden),view=x&&libraryView(x),snap=view&&correctionSnapshot(view);
   const article=el('section',undefined,'wk-form-section');article.append(el('h3',x?.name||r.key),el('p',r.submittedAt||'','wk-hint'));
+  article.append(el('p','投稿人：'+(r.nickname||'未登记')+' · 声明身份：'+(r.role||'未登记（旧投稿）'),'wk-hint'));
+  if(r.submissionDate)article.append(el('p','投稿日期：'+r.submissionDate,'wk-hint'));
   const dl=el('dl');let conflict=!x;
   for(const [k,v] of Object.entries(r.changes||{})){const changed=!snap||!same(snap[k],r.before[k]);if(changed)conflict=true;dl.append(el('dt',labels[k]||k),el('dd',fmt(r.before[k])+' → '+fmt(v)+(changed?'（当前值：'+fmt(snap?.[k])+'，需重新核对）':'')))}
   article.append(dl);if(r.reason)article.append(el('p','修改依据：'+r.reason,'wk-hint'));

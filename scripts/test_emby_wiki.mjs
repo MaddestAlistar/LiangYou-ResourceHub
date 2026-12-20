@@ -355,14 +355,16 @@ test('profile correction is pending, changes only selected fields, and never cre
  const db=database(),admin='/emby-wiki-catalog-admin',pub='/emby-wiki-catalog-feed',suggest='/emby-wiki-correction';
  const call=(path,body,authenticated=false)=>serveCatalogOverrides(req(path,body,{admin:authenticated}),env,context(db));
  const id='correction-'+crypto.randomUUID();
- const body={id,key:'omega',sourceId:'stats-omega',version:0,changes:{summary:'new','stats.movies':15},before:{summary:'old','stats.movies':12},reason:'verified',confirm:true};
+ const body={id,key:'omega',sourceId:'stats-omega',version:0,changes:{summary:'new','stats.movies':15},before:{summary:'old','stats.movies':12},reason:'verified',nickname:'测试用户',role:'普通用户',confirm:true};
  assert.equal((await call(suggest,{...body,changes:{hidden:true},before:{hidden:false}})).status,400);
+ for(const bad of [{nickname:''},{nickname:' '.repeat(8)},{nickname:'x'.repeat(41)},{role:''},{role:'任意身份'}])assert.equal((await call(suggest,{...body,...bad})).status,400);
  assert.equal((await call(suggest,body)).status,201);assert.equal((await call(suggest,body)).status,200);
+ assert.equal((await call(suggest,{...body,role:'管理员'})).status,409);
  const pending=await (await call(pub)).json();assert.deepEqual(pending.items,[]);assert.equal(pending.corrections,undefined);
- const adminList=await (await call(admin,undefined,true)).json();assert.equal(adminList.corrections.length,1);assert.equal(adminList.corrections[0].clientTag,undefined);
+ const adminList=await (await call(admin,undefined,true)).json();assert.equal(adminList.corrections.length,1);assert.equal(adminList.corrections[0].clientTag,undefined);assert.equal(adminList.corrections[0].nickname,'测试用户');assert.equal(adminList.corrections[0].role,'普通用户');assert.equal(adminList.corrections[0].submissionDate,chinaDate());
  const review={action:'approveCorrection',id,version:0,sourceId:'stats-omega',baseStats:{movies:12,series:9,episodes:100,date:chinaDate()}};
  assert.equal((await call(admin,review)).status,401);assert.equal((await call(admin,review,true)).status,200);
- const updated=(await (await call(pub)).json()).items;assert.equal(updated.length,1);assert.equal(updated[0].patch.summary,'new');assert.equal(updated[0].patch.stats.movies,15);assert.equal(updated[0].patch.stats.series,9);assert.equal(updated[0].patch.stats.episodes,100);
+ const updated=(await (await call(pub)).json()).items;assert.equal(updated.length,1);assert.equal(updated[0].patch.summary,'new');assert.equal(updated[0].patch.stats.movies,15);assert.equal(updated[0].patch.stats.series,9);assert.equal(updated[0].patch.stats.episodes,100);assert.equal(updated[0].patch.nickname,undefined);assert.equal(updated[0].patch.role,undefined);
  assert.equal((await call(admin,review,true)).status,409);
  assert.equal((await call(suggest,{...body,id:'correction-'+crypto.randomUUID()})).status,409);
  const second={...body,id:'correction-'+crypto.randomUUID(),version:1,changes:{pricing:'1元'},before:{pricing:''}};
@@ -377,7 +379,7 @@ test('correction image is validated, attached to pending review, and kept out of
  const call=(path,body,authenticated=false)=>serveCatalogOverrides(req(path,body,{admin:authenticated}),env,context(db));
  const bytes=Buffer.alloc(140);bytes[0]=255;bytes[1]=216;bytes[138]=255;bytes[139]=217;
  const evidenceData='data:image/jpeg;base64,'+bytes.toString('base64');
- const id='correction-'+crypto.randomUUID(),body={id,key:'omega',sourceId:'stats-omega',version:0,changes:{summary:'updated'},before:{summary:'old'},confirm:true,evidenceData};
+ const id='correction-'+crypto.randomUUID(),body={id,key:'omega',sourceId:'stats-omega',version:0,changes:{summary:'updated'},before:{summary:'old'},nickname:'测试管理',role:'管理员',confirm:true,evidenceData};
  assert.equal((await call(suggest,{...body,evidenceData:'data:image/svg+xml;base64,xyz'})).status,400);
  assert.equal((await call(suggest,body)).status,201);
  assert.equal((await call(suggest,body)).status,200);
