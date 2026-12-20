@@ -1,9 +1,9 @@
-import {getDirectory,indexRecord,filterDirectory,exactNameMatches,wikiEntry} from './emby-wiki-directory.mjs?v=20261220.meowsearch2';
+import {getDirectory,indexRecord,filterDirectory,exactNameMatches,wikiEntry} from './emby-wiki-directory.mjs?v=20261220.liminalpolicy1';
 import {preferredLanguage,setPreferredLanguage} from './emby-wiki-lang.mjs?v=20261112.square1';
 import {catalogKey} from './emby-wiki-overrides.mjs?v=20261130.cms1';
 import {avatarSources,attachWikiAvatar} from './emby-wiki-icons.mjs?v=20261220.icons2';
 import {NATURES,STATES} from './emby-wiki-schema.mjs';
-import {el,details,safeCover,archiveProfileFields,publicWikiText} from './emby-wiki-ui.mjs?v=20261220.meowmerge1';
+import {el,details,safeCover,archiveProfileFields,publicWikiText} from './emby-wiki-ui.mjs?v=20261220.liminalpolicy1';
 
 const $=id=>document.getElementById(id),root=$('emby-wiki');
 if(root){
@@ -31,7 +31,7 @@ if(root){
   '电影（部）':'Movies (titles)','剧集（部）':'TV series (titles)','集数（集）':'Episodes',
   '未提供':'Not provided','统计日期':'Statistics date','统计口径':'Counting method',
   '资源内容':'Media categories','画质与规格':'Video quality & formats','开号条件':'Account access',
-  '保号规则':'Account retention rules','费用说明':'Pricing','线路与访问':'Network & access',
+  '保号规则':'Account retention rules','费用说明':'Pricing','线路与访问':'Network & access','设备上限':'Device limit','客户端限制':'Client restrictions',
   '简介':'Overview','投稿人':'Submitted by','投稿日期':'Submission date',
   '官方网站':'Official website','频道':'Channel','群组':'Group','机器人':'Bot',
   '统计凭证':'Statistics evidence','统计凭证截图':'Statistics screenshot',
@@ -361,7 +361,7 @@ if(root){
   const {x,counts}=r;
   const fields=[[t('分类'),t(x.nature||'未分类')],[t('运营状态'),t(x.state||'待核实')],
    ...[['movies','电影'],['series','剧集'],['episodes','集数']].map(([k,label])=>[t(label),counts[k].value===null?'':value(counts[k])+' ('+t(counts[k].method)+')']),
-   [t('统计日期'),x.statsDate],[t('开号条件'),x.registration],[t('保号规则'),x.retention],[t('线路与访问'),x.network],[t('费用说明'),x.pricing],
+   [t('统计日期'),x.statsDate],[t('开号条件'),x.registration],[t('保号规则'),x.retention],[t('线路与访问'),x.network],[t('费用说明'),x.pricing],[t('设备上限'),x.devicePolicy],[t('客户端限制'),x.clientPolicy],
    [t('资源内容'),[...(x.contents||[]),x.extraContent].filter(Boolean).map(t).join(' · ')],[t('画质与规格'),[...(x.qualities||[]),x.extraQuality].filter(Boolean).map(t).join(' · ')],[t('简介'),x.summary],...archiveProfileFields(x).map(([k,v])=>[t(k),v])];
   const text=[x.name,...fields.filter(([,v])=>v).map(([k,v])=>k+'：'+publicWikiText(v)),wikiEntry(x).url].join('\n');
   try{await navigator.clipboard.writeText(text);output.textContent=tr('已复制档案资料','Profile data copied')}
@@ -410,7 +410,7 @@ if(root){
   }
   const groups=el('div',undefined,'wk-profile-sections'),dl=content.querySelector('dl');
   if(dl){
-   const children=Array.from(dl.children),ruleKeys=new Set(['开号条件','保号规则','费用说明','线路与访问','注册状态（参考）','同时播放（路）'].map(t)),statKeys=new Set(['统计日期','录入日期','统计口径','投稿人','投稿日期','参考电影（部）','参考总集数（集）','历史剧集（部）','资料核实日期','参考说明'].map(t));
+   const children=Array.from(dl.children),ruleKeys=new Set(['开号条件','保号规则','费用说明','线路与访问','注册状态（参考）','同时播放（路）','设备上限','客户端限制'].map(t)),statKeys=new Set(['统计日期','录入日期','统计口径','投稿人','投稿日期','参考电影（部）','参考总集数（集）','历史剧集（部）','资料核实日期','参考说明'].map(t));
    const categories=[{title:tr('基础资料','Profile'),items:[]},{title:tr('使用规则','Usage rules'),items:[]},{title:tr('统计资料','Statistics'),items:[]}];
    for(let i=0;i+1<children.length;i+=2){const label=children[i].textContent;categories[ruleKeys.has(label)?1:statKeys.has(label)?2:0].items.push([children[i],children[i+1]])}
    for(const group of categories){if(!group.items.length)continue;const section=el('section',undefined,'wk-profile-section'),fields=el('dl');section.append(el('h3',group.title));for(const pair of group.items)fields.append(...pair);section.append(fields);groups.append(section)}
@@ -452,7 +452,7 @@ if(root){
   for(const [key,label] of [['qualities','画质与规格'],['contents','资源内容']]){
    field(t(label),({x})=>[...(x[key]||[]).map(t),key==='qualities'?x.extraQuality:x.extraContent].filter(Boolean).join(' · '));
   }
-  for(const [key,label] of [['registration','开号条件'],['retention','保号规则'],['pricing','费用说明'],['network','线路与访问']])field(t(label),({x})=>x[key]);
+  for(const [key,label] of [['registration','开号条件'],['retention','保号规则'],['pricing','费用说明'],['network','线路与访问'],['devicePolicy','设备上限'],['clientPolicy','客户端限制']])field(t(label),({x})=>x[key]);
   const wrap=el('div',undefined,'wk-table-wrap');wrap.tabIndex=0;
   if(chosen.length===3)wrap.classList.add('wk-three');
   wrap.append(table);
