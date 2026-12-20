@@ -1,5 +1,5 @@
 // The directory and site-wide search must agree on exclusions, edits and statistics.
-import {api} from './emby-wiki-ui.mjs?v=20261220.archive1';
+import {api} from './emby-wiki-ui.mjs?v=20261220.icons2';
 import {applyCatalogOverrides} from './emby-wiki-overrides.mjs?v=20261130.cms1';
 import {editorialSummary} from './emby-wiki-editorial.mjs?v=20261130.community40';
 import {mergeWikiCatalog,fetchWikiSupplement,libraryView} from './emby-wiki-catalog.mjs?v=20261220.archive1';
