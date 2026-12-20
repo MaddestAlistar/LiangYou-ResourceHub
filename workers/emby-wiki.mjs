@@ -13,7 +13,7 @@ async function readBody(request){
  const bytes=new Uint8Array(length);let offset=0;for(const p of parts){bytes.set(p,offset);offset+=p.length}
  try{return JSON.parse(new TextDecoder().decode(bytes))}catch{throw Error('投稿 JSON 无效')}
 }
-function photo(value,label='图片'){
+export function photo(value,label='图片'){
  if(!value)return '';
  if(typeof value!=='string'||value.length>300000||!/^data:image\/jpeg;base64,[A-Za-z0-9+/]+=*$/.test(value))throw Error(label+'须为压缩后的 JPEG 图片，最大 220 KB');
  const b64=value.split(',')[1];let bytes;try{bytes=Uint8Array.from(atob(b64),x=>x.charCodeAt(0))}catch{throw Error(label+'图片格式无效')}

@@ -25,6 +25,9 @@ function renderCorrections(){
   const dl=el('dl');let conflict=!x;
   for(const [k,v] of Object.entries(r.changes||{})){const changed=!snap||!same(snap[k],r.before[k]);if(changed)conflict=true;dl.append(el('dt',labels[k]||k),el('dd',fmt(r.before[k])+' → '+fmt(v)+(changed?'（当前值：'+fmt(snap?.[k])+'，需重新核对）':'')))}
   article.append(dl);if(r.reason)article.append(el('p','修改依据：'+r.reason,'wk-hint'));
+  if(typeof r.evidenceImageUrl==='string'&&/^https:\/\/raw\.githubusercontent\.com\/MaddestAlistar\/Icon-Review-Queue\/main\/emby-wiki\/evidence\/correction-[a-f0-9-]{36}-[a-f0-9]{24}\.jpg$/i.test(r.evidenceImageUrl)){
+   const link=el('a');link.href=r.evidenceImageUrl;link.target='_blank';link.rel='noopener noreferrer';const img=el('img',undefined,'wk-upload-preview');img.src=r.evidenceImageUrl;img.alt='用户提交的图片凭证';img.loading='lazy';link.append(img);article.append(el('p','图片凭证（点击查看原图）','wk-hint'),link);
+  }
   const err=el('p',conflict?'原档案或相关字段已有变化，不能直接通过，请核对后在档案管理中手动修改。':'审核通过仅更新列出的字段。','wk-hint');article.append(err);
   const act=async action=>{if(busy||!confirm(action==='approveCorrection'?'确认通过这份纠错并更新原档案？':'确认拒绝这份纠错？'))return;
    busy=true;try{if(action==='approveCorrection'){if(conflict||!x)throw Error('请核对档案冲突');const proposed=mergeCorrection(x.catalogPatch||{},r.changes,snapshotStats(snap));if(proposed.name&&records.some(y=>y.catalogKey!==x.catalogKey&&catalogKey(y.name)===catalogKey(proposed.name)))throw Error('已有同名档案')}

@@ -370,3 +370,20 @@ test('profile correction is pending, changes only selected fields, and never cre
  assert.equal((await call(admin,{action:'rejectCorrection',id:second.id},true)).status,200);
  assert.equal((await (await call(pub)).json()).items[0].patch.pricing,undefined);
 });
+
+test('correction image is validated, attached to pending review, and kept out of public catalog feed',async()=>{
+ const {serveCatalogOverrides}=await import('../workers/emby-wiki-catalog-admin.mjs');
+ const db=database(),admin='/emby-wiki-catalog-admin',pub='/emby-wiki-catalog-feed',suggest='/emby-wiki-correction';
+ const call=(path,body,authenticated=false)=>serveCatalogOverrides(req(path,body,{admin:authenticated}),env,context(db));
+ const bytes=Buffer.alloc(140);bytes[0]=255;bytes[1]=216;bytes[138]=255;bytes[139]=217;
+ const evidenceData='data:image/jpeg;base64,'+bytes.toString('base64');
+ const id='correction-'+crypto.randomUUID(),body={id,key:'omega',sourceId:'stats-omega',version:0,changes:{summary:'updated'},before:{summary:'old'},confirm:true,evidenceData};
+ assert.equal((await call(suggest,{...body,evidenceData:'data:image/svg+xml;base64,xyz'})).status,400);
+ assert.equal((await call(suggest,body)).status,201);
+ assert.equal((await call(suggest,body)).status,200);
+ assert.equal((await call(suggest,{...body,evidenceData:''})).status,409);
+ const list=(await (await call(admin,undefined,true)).json()).corrections;assert.equal(list.length,1);assert.match(list[0].evidenceImageUrl,/\/evidence\/correction-[a-f0-9-]{36}-[a-f0-9]{24}\.jpg$/);assert.equal(list[0].evidenceData,undefined);
+ const feed=await (await call(pub)).json();assert.deepEqual(feed.items,[]);assert.equal(feed.corrections,undefined);
+ assert.equal((await call(admin,{action:'approveCorrection',id,sourceId:body.sourceId,version:0},true)).status,200);
+ const after=await (await call(pub)).json();assert.equal(after.items[0].patch.summary,'updated');assert.equal(after.items[0].patch.evidenceImageUrl,undefined);
+});
