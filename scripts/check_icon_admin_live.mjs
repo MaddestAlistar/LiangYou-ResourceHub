@@ -48,7 +48,6 @@ try{
   });
   await page.locator('#load').waitFor({timeout:20000});
   await page.locator('#key').waitFor({timeout:20000});
-  await page.locator('a[href="#tech-news-admin"]').click();
   await page.locator('#news-category').waitFor({timeout:20000});
   await page.waitForFunction(()=>typeof document.getElementById('news-refresh')?.onclick==='function'||
     document.getElementById('news-refresh')?.getAttribute('data-ready')==='true'||
