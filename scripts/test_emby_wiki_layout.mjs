@@ -13,9 +13,12 @@ const browser=await chromium.launch({headless:true,args:['--no-sandbox']});
 try{
  for(const width of [320,360,390,430,768,1280]){
   const context=await browser.newContext({viewport:{width,height:900}});
+  let correctionPayload;
   await context.route('**/*',async route=>{
    const url=new URL(route.request().url());
    if(url.pathname==='/emby-wiki-feed')return route.fulfill({json:{ok:true,items:[{name:'Omega',nature:'公费服',state:'正常运营',movies:13477,series:20117},{name:'长数字排版测试',movies:100000000,series:99999999,episodes:100000000,moviesWithVersions:100000000,seriesWithVersions:100000000,episodesWithVersions:100000000,statsDate:'2026-11-28'},{name:'历史统计展示测试',publicStats:{movies:7374,series:1234,episodes:56789,date:'2026-10-01',method:'unspecified',sourceName:'测试来源名称',sourceUrl:'https://example.com/source'}}]}});
+   if(url.pathname==='/emby-wiki-catalog-feed')return route.fulfill({json:{ok:true,items:[]}});
+   if(url.pathname==='/emby-wiki-correction'){correctionPayload=route.request().postDataJSON();return route.fulfill({json:{ok:true,id:correctionPayload.id,status:'pending'}})}
    if(url.hostname==='127.0.0.1')return route.continue();
    return route.abort();
   });
@@ -59,6 +62,22 @@ try{
   assert.ok(body.includes('7,374')&&body.includes('2026-10-01'));
   assert.ok(!body.includes('资料来源')&&!body.includes('测试来源名称')&&!body.includes('原始消息'));
   assert.equal(await page.locator('#wiki-detail a[href="https://example.com/source"]').count(),0);
+  await page.locator('.wk-profile-contribute a').click();
+  await page.waitForURL(u=>u.pathname==='/emby-wiki-edit.html'&&u.searchParams.get('emby')==='历史统计展示测试');
+  await page.locator('#correction-name').waitFor();
+  assert.equal(await page.locator('#correction-name').inputValue(),'历史统计展示测试');
+  assert.equal(await page.locator('[id="correction-stats.reportedMovies"]').inputValue(),'7374');
+  const originalSummary=await page.locator('#correction-summary').inputValue();
+  assert.equal(await page.locator('#edit-submit').isDisabled(),true);
+  await page.locator('#correction-summary').fill('测试纠错简介');
+  await page.locator('#edit-confirm').check();
+  await page.locator('#edit-submit').click();
+  await page.getByText('修改已提交，等待管理员审核。',{exact:false}).waitFor();
+  assert.equal(correctionPayload.key,'历史统计展示测试');
+  assert.deepEqual(correctionPayload.changes,{summary:'测试纠错简介'});
+  assert.deepEqual(correctionPayload.before,{summary:originalSummary});
+  await page.locator('#edit-back').click();
+  await page.waitForURL(u=>u.pathname==='/emby-wiki.html');
   await page.locator('#wiki-detail-close').click();
   await page.locator('.wk-head a').click();
   await page.waitForURL(base+'/emby-wiki-submit.html');
