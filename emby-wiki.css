@@ -572,3 +572,10 @@ body:has(#wiki-detail[open]){overflow:hidden}
  #emby-wiki .wk-profile-tab{font-size:12px}
 }
 @media(prefers-reduced-motion:reduce){#emby-wiki *{scroll-behavior:auto!important}}
+
+#emby-wiki .wk-directory-skeleton{min-height:152px;border:1px solid #304159;border-radius:14px;background:#142236;padding:16px;display:grid;gap:10px}
+#emby-wiki .wk-directory-skeleton span{height:15px;background:#27384d;border-radius:6px;animation:wk-pulse 1.5s ease-in-out infinite alternate}
+#emby-wiki .wk-directory-skeleton span:first-child{width:58%;height:25px}
+#emby-wiki .wk-directory-skeleton span:last-child{width:78%}
+@keyframes wk-pulse{from{opacity:.55}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){#emby-wiki .wk-directory-skeleton span{animation:none}}
