@@ -1,5 +1,5 @@
 import {avatarSources,attachWikiAvatar} from './emby-wiki-icons.mjs?v=20261130.paid19';
-import {libraryView} from './emby-wiki-catalog.mjs?v=20261130.cms2';
+import {libraryView} from './emby-wiki-catalog.mjs?v=20261220.archive1';
 import {NATURES,CONTENTS,QUALITIES,STATES,ROLES,COUNT_FIELDS,chinaDate,publicURL} from './emby-wiki-schema.mjs';
 export const ROOT='https://liangyou-icon-review.maddestalistar.workers.dev';
 export function el(tag,text,cls){const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n}
@@ -94,6 +94,19 @@ export function stats(item){
  if(item.others!=null){const other=el('p','其他媒体 '+value('others')+' 项','wk-version-other');box.append(other)}
  return box;
 }
+
+export function archiveProfileFields(item){
+ const p=item.archiveProfile;if(!p)return [];
+ const count=n=>Number.isSafeInteger(n)&&n>=0?Number(n).toLocaleString('zh-CN'):'';
+ return [
+  ['档案记录性质',p.nature],['注册状态（参考）',p.registration],
+  ['存储架构',p.storage],['同时播放（路）',count(p.streams)],['资源特色',(p.tags||[]).join('、')],
+  ['补充介绍',p.summary],['参考电影（部）',count(p.movies)],['参考总集数（集）',count(p.episodes)],
+  ['历史剧集（部）',p.previousSeriesDate&&count(p.previousSeries)?count(p.previousSeries)+' · '+p.previousSeriesDate:''],
+  ['资料核实日期',p.date],['参考说明','茶花档案资料整理；本次未提供剧集部数及多版本口径，非实时播放测试。']
+ ].filter(([,v])=>v!==''&&v!=null);
+}
+
 export function details(item,{compact=false}={}){item=libraryView(item);const box=el('div',undefined,'wk-detail-body');
  const sources=avatarSources(item,safeCover(item.coverUrl)?item.coverUrl:'');
  if(sources.length||item.summary){
@@ -116,6 +129,7 @@ export function details(item,{compact=false}={}){item=libraryView(item);const bo
  }
  const dl=el('dl');
  const fields=[[item.ownerStatsActive?'录入日期':'统计日期',item.statsDate],['统计口径',item.statsNote||'未提供'],['资源内容',[...(item.contents||[]),item.extraContent].filter(Boolean).join('、')],['画质与规格',[...(item.qualities||[]),item.extraQuality].filter(Boolean).join('、')||'未提供'],['开号条件',item.registration],['保号规则',item.retention||'未提供'],['费用说明',item.pricing||'未提供'],['线路与访问',item.network||'未提供'],['简介',item.summary||'未提供'],['投稿人',(item.nickname||'')+(item.role?' · '+item.role:'')],['投稿日期',item.submissionDate]];
+ fields.push(...archiveProfileFields(item));
  for(const [k,v] of fields){
   if(compact&&(k==='简介'||!v||v==='未提供'))continue;
   dl.append(el('dt',k),el('dd',v));
