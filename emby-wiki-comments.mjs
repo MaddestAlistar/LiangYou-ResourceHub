@@ -34,49 +34,79 @@ function loginUI(host,after){
  section.append(send,verify);updateSend();
  req(API+'?config=1',{headers:{apikey:KEY}}).then(async config=>{if(!section.isConnected)return;captchaRequired=!!config.captchaSiteKey;configReady=true;if(captchaRequired){const ts=await loadTurnstile();if(!section.isConnected)return;widget=ts.render(captcha,{sitekey:config.captchaSiteKey,theme:'auto',callback:t=>{captchaToken=t;updateSend()},'expired-callback':()=>{captchaToken='';updateSend()},'error-callback':()=>{captchaToken='';msg.textContent='人机验证加载异常，请刷新页面重试。';updateSend()}})}updateSend()}).catch(()=>{configReady=false;updateSend();msg.textContent='安全验证配置暂时无法读取，请刷新页面重试。'});
 }
+// Shared 5-star display, including fractional average scores.
+function starDisplay(score){
+ const value=Math.max(0,Math.min(5,Number(score)||0));
+ const wrap=node('span',undefined,'wk-review-stars');wrap.setAttribute('role','img');wrap.setAttribute('aria-label',value.toFixed(1)+' / 5 星');
+ const base=node('span','★★★★★','wk-review-stars-base');base.setAttribute('aria-hidden','true');
+ const fill=node('span','★★★★★','wk-review-stars-fill');fill.setAttribute('aria-hidden','true');fill.style.width=(value*20)+'%';wrap.append(base,fill);return wrap;
+}
 function showReview(parent,r,{refresh,server}){
- const article=node('article',undefined,'wk-form-section');article.append(node('strong',r.nickname),p((roles[r.relationship]||'用户')+'（自述） · '+(periods[r.usage_period]||'使用时长未注明')+' · '+String(r.updated_at||'').slice(0,10)));
- if(scoreFields.every(([k])=>Number.isInteger(r[k]))){const parts=scoreFields.map(([k,label])=>label+' '+r[k]);article.append(p(parts.join(' · ')))}
- const body=node('p',r.body);body.style.whiteSpace='pre-wrap';body.style.overflowWrap='anywhere';article.append(body);
+ const article=node('article',undefined,'wk-review-card');
+ const header=node('div',undefined,'wk-review-card-head');const identity=node('div',undefined,'wk-review-identity');identity.append(node('strong',r.nickname),node('span',roles[r.relationship]||'用户','wk-review-role'));header.append(identity,node('time',String(r.updated_at||'').slice(0,10),'wk-review-date'));article.append(header);
+ if(scoreFields.every(([k])=>Number.isInteger(r[k]))){
+  const average=scoreFields.reduce((sum,[k])=>sum+r[k],0)/scoreFields.length;
+  const rating=node('div',undefined,'wk-review-card-score');rating.append(starDisplay(average),node('strong',average.toFixed(1)));article.append(rating);
+  const details=node('div',undefined,'wk-review-dimensions');for(const [k,label] of scoreFields){const chip=node('span');chip.append(node('span',label),node('b',String(r[k])));details.append(chip)}article.append(details);
+ }
+ const body=node('p',r.body,'wk-review-body');article.append(body,p((periods[r.usage_period]||'使用时长未注明')+' · 身份与时长自述'));
  const msg=notice(article);let busy=false;const helpful=btn('有帮助 · '+(r.helpful||0),async()=>{if(!token()){msg.textContent='请先验证邮箱登录';return}if(busy)return;busy=true;try{await call('vote',{id:r.id,helpful:true});await refresh()}catch(e){msg.textContent=e.message}finally{busy=false}});
  const report=btn('举报',()=>{if(!token()){msg.textContent='请先验证邮箱登录';return}if(article.querySelector('.wk-review-report'))return;const form=node('div',undefined,'wk-review-report');const reason=field(form,'举报原因',node('textarea'));reason.maxLength=500;const send=btn('提交举报',async()=>{if(reason.value.trim().length<3){msg.textContent='请填写举报原因';return}send.disabled=true;try{await call('report',{id:r.id,reason:reason.value});form.remove();msg.textContent='举报已提交，等待管理员处理'}catch(e){msg.textContent=e.message}finally{send.disabled=false}});form.append(send,btn('取消',()=>form.remove()));article.append(form)});
- article.append(helpful,report);parent.append(article);
+ const actions=node('div',undefined,'wk-review-card-actions');actions.append(helpful,report);article.append(actions);parent.append(article);
 }
-async function reviewForm(host,server,refresh){
+async function reviewForm(host,server,refresh,onSaved){
  let mine;try{mine=(await call('mine',{server})).item}catch(e){host.append(p(e.message));return}
  const form=node('form',undefined,'wk-form-section');form.append(node('h3',mine?'修改我的评价':'发表评价'),p('每个已验证邮箱账户对每个服仅能提交一份评价；普通账号发表或修改后需审核，本站评论管理员可直接公开。身份及使用时长为自行声明，不代表已认证实际使用。'));
  if(mine)form.append(p('当前状态：'+(statuses[mine.status]||mine.status)+(mine.moderation_note?' · '+mine.moderation_note:'')));
  const nick=field(form,'昵称',input('text','请输入昵称（不要填邮箱）',40));nick.required=true;nick.value=mine?.nickname||'';
  const role=field(form,'你与服务器的关系',select(roles,'请选择'));role.required=true;role.value=mine?.relationship||'user';
  const period=field(form,'使用时长',select(periods,'请选择'));period.required=true;period.value=mine?.usage_period||'';
- const ratings=node('fieldset',undefined,'wk-review-score-form');ratings.append(node('legend','体验评分（满分 5 分）'),p('请为以下五项体验逐一选择 1 至 5 分。'));
+ const ratings=node('fieldset',undefined,'wk-review-score-form');ratings.append(node('legend','体验评分'),p('轻点星星，1 星最低，5 星最高。'));
  const controls=new Map();
  for(const [k,label] of scoreFields){
-  const row=node('label',undefined,'wk-review-score-row');const caption=node('span',label);
-  const meter=node('progress');meter.max=5;meter.setAttribute('aria-hidden','true');
-  const n=select(Object.fromEntries(Array.from({length:5},(_,i)=>[String(i+1),String(i+1)+' 分'])),'未评分');
-  n.setAttribute('aria-label',label+'评分');n.value=mine?.[k]==null?'':String(mine[k]);
-  const sync=()=>{meter.value=Number(n.value)||0};n.addEventListener('change',sync);sync();
-  row.append(caption,meter,n);ratings.append(row);controls.set(k,n);
+  const row=node('div',undefined,'wk-review-star-row');const caption=node('span',label,'wk-review-star-caption');
+  const group=node('div',undefined,'wk-review-star-input');group.setAttribute('role','radiogroup');group.setAttribute('aria-label',label+'评分');
+  const current=node('span','—','wk-review-star-value');current.setAttribute('aria-live','polite');
+  const options=[];const value=Number(mine?.[k])||0;
+  function sync(){const selected=options.find(o=>o.radio.checked);const n=selected?Number(selected.radio.value):0;current.textContent=n?n+'.0':'—';for(const o of options)o.choice.classList.toggle('is-lit',Number(o.radio.value)<=n);updateAverage()}
+  for(let i=1;i<=5;i++){
+   const choice=node('label',undefined,'wk-review-star-choice');const radio=node('input');radio.type='radio';radio.name='rating-'+k;radio.value=String(i);radio.required=true;radio.checked=value===i;radio.setAttribute('aria-label',label+' '+i+' 星');const glyph=node('span','★');glyph.setAttribute('aria-hidden','true');choice.append(radio,glyph);group.append(choice);options.push({radio,choice});radio.addEventListener('change',sync);
+  }
+  controls.set(k,{get value(){return options.find(o=>o.radio.checked)?.radio.value||''}});row.append(caption,group,current);ratings.append(row);
+  for(const o of options)o.choice.classList.toggle('is-lit',Number(o.radio.value)<=value);current.textContent=value?value+'.0':'—';
  }
- form.append(ratings);
- for(const n of controls.values()){n.required=true;}
- form.append(p('所有身份均可评分，公开后的五项评分均计入综合评分。请按实际体验填写。'));
+ const average=node('div',undefined,'wk-review-form-average');const averageValue=node('strong','—');average.append(node('span','综合体验'),averageValue);
+ function updateAverage(){const vals=[...controls.values()].map(n=>Number(n.value));averageValue.textContent=vals.length===5&&vals.every(n=>n>=1)?(vals.reduce((a,b)=>a+b,0)/5).toFixed(1)+' / 5':'— / 5'}
+ ratings.append(average);updateAverage();form.append(ratings);
  const body=field(form,'真实体验',node('textarea'));body.required=true;body.minLength=10;body.maxLength=1500;body.rows=4;body.value=mine?.body||'';
  const msg=notice(form);const submit=node('button','提交评价','wk-button');submit.type='submit';form.append(submit);
- form.onsubmit=async e=>{e.preventDefault();submit.disabled=true;try{const result=await call('submit',{server,score_scale:5,nickname:nick.value.trim(),relationship:role.value,usage_period:period.value,body:body.value.trim(),scores:Object.fromEntries([...controls].map(([k,n])=>[k,Number(n.value)]))});msg.textContent=result.status==='approved'?'评价已公开':'已提交，审核通过后才公开';await refresh()}catch(e){msg.textContent=e.message}finally{submit.disabled=false}};
+ form.onsubmit=async e=>{e.preventDefault();submit.disabled=true;try{const result=await call('submit',{server,score_scale:5,nickname:nick.value.trim(),relationship:role.value,usage_period:period.value,body:body.value.trim(),scores:Object.fromEntries([...controls].map(([k,n])=>[k,Number(n.value)]))});msg.textContent=result.status==='approved'?'评价已公开':'已提交，审核通过后才公开';if(onSaved)await onSaved(msg.textContent);else await refresh()}catch(e){msg.textContent=e.message}finally{submit.disabled=false}};
  if(mine&&mine.status!=='hidden')form.append(btn('撤回我的评价',async()=>{if(!confirm('确认撤回这份评价？'))return;try{await call('withdraw',{server});await refresh()}catch(e){msg.textContent=e.message}}));host.append(form);
 }
 export function mountComments(server,{preview=false}={}){
- const root=node('section',undefined,'wk-profile-section');root.hidden=false;root.classList.add('wk-community');root.append(p('正在读取社区评价…'));
- let version=0;async function refresh(){const turn=++version;try{const data=preview?await call('previewFeed'):await feed(server);if(turn!==version)return;if(!data.enabled){root.hidden=true;return}
- root.hidden=false;root.replaceChildren(node('h3',preview?'管理员私有测试区':'社区评价'),p(preview?'此处仅管理员可访问，测试内容不会出现在正式服务器档案。':'邮箱已验证不代表已核实片库使用经历。普通账号评论经审核后公开，本站评论管理员免审。'));
- root.append(p(data.rating_count+' 人评分 · '+data.review_count+' 条公开评价'));
- const overview=node('div',undefined,'wk-rating-overview');const total=node('div',undefined,'wk-rating-total');total.append(node('span','综合体验'),node('strong',data.scores?Number(data.scores.overall).toFixed(1):'—'),node('small','满分 5 · '+data.rating_count+' 人评分'));overview.append(total);const bars=node('div',undefined,'wk-rating-bars');for(const [k,label] of scoreFields){const row=node('div',undefined,'wk-rating-row');const meter=node('progress');meter.max=5;meter.value=data.scores?Number(data.scores[k]):0;meter.setAttribute('aria-label',label);row.append(node('span',label),meter,node('b',data.scores?Number(data.scores[k]).toFixed(1):'—'));bars.append(row)}overview.append(bars);root.append(overview);
- const list=node('div');root.append(list);for(const r of data.items||[])showReview(list,r,{refresh,server});if(!data.items?.length)list.append(node('p','暂无公开评价，欢迎分享你的真实体验。','wk-community-empty'));
- let offset=(data.items||[]).length;if(!preview&&offset<data.review_count){const more=btn('查看更多评价',async()=>{more.disabled=true;try{const next=await feed(server,offset);for(const r of next.items||[])showReview(list,r,{refresh,server});offset+=(next.items||[]).length;more.hidden=offset>=next.review_count||!(next.items||[]).length}catch{more.textContent='加载失败，点击重试'}finally{more.disabled=false}});root.append(more)}
- if(!preview){const panel=node('details',undefined,'wk-community-login');panel.append(node('summary',token()?'账户设置':'登录并发表评价'));root.append(panel);loginUI(panel,refresh)}if(token())await reviewForm(root,server,refresh);
- }catch(e){if(turn===version){root.hidden=false;root.replaceChildren(p(preview?'测试区暂不可用：'+e.message:'社区评价暂时无法加载'),btn('重新加载',refresh))}}}
+ const root=node('section',undefined,'wk-profile-section');root.classList.add('wk-community');root.append(p('正在读取社区评价…'));
+ let version=0,composeOpen=preview,lastMessage='';
+ async function refresh(){
+  const turn=++version;try{
+   const data=preview?await call('previewFeed'):await feed(server);if(turn!==version)return;
+   if(!data.enabled){root.hidden=true;return}root.hidden=false;root.replaceChildren();
+   const heading=node('div',undefined,'wk-review-heading');const title=node('h3',preview?'管理员私有测试区':'社区评价');title.append(node('span',String(data.review_count||0),'wk-review-count'));
+   const composer=node('div',undefined,'wk-review-composer');composer.hidden=!composeOpen;
+   const write=btn(composeOpen?'收起评价':'写评价',()=>{composeOpen=!composeOpen;composer.hidden=!composeOpen;write.textContent=composeOpen?'收起评价':'写评价';write.setAttribute('aria-expanded',String(composeOpen));if(composeOpen)composer.scrollIntoView({block:'nearest',behavior:'smooth'})});write.classList.add('wk-review-write');write.setAttribute('aria-expanded',String(composeOpen));heading.append(title,write);root.append(heading);
+   const overview=node('div',undefined,'wk-rating-overview');const total=node('div',undefined,'wk-rating-total');
+   total.append(node('span','综合体验'),node('strong',data.scores?Number(data.scores.overall).toFixed(1):'—'),starDisplay(data.scores?.overall||0),node('small',data.rating_count+' 人评分 · 满分 5'));overview.append(total);
+   const bars=node('div',undefined,'wk-rating-bars');for(const [k,label] of scoreFields){const row=node('div',undefined,'wk-rating-row');const meter=node('progress');meter.max=5;meter.value=data.scores?Number(data.scores[k]):0;meter.setAttribute('aria-label',label);row.append(node('span',label),meter,node('b',data.scores?Number(data.scores[k]).toFixed(1):'—'));bars.append(row)}overview.append(bars);root.append(overview);
+   if(lastMessage){const msg=p(lastMessage);msg.setAttribute('role','status');msg.classList.add('wk-review-success');root.append(msg)}
+   root.append(composer);
+   if(token())await reviewForm(composer,server,refresh,async message=>{lastMessage=message;composeOpen=false;await refresh()});
+   else if(!preview)loginUI(composer,refresh);
+   if(turn!==version)return;
+   const list=node('div',undefined,'wk-review-list');root.append(list);for(const r of data.items||[])showReview(list,r,{refresh,server});if(!data.items?.length)list.append(node('p','暂无公开评价，欢迎分享你的真实体验。','wk-community-empty'));
+   let offset=(data.items||[]).length;if(!preview&&offset<data.review_count){const more=btn('查看更多评价',async()=>{more.disabled=true;try{const next=await feed(server,offset);for(const r of next.items||[])showReview(list,r,{refresh,server});offset+=(next.items||[]).length;more.hidden=offset>=next.review_count||!(next.items||[]).length}catch{more.textContent='加载失败，点击重试'}finally{more.disabled=false}});root.append(more)}
+   if(!preview&&token()){const panel=node('details',undefined,'wk-community-login');panel.append(node('summary','账户设置'));root.append(panel);loginUI(panel,refresh)}
+   root.append(node('p',preview?'此处仅管理员可访问，测试内容不会出现在正式服务器档案。':'评价身份与使用时长为自述；普通账号审核后公开，本站评论管理员免审。','wk-review-footnote'));
+  }catch(e){if(turn===version){root.hidden=false;root.replaceChildren(p(preview?'测试区暂不可用：'+e.message:'社区评价暂时无法加载'),btn('重新加载',refresh))}}
+ }
  refresh();return root;
 }
 export function mountCommentModeration(root){
