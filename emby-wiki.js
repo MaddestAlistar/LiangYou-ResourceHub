@@ -1,4 +1,4 @@
-import {getDirectory,getProfile,searchDirectory,indexRecord,filterDirectory,exactNameMatches,wikiEntry} from './emby-wiki-gateway.mjs?v=20261221.private1';
+import {getPage,getProfile,indexRecord,wikiEntry} from './emby-wiki-gateway.mjs?v=20261221.page1';
 import {preferredLanguage,setPreferredLanguage} from './emby-wiki-lang.mjs?v=20261112.square1';
 import {catalogKey} from './emby-wiki-overrides.mjs?v=20261130.cms1';
 import {avatarSources,attachWikiAvatar} from './emby-wiki-icons.mjs?v=20261220.avatarEdit1';
@@ -17,7 +17,9 @@ if(root){
  let listMode=matchMedia('(max-width:600px)').matches;
  try{const stored=localStorage.getItem('liangyou-wiki-view');if(stored)listMode=stored==='list'}catch{}
  const ratingMap=new Map();let ratingsReady=false,ratingsLoading=false,detailTab='profile';
- let detailSeq=0,searchTimer,remoteSearch=null;
+ let detailSeq=0,searchTimer,loadSeq=0;
+ let pageInfo={total:0,overview:{all:0,operating:0,community:0,sponsored:0},hidden:[]};
+ const known=new Map();
  let rows=[],matches=[],favorites=new Set(),page=1,active=null,loading=false,loaded=false,partial=false,failed=false;
  let requested=new URL(location.href).searchParams.get('emby'),notice='';
  let language=preferredLanguage();
@@ -130,7 +132,7 @@ if(root){
   msg.parentElement.hidden=!msg.textContent&&retry.hidden;
  }
  const keyOf=r=>r.x.catalogKey;
- const find=key=>rows.find(r=>keyOf(r)===key);
+ const find=key=>known.get(key);
  // Share the existing favorites format without loading any hub UI or search modules.
  const savedKey='liangyou-discover-v1';
  let memory=null;
@@ -154,8 +156,8 @@ if(root){
   return memory?'memory':'ok';
  }
  function syncSaved(){
-  const ids=new Set(readSaved().favorites.filter(x=>x?.category==='emby').map(x=>x.id));
-  favorites=new Set(rows.filter(({x})=>ids.has('emby:'+(x.id||x.catalogKey))).map(keyOf));
+  const items=readSaved().favorites.filter(x=>x?.category==='emby');
+  favorites=new Set(items.map(x=>{try{const k=new URL(x.url,location.href).searchParams.get('emby');if(k)return k}catch{}const id=String(x.id||'').replace(/^emby:/,'');return [...known.values()].find(r=>r.x.id===id)?.x.catalogKey||id}).filter(Boolean));
   saved.textContent=tr('收藏 ','Saved ')+favorites.size;
  }
  const value=m=>m.value===null?'—':numberFormat.format(m.value)+(m.minimum?'+':'');
@@ -219,7 +221,7 @@ if(root){
   compare.disabled=picks.size<2;
   compare.textContent=picks.size===1?tr('再选 1 台','Pick one more'):tr('对比 ','Compare ')+picks.size+tr(' 台','');
   $('wiki-picked').replaceChildren(...[...picks].map(key=>{
-   const name=find(key).x.name;
+   const name=find(key)?.x.name||key;
    const b=action(name+' ×',()=>{picks.delete(key);syncActions()},'wk-remove');
    b.setAttribute('aria-label',tr('移除 ','Remove ')+name);return b;
   }));
@@ -274,10 +276,10 @@ if(root){
  function renderOverview(){
   if(!overview)return;overview.hidden=!loaded;if(!loaded)return;
   const data=[
-   [tr('收录档案','All profiles'),rows.length,()=>{clearFilters();changed()},!search.value&&!nature.value&&!state.value&&![stats,saved].some(pressed)],
-   [tr('正常运营','Operating'),rows.filter(r=>r.x.state==='正常运营').length,()=>{clearFilters();state.value='正常运营';changed()},state.value==='正常运营'],
-   [tr('公益服','Community'),rows.filter(r=>r.x.nature==='公益服').length,()=>{clearFilters();nature.value='公益服';changed()},nature.value==='公益服'],
-   [t('公费服'),rows.filter(r=>r.x.nature==='公费服').length,()=>{clearFilters();nature.value='公费服';changed()},nature.value==='公费服']
+   [tr('收录档案','All profiles'),pageInfo.overview.all,()=>{clearFilters();changed()},!search.value&&!nature.value&&!state.value&&![stats,saved].some(pressed)],
+   [tr('正常运营','Operating'),pageInfo.overview.operating,()=>{clearFilters();state.value='正常运营';changed()},state.value==='正常运营'],
+   [tr('公益服','Community'),pageInfo.overview.community,()=>{clearFilters();nature.value='公益服';changed()},nature.value==='公益服'],
+   [t('公费服'),pageInfo.overview.sponsored,()=>{clearFilters();nature.value='公费服';changed()},nature.value==='公费服']
   ];
   overview.replaceChildren(...data.map(([label,count,fn,selected])=>{
    const b=action('',fn,'wk-overview-tile');b.append(el('span',label),el('strong',numberFormat.format(count)));
@@ -286,21 +288,19 @@ if(root){
   const quick=$('wiki-quick-categories'),quickScroll=quick.scrollLeft;const choices=[['',tr('全部','All')],...['公费服','付费服','公益服','半公益服','机场服','私服'].filter(k=>NATURES.includes(k)).map(k=>[k,t(k)])];quick.replaceChildren(...choices.map(([k,label])=>{const b=action(label,()=>{nature.value=k;changed()},'wk-category-chip');setPressed(b,nature.value===k);return b}));quick.scrollLeft=quickScroll;
  }
  function showPage(){
-  const total=matches.length,pages=Math.ceil(total/pageSize);
+  const total=pageInfo.total,pages=Math.max(1,Math.ceil(total/pageSize));
   page=Math.max(1,Math.min(page,pages));
-  const start=(page-1)*pageSize,end=Math.min(start+pageSize,total);
-  $('wiki-count').textContent=tr('收录 '+rows.length+' 台 · 匹配 '+total+' 台',rows.length+' servers · '+total+' matches');
+  $('wiki-count').textContent=tr('收录 '+pageInfo.overview.all+' 台 · 匹配 '+total+' 台',pageInfo.overview.all+' servers · '+total+' matches');
   $('wiki-back').hidden=total<=4;
   $('wiki-pages').hidden=pages<=1;
   $('wiki-prev').disabled=page===1;$('wiki-more').disabled=page>=pages;
   pageSelect.replaceChildren(...Array.from({length:pages},(_,i)=>{
    const label=(i+1)+' / '+pages;
    const o=new Option(label,String(i+1));
-   o.title=matches[i*pageSize].x.name+' – '+matches[Math.min(total,(i+1)*pageSize)-1].x.name;
    return o;
   }));
   pageSelect.value=String(page);
-  if(total)list.replaceChildren(...matches.slice(start,end).map(card));
+  if(matches.length)list.replaceChildren(...matches.map(card));
   else{
    const empty=el('div',undefined,'wk-empty');
    const noneSaved=pressed(saved)&&!favorites.size;
@@ -310,10 +310,10 @@ if(root){
     action(tr('查看全部','Show all'),clearAll,'wk-button wk-secondary'));
    list.replaceChildren(empty);
   }
-  const hidden=exactNameMatches(rows,search.value).filter(r=>!matches.includes(r));
+  const hidden=pageInfo.hidden||[];
   if(hidden.length){
    const hint=el('div',undefined,'wk-empty');
-   hint.append(el('p',tr('找到同名档案，但被当前筛选条件隐藏：','Exact profile hidden by current filters: ')+hidden.map(r=>r.x.name).join('、')),
+   hint.append(el('p',tr('找到同名档案，但被当前筛选条件隐藏：','Exact profile hidden by current filters: ')+hidden.join('、')),
     action(tr('清除筛选并继续搜索','Clear filters and keep search'),()=>{const query=search.value;clearFilters();search.value=query;changed()},'wk-button wk-secondary'));
    list.prepend(hint);
   }
@@ -323,18 +323,13 @@ if(root){
   reset.hidden=!search.value&&!nature.value&&!state.value&&sort.value==='name'&&![stats,saved].some(pressed);
   syncSaved();feedback();renderOverview();
   if(!loaded)return;
-  const filters={nature:nature.value,state:state.value,stats:pressed(stats),saved:pressed(saved)?favorites:null,sort:sort.value};
-  matches=filterDirectory(rows,{...filters,query:search.value});
-  if(remoteSearch?.query===search.value.trim()&&remoteSearch.query){
-   const keys=new Set([...matches.map(keyOf),...remoteSearch.keys]);
-   const extras=filterDirectory(rows,filters).filter(r=>keys.has(keyOf(r)));
-   if(sort.value==='name'){const local=new Set(matches.map(keyOf));matches.push(...extras.filter(r=>!local.has(keyOf(r))));}else matches=extras;
-  }
-  if(['rating','reviewCount'].includes(sort.value)){const by=sort.value==='rating'?'score':'count';matches.sort((a,b)=>(ratingMap.get(keyOf(b))?.[by]??-1)-(ratingMap.get(keyOf(a))?.[by]??-1)||(ratingMap.get(keyOf(b))?.count??0)-(ratingMap.get(keyOf(a))?.count??0));}
   showPage();
  }
- function scheduleSearch(){clearTimeout(searchTimer);const q=search.value.trim();if(!q){remoteSearch=null;return}if(remoteSearch?.query===q)return;searchTimer=setTimeout(async()=>{try{const keys=await searchDirectory(q);if(search.value.trim()===q){remoteSearch={query:q,keys};render()}}catch{/* local directory search remains available */}},450)}
- function changed(){page=1;notice='';render();scheduleSearch()}
+ function changed(){
+  notice='';clearTimeout(searchTimer);++loadSeq;loading=false;
+  searchTimer=setTimeout(()=>load(false,1),250);
+  reset.hidden=!search.value&&!nature.value&&!state.value&&sort.value==='name'&&![stats,saved].some(pressed);
+ }
  function clearFilters(){
   search.value=nature.value=state.value='';sort.value='name';
   for(const b of [saved,stats])setPressed(b,false);
@@ -346,11 +341,13 @@ if(root){
  const filterToggle=$('wiki-filter-toggle'),advanced=$('wiki-advanced-filters');filterToggle.onclick=()=>{advanced.hidden=!advanced.hidden;setPressed(filterToggle,!advanced.hidden);filterToggle.setAttribute('aria-expanded',String(!advanced.hidden))};
  for(const b of [saved,stats])b.onclick=()=>{setPressed(b,!pressed(b));changed()};
  reset.onclick=clearAll;
- function turn(next){
-  page=next;showPage();
-  const first=list.querySelector('.wk-directory-action');
-  first?.focus({preventScroll:true});
-  list.scrollIntoView({block:'start',behavior:'instant'});
+ async function turn(next){
+  clearTimeout(searchTimer);
+  if(await load(false,next)){
+   const first=list.querySelector('.wk-directory-action');
+   first?.focus({preventScroll:true});
+   list.scrollIntoView({block:'start',behavior:'instant'});
+  }
  }
  $('wiki-back').onclick=()=>{root.scrollIntoView({block:'start',behavior:'instant'});search.focus({preventScroll:true})};
  $('wiki-prev').onclick=()=>turn(page-1);
@@ -360,7 +357,7 @@ if(root){
  function refreshSaved(){
   if(!loaded)return;
   const old=favorites;syncSaved();
-  if(pressed(saved)&&(old.size!==favorites.size||[...old].some(k=>!favorites.has(k))))render();
+  if(pressed(saved)&&(old.size!==favorites.size||[...old].some(k=>!favorites.has(k))))changed();
   else syncActions();
  }
 
@@ -400,7 +397,7 @@ if(root){
   const key=keyOf(r),seq=++detailSeq;
   if(active!==key)detailTab='profile';active=key;
   present(r.x.name,[t(r.x.nature||'未分类'),t(r.x.state||'待核实')].join(' · '),el('p',tr('正在读取档案…','Loading profile…'),'wk-empty'));
-  try{const d=await getProfile(key);if(seq!==detailSeq||!dialog.open)return;renderProfile(indexRecord(d.item,v=>labels[v]||v));}
+  try{const d=await getProfile(key);if(seq!==detailSeq||!dialog.open)return;const row=indexRecord(d.item,v=>labels[v]||v);known.set(key,row);renderProfile(row);}
   catch(e){if(seq!==detailSeq||!dialog.open)return;const panel=el('div',undefined,'wk-empty');panel.append(el('p',e.message),action(tr('重新加载','Retry'),()=>open(r),'wk-button wk-secondary'));present(r.x.name,'EMBY WIKI',panel);}
  }
  function renderProfile(r){
@@ -538,33 +535,33 @@ if(root){
   list.replaceChildren(el('p',tr('请检查网络后重新加载。','Check your connection and try again.'),'wk-empty'));
  }
  function receive(data){
-  rows=data.items.map(x=>indexRecord(x,v=>labels[v]||v));
-  for(const key of picks)if(!find(key))picks.delete(key);
-  loaded=true;partial=data.partial;remoteSearch=null;
-  render();scheduleSearch();refreshDialog();
+  rows=data.items.map(x=>indexRecord(x,v=>labels[v]||v));matches=rows;
+  for(const row of rows)known.set(keyOf(row),row);
+  pageInfo={total:data.total,overview:data.overview,hidden:data.hidden||[]};page=data.page;
+  loaded=true;partial=data.partial;render();
  }
  async function refreshRatings(){if(ratingsLoading)return;ratingsLoading=true;try{const values=await fetchRatingDirectory();ratingMap.clear();for(const [key,v] of Object.entries(values)){if(Number.isFinite(v.score)&&v.score>=1&&v.score<=5&&Number.isSafeInteger(v.count)&&v.count>0)ratingMap.set(key,v)}ratingsReady=true;if(loaded)render()}catch{ratingsReady=false}finally{ratingsLoading=false}}
- async function load(force=false){
-  if(loading)return;
+ async function load(force=false,nextPage=page){
+  clearTimeout(searchTimer);const seq=++loadSeq;
   refreshRatings();
   if(refresh)refresh.disabled=true;loading=true;failed=false;notice='';feedback();
-  list.setAttribute('aria-busy','true');
-  if(!loaded)syncStatic();
+  list.setAttribute('aria-busy','true');if(!loaded)syncStatic();syncSaved();
   try{
-   let preview;
-   const result=await getDirectory({force,onPreview:data=>{preview=data;receive(data)}});
-   if(result!==preview)receive(result);
+   const result=await getPage({force,page:nextPage,query:search.value,nature:nature.value,state:state.value,stats:pressed(stats),saved:pressed(saved)?favorites:null,sort:sort.value});
+   if(seq!==loadSeq)return false;
+   receive(result);
    if(requested){
-    const name=catalogKey(requested);
-    const r=find(name)||rows.find(({x})=>catalogKey(x.name)===name);
-    if(r){requested=null;open(r)}
-    else notice=tr('这份档案暂不可用，可以试试搜索名称。','This profile is unavailable. Try searching by name.');
-   }
+    const key=catalogKey(requested);requested=null;
+    try{let r=find(key);if(!r){const d=await getProfile(key);r=indexRecord(d.item,v=>labels[v]||v);known.set(keyOf(r),r)}if(seq===loadSeq)open(r)}
+    catch{if(seq===loadSeq)notice=tr('这份档案暂不可用，可以试试搜索名称。','This profile is unavailable. Try searching by name.')}
+   }else if(force)refreshDialog();
+   return true;
   }catch(error){
-   failed=true;if(!loaded)renderError();
-   console.warn('Emby Wiki:',error);
+   if(seq!==loadSeq)return false;
+   failed=true;if(!loaded)renderError();else notice=error.message||tr('暂时无法同步，请重试。','Unable to refresh. Try again.');
+   console.warn('Emby Wiki:',error);return false;
   }finally{
-   loading=false;if(refresh)refresh.disabled=false;list.setAttribute('aria-busy','false');feedback();
+   if(seq===loadSeq){loading=false;if(refresh)refresh.disabled=false;list.setAttribute('aria-busy','false');feedback();}
   }
  }
  $('wiki-retry').onclick=()=>load(true);

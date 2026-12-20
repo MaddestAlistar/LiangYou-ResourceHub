@@ -15,6 +15,21 @@ export async function getDirectory({force=false}={}){
  if(pending)return pending;
  pending=request('directory').then(data=>{if(!Array.isArray(data.items))throw Error('档案格式无效');profiles.clear();searches.clear();return snapshot={...data,cachedAt:Date.now()}}).finally(()=>{pending=null});return pending;
 }
+const pageCache=new Map(),pagePending=new Map();
+export async function getPage({page=1,query='',nature='',state='',stats=false,sort='name',saved=null,force=false}={}){
+ const params={page,q:String(query).slice(0,100),nature,state,stats:stats?'1':'0',sort};
+ if(saved!==null){params.saved='1';params.ids=JSON.stringify([...saved].slice(0,500).sort())}
+ const key=JSON.stringify(params);
+ if(force){pageCache.clear();profiles.clear();searches.clear()}
+ const cached=pageCache.get(key);if(!force&&cached&&Date.now()-cached.cachedAt<45000)return cached;
+ if(pagePending.has(key))return pagePending.get(key);
+ const job=request('page',params).then(data=>{
+  if(!Array.isArray(data.items)||data.items.length>12||!Number.isSafeInteger(data.total)||!Number.isSafeInteger(data.page)||data.pageSize!==12||!data.overview)throw Error('分页档案格式无效');
+  if(pageCache.size>=48)pageCache.clear();
+  const result={...data,cachedAt:Date.now()};pageCache.set(key,result);return result;
+ }).finally(()=>pagePending.delete(key));
+ pagePending.set(key,job);return job;
+}
 export async function getProfile(key,{force=false}={}){
  const old=profiles.get(key);if(!force&&old&&Date.now()-old.cachedAt<120000)return old;
  const d=await request('profile',{key});if(!d.item||d.item.catalogKey!==key)throw Error('档案编号不一致');

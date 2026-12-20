@@ -20,6 +20,16 @@ try{
    if(/\/assets\/data\/emby-(atlas|telegram|statistics)\.json$/.test(url.pathname))rawRequests.push(url.pathname);
    if(url.pathname.endsWith('/functions/v1/wiki-catalog')){
     const mode=url.searchParams.get('mode');
+    if(mode==='page'){
+     const query=(url.searchParams.get('q')||'').toLowerCase();
+     let rows=fixture.filter(x=>(x.name+' '+(x.summary||'')).toLowerCase().includes(query));
+     const nature=url.searchParams.get('nature'),state=url.searchParams.get('state');
+     if(nature)rows=rows.filter(x=>x.nature===nature);if(state)rows=rows.filter(x=>x.state===state);
+     if(url.searchParams.get('stats')==='1')rows=rows.filter(x=>x.movies!=null||x.reportedMovies!=null);
+     if(url.searchParams.get('saved')==='1'){const keys=JSON.parse(url.searchParams.get('ids')||'[]');rows=rows.filter(x=>keys.includes(x.catalogKey)||keys.includes(x.id))}
+     const p=Math.max(1,Math.min(Math.ceil(rows.length/12)||1,Number(url.searchParams.get('page'))||1));
+     return route.fulfill({json:{ok:true,partial:false,page:p,pageSize:12,total:rows.length,overview:{all:fixture.length,operating:1,community:0,sponsored:1},hidden:[],items:rows.slice((p-1)*12,p*12).map(({summary,publicStats,...rest})=>rest)}});
+    }
     if(mode==='directory')return route.fulfill({json:{ok:true,partial:false,items:fixture.map(({summary,publicStats,...rest})=>rest)}});
     if(mode==='search')return route.fulfill({json:{ok:true,keys:fixture.filter(x=>(x.name+' '+(x.summary||'')).toLowerCase().includes((url.searchParams.get('q')||'').toLowerCase())).map(x=>x.catalogKey)}});
     const key=url.searchParams.get('key');profileRequests.push(key);const item=fixture.find(x=>x.catalogKey===key);return route.fulfill({status:item?200:404,json:{ok:!!item,item,partial:false}});
