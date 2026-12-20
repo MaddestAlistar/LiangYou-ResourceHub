@@ -302,7 +302,7 @@ test('admin editor exposes independent image inputs, previews, and removal actio
 test('catalog overrides are independent from submissions, enforce auth and version, and preserve unknown counts',async()=>{
  const {serveCatalogOverrides}=await import('../workers/emby-wiki-catalog-admin.mjs');
  const {applyCatalogOverrides,validateCatalogPatch}=await import('../emby-wiki-overrides.mjs');
- const {libraryView}=await import('../emby-wiki-catalog.mjs');
+ const {libraryView}=await import('../emby-wiki-library-view.mjs');
  const db=database(),admin='/emby-wiki-catalog-admin',pub='/emby-wiki-catalog-feed';
  const call=(path,body,authenticated=false)=>serveCatalogOverrides(req(path,body,{admin:authenticated}),env,context(db));
  assert.equal((await call(admin)).status,401);
