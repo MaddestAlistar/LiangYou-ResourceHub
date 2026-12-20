@@ -194,9 +194,23 @@ function rows(items,empty){for(const x of items.slice(0,limit))results.append(ro
 function queryScore(x,words){const title=searchNorm(x.title),names=x.names.map(searchNorm),tags=searchNorm(x.tags.join(' ')),hay=searchNorm([x.title,x.desc,x.term,x.url,x.tags.join(' '),x.names.join(' '),x.keys.join(' '),label(x.category)].join(' '));if(!words.every(w=>hay.includes(w)))return -1;return words.reduce((n,w)=>n+(title===w||names.includes(w)?25:title.startsWith(w)||names.some(v=>v.startsWith(w))?14:title.includes(w)||names.some(v=>v.includes(w))?9:tags.includes(w)?5:1),0)}
 function runQuery(q,c=''){search.value=q;select.value=c;activate('search')}
 function rememberQuery(){const q=cut(search.value,100);if(q&&!state.privateMode){state.searches=[q,...state.searches.filter(x=>x!==q)].slice(0,15);save()}}
+let embySearchTimer,embySearchPending='',embySearchResult=null;
+function scheduleEmbySearch(){
+ clearTimeout(embySearchTimer);
+ const q=search.value.trim().slice(0,100);
+ if(!q||linkKey(q)||(select.value&&select.value!=='emby')||mode!=='search')return;
+ if(embySearchPending===q||embySearchResult?.query===q)return;
+ embySearchTimer=setTimeout(async()=>{embySearchPending=q;try{
+  const {searchDirectory}=await import('./emby-wiki-gateway.mjs?v=20261221.private1');
+  const keys=await searchDirectory(q);
+  if(search.value.trim().slice(0,100)===q){embySearchResult={query:q,keys:new Set(keys)};if(dialog.open&&mode==='search')render()}
+ }catch{}finally{if(embySearchPending===q)embySearchPending=''}},450);
+}
 function rankedQuery(){
  const q=searchWords(search.value),ref=linkKey(search.value);
- const found=[...entries.values()].filter(x=>(!select.value||select.value===x.category)&&(q.length||select.value||x.category==='section')).map(x=>[x,ref?(x.keys.includes(ref.key)?1000:-1):queryScore(x,q)]).filter(x=>x[1]>=0);
+ const remote=embySearchResult?.query===search.value.trim().slice(0,100)?embySearchResult.keys:null;
+ scheduleEmbySearch();
+ const found=[...entries.values()].filter(x=>(!select.value||select.value===x.category)&&(q.length||select.value||x.category==='section')).map(x=>[x,ref?(x.keys.includes(ref.key)?1000:-1):Math.max(queryScore(x,q),x.category==='emby'&&remote?.has(new URL(x.url,location.href).searchParams.get('emby'))?1:-1)]).filter(x=>x[1]>=0);
  found.sort((a,b)=>sort.value==='name'?a[0].title.localeCompare(b[0].title):sort.value==='recent'?String(b[0].updated).localeCompare(String(a[0].updated))||b[1]-a[1]:sort.value==='score'?(b[0].score??-1)-(a[0].score??-1)||b[1]-a[1]:b[1]-a[1]);return found.map(x=>x[0])
 }
 function related(x){
