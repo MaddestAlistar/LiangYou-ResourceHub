@@ -9,7 +9,7 @@ const $=id=>document.getElementById(id),root=$('emby-wiki');
 if(root){
  const list=$('wiki-list'),search=$('wiki-search'),nature=$('wiki-nature'),state=$('wiki-state'),sort=$('wiki-sort');
  const dialog=$('wiki-detail'),body=$('wiki-detail-content'),pageSelect=$('wiki-page');
- const saved=$('wiki-saved'),honor=$('wiki-honor'),stats=$('wiki-stats'),reset=$('wiki-reset');
+ const saved=$('wiki-saved'),stats=$('wiki-stats'),reset=$('wiki-reset');
  const pageSize=12, picks=new Set(),numberFormat=new Intl.NumberFormat('zh-CN');
  const overview=$('wiki-overview'),view=$('wiki-view'),refresh=$('wiki-refresh');
  let listMode=false;
@@ -96,7 +96,7 @@ if(root){
   options(sort,tr('档案排序','Sort by'),[['name',tr('名称 A–Z','Name A–Z')],['movies',tr('电影最多','Most movies')],
    ['series',tr('剧集最多','Most series')],['statsDate',tr('最新统计','Latest stats')],['updatedAt',tr('最近更新','Updated')]]);
   sort.title=tr('名称按 A–Z 及拼音排列，同系列相邻，数字在后','A–Z and pinyin, grouped by family, numbers last');
-  honor.textContent=t('三幻神');stats.textContent=tr('有统计','With stats');reset.textContent=tr('重置','Reset');
+  stats.textContent=tr('已统计','With stats');reset.textContent=tr('重置','Reset');
   saved.title=tr('查看当前浏览器收藏的服务器','View servers saved in this browser');
   overview?.setAttribute('aria-label',tr('档案总览','Directory overview'));
   if(refresh)refresh.textContent=tr('刷新资料','Refresh');syncView();
@@ -266,14 +266,14 @@ if(root){
  function renderOverview(){
   if(!overview)return;overview.hidden=!loaded;if(!loaded)return;
   const data=[
-   [tr('收录档案','All profiles'),rows.length,()=>{clearFilters();changed()},!search.value&&!nature.value&&!state.value&&![stats,honor,saved].some(pressed)],
+   [tr('收录档案','All profiles'),rows.length,()=>{clearFilters();changed()},!search.value&&!nature.value&&!state.value&&![stats,saved].some(pressed)],
    [tr('正常运营','Operating'),rows.filter(r=>r.x.state==='正常运营').length,()=>{clearFilters();state.value='正常运营';changed()},state.value==='正常运营'],
    [tr('公益服','Community'),rows.filter(r=>r.x.nature==='公益服').length,()=>{clearFilters();nature.value='公益服';changed()},nature.value==='公益服'],
-   [t('三幻神'),rows.filter(r=>r.x.wikiHonorTags?.includes('三幻神')).length,()=>{clearFilters();setPressed(honor,true);changed()},pressed(honor)]
+   [t('公费服'),rows.filter(r=>r.x.nature==='公费服').length,()=>{clearFilters();nature.value='公费服';changed()},nature.value==='公费服']
   ];
-  overview.replaceChildren(...data.map(([label,count,fn,selected],i)=>{
+  overview.replaceChildren(...data.map(([label,count,fn,selected])=>{
    const b=action('',fn,'wk-overview-tile');b.append(el('span',label),el('strong',numberFormat.format(count)));
-   setPressed(b,selected);if(i===3)b.classList.add('wk-overview-honor');return b;
+   setPressed(b,selected);return b;
   }));
  }
  function showPage(){
@@ -304,23 +304,23 @@ if(root){
   syncActions();
  }
  function render(){
-  reset.hidden=!search.value&&!nature.value&&!state.value&&sort.value==='name'&&![stats,honor,saved].some(pressed);
+  reset.hidden=!search.value&&!nature.value&&!state.value&&sort.value==='name'&&![stats,saved].some(pressed);
   syncSaved();feedback();renderOverview();
   if(!loaded)return;
   matches=filterDirectory(rows,{query:search.value,nature:nature.value,state:state.value,
-   stats:pressed(stats),honor:pressed(honor),saved:pressed(saved)?favorites:null,sort:sort.value});
+   stats:pressed(stats),saved:pressed(saved)?favorites:null,sort:sort.value});
   showPage();
  }
  function changed(){page=1;notice='';render()}
  function clearFilters(){
   search.value=nature.value=state.value='';sort.value='name';
-  for(const b of [saved,honor,stats])setPressed(b,false);
+  for(const b of [saved,stats])setPressed(b,false);
  }
  function clearAll(){clearFilters();changed();search.focus({preventScroll:true})}
  search.oninput=e=>{if(!e.isComposing)changed()};
  search.addEventListener('compositionend',changed);
  nature.onchange=state.onchange=sort.onchange=changed;
- for(const b of [saved,honor,stats])b.onclick=()=>{setPressed(b,!pressed(b));changed()};
+ for(const b of [saved,stats])b.onclick=()=>{setPressed(b,!pressed(b));changed()};
  reset.onclick=clearAll;
  function turn(next){
   page=next;showPage();
