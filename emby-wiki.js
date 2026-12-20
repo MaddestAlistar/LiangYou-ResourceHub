@@ -1,4 +1,4 @@
-import {getDirectory,indexRecord,filterDirectory,exactNameMatches,wikiEntry} from './emby-wiki-directory.mjs?v=20261220.meowsearch1';
+import {getDirectory,indexRecord,filterDirectory,exactNameMatches,wikiEntry} from './emby-wiki-directory.mjs?v=20261220.meowsearch2';
 import {preferredLanguage,setPreferredLanguage} from './emby-wiki-lang.mjs?v=20261112.square1';
 import {catalogKey} from './emby-wiki-overrides.mjs?v=20261130.cms1';
 import {avatarSources,attachWikiAvatar} from './emby-wiki-icons.mjs?v=20261220.icons2';
