@@ -47,11 +47,22 @@ async function reviewForm(host,server,refresh){
  const form=node('form',undefined,'wk-form-section');form.append(node('h3',mine?'修改我的评价':'发表评价'),p('每个已验证邮箱账户对每个服仅能提交一份评价；普通账号发表或修改后需审核，本站评论管理员可直接公开。身份及使用时长为自行声明，不代表已认证实际使用。'));
  if(mine)form.append(p('当前状态：'+(statuses[mine.status]||mine.status)+(mine.moderation_note?' · '+mine.moderation_note:'')));
  const nick=field(form,'昵称',input('text','请输入昵称（不要填邮箱）',40));nick.required=true;nick.value=mine?.nickname||'';
- const role=field(form,'你与服务器的关系',select(roles,'请选择'));role.required=true;role.value=mine?.relationship||'';
+ const role=field(form,'你与服务器的关系',select(roles,'请选择'));role.required=true;role.value=mine?.relationship||'user';
  const period=field(form,'使用时长',select(periods,'请选择'));period.required=true;period.value=mine?.usage_period||'';
- const ratings=node('div',undefined,'wk-cols');const controls=new Map();for(const [k,label] of scoreFields){const n=field(ratings,label,select(Object.fromEntries(Array.from({length:10},(_,i)=>[String(i+1),String(i+1)+' 分'])),'请选择'));n.value=mine?.[k]==null?'':String(mine[k]);controls.set(k,n)}form.append(ratings);
- function showRatings(){const visible=role.value==='user';ratings.hidden=!visible;for(const n of controls.values()){n.disabled=!visible;n.required=visible}}role.onchange=showRatings;showRatings();
- form.append(p('管理员、腐竹和资料整理者可发表说明，但不计入综合评分。'));
+ const ratings=node('fieldset',undefined,'wk-review-score-form');ratings.append(node('legend','体验评分（满分 10 分）'),p('请为以下五项体验逐一选择 1 至 10 分。'));
+ const controls=new Map();
+ for(const [k,label] of scoreFields){
+  const row=node('label',undefined,'wk-review-score-row');const caption=node('span',label);
+  const meter=node('progress');meter.max=10;meter.setAttribute('aria-hidden','true');
+  const n=select(Object.fromEntries(Array.from({length:10},(_,i)=>[String(i+1),String(i+1)+' 分'])),'未评分');
+  n.setAttribute('aria-label',label+'评分');n.value=mine?.[k]==null?'':String(mine[k]);
+  const sync=()=>{meter.value=Number(n.value)||0};n.addEventListener('change',sync);sync();
+  row.append(caption,meter,n);ratings.append(row);controls.set(k,n);
+ }
+ form.append(ratings);
+ const roleHint=p('服务器管理员、腐竹和资料整理者可以发表说明，但不计入综合评分。');
+ function showRatings(){const visible=role.value==='user';ratings.hidden=!visible;for(const n of controls.values()){n.disabled=!visible;n.required=visible}roleHint.textContent=visible?'请按真实使用体验评分；本站评论管理员不影响普通用户身份选择。':'当前身份仅发表说明，不计入综合评分。如你是实际使用者，可按真实身份选择普通用户进行评分。'}
+ role.onchange=showRatings;showRatings();form.append(roleHint);
  const body=field(form,'真实体验',node('textarea'));body.required=true;body.minLength=10;body.maxLength=1500;body.rows=4;body.value=mine?.body||'';
  const msg=notice(form);const submit=node('button','提交评价','wk-button');submit.type='submit';form.append(submit);
  form.onsubmit=async e=>{e.preventDefault();submit.disabled=true;try{const result=await call('submit',{server,nickname:nick.value.trim(),relationship:role.value,usage_period:period.value,body:body.value.trim(),scores:Object.fromEntries([...controls].map(([k,n])=>[k,Number(n.value)]))});msg.textContent=result.status==='approved'?'评价已公开':'已提交，审核通过后才公开';await refresh()}catch(e){msg.textContent=e.message}finally{submit.disabled=false}};
