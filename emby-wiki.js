@@ -1,4 +1,4 @@
-import {getDirectory,indexRecord,filterDirectory,wikiEntry} from './emby-wiki-directory.mjs?v=20261220.meowmerge1';
+import {getDirectory,indexRecord,filterDirectory,exactNameMatches,wikiEntry} from './emby-wiki-directory.mjs?v=20261220.meowsearch1';
 import {preferredLanguage,setPreferredLanguage} from './emby-wiki-lang.mjs?v=20261112.square1';
 import {catalogKey} from './emby-wiki-overrides.mjs?v=20261130.cms1';
 import {avatarSources,attachWikiAvatar} from './emby-wiki-icons.mjs?v=20261220.icons2';
@@ -301,6 +301,13 @@ if(root){
      tr('试试更短的名称，或减少筛选条件。','Try a shorter name or remove a filter.')),
     action(tr('查看全部','Show all'),clearAll,'wk-button wk-secondary'));
    list.replaceChildren(empty);
+  }
+  const hidden=exactNameMatches(rows,search.value).filter(r=>!matches.includes(r));
+  if(hidden.length){
+   const hint=el('div',undefined,'wk-empty');
+   hint.append(el('p',tr('找到同名档案，但被当前筛选条件隐藏：','Exact profile hidden by current filters: ')+hidden.map(r=>r.x.name).join('、')),
+    action(tr('清除筛选并继续搜索','Clear filters and keep search'),()=>{const query=search.value;clearFilters();search.value=query;changed()},'wk-button wk-secondary'));
+   list.prepend(hint);
   }
   syncActions();
  }
