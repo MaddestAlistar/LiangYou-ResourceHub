@@ -2,7 +2,6 @@
 const ENDPOINT='https://edojyfbjjicrvexnmqyt.supabase.co/functions/v1/wiki-private-store';
 const documentKeys=new Map([['contents/emby-wiki/entries.json','entries'],['contents/emby-wiki/catalog-overrides.json','overrides']]);
 const encoder=new TextEncoder();
-const to64=s=>{const bytes=encoder.encode(s);let out='';for(let i=0;i<bytes.length;i+=8192)out+=String.fromCharCode(...bytes.subarray(i,i+8192));return btoa(out)};
 const json=(body,status)=>new Response(JSON.stringify(body),{status,headers:{'Content-Type':'application/json'}});
 export async function wikiStorageKey(env){
  if(typeof env.ADMIN_KEY!=='string'||env.ADMIN_KEY.length<24)throw Error('档案存储密钥未配置');
@@ -25,20 +24,8 @@ export function privateWikiGithub(env,fetcher,github){
   if(method==='PUT')return privateCall('PUT',opts.body);
   if(method!=='GET')return json({error:'Method not allowed'},405);
   const current=await privateCall('GET');
-  if(current.status!==404)return current;
-  // First access only: import the current GitHub version atomically. Never fall back on a storage outage.
-  const legacy=await github(path);
-  let content;
-  if(legacy.status===404)content=to64(JSON.stringify(document==='entries'?{schema:1,items:[]}:{schema:1,items:[],corrections:[]}));
-  else if(!legacy.ok)return legacy;
-  else{
-   let file=await legacy.json();
-   if(file.encoding!=='base64'){const blob=await github('git/blobs/'+file.sha);if(!blob.ok)return blob;file=await blob.json()}
-   content=String(file.content||'').replace(/\s/g,'');
-   if(!content)return json({error:'Legacy document unavailable'},502);
-  }
-  const imported=await privateCall('PUT',JSON.stringify({content}));
-  if(!imported.ok&&imported.status!==409)return imported;
-  return privateCall('GET');
+  // Cutover verified. Never silently initialize or re-publish from a retired public file.
+  if(current.status===404)return json({error:'Private Wiki document not initialized'},503);
+  return current;
  };
 }

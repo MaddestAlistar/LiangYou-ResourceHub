@@ -19,6 +19,7 @@ export default {async fetch(request,env){
  if(request.method==="OPTIONS")return new Response(null,{status:204,headers:{"Access-Control-Allow-Origin":origin===allowed?origin:"null","Access-Control-Allow-Methods":"GET, POST, OPTIONS","Access-Control-Allow-Headers":"Content-Type, X-Admin-Key","Access-Control-Max-Age":"600"}});
  const url=new URL(request.url);
  if(url.pathname==='/wiki-storage-auth')return verifyWikiStorage(request,env);
+ if(env.WIKI_PRIVATE_STORE==='1'&&['/emby-wiki-feed','/emby-wiki-catalog-feed'].includes(url.pathname))return reply({error:'档案已迁移，请通过 Emby Wiki 浏览'},403,origin===allowed?origin:'null');
  if(["/emby-wiki-catalog-feed","/emby-wiki-catalog-admin","/emby-wiki-correction"].includes(url.pathname))return await serveCatalogOverrides(request,env,{origin,allowed});
  if(["/emby-wiki-submit","/emby-wiki-feed","/emby-wiki-admin"].includes(url.pathname))return await serveEmbyWiki(request,env,{origin,allowed});
  if(url.pathname==="/news-feed"||url.pathname==="/news-admin"||url.pathname==="/news-video-upload"||url.pathname==="/news-image-upload")return await serveTechNews(request,env,{origin,allowed});
