@@ -5,7 +5,7 @@ import {avatarSources,attachWikiAvatar} from './emby-wiki-icons.mjs?v=20261220.a
 import {NATURES,STATES} from './emby-wiki-schema.mjs';
 import {el,details,safeCover,archiveProfileFields,publicWikiText} from './emby-wiki-ui.mjs?v=20261220.avatarEdit1';
 
-import {mountComments} from './emby-wiki-comments.mjs?v=20261221.preview1';
+import {mountComments} from './emby-wiki-comments.mjs?v=20261221.community2';
 
 const $=id=>document.getElementById(id),root=$('emby-wiki');
 if(root){
@@ -423,7 +423,7 @@ if(root){
   const submit=el('a',tr('修改本服资料 ↗','Suggest an edit ↗'),'wk-button wk-secondary');const editURL=new URL('./emby-wiki-edit.html',location.href);editURL.searchParams.set('emby',x.catalogKey);submit.href=editURL.href;
   const foot=el('div',undefined,'wk-profile-contribute');
   foot.append(el('p',tr('发现资料有误？只修改需要更新的项目，审核通过后更新本服档案。','Found an error? Change only the relevant fields; approved edits update this profile.'),'wk-hint'),submit);
-  fragment.append(head,metrics,groups,content,foot,mountComments(x.catalogKey));
+  fragment.append(head,metrics,mountComments(x.catalogKey),groups,content,foot);
   present(x.name,[t(x.nature||'未分类'),t(x.state||'待核实')].join(' · '),fragment);
   syncActions();
  }
