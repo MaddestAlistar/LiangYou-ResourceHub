@@ -5,7 +5,7 @@ import {avatarSources,attachWikiAvatar} from './emby-wiki-icons.mjs?v=20261220.a
 import {NATURES,STATES} from './emby-wiki-schema.mjs';
 import {el,details,safeCover,archiveProfileFields,publicWikiText} from './emby-wiki-ui.mjs?v=20261220.avatarEdit1';
 
-import {mountComments} from './emby-wiki-comments.mjs?v=20261221.community2';
+import {mountComments} from './emby-wiki-comments.mjs?v=20261221.community3';
 
 const $=id=>document.getElementById(id),root=$('emby-wiki');
 if(root){
@@ -354,6 +354,7 @@ if(root){
   $('wiki-detail-title').textContent=title;
   $('wiki-detail-meta').textContent=meta;
   dialog.classList.toggle('wk-comparison',compare);
+  dialog.querySelector('.wk-correction-link')?.remove();
   const top=dialog.open?dialog.scrollTop:0;
   body.replaceChildren(content);
   if(!dialog.open)dialog.showModal();
@@ -420,11 +421,10 @@ if(root){
   }
   const statistics=content.querySelector('.wk-version-stats');
   if(statistics?.childElementCount){const extra=el('details',undefined,'wk-profile-section wk-profile-stat-detail');extra.append(el('summary',tr('查看完整统计口径','View full counting methods')),statistics);groups.append(extra)}
-  const submit=el('a',tr('修改本服资料 ↗','Suggest an edit ↗'),'wk-button wk-secondary');const editURL=new URL('./emby-wiki-edit.html',location.href);editURL.searchParams.set('emby',x.catalogKey);submit.href=editURL.href;
-  const foot=el('div',undefined,'wk-profile-contribute');
-  foot.append(el('p',tr('发现资料有误？只修改需要更新的项目，审核通过后更新本服档案。','Found an error? Change only the relevant fields; approved edits update this profile.'),'wk-hint'),submit);
-  fragment.append(head,metrics,mountComments(x.catalogKey),groups,content,foot);
+  const submit=el('a',tr('纠错资料','Suggest correction'),'wk-quiet wk-correction-link');const editURL=new URL('./emby-wiki-edit.html',location.href);editURL.searchParams.set('emby',x.catalogKey);submit.href=editURL.href;
+  fragment.append(head,metrics,mountComments(x.catalogKey),groups,content);
   present(x.name,[t(x.nature||'未分类'),t(x.state||'待核实')].join(' · '),fragment);
+  $('wiki-detail-close').before(submit);
   syncActions();
  }
  function compare(){
