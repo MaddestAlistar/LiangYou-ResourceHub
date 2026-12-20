@@ -1,5 +1,5 @@
 import {avatarSources,attachWikiAvatar} from './emby-wiki-icons.mjs?v=20261220.icons2';
-import {libraryView} from './emby-wiki-catalog.mjs?v=20261220.meowmerge1';
+import {libraryView} from './emby-wiki-catalog.mjs?v=20261220.liminalpolicy1';
 import {NATURES,CONTENTS,QUALITIES,STATES,ROLES,COUNT_FIELDS,chinaDate,publicURL} from './emby-wiki-schema.mjs';
 export const ROOT='https://liangyou-icon-review.maddestalistar.workers.dev';
 export function el(tag,text,cls){const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n}
@@ -148,7 +148,7 @@ export function details(item,{compact=false}={}){item=libraryView(item);const bo
   box.append(el('p','历史统计 · '+(item.publicStats.date||'统计日期未提供')+' · 非实时片库数量。','wk-hint'));
  }
  const dl=el('dl');
- const fields=[[item.ownerStatsActive?'录入日期':'统计日期',item.statsDate],['统计口径',publicWikiStatsNote(item)],['资源内容',[...(item.contents||[]),item.extraContent].filter(Boolean).join('、')],['画质与规格',[...(item.qualities||[]),item.extraQuality].filter(Boolean).join('、')||'未提供'],['开号条件',item.registration],['保号规则',item.retention||'未提供'],['费用说明',item.pricing||'未提供'],['线路与访问',item.network||'未提供'],['简介',item.summary||'未提供'],['投稿人',(item.nickname||'')+(item.role?' · '+item.role:'')],['投稿日期',item.submissionDate]];
+ const fields=[[item.ownerStatsActive?'录入日期':'统计日期',item.statsDate],['统计口径',publicWikiStatsNote(item)],['资源内容',[...(item.contents||[]),item.extraContent].filter(Boolean).join('、')],['画质与规格',[...(item.qualities||[]),item.extraQuality].filter(Boolean).join('、')||'未提供'],['开号条件',item.registration],['保号规则',item.retention||'未提供'],['费用说明',item.pricing||'未提供'],['线路与访问',item.network||'未提供'],...(item.devicePolicy?[['设备上限',item.devicePolicy]]:[]),...(item.clientPolicy?[['客户端限制',item.clientPolicy]]:[]),['简介',item.summary||'未提供'],['投稿人',(item.nickname||'')+(item.role?' · '+item.role:'')],['投稿日期',item.submissionDate]];
  fields.push(...archiveProfileFields(item));
  for(const [k,v] of fields){
   if(compact&&(k==='简介'||!v||v==='未提供'))continue;
