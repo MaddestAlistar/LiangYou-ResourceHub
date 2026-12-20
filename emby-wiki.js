@@ -1,9 +1,9 @@
-import {getDirectory,indexRecord,filterDirectory,wikiEntry} from './emby-wiki-directory.mjs?v=20261220.archive1';
+import {getDirectory,indexRecord,filterDirectory,wikiEntry} from './emby-wiki-directory.mjs?v=20261220.icons2';
 import {preferredLanguage,setPreferredLanguage} from './emby-wiki-lang.mjs?v=20261112.square1';
 import {catalogKey} from './emby-wiki-overrides.mjs?v=20261130.cms1';
-import {avatarSources,attachWikiAvatar} from './emby-wiki-icons.mjs?v=20261130.paid19';
+import {avatarSources,attachWikiAvatar} from './emby-wiki-icons.mjs?v=20261220.icons2';
 import {NATURES,STATES} from './emby-wiki-schema.mjs';
-import {el,details,safeCover,archiveProfileFields} from './emby-wiki-ui.mjs?v=20261220.archive1';
+import {el,details,safeCover,archiveProfileFields} from './emby-wiki-ui.mjs?v=20261220.icons2';
 
 const $=id=>document.getElementById(id),root=$('emby-wiki');
 if(root){
