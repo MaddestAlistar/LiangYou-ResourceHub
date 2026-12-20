@@ -1,0 +1,43 @@
+name: Read-only Wiki history audit
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/audit-wiki-history.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Inspect reachable history without exporting source contents
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo "Reachable commit count: $(git rev-list --all --count)"
+          echo "Remote branch count: $(git for-each-ref refs/remotes/origin --format='%(refname)' | grep -v '/HEAD$' | wc -l)"
+          echo "Tag count: $(git tag -l | wc -l)"
+          echo "Known historical archive paths and change counts:"
+          for path in assets/data/emby-atlas.json assets/data/emby-telegram.json assets/data/emby-statistics.json emby-wiki-catalog.mjs emby-wiki-editorial.mjs docs/emby-wiki.md scripts/test_emby_wiki_catalog.mjs tests/emby-wiki-directory.test.mjs; do
+            printf '%s: %s commits\n' "$path" "$(git log --all --format=%H -- "$path" | sort -u | wc -l)"
+          done
+          echo "Historical Wiki-related paths (names only):"
+          git log --all --format= --name-only | sort -u | grep -Ei '(^|/)([^/]*(emby|chahua|atlas)[^/]*)\.(json|csv|txt|md|sql|mjs|js|html|zip|rar|gz)$' | grep -Evi '(^|/)(icons?|avatars?)/|iconlibrary|icon-fingerprints' || true
+          echo "Current branch archive residue:"
+          bad=0
+          while IFS= read -r ref; do
+            for path in assets/data/emby-atlas.json assets/data/emby-telegram.json assets/data/emby-statistics.json emby-wiki-catalog.mjs emby-wiki-editorial.mjs; do
+              if git cat-file -e "$ref:$path" 2>/dev/null; then
+                echo "::error::$ref contains retired source $path"
+                bad=1
+              fi
+            done
+          done < <(git for-each-ref refs/remotes/origin --format='%(refname)' | grep -v '/HEAD$')
+          test "$bad" -eq 0
+          echo "AUDIT_OK: no known raw archive files at current remote branch tips; historical objects were not changed."
