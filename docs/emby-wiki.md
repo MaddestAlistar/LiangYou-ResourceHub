@@ -57,3 +57,7 @@ Production catalog sources and editorial records are stored in the private Supab
 - Maintain new source records in the backend; do not commit production archive snapshots to this public repository.
 - Historical source files have been retired from the current public branch. Old Git history and previously downloaded copies are not removed by this operation.
 
+
+### Private write storage and paginated catalog
+
+Wiki submissions, administrator patches and correction metadata use service-role-only Supabase documents with atomic version checks. Image URLs remain on their existing storage. Retired bulk feeds reject unauthenticated reads. All public directory, page and search responses are capped to one twelve-record page. Separate request and distinct-page/profile budgets constrain sequential enumeration. Administrators can review anonymized aggregate access statistics in the existing moderation dashboard. The known historical archive paths have been removed from rewritten public branch histories after a verified private backup; older direct SHA references, copies and provider caches may still exist.
