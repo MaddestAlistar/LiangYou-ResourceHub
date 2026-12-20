@@ -24,7 +24,7 @@ if(root){
   return parts;
  }
  const ratingMap=new Map();let ratingsReady=false,ratingsLoading=false,detailTab='profile';
- let detailSeq=0,searchTimer,loadSeq=0;
+ let openingKey=null,detailSeq=0,searchTimer,loadSeq=0;
  let pageInfo={total:0,overview:{all:0,operating:0,community:0,sponsored:0},hidden:[]};
  const known=new Map();
  let rows=[],matches=[],favorites=new Set(),page=1,active=null,loading=false,loaded=false,partial=false,failed=false;
@@ -272,7 +272,11 @@ if(root){
   if(dateLabel(x))meta.append(el('span',dateLabel(x)));
   if(method(r))meta.append(el('span',method(r)));
   const footer=el('div',undefined,'wk-directory-footer');
-  footer.append(action(tr('详情 →','Details →'),()=>open(r),'wk-directory-link'),pickButton(r));
+  const detail=action('',()=>openingKey===keyOf(r)?cancelOpening():open(r),'wk-directory-link');
+  detail.dataset.profileKey=keyOf(r);
+  detail.setAttribute('aria-live','polite');
+  paintDetailButton(detail);
+  footer.append(detail,pickButton(r));
   box.append(header,badges,numbers,meta,footer);return box;
  }
  function syncView(){
@@ -335,6 +339,7 @@ if(root){
   showPage();
  }
  function changed(){
+  cancelOpening();
   notice='';clearTimeout(searchTimer);++loadSeq;loading=false;
   searchTimer=setTimeout(()=>load(false,1),250);
   reset.hidden=!search.value&&!nature.value&&!state.value&&sort.value==='name'&&![stats,saved].some(pressed);
@@ -402,9 +407,9 @@ if(root){
    input.focus();input.select();
   }
  }
- function profileMetrics(r,preview=false){
+ function profileMetrics(r){
   const metrics=el('section',undefined,'wk-profile-metrics');
-  const scoreCell=el(preview?'div':'button',undefined,'wk-profile-metric wk-profile-rating');if(!preview)scoreCell.type='button';const scoreNumber=el('strong','—'),scoreNote=el('small',tr('暂无评分','Not rated'));scoreCell.append(el('span',tr('社区评分','Rating')),scoreNumber,scoreNote);metrics.append(scoreCell);
+  const scoreCell=el('button',undefined,'wk-profile-metric wk-profile-rating');scoreCell.type='button';const scoreNumber=el('strong','—'),scoreNote=el('small',tr('暂无评分','Not rated'));scoreCell.append(el('span',tr('社区评分','Rating')),scoreNumber,scoreNote);metrics.append(scoreCell);
   const paintScore=rating=>{
    const parts=ratingParts(rating);
    scoreNumber.textContent=parts.length?parts[0][0]+' ★ '+parts[0][1].score.toFixed(1):'—';
@@ -418,19 +423,41 @@ if(root){
   }
   return {metrics,scoreCell,paintScore};
  }
+ function paintDetailButton(b){
+  const busy=b.dataset.profileKey===openingKey;
+  b.textContent=busy?tr('读取中 ×','Loading ×'):tr('详情 →','Details →');
+  if(busy)b.setAttribute('aria-label',tr('正在读取，点击取消','Loading, click to cancel'));
+  else b.removeAttribute('aria-label');
+ }
+ function setOpening(key){
+  openingKey=key;
+  list.querySelectorAll('.wk-directory-link[data-profile-key]').forEach(paintDetailButton);
+ }
+ function cancelOpening(){
+  if(openingKey===null)return;
+  ++detailSeq;
+  setOpening(null);
+ }
+ document.addEventListener('keydown',event=>{
+  if(event.key==='Escape'&&!dialog.open)cancelOpening();
+ });
  async function open(r){
-  const key=keyOf(r),seq=++detailSeq;
-  if(active!==key)detailTab='profile';active=key;
-  const preview=document.createDocumentFragment();
-  const {metrics}=profileMetrics(r,true);
-  const status=el('p',tr('正在补全档案和使用规则…','Loading details and rules…'),'wk-hint');
-  status.setAttribute('role','status');
-  preview.append(metrics,status);
-  present(r.x.name,[t(r.x.nature||'未分类'),t(r.x.state||'待核实')].join(' · '),preview);
-  const slow=setTimeout(()=>{if(seq===detailSeq&&status.isConnected)status.textContent=tr('连接较慢，仍在读取完整资料…','Still loading details…')},3500);
-  try{const d=await getProfile(key);if(seq!==detailSeq||!dialog.open)return;const row=indexRecord(d.item,v=>labels[v]||v);known.set(key,row);renderProfile(row);}
-  catch(e){if(seq!==detailSeq||!dialog.open)return;const panel=el('div',undefined,'wk-empty');panel.append(el('p',e.message),action(tr('重新加载','Retry'),()=>open(r),'wk-button wk-secondary'));present(r.x.name,'EMBY WIKI',panel);}
-  finally{clearTimeout(slow)}
+  const key=keyOf(r);
+  if(openingKey===key)return;
+  const seq=++detailSeq;
+  setOpening(key);
+  try{
+   const d=await getProfile(key);
+   if(seq!==detailSeq)return;
+   const row=indexRecord(d.item,v=>labels[v]||v);
+   known.set(key,row);
+   renderProfile(row);
+  }catch(e){
+   if(seq!==detailSeq)return;
+   const panel=el('div',undefined,'wk-empty');
+   panel.append(el('p',e.message),action(tr('重新加载','Retry'),()=>open(r),'wk-button wk-secondary'));
+   present(r.x.name,'EMBY WIKI',panel);
+  }finally{if(seq===detailSeq)setOpening(null)}
  }
  function renderProfile(r){
   const {x}=r;if(active!==keyOf(r))detailTab='profile';active=keyOf(r);
@@ -484,6 +511,7 @@ if(root){
  async function compare(){
   const selected=[...picks].map(find).filter(Boolean);
   if(selected.length<2)return;
+  cancelOpening();
   const seq=++detailSeq;active='compare';
   present(tr('服务器对比','Compare servers'),'EMBY WIKI',el('p',tr('正在读取档案…','Loading profiles…'),'wk-empty'),true);
   try{const chosen=await Promise.all(selected.map(async r=>indexRecord((await getProfile(keyOf(r))).item,v=>labels[v]||v)));
@@ -527,7 +555,7 @@ if(root){
  $('wiki-compare').onclick=compare;
  $('wiki-detail-close').onclick=()=>dialog.close();
  dialog.addEventListener('close',()=>{
-  detailSeq++;active=null;detailTab='profile';body.replaceChildren();
+  cancelOpening();detailSeq++;active=null;detailTab='profile';body.replaceChildren();
   if(new URL(location.href).searchParams.has('emby')){
    const url=new URL(location.href);url.searchParams.delete('emby');history.replaceState(history.state,'',url);
   }
@@ -569,6 +597,7 @@ if(root){
  let ratingsAt=0;
  async function refreshRatings(force=false){if(ratingsLoading||(!force&&ratingsReady&&Date.now()-ratingsAt<45000))return;ratingsLoading=true;try{const values=await fetchRatingDirectory();ratingMap.clear();for(const [key,v] of Object.entries(values)){if(Number.isFinite(v.score)&&v.score>=1&&v.score<=5&&Number.isSafeInteger(v.count)&&v.count>0)ratingMap.set(key,v)}ratingsAt=Date.now();ratingsReady=true;if(loaded)render()}catch{ratingsReady=false}finally{ratingsLoading=false}}
  async function load(force=false,nextPage=page){
+  cancelOpening();
   clearTimeout(searchTimer);const seq=++loadSeq;
   refreshRatings(force);
   if(refresh)refresh.disabled=true;loading=true;failed=false;notice='';feedback();
