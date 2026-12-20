@@ -13,9 +13,17 @@ const browser=await chromium.launch({headless:true,args:['--no-sandbox']});
 try{
  for(const width of [320,360,390,430,768,1280]){
   const context=await browser.newContext({viewport:{width,height:900}});
-  let correctionPayload;
+  let correctionPayload;const rawRequests=[],profileRequests=[];
+  const fixture=[{name:'Omega',catalogKey:'omega',nature:'公费服',state:'正常运营',movies:13477,series:20117,wikiHonorTags:['三幻神'],summary:'用于验证按需加载的详情资料'},{name:'长数字排版测试',catalogKey:'长数字排版测试',movies:100000000,series:99999999,episodes:100000000,moviesWithVersions:100000000,seriesWithVersions:100000000,episodesWithVersions:100000000,statsDate:'2026-11-28'},{name:'历史统计展示测试',catalogKey:'历史统计展示测试',reportedMovies:7374,reportedSeries:1234,reportedEpisodes:56789,statsDate:'2026-10-01',historicalStats:true,publicStats:{movies:7374,series:1234,episodes:56789,date:'2026-10-01',method:'unspecified',sourceName:'测试来源名称',sourceUrl:'https://example.com/source'}}];
   await context.route('**/*',async route=>{
    const url=new URL(route.request().url());
+   if(/\/assets\/data\/emby-(atlas|telegram|statistics)\.json$/.test(url.pathname))rawRequests.push(url.pathname);
+   if(url.pathname.endsWith('/functions/v1/wiki-catalog')){
+    const mode=url.searchParams.get('mode');
+    if(mode==='directory')return route.fulfill({json:{ok:true,partial:false,items:fixture.map(({summary,publicStats,...rest})=>rest)}});
+    if(mode==='search')return route.fulfill({json:{ok:true,keys:fixture.filter(x=>(x.name+' '+(x.summary||'')).toLowerCase().includes((url.searchParams.get('q')||'').toLowerCase())).map(x=>x.catalogKey)}});
+    const key=url.searchParams.get('key');profileRequests.push(key);const item=fixture.find(x=>x.catalogKey===key);return route.fulfill({status:item?200:404,json:{ok:!!item,item,partial:false}});
+   }
    if(url.pathname==='/emby-wiki-feed')return route.fulfill({json:{ok:true,items:[{name:'Omega',nature:'公费服',state:'正常运营',movies:13477,series:20117},{name:'长数字排版测试',movies:100000000,series:99999999,episodes:100000000,moviesWithVersions:100000000,seriesWithVersions:100000000,episodesWithVersions:100000000,statsDate:'2026-11-28'},{name:'历史统计展示测试',publicStats:{movies:7374,series:1234,episodes:56789,date:'2026-10-01',method:'unspecified',sourceName:'测试来源名称',sourceUrl:'https://example.com/source'}}]}});
    if(url.pathname==='/emby-wiki-catalog-feed')return route.fulfill({json:{ok:true,items:[]}});
    if(url.pathname.endsWith('/functions/v1/wiki-comments')){if(url.searchParams.get('ratings')==='1')return route.fulfill({json:{ok:true,enabled:true,ratings:{omega:{score:4.2,count:2}}}});return route.fulfill({json:{ok:true,enabled:true,review_count:0,rating_count:0,scores:null,distribution:[0,0,0,0,0],items:[]}})}
@@ -32,6 +40,7 @@ try{
   assert.deepEqual(await page.locator('a[href]').evaluateAll(nodes=>nodes.map(a=>a.href)),[base+'/emby-wiki-submit.html']);
   assert.equal(await page.locator('.site-header,#ly-discover,#library').count(),0);
   assert.equal(await page.locator('#wiki-sort').inputValue(),'name');
+  assert.equal(profileRequests.length,0,'Directory does not retrieve detailed profiles');
   assert.equal(await page.locator('#wiki-advanced-filters').isVisible(),false);
   await page.locator('#wiki-filter-toggle').click();assert.equal(await page.locator('#wiki-advanced-filters').isVisible(),true);assert.ok(await page.locator('#wiki-sort option[value=rating]').count());await page.locator('#wiki-filter-toggle').click();
   await page.locator('#wiki-search').fill('Omega');
@@ -48,6 +57,7 @@ try{
   await page.getByRole('button',{name:'加入对比 长数字排版测试',exact:true}).click();
   await page.locator('#wiki-compare').click();
   const comparison=page.getByRole('dialog',{name:'服务器对比'});
+  await comparison.locator('thead th').first().waitFor();
   assert.deepEqual(await comparison.locator('thead th').allTextContents(),['项目','Omega','长数字排版测试']);
   assert.ok((await comparison.innerText()).includes('100,000,000'));
   await comparison.getByRole('button',{name:'关闭档案'}).click();
@@ -56,6 +66,7 @@ try{
   assert.deepEqual(metrics.map(x=>x.text),['100,000,000','99,999,999','—']);
   for(const n of metrics)assert.ok(n.scroll<=n.width+1,`${width}px card clipped: ${JSON.stringify(n)}`);
   await page.getByRole('button',{name:'查看 长数字排版测试 的完整档案',exact:true}).click();
+  await page.locator('.wk-profile-tabs button').first().waitFor();
   assert.equal(await page.locator('.wk-profile-tabs button').count(),4);
   await page.locator('.wk-profile-tab[data-tab=stats]').click();
   const detail=await page.locator('.wk-version-row strong').evaluateAll(nodes=>nodes.map(n=>({text:n.textContent,width:n.clientWidth,scroll:n.scrollWidth,wrap:getComputedStyle(n).whiteSpace})));
@@ -98,6 +109,8 @@ try{
   await page.locator('.wk-back').click();
   await page.waitForURL(url);
   await page.locator('.wk-directory-card').first().waitFor();
+  assert.ok(profileRequests.includes('omega')&&profileRequests.includes('历史统计展示测试'),'Details are fetched individually');
+  assert.equal(rawRequests.length,0,'Public raw catalog files are not fetched');
   await context.close();console.log(`PASS ${width}px: full card and detail counts`);
  }
 }finally{await browser.close();await new Promise(r=>server.close(r))}
