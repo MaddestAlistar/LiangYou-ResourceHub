@@ -1,8 +1,9 @@
-import {el,api,archiveProfileFields} from './emby-wiki-ui.mjs?v=20261220.liminalpolicy1';
+import {el,api,archiveProfileFields,safeCover} from './emby-wiki-ui.mjs?v=20261220.avatarEdit1';
+import {avatarSources,attachWikiAvatar} from './emby-wiki-icons.mjs?v=20261220.avatarEdit1';
 import {mergeWikiCatalog,fetchWikiSupplement,libraryView} from './emby-wiki-catalog.mjs?v=20261220.echofamily1';
 import {editorialSummary} from './emby-wiki-editorial.mjs?v=20261220.echofamily1';
 import {compareWikiNames} from './emby-wiki-sort.mjs?v=20261130.premium1';
-import {applyCatalogOverrides,validateCatalogPatch,catalogCountFields,catalogKey} from './emby-wiki-overrides.mjs?v=20261130.cms1';
+import {applyCatalogOverrides,validateCatalogPatch,catalogCountFields,catalogKey,safeCorrectionAvatar} from './emby-wiki-overrides.mjs?v=20261220.avatarEdit1';
 import {NATURES,STATES,CONTENTS,QUALITIES} from './emby-wiki-schema.mjs';
 const $=id=>document.getElementById(id),host=$('wiki-catalog-list'),notice=$('wiki-catalog-message'),search=$('wiki-catalog-search'),filter=$('wiki-catalog-filter');
 import {labels,correctionSnapshot,snapshotStats,same,mergeCorrection} from './emby-wiki-correction.mjs';
@@ -26,13 +27,19 @@ function renderCorrections(){
   if(r.submissionDate)article.append(el('p','投稿日期：'+r.submissionDate,'wk-hint'));
   const dl=el('dl');let conflict=!x;
   for(const [k,v] of Object.entries(r.changes||{})){const changed=!snap||!same(snap[k],r.before[k]);if(changed)conflict=true;dl.append(el('dt',labels[k]||k),el('dd',fmt(r.before[k])+' → '+fmt(v)+(changed?'（当前值：'+fmt(snap?.[k])+'，需重新核对）':'')))}
+  if(r.avatarUrl){
+   if(!safeCorrectionAvatar(r.avatarUrl)||(x?.avatarOverrideUrl||'')!==(r.avatarBefore||''))conflict=true;
+   const images=el('div',undefined,'wk-cols');const old=el('div'),fresh=el('div');old.append(el('p','当前头像','wk-hint'));fresh.append(el('p','申请更换的头像','wk-hint'));
+   const src=x?avatarSources(x,safeCover(x.coverUrl)?x.coverUrl:''):[];if(src.length){const img=el('img',undefined,'wk-upload-preview');img.width=112;img.height=112;old.append(img);attachWikiAvatar(img,src,{alt:'当前头像',onFail:()=>old.append(el('p','头像未加载','wk-hint'))})}else old.append(el('p','暂无头像','wk-hint'));
+   if(safeCorrectionAvatar(r.avatarUrl)){const link=el('a');link.href=r.avatarUrl;link.target='_blank';link.rel='noopener noreferrer';const img=el('img',undefined,'wk-upload-preview');img.src=r.avatarUrl;img.alt='新头像';img.width=112;img.height=112;link.append(img);fresh.append(link)}images.append(old,fresh);article.append(images);
+  }
   article.append(dl);if(r.reason)article.append(el('p','修改依据：'+r.reason,'wk-hint'));
   if(typeof r.evidenceImageUrl==='string'&&/^https:\/\/raw\.githubusercontent\.com\/MaddestAlistar\/Icon-Review-Queue\/main\/emby-wiki\/evidence\/correction-[a-f0-9-]{36}-[a-f0-9]{24}\.jpg$/i.test(r.evidenceImageUrl)){
    const link=el('a');link.href=r.evidenceImageUrl;link.target='_blank';link.rel='noopener noreferrer';const img=el('img',undefined,'wk-upload-preview');img.src=r.evidenceImageUrl;img.alt='用户提交的图片凭证';img.loading='lazy';link.append(img);article.append(el('p','图片凭证（点击查看原图）','wk-hint'),link);
   }
   const err=el('p',conflict?'原档案或相关字段已有变化，不能直接通过，请核对后在档案管理中手动修改。':'审核通过仅更新列出的字段。','wk-hint');article.append(err);
   const act=async action=>{if(busy||!confirm(action==='approveCorrection'?'确认通过这份纠错并更新原档案？':'确认拒绝这份纠错？'))return;
-   busy=true;try{if(action==='approveCorrection'){if(conflict||!x)throw Error('请核对档案冲突');const proposed=mergeCorrection(x.catalogPatch||{},r.changes,snapshotStats(snap));if(proposed.name&&records.some(y=>y.catalogKey!==x.catalogKey&&catalogKey(y.name)===catalogKey(proposed.name)))throw Error('已有同名档案')}
+   busy=true;try{if(action==='approveCorrection'){if(conflict||!x)throw Error('请核对档案冲突');const proposed=Object.keys(r.changes||{}).length?mergeCorrection(x.catalogPatch||{},r.changes,snapshotStats(snap)):x.catalogPatch||{};if(proposed.name&&records.some(y=>y.catalogKey!==x.catalogKey&&catalogKey(y.name)===catalogKey(proposed.name)))throw Error('已有同名档案')}
     await api('/emby-wiki-catalog-admin',{method:'POST',headers:headers(),body:JSON.stringify({action,id:r.id,sourceId:r.sourceId,version:x?.catalogVersion||0,baseStats:snap?snapshotStats(snap):undefined})});
     busy=false;await load();
    }catch(e){err.textContent=e.message;err.className='wk-notice wk-error'}finally{busy=false}

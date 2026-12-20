@@ -389,3 +389,29 @@ test('correction image is validated, attached to pending review, and kept out of
  assert.equal((await call(admin,{action:'approveCorrection',id,sourceId:body.sourceId,version:0},true)).status,200);
  const after=await (await call(pub)).json();assert.equal(after.items[0].patch.summary,'updated');assert.equal(after.items[0].patch.evidenceImageUrl,undefined);
 });
+
+test('avatar-only correction is moderated, validates square size, preserves original profile and publishes approved avatar only',async()=>{
+ const {serveCatalogOverrides}=await import('../workers/emby-wiki-catalog-admin.mjs');
+ const {applyCatalogOverrides,validateCatalogPatch}=await import('../emby-wiki-overrides.mjs');
+ const {avatarSources}=await import('../emby-wiki-icons.mjs');
+ const db=database(),admin='/emby-wiki-catalog-admin',pub='/emby-wiki-catalog-feed',suggest='/emby-wiki-correction';
+ const call=(path,body,authenticated=false)=>serveCatalogOverrides(req(path,body,{admin:authenticated}),env,context(db));
+ const bytes=Buffer.alloc(140);bytes.set([255,216,255,192,0,11,8,2,208,2,208,1,1,17,0]);bytes[138]=255;bytes[139]=217;
+ const avatarData='data:image/jpeg;base64,'+bytes.toString('base64');
+ const id='correction-'+crypto.randomUUID(),body={id,key:'omega',sourceId:'stats-omega',version:0,changes:{},before:{},nickname:'用户',role:'普通用户',confirm:true,avatarData,avatarBefore:''};
+ assert.equal((await call(suggest,{...body,avatarData:''})).status,400);
+ const bad=Buffer.from(bytes);bad[10]=209;
+ assert.equal((await call(suggest,{...body,avatarData:'data:image/jpeg;base64,'+bad.toString('base64')})).status,400);
+ assert.equal((await call(suggest,body)).status,201);assert.equal((await call(suggest,body)).status,200);
+ assert.deepEqual((await (await call(pub)).json()).items,[]);
+ const entry=(await (await call(admin,undefined,true)).json()).corrections[0];assert.match(entry.avatarUrl,/\/covers\/correction-/);
+ assert.equal((await call(admin,{action:'approveCorrection',id,sourceId:body.sourceId,version:0})).status,401);
+ assert.equal((await call(admin,{action:'approveCorrection',id,sourceId:body.sourceId,version:0},true)).status,200);
+ const records=(await (await call(pub)).json()).items;assert.deepEqual(records[0].patch,{avatarOverrideUrl:entry.avatarUrl});
+ const base={id:'stats-omega',name:'Omega',summary:'unchanged'};const edited=applyCatalogOverrides([base],records)[0];assert.equal(edited.summary,'unchanged');assert.equal(avatarSources(edited)[0],entry.avatarUrl);
+ assert.throws(()=>validateCatalogPatch({avatarOverrideUrl:'https://example.org/unknown.jpg'}));
+ const second={...body,id:'correction-'+crypto.randomUUID(),version:1,avatarBefore:entry.avatarUrl};
+ assert.equal((await call(suggest,second)).status,201);
+ assert.equal((await call(admin,{action:'rejectCorrection',id:second.id},true)).status,200);
+ assert.equal((await (await call(pub)).json()).items[0].patch.avatarOverrideUrl,entry.avatarUrl);
+});

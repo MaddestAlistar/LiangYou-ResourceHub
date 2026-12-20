@@ -1,5 +1,6 @@
 import {publicURL,chinaDate,NATURES,STATES,CONTENTS,QUALITIES} from './emby-wiki-schema.mjs';
 export const catalogKey=name=>String(name||'').normalize('NFKC').trim().toLowerCase().replace(/\s+/g,' ');
+export const safeCorrectionAvatar=url=>typeof url==='string'&&/^https:\/\/raw\.githubusercontent\.com\/MaddestAlistar\/Icon-Review-Queue\/main\/emby-wiki\/covers\/correction-[a-f0-9-]{36}-[a-f0-9]{24}\.jpg$/i.test(url);
 export const catalogCountFields=['movies','series','episodes','moviesWithVersions','seriesWithVersions','episodesWithVersions','reportedMovies','reportedSeries','reportedEpisodes','others'];
 const limits={name:100,summary:1600,network:300,pricing:200,registration:500,retention:500,extraContent:100,extraQuality:100};
 function str(v,max){if(typeof v!=='string'||v.length>max||/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/.test(v))throw Error('字段内容无效或过长');return v.trim()}
@@ -8,6 +9,7 @@ export function validateCatalogPatch(input){
  const out={};
  for(const [k,v] of Object.entries(input)){
   if(Object.hasOwn(limits,k)){out[k]=str(v,limits[k]);if(k==='name'&&!out[k])throw Error('服务器名称不能为空');}
+  else if(k==='avatarOverrideUrl'){if(!safeCorrectionAvatar(v))throw Error('头像地址无效');out[k]=v;}
   else if(k==='nature'||k==='state'){if(!['',...(k==='nature'?NATURES:[...STATES,'待核实'])].includes(v))throw Error('分类或状态无效');out[k]=v;}
   else if(['website','channel','group','bot','evidence'].includes(k))out[k]=publicURL(v,k,['channel','group','bot'].includes(k));
   else if(k==='contents'||k==='qualities'||k==='wikiHonorTags'){

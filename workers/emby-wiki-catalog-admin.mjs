@@ -1,4 +1,5 @@
-import {catalogKey,validateCatalogPatch} from '../emby-wiki-overrides.mjs';
+import {inspectImage} from '../icon-image.mjs';
+import {catalogKey,validateCatalogPatch,safeCorrectionAvatar} from '../emby-wiki-overrides.mjs';
 import {validateChanges,mergeCorrection,same} from '../emby-wiki-correction.mjs';
 import {photo} from './emby-wiki.mjs';
 import {ROLES,chinaDate} from '../emby-wiki-schema.mjs';
@@ -27,7 +28,7 @@ export async function serveCatalogOverrides(request,env,{origin='',allowed='http
   if(request.method==='GET'){const {items,corrections}=await load();return reply({ok:true,items,...(admin?{corrections:corrections.map(({clientTag,...r})=>r)}:{})})}
   // Administrator correction approvals use the same atomic store as manual edits.
   async function readBody(){
-   const limit=340000;
+   const limit=660000;
    if(!request.headers.get('content-type')?.startsWith('application/json')||Number(request.headers.get('content-length'))>limit)throw Error('请求格式无效或内容过大');
    const reader=request.body?.getReader();if(!reader)throw Error('请求内容为空');let length=0,parts=[];
    while(true){const {done,value}=await reader.read();if(done)break;length+=value.byteLength;if(length>limit){await reader.cancel();throw Error('修订内容过大')}parts.push(value)}
@@ -39,9 +40,10 @@ export async function serveCatalogOverrides(request,env,{origin='',allowed='http
   }
   if(correction)return await handleCorrection();
   async function handleCorrection(){
-   let body,changes,before,reason,nickname,role,clientTag,evidence='',evidenceHash='',evidenceImageUrl='';
+   let body,changes,before,reason,nickname,role,clientTag,evidence='',evidenceHash='',evidenceImageUrl='',avatar='',avatarHash='',avatarUrl='',avatarBefore='';
    try{body=await readBody();if(!/^correction-[a-f0-9-]{36}$/.test(body.id)||!validKey(body.key)||typeof body.sourceId!=='string'||body.sourceId.length>150||!Number.isInteger(body.version)||body.version<0||body.confirm!==true)throw Error('纠错请求无效');
-    changes=validateChanges(body.changes);before=body.before;
+    avatar=photo(body.avatarData,'新头像');if(avatar){inspectImage(Uint8Array.from(atob(avatar),x=>x.charCodeAt(0)),'avatar.jpg');avatarBefore=body.avatarBefore||'';if(avatarBefore&&!safeCorrectionAvatar(avatarBefore))throw Error('原头像地址无效');avatarHash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(avatar))),n=>n.toString(16).padStart(2,'0')).join('');}
+    changes=avatar&&body.changes&&typeof body.changes==='object'&&!Array.isArray(body.changes)&&Object.keys(body.changes).length===0?{}:validateChanges(body.changes);before=body.before;
     if(!before||typeof before!=='object'||Array.isArray(before)||!same(Object.keys(before).sort(),Object.keys(changes).sort()))throw Error('缺少原始字段');
     for(const [k,v] of Object.entries(before)){if(v!==null&&typeof v!=='string'&&typeof v!=='number'&&!Array.isArray(v))throw Error('原始字段无效');if(JSON.stringify(v).length>6500||same(v,changes[k]))throw Error('请仅提交实际变更')}
     reason=body.reason??'';if(typeof reason!=='string'||reason.length>500||/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/.test(reason))throw Error('修改说明无效');
@@ -55,10 +57,11 @@ export async function serveCatalogOverrides(request,env,{origin='',allowed='http
    }catch(e){return reply({error:e.message},400)}
    for(let attempt=0;attempt<3;attempt++){
     const {sha,items,corrections}=await load();const existing=corrections.find(r=>r.id===body.id);
-    if(existing)return same([existing.key,existing.sourceId,existing.changes,existing.before,existing.reason,existing.evidenceHash||'',existing.nickname,existing.role],[body.key,body.sourceId,changes,before,reason,evidenceHash,nickname,role])?reply({ok:true,id:body.id,status:existing.status}):reply({error:'投稿编号冲突'},409);
+    if(existing)return same([existing.key,existing.sourceId,existing.changes,existing.before,existing.reason,existing.evidenceHash||'',existing.nickname,existing.role,existing.avatarHash||'',existing.avatarBefore||''],[body.key,body.sourceId,changes,before,reason,evidenceHash,nickname,role,avatarHash,avatarBefore])?reply({ok:true,id:body.id,status:existing.status}):reply({error:'投稿编号冲突'},409);
     if((items.find(r=>r.key===body.key)?.version||0)!==body.version)return reply({error:'档案已更新，请重新加载后修改'},409);
     if(corrections.filter(r=>r.clientTag===clientTag&&String(r.submittedAt).slice(0,10)===new Date().toISOString().slice(0,10)).length>=12)return reply({error:'今日纠错提交次数已达上限'},429);
     if(corrections.length>=300)return reply({error:'纠错队列已满，请联系管理员'},409);
+    if(avatar&&(items.find(r=>r.key===body.key)?.patch?.avatarOverrideUrl||'')!==avatarBefore)return reply({error:'头像已经更新，请刷新后再提交'},409);
     if(evidence&&!evidenceImageUrl){
      // Content-addressed paths prevent simultaneous retries from replacing a submitted screenshot.
      const asset='emby-wiki/evidence/'+body.id+'-'+evidenceHash.slice(0,24)+'.jpg';
@@ -71,7 +74,15 @@ export async function serveCatalogOverrides(request,env,{origin='',allowed='http
      }else if(!old.ok)throw Error('读取图片凭证失败，请重试');
      evidenceImageUrl='https://raw.githubusercontent.com/'+env.REVIEW_REPO+'/main/'+asset;
     }
-    const record={id:body.id,key:body.key,sourceId:body.sourceId,version:body.version,changes,before,reason,nickname,role,submissionDate:chinaDate(),clientTag,evidenceImageUrl,evidenceHash,status:'pending',submittedAt:new Date().toISOString()};
+    if(avatar&&!avatarUrl){
+     const asset='emby-wiki/covers/'+body.id+'-'+avatarHash.slice(0,24)+'.jpg';
+     const old=await gh('contents/'+asset);
+     if(old.status===404){const upload=await gh('contents/'+asset,{method:'PUT',body:JSON.stringify({message:'wiki: correction avatar',content:avatar})});if(!upload.ok&&(![409,422].includes(upload.status)||!(await gh('contents/'+asset)).ok))throw Error('新头像上传失败，请重试')}
+     else if(!old.ok)throw Error('读取头像失败，请重试');
+     avatarUrl='https://raw.githubusercontent.com/'+env.REVIEW_REPO+'/main/'+asset;
+     if(!safeCorrectionAvatar(avatarUrl))throw Error('头像保存地址无效');
+    }
+    const record={id:body.id,key:body.key,sourceId:body.sourceId,version:body.version,changes,before,reason,nickname,role,submissionDate:chinaDate(),clientTag,evidenceImageUrl,evidenceHash,avatarUrl,avatarHash,avatarBefore,status:'pending',submittedAt:new Date().toISOString()};
     const saved=await store(sha,items,[...corrections,record],'wiki: suggest correction '+body.id);
     if(saved.ok)return reply({ok:true,id:body.id,status:'pending'},201);
     if(![409,422].includes(saved.status))throw Error('纠错提交失败');
@@ -85,7 +96,8 @@ export async function serveCatalogOverrides(request,env,{origin='',allowed='http
     if(body.action==='approveCorrection'){
      const current=items.find(x=>x.key===r.key);if(current?.patch?.hidden)return reply({error:'档案已下架'},409);
      if((current?.version||0)!==body.version||!Number.isInteger(body.version)||body.sourceId!==r.sourceId)return reply({error:'档案已变更，请刷新后核对'},409);
-     try{const patch=mergeCorrection(current?.patch||{},r.changes,body.baseStats);record={key:r.key,sourceId:current?.sourceId||r.sourceId,patch,version:body.version+1,updatedAt:new Date().toISOString()};}catch(e){return reply({error:e.message},400)}
+     if(r.avatarUrl&&(current?.patch?.avatarOverrideUrl||'')!==(r.avatarBefore||''))return reply({error:'头像已经更新，请重新核对'},409);
+     try{const patch=Object.keys(r.changes||{}).length?mergeCorrection(current?.patch||{},r.changes,body.baseStats):validateCatalogPatch(current?.patch||{});if(r.avatarUrl){if(!safeCorrectionAvatar(r.avatarUrl))throw Error('头像地址无效');patch.avatarOverrideUrl=r.avatarUrl;}record={key:r.key,sourceId:current?.sourceId||r.sourceId,patch,version:body.version+1,updatedAt:new Date().toISOString()};}catch(e){return reply({error:e.message},400)}
      next=[...items.filter(x=>x.key!==r.key),record];
     }
     const revised=corrections.map(x=>x.id===r.id?{...x,status:body.action==='approveCorrection'?'approved':'rejected',reviewedAt:new Date().toISOString()}:x);

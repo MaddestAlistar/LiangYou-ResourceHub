@@ -1,3 +1,4 @@
+import {safeCorrectionAvatar} from './emby-wiki-overrides.mjs?v=20261220.avatarEdit1';
 import avatarCache from './emby-wiki-avatar-cache.mjs';
 // Reviewed name matches from LiangYou-Emby-Icons.json, 2026-11-28.
 // Keep submitted covers first; unmatched editions retain their initials.
@@ -2064,9 +2065,10 @@ export function wikiIcon(item){for(const name of [item.name,...(item.aliases||[]
 
 /** Prefer the approved cover, then its library alternative; prefer local WebP within each source. */
 export function avatarSources(item,approvedCover=''){
+ const revised=safeCorrectionAvatar(item.avatarOverrideUrl)?[item.avatarOverrideUrl]:[];
  // Owner-provided avatar takes priority for this exact service.
- if([item.name,...(item.aliases||[])].some(name=>key(name)===key('光了个鸭')))return [new URL('./assets/emby-wiki-avatars/echo-guanglegeya-20261220.webp',import.meta.url).href,...new Set([approvedCover,wikiIcon(item)].filter(Boolean))];
- const urls=[...new Set([approvedCover,wikiIcon(item)].filter(Boolean))];
+ if([item.name,...(item.aliases||[])].some(name=>key(name)===key('光了个鸭')))return [...revised,new URL('./assets/emby-wiki-avatars/echo-guanglegeya-20261220.webp',import.meta.url).href,...new Set([approvedCover,wikiIcon(item)].filter(Boolean))];
+ const urls=[...new Set([...revised,approvedCover,wikiIcon(item)].filter(Boolean))];
  return urls.flatMap(url=>{
   const file=avatarCache[url];
   return typeof file==='string'&&/^[a-f0-9]{32}\.webp$/.test(file)
