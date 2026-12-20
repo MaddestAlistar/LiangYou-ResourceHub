@@ -1,5 +1,5 @@
-import {el,api} from './emby-wiki-ui.mjs?v=20261130.cms2';
-import {mergeWikiCatalog,fetchWikiSupplement,libraryView} from './emby-wiki-catalog.mjs?v=20261220.cc1';
+import {el,api,archiveProfileFields} from './emby-wiki-ui.mjs?v=20261220.archive1';
+import {mergeWikiCatalog,fetchWikiSupplement,libraryView} from './emby-wiki-catalog.mjs?v=20261220.archive1';
 import {editorialSummary} from './emby-wiki-editorial.mjs?v=20261130.community40';
 import {compareWikiNames} from './emby-wiki-sort.mjs?v=20261130.premium1';
 import {applyCatalogOverrides,validateCatalogPatch,catalogCountFields,catalogKey} from './emby-wiki-overrides.mjs?v=20261130.cms1';
@@ -54,6 +54,7 @@ function edit(x){
  field(stats,'date','统计日期',view.statsDate,{type:'date'},true);field(stats,'note','统计说明',view.statsNote,{long:true,max:300},true);
  const links=group('公开入口和规则');for(const [f,label] of [['website','官网'],['channel','TG 频道'],['group','TG 群组'],['bot','TG 机器人'],['evidence','统计凭证链接']])field(links,f,label,x[f]);
  for(const [f,label,max] of [['registration','开号条件',500],['retention','保号规则',500],['network','线路与访问',300],['pricing','费用说明',200]])field(links,f,label,x[f],{long:true,max});
+ if(x.archiveProfile){const ref=group('采集参考资料（只读）');ref.append(el('p','用于核对来源及录入正式统计；正式字段和手动修订仍可在上方修改。','wk-hint'));const dl=el('dl');for(const [k,v] of archiveProfileFields(x))dl.append(el('dt',k),el('dd',v));ref.append(dl);}
  const status=el('p','','wk-hint');status.setAttribute('role','status');const actions=el('div',undefined,'wk-admin-tools');const save=el('button','保存修改','wk-button');save.type='submit';
  const persist=async patch=>{if(busy)return;busy=true;save.disabled=true;status.textContent='正在保存…';try{
   const validated=validateCatalogPatch(patch);
