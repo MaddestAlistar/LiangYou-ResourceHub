@@ -315,7 +315,7 @@ async function readIconPage(url,key){
  }
  throw Error(last?.name==="AbortError"?"图标接口请求超时，请重试":"无法连接图标接口，请检查网络或使用 Safari 打开；此错误不代表密钥错误");
 }
-$("load").onclick=async()=>{
+async function loadIcons(){
  if(busy)return;if(!$("key").value.trim()){$("message").textContent="请输入管理员密钥";return}
  $("key").value=$("key").value.trim();
  busy=true;$("load").disabled=true;render();$("message").textContent="正在加载投稿记录…";
@@ -331,7 +331,7 @@ $("load").onclick=async()=>{
   $("message").textContent="加载成功。通过时会核对两份正式订阅；已通过记录可再次核对，不会重复发布。";
  }catch(e){$("message").textContent="读取失败："+e.message}
  finally{busy=false;$("load").disabled=false;render()}
-};
+}
 $("filter").onchange=render;$("search").oninput=render;
 </script><section class="panel wiki" id="wiki-comments-admin" aria-label="Wiki 评论审核"></section><script type="module" src="./emby-wiki-comments-admin.mjs?v=20261221.preview1"></script><script src="./lyx-admin.js?v=20261112.selects3" defer></script><script src="./tech-news-admin.js?v=20261030.news-photo1" defer></script><script type="module" src="./emby-wiki-admin.mjs?v=20261112.square1"></script><script type="module" src="./emby-wiki-catalog-admin.mjs?v=20261221.private3"></script><script type="module" src="./emby-wiki-monitor-admin.mjs?v=20261221.monitor2"></script><script>
 (function(){
@@ -350,6 +350,18 @@ $("filter").onchange=render;$("search").oninput=render;
   for(const node of document.querySelectorAll(".icon-review-filter-panel,#count,#icon-help"))node.classList.toggle("admin-inactive",active!=="items");
   for(const a of nav.querySelectorAll("a")){if(a.hash==="#"+active)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current");}
  }
+ const refreshIds={"emby-wiki-admin":"wiki-admin-refresh","wiki-corrections":"wiki-catalog-refresh","wiki-catalog-admin":"wiki-catalog-refresh","tech-news-admin":"news-refresh","lyx-admin":"lyx-refresh"};
+ document.getElementById("load").addEventListener("click",event=>{
+  event.stopImmediatePropagation();
+  const key=document.getElementById("key"),message=document.getElementById("message");
+  key.value=key.value.trim();
+  if(!key.value){message.textContent="请输入管理员密钥";return}
+  const active=nav.querySelector('[aria-current="page"]')?.hash.slice(1)||"emby-wiki-admin";
+  if(active==="items"){loadIcons();return}
+  const refresh=document.getElementById(refreshIds[active])||(active==="wiki-access-monitor"?document.querySelector("#wiki-access-monitor .wk-head button"):null);
+  message.textContent=refresh?"正在读取当前栏目，请查看下方结果。":"请在当前栏目使用其独立登录或刷新功能。";
+  if(refresh)refresh.click();
+ },true);
  window.addEventListener("hashchange",show);
  new MutationObserver(records=>{if(records.some(r=>Array.from(r.addedNodes).some(n=>n.id==="wiki-access-monitor")))show()}).observe(main,{childList:true});
  show();
