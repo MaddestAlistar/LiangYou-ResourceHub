@@ -2,7 +2,7 @@
 import {api} from './emby-wiki-ui.mjs?v=20261220.directory1';
 import {applyCatalogOverrides} from './emby-wiki-overrides.mjs?v=20261130.cms1';
 import {editorialSummary} from './emby-wiki-editorial.mjs?v=20261130.community40';
-import {mergeWikiCatalog,fetchWikiSupplement,libraryView} from './emby-wiki-catalog.mjs?v=20261130.cms2';
+import {mergeWikiCatalog,fetchWikiSupplement,libraryView} from './emby-wiki-catalog.mjs?v=20261220.cc1';
 import {compareWikiNames,nameKey} from './emby-wiki-sort.mjs?v=20261220.directory1';
 
 const sources=new Map();
