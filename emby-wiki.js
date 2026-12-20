@@ -1,9 +1,9 @@
-import {getDirectory,indexRecord,filterDirectory,exactNameMatches,wikiEntry} from './emby-wiki-directory.mjs?v=20261220.avatarEdit1';
+import {getDirectory,getProfile,searchDirectory,indexRecord,filterDirectory,exactNameMatches,wikiEntry} from './emby-wiki-gateway.mjs?v=20261221.private1';
 import {preferredLanguage,setPreferredLanguage} from './emby-wiki-lang.mjs?v=20261112.square1';
 import {catalogKey} from './emby-wiki-overrides.mjs?v=20261130.cms1';
 import {avatarSources,attachWikiAvatar} from './emby-wiki-icons.mjs?v=20261220.avatarEdit1';
 import {NATURES,STATES} from './emby-wiki-schema.mjs';
-import {el,details,safeCover,archiveProfileFields,publicWikiText} from './emby-wiki-ui.mjs?v=20261220.avatarEdit1';
+import {el,details,safeCover,archiveProfileFields,publicWikiText} from './emby-wiki-ui.mjs?v=20261221.private1';
 
 import {mountComments,fetchRatingDirectory} from './emby-wiki-comments.mjs?v=20261221.ui30';
 
@@ -17,6 +17,7 @@ if(root){
  let listMode=matchMedia('(max-width:600px)').matches;
  try{const stored=localStorage.getItem('liangyou-wiki-view');if(stored)listMode=stored==='list'}catch{}
  const ratingMap=new Map();let ratingsReady=false,ratingsLoading=false,detailTab='profile';
+ let detailSeq=0,searchTimer,remoteSearch=null;
  let rows=[],matches=[],favorites=new Set(),page=1,active=null,loading=false,loaded=false,partial=false,failed=false;
  let requested=new URL(location.href).searchParams.get('emby'),notice='';
  let language=preferredLanguage();
@@ -322,12 +323,18 @@ if(root){
   reset.hidden=!search.value&&!nature.value&&!state.value&&sort.value==='name'&&![stats,saved].some(pressed);
   syncSaved();feedback();renderOverview();
   if(!loaded)return;
-  matches=filterDirectory(rows,{query:search.value,nature:nature.value,state:state.value,
-   stats:pressed(stats),saved:pressed(saved)?favorites:null,sort:sort.value});
+  const filters={nature:nature.value,state:state.value,stats:pressed(stats),saved:pressed(saved)?favorites:null,sort:sort.value};
+  matches=filterDirectory(rows,{...filters,query:search.value});
+  if(remoteSearch?.query===search.value.trim()&&remoteSearch.query){
+   const keys=new Set([...matches.map(keyOf),...remoteSearch.keys]);
+   const extras=filterDirectory(rows,filters).filter(r=>keys.has(keyOf(r)));
+   if(sort.value==='name'){const local=new Set(matches.map(keyOf));matches.push(...extras.filter(r=>!local.has(keyOf(r))));}else matches=extras;
+  }
   if(['rating','reviewCount'].includes(sort.value)){const by=sort.value==='rating'?'score':'count';matches.sort((a,b)=>(ratingMap.get(keyOf(b))?.[by]??-1)-(ratingMap.get(keyOf(a))?.[by]??-1)||(ratingMap.get(keyOf(b))?.count??0)-(ratingMap.get(keyOf(a))?.count??0));}
   showPage();
  }
- function changed(){page=1;notice='';render()}
+ function scheduleSearch(){clearTimeout(searchTimer);const q=search.value.trim();if(!q){remoteSearch=null;return}if(remoteSearch?.query===q)return;searchTimer=setTimeout(async()=>{try{const keys=await searchDirectory(q);if(search.value.trim()===q){remoteSearch={query:q,keys};render()}}catch{/* local directory search remains available */}},450)}
+ function changed(){page=1;notice='';render();scheduleSearch()}
  function clearFilters(){
   search.value=nature.value=state.value='';sort.value='name';
   for(const b of [saved,stats])setPressed(b,false);
@@ -389,7 +396,14 @@ if(root){
    input.focus();input.select();
   }
  }
- function open(r){
+ async function open(r){
+  const key=keyOf(r),seq=++detailSeq;
+  if(active!==key)detailTab='profile';active=key;
+  present(r.x.name,[t(r.x.nature||'未分类'),t(r.x.state||'待核实')].join(' · '),el('p',tr('正在读取档案…','Loading profile…'),'wk-empty'));
+  try{const d=await getProfile(key);if(seq!==detailSeq||!dialog.open)return;renderProfile(indexRecord(d.item,v=>labels[v]||v));}
+  catch(e){if(seq!==detailSeq||!dialog.open)return;const panel=el('div',undefined,'wk-empty');panel.append(el('p',e.message),action(tr('重新加载','Retry'),()=>open(r),'wk-button wk-secondary'));present(r.x.name,'EMBY WIKI',panel);}
+ }
+ function renderProfile(r){
   const {x}=r;if(active!==keyOf(r))detailTab='profile';active=keyOf(r);
   const fragment=document.createDocumentFragment(),bar=el('div',undefined,'wk-profile-actions');
   const output=el('div',undefined,'wk-hint');output.id='wiki-share-status';output.setAttribute('role','status');
@@ -444,9 +458,16 @@ if(root){
   nav.style.top=dialog.querySelector('.wk-dialog-head').offsetHeight+'px';
   syncActions();
  }
- function compare(){
-  const chosen=[...picks].map(find);
-  if(chosen.length<2)return;
+ async function compare(){
+  const selected=[...picks].map(find).filter(Boolean);
+  if(selected.length<2)return;
+  const seq=++detailSeq;active='compare';
+  present(tr('服务器对比','Compare servers'),'EMBY WIKI',el('p',tr('正在读取档案…','Loading profiles…'),'wk-empty'),true);
+  try{const chosen=await Promise.all(selected.map(async r=>indexRecord((await getProfile(keyOf(r))).item,v=>labels[v]||v)));
+   if(seq!==detailSeq||!dialog.open)return;renderComparison(chosen);
+  }catch(e){if(seq!==detailSeq||!dialog.open)return;const panel=el('div',undefined,'wk-empty');panel.append(el('p',e.message),action(tr('重新加载','Retry'),compare,'wk-button wk-secondary'));present(tr('服务器对比','Compare servers'),'EMBY WIKI',panel,true);}
+ }
+ function renderComparison(chosen){
   active='compare';
   const table=el('table'),head=table.createTHead().insertRow(),tbody=table.createTBody();
   table.className='wk-table';
@@ -483,7 +504,7 @@ if(root){
  $('wiki-compare').onclick=compare;
  $('wiki-detail-close').onclick=()=>dialog.close();
  dialog.addEventListener('close',()=>{
-  active=null;detailTab='profile';body.replaceChildren();
+  detailSeq++;active=null;detailTab='profile';body.replaceChildren();
   if(new URL(location.href).searchParams.has('emby')){
    const url=new URL(location.href);url.searchParams.delete('emby');history.replaceState(history.state,'',url);
   }
@@ -519,8 +540,8 @@ if(root){
  function receive(data){
   rows=data.items.map(x=>indexRecord(x,v=>labels[v]||v));
   for(const key of picks)if(!find(key))picks.delete(key);
-  loaded=true;partial=data.partial;
-  render();refreshDialog();
+  loaded=true;partial=data.partial;remoteSearch=null;
+  render();scheduleSearch();refreshDialog();
  }
  async function refreshRatings(){if(ratingsLoading)return;ratingsLoading=true;try{const values=await fetchRatingDirectory();ratingMap.clear();for(const [key,v] of Object.entries(values)){if(Number.isFinite(v.score)&&v.score>=1&&v.score<=5&&Number.isSafeInteger(v.count)&&v.count>0)ratingMap.set(key,v)}ratingsReady=true;if(loaded)render()}catch{ratingsReady=false}finally{ratingsLoading=false}}
  async function load(force=false){
