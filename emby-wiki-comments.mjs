@@ -22,10 +22,10 @@ function loginUI(host,after){
  if(token()){section.append(p('邮箱已验证 · 当前会话有效'),btn('退出登录',async()=>{const t=token();saveSession(null);try{if(t)await auth('logout?scope=local',{},t)}catch{}after()}));return}
  section.append(p('浏览无需登录。发表评价、点赞、举报时需验证邮箱；邮箱不会公开展示。'));
  const email=field(section,'邮箱',input('email','QQ / 163 / Outlook / Gmail',254));email.autocomplete='email';
- const otp=field(section,'邮箱验证码',input('text','输入邮件中的六位验证码',6));otp.inputMode='numeric';otp.autocomplete='one-time-code';
+ const otp=field(section,'邮箱验证码',input('text','输入邮件中的完整验证码（6至8位）',8));otp.inputMode='numeric';otp.autocomplete='one-time-code';
  const msg=notice(section);let busy=false,last=0,sent='';
  const send=btn('发送验证码',async()=>{if(busy)return;const value=email.value.trim();if(!email.checkValidity()||!value){msg.textContent='请输入有效邮箱';return}if(Date.now()-last<60000){msg.textContent='请在60秒后重试';return}busy=true;send.disabled=true;try{await auth('otp',{email:value,create_user:true});sent=value;last=Date.now();msg.textContent='验证码发送请求已受理，请检查邮件及垃圾邮件文件夹。'}catch(e){msg.textContent='暂未能发送验证码，请稍后再试。'}finally{busy=false;send.disabled=false}});
- const verify=btn('验证并登录',async()=>{if(busy)return;if(email.value.trim()!==sent||!/^\d{6}$/.test(otp.value.trim())){msg.textContent='请先发送验证码，并输入六位数字';return}busy=true;verify.disabled=true;try{const data=await auth('verify',{email:sent,token:otp.value.trim(),type:'email'});if(!data.access_token||!data.user?.email_confirmed_at)throw Error('邮箱验证未完成');saveSession({token:data.access_token,exp:Date.now()+Math.min(Number(data.expires_in)||3600,3600)*1000});email.value='';otp.value='';after()}catch(e){msg.textContent='验证失败，请检查验证码是否正确或过期。'}finally{busy=false;verify.disabled=false}});
+ const verify=btn('验证并登录',async()=>{if(busy)return;if(email.value.trim()!==sent||!/^\d{6,8}$/.test(otp.value.trim())){msg.textContent='请先发送验证码，并输入邮件中的完整6至8位数字';return}busy=true;verify.disabled=true;try{const data=await auth('verify',{email:sent,token:otp.value.trim(),type:'email'});if(!data.access_token||!data.user?.email_confirmed_at)throw Error('邮箱验证未完成');saveSession({token:data.access_token,exp:Date.now()+Math.min(Number(data.expires_in)||3600,3600)*1000});email.value='';otp.value='';after()}catch(e){msg.textContent='验证失败，请检查验证码是否正确或过期。'}finally{busy=false;verify.disabled=false}});
  section.append(send,verify);
 }
 function showReview(parent,r,{refresh,server}){
