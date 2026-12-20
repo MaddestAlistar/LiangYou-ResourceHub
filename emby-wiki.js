@@ -1,9 +1,9 @@
-import {getDirectory,indexRecord,filterDirectory,wikiEntry} from './emby-wiki-directory.mjs?v=20261220.icons2';
+import {getDirectory,indexRecord,filterDirectory,wikiEntry} from './emby-wiki-directory.mjs?v=20261220.display1';
 import {preferredLanguage,setPreferredLanguage} from './emby-wiki-lang.mjs?v=20261112.square1';
 import {catalogKey} from './emby-wiki-overrides.mjs?v=20261130.cms1';
 import {avatarSources,attachWikiAvatar} from './emby-wiki-icons.mjs?v=20261220.icons2';
 import {NATURES,STATES} from './emby-wiki-schema.mjs';
-import {el,details,safeCover,archiveProfileFields} from './emby-wiki-ui.mjs?v=20261220.icons2';
+import {el,details,safeCover,archiveProfileFields,publicWikiText} from './emby-wiki-ui.mjs?v=20261220.display1';
 
 const $=id=>document.getElementById(id),root=$('emby-wiki');
 if(root){
@@ -67,8 +67,8 @@ if(root){
   return node;
  }
  Object.assign(labels,{
-  '三幻神':'Big Three','未分类':'Unclassified','录入日期':'Recorded on','原文统计（口径未注明）':'Method unspecified',
-  '口径未注明':'Method unspecified','公布下限':'Reported minimum','电影（频道公布下限）':'Movies (reported minimum)',
+  '三幻神':'Big Three','未分类':'Unclassified','录入日期':'Recorded on','统计（口径未注明）':'Method unspecified',
+  '口径未注明':'Method unspecified','公布下限':'Reported minimum','电影（公布下限）':'Movies (reported minimum)',
   '集数':'Episodes','剧集':'Series','分类':'Category','运营状态':'Status','统计时间':'Date',
   '官方网站 ↗':'Website ↗','频道 ↗':'Channel ↗','群组 ↗':'Group ↗','机器人 ↗':'Bot ↗','统计凭证 ↗':'Evidence ↗'
  });
@@ -356,7 +356,7 @@ if(root){
    ...[['movies','电影'],['series','剧集'],['episodes','集数']].map(([k,label])=>[t(label),counts[k].value===null?'':value(counts[k])+' ('+t(counts[k].method)+')']),
    [t('统计日期'),x.statsDate],[t('开号条件'),x.registration],[t('保号规则'),x.retention],[t('线路与访问'),x.network],[t('费用说明'),x.pricing],
    [t('资源内容'),[...(x.contents||[]),x.extraContent].filter(Boolean).map(t).join(' · ')],[t('画质与规格'),[...(x.qualities||[]),x.extraQuality].filter(Boolean).map(t).join(' · ')],[t('简介'),x.summary],...archiveProfileFields(x).map(([k,v])=>[t(k),v])];
-  const text=[x.name,...fields.filter(([,v])=>v).map(([k,v])=>k+'：'+v),wikiEntry(x).url].join('\n');
+  const text=[x.name,...fields.filter(([,v])=>v).map(([k,v])=>k+'：'+publicWikiText(v)),wikiEntry(x).url].join('\n');
   try{await navigator.clipboard.writeText(text);output.textContent=tr('已复制档案资料','Profile data copied')}
   catch{const input=el('textarea');input.readOnly=true;input.value=text;input.setAttribute('aria-label',tr('待复制内容','Text to copy'));output.replaceChildren(tr('请长按复制内容','Select and copy the text'),input);input.focus();input.select()}
  }
@@ -404,7 +404,7 @@ if(root){
   const groups=el('div',undefined,'wk-profile-sections'),dl=content.querySelector('dl');
   if(dl){
    const children=Array.from(dl.children),ruleKeys=new Set(['开号条件','保号规则','费用说明','线路与访问','注册状态（参考）','同时播放（路）'].map(t)),statKeys=new Set(['统计日期','录入日期','统计口径','投稿人','投稿日期','参考电影（部）','参考总集数（集）','历史剧集（部）','资料核实日期','参考说明'].map(t));
-   const categories=[{title:tr('基础资料','Profile'),items:[]},{title:tr('使用规则','Usage rules'),items:[]},{title:tr('数据与来源','Data & provenance'),items:[]}];
+   const categories=[{title:tr('基础资料','Profile'),items:[]},{title:tr('使用规则','Usage rules'),items:[]},{title:tr('统计资料','Statistics'),items:[]}];
    for(let i=0;i+1<children.length;i+=2){const label=children[i].textContent;categories[ruleKeys.has(label)?1:statKeys.has(label)?2:0].items.push([children[i],children[i+1]])}
    for(const group of categories){if(!group.items.length)continue;const section=el('section',undefined,'wk-profile-section'),fields=el('dl');section.append(el('h3',group.title));for(const pair of group.items)fields.append(...pair);section.append(fields);groups.append(section)}
    dl.remove();
@@ -432,7 +432,7 @@ if(root){
    const values=chosen.map(get);
    if(values.every(v=>!v))return;
    const row=tbody.insertRow(),cell=el('th',label);cell.scope='row';row.append(cell);
-   for(const v of values)row.append(el('td',v||'—'));
+   for(const v of values)row.append(el('td',publicWikiText(v)||'—'));
   }
   field(t('分类'),({x})=>t(x.nature||'未分类'));
   field(t('运营状态'),({x})=>t(x.state||'待核实'));
