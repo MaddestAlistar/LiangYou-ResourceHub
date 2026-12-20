@@ -8,8 +8,8 @@
   <meta name="referrer" content="no-referrer">
   <title>Emby Wiki · 服务器档案</title>
   <meta name="description" content="查询 Emby 服务器档案，按分类、运营状态和媒体库规模筛选，收藏、对比或提交服务器资料。">
-  <link rel="stylesheet" href="./emby-wiki.css?v=20261220.profile2">
-  <script type="module" src="./emby-wiki.js?v=20261220.profile2"></script>
+  <link rel="stylesheet" href="./emby-wiki.css?v=20261220.profile3">
+  <script type="module" src="./emby-wiki.js?v=20261220.profile3"></script>
 </head>
 <body class="wk-standalone">
   <header class="wk-masthead">
@@ -44,13 +44,13 @@
         <select id="wiki-sort" aria-label="档案排序"></select>
       </div>
       <div class="wk-toolbar">
-        <div class="wk-filters">
+        <div class="wk-filters wk-unified-actions">
           <button type="button" id="wiki-saved" aria-pressed="false"></button>
-          <button type="button" id="wiki-honor" aria-pressed="false">三幻神</button>
-          <button type="button" id="wiki-stats" aria-pressed="false">有统计</button>
-          <button type="button" id="wiki-reset" hidden>重置</button>
+          <button type="button" id="wiki-stats" aria-pressed="false">已统计</button>
+          <button type="button" id="wiki-refresh" class="wk-quiet">刷新资料</button>
+          <button type="button" id="wiki-view" class="wk-quiet" aria-pressed="false">列表视图</button>
         </div>
-        <div class="wk-view-actions"><button type="button" id="wiki-refresh" class="wk-quiet">刷新资料</button><button type="button" id="wiki-view" class="wk-quiet" aria-pressed="false">列表视图</button><p id="wiki-count" class="wk-count" role="status">正在准备服务器档案…</p></div>
+        <div class="wk-toolbar-meta"><button type="button" id="wiki-reset" class="wk-quiet" hidden>重置</button><p id="wiki-count" class="wk-count" role="status">正在准备服务器档案…</p></div>
       </div>
       <div class="wk-feedback" hidden><span id="wiki-message" role="status"></span><button id="wiki-retry" class="wk-quiet" type="button" hidden>重新加载</button></div>
       <div id="wiki-list" class="wk-grid" aria-busy="true"><p class="wk-empty">正在读取档案…</p></div>
