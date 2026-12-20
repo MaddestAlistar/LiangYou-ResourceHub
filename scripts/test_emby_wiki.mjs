@@ -349,3 +349,24 @@ test('standalone Wiki links, shared profiles and submissions stay independent of
   assert.equal(profile.id,'emby:'+catalogKey);
  }
 });
+
+test('profile correction is pending, changes only selected fields, and never creates a submission',async()=>{
+ const {serveCatalogOverrides}=await import('../workers/emby-wiki-catalog-admin.mjs');
+ const db=database(),admin='/emby-wiki-catalog-admin',pub='/emby-wiki-catalog-feed',suggest='/emby-wiki-correction';
+ const call=(path,body,authenticated=false)=>serveCatalogOverrides(req(path,body,{admin:authenticated}),env,context(db));
+ const id='correction-'+crypto.randomUUID();
+ const body={id,key:'omega',sourceId:'stats-omega',version:0,changes:{summary:'new','stats.movies':15},before:{summary:'old','stats.movies':12},reason:'verified',confirm:true};
+ assert.equal((await call(suggest,{...body,changes:{hidden:true},before:{hidden:false}})).status,400);
+ assert.equal((await call(suggest,body)).status,201);assert.equal((await call(suggest,body)).status,200);
+ const pending=await (await call(pub)).json();assert.deepEqual(pending.items,[]);assert.equal(pending.corrections,undefined);
+ const adminList=await (await call(admin,undefined,true)).json();assert.equal(adminList.corrections.length,1);assert.equal(adminList.corrections[0].clientTag,undefined);
+ const review={action:'approveCorrection',id,version:0,sourceId:'stats-omega',baseStats:{movies:12,series:9,episodes:100,date:chinaDate()}};
+ assert.equal((await call(admin,review)).status,401);assert.equal((await call(admin,review,true)).status,200);
+ const updated=(await (await call(pub)).json()).items;assert.equal(updated.length,1);assert.equal(updated[0].patch.summary,'new');assert.equal(updated[0].patch.stats.movies,15);assert.equal(updated[0].patch.stats.series,9);assert.equal(updated[0].patch.stats.episodes,100);
+ assert.equal((await call(admin,review,true)).status,409);
+ assert.equal((await call(suggest,{...body,id:'correction-'+crypto.randomUUID()})).status,409);
+ const second={...body,id:'correction-'+crypto.randomUUID(),version:1,changes:{pricing:'1元'},before:{pricing:''}};
+ assert.equal((await call(suggest,second)).status,201);
+ assert.equal((await call(admin,{action:'rejectCorrection',id:second.id},true)).status,200);
+ assert.equal((await (await call(pub)).json()).items[0].patch.pricing,undefined);
+});

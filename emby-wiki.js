@@ -1,4 +1,4 @@
-import {getDirectory,indexRecord,filterDirectory,exactNameMatches,wikiEntry} from './emby-wiki-directory.mjs?v=20261220.echofamily1';
+import {getDirectory,indexRecord,filterDirectory,exactNameMatches,wikiEntry} from './emby-wiki-directory.mjs?v=20261220.edit1';
 import {preferredLanguage,setPreferredLanguage} from './emby-wiki-lang.mjs?v=20261112.square1';
 import {catalogKey} from './emby-wiki-overrides.mjs?v=20261130.cms1';
 import {avatarSources,attachWikiAvatar} from './emby-wiki-icons.mjs?v=20261220.echofamily1';
@@ -418,9 +418,9 @@ if(root){
   }
   const statistics=content.querySelector('.wk-version-stats');
   if(statistics?.childElementCount){const extra=el('details',undefined,'wk-profile-section wk-profile-stat-detail');extra.append(el('summary',tr('查看完整统计口径','View full counting methods')),statistics);groups.append(extra)}
-  const submit=el('a',tr('补充资料 / 自助投稿 ↗','Contribute profile data ↗'),'wk-button wk-secondary');submit.href='./emby-wiki-submit.html';
+  const submit=el('a',tr('修改本服资料 ↗','Suggest an edit ↗'),'wk-button wk-secondary');const editURL=new URL('./emby-wiki-edit.html',location.href);editURL.searchParams.set('emby',x.catalogKey);submit.href=editURL.href;
   const foot=el('div',undefined,'wk-profile-contribute');
-  foot.append(el('p',tr('资料有变化？可通过原有审核投稿流程补充，填写本服务器名称。','Has this profile changed? Submit updated data for review using the server name.'),'wk-hint'),submit);
+  foot.append(el('p',tr('发现资料有误？只修改需要更新的项目，审核通过后更新本服档案。','Found an error? Change only the relevant fields; approved edits update this profile.'),'wk-hint'),submit);
   fragment.append(head,metrics,groups,content,foot);
   present(x.name,[t(x.nature||'未分类'),t(x.state||'待核实')].join(' · '),fragment);
   syncActions();

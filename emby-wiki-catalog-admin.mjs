@@ -1,20 +1,41 @@
 import {el,api,archiveProfileFields} from './emby-wiki-ui.mjs?v=20261220.liminalpolicy1';
-import {mergeWikiCatalog,fetchWikiSupplement,libraryView} from './emby-wiki-catalog.mjs?v=20261220.liminalpolicy1';
-import {editorialSummary} from './emby-wiki-editorial.mjs?v=20261220.liminalpolicy1';
+import {mergeWikiCatalog,fetchWikiSupplement,libraryView} from './emby-wiki-catalog.mjs?v=20261220.echofamily1';
+import {editorialSummary} from './emby-wiki-editorial.mjs?v=20261220.echofamily1';
 import {compareWikiNames} from './emby-wiki-sort.mjs?v=20261130.premium1';
 import {applyCatalogOverrides,validateCatalogPatch,catalogCountFields,catalogKey} from './emby-wiki-overrides.mjs?v=20261130.cms1';
 import {NATURES,STATES,CONTENTS,QUALITIES} from './emby-wiki-schema.mjs';
 const $=id=>document.getElementById(id),host=$('wiki-catalog-list'),notice=$('wiki-catalog-message'),search=$('wiki-catalog-search'),filter=$('wiki-catalog-filter');
-let records=[],page=1,busy=false;
+import {labels,correctionSnapshot,snapshotStats,same,mergeCorrection} from './emby-wiki-correction.mjs';
+let records=[],corrections=[],page=1,busy=false;
 const message=(s,error=false)=>{notice.textContent=s;notice.className=error?'wk-notice wk-error':'wk-hint'};
 function headers(){const key=$('key').value;if(key.length<24)throw Error('请在页面上方输入管理员密钥');return {'Content-Type':'application/json','X-Admin-Key':key}}
-async function load(){if(busy)return;busy=true;records=[];render();message('正在同步完整 Wiki 目录…');try{
+async function load(){if(busy)return;busy=true;records=[];corrections=[];render();renderCorrections();message('正在同步完整 Wiki 目录…');try{
  const [feed,supplement,overrides]=await Promise.all([api('/emby-wiki-feed'),fetchWikiSupplement(),api('/emby-wiki-catalog-admin',{headers:headers()})]);
  if(supplement.partial)throw Error('部分静态档案未加载，请刷新后再编辑');
  records=applyCatalogOverrides(mergeWikiCatalog(feed.items,supplement.items).map(x=>({...x,summary:editorialSummary(x)})),overrides.items,{includeHidden:true}).sort(compareWikiNames);
- message('已加载 '+records.length+' 份档案；保存后将在公开 Wiki 生效。');page=1;
- }catch(e){message(e.message,true)}finally{busy=false;render()}}
+ corrections=overrides.corrections||[];message('已加载 '+records.length+' 份档案；保存后将在公开 Wiki 生效。');page=1;
+ }catch(e){message(e.message,true)}finally{busy=false;render();renderCorrections()}}
 function button(label,click){const b=el('button',label,'wk-button wk-secondary');b.type='button';b.onclick=click;return b}
+function renderCorrections(){
+ const root=$('wiki-corrections-list');if(!root)return;root.replaceChildren();const pending=corrections.filter(r=>r.status==='pending');$('wiki-corrections-count').textContent='待审核 '+pending.length+' 条';
+ const fmt=v=>Array.isArray(v)?v.join('、')||'未填写':v==null||v===''?'未填写':String(v);
+ for(const r of pending){
+  const x=records.find(x=>x.catalogKey===r.key&&String(x.id||'')===r.sourceId&&!x.catalogHidden),view=x&&libraryView(x),snap=view&&correctionSnapshot(view);
+  const article=el('section',undefined,'wk-form-section');article.append(el('h3',x?.name||r.key),el('p',r.submittedAt||'','wk-hint'));
+  const dl=el('dl');let conflict=!x;
+  for(const [k,v] of Object.entries(r.changes||{})){const changed=!snap||!same(snap[k],r.before[k]);if(changed)conflict=true;dl.append(el('dt',labels[k]||k),el('dd',fmt(r.before[k])+' → '+fmt(v)+(changed?'（当前值：'+fmt(snap?.[k])+'，需重新核对）':'')))}
+  article.append(dl);if(r.reason)article.append(el('p','修改依据：'+r.reason,'wk-hint'));
+  const err=el('p',conflict?'原档案或相关字段已有变化，不能直接通过，请核对后在档案管理中手动修改。':'审核通过仅更新列出的字段。','wk-hint');article.append(err);
+  const act=async action=>{if(busy||!confirm(action==='approveCorrection'?'确认通过这份纠错并更新原档案？':'确认拒绝这份纠错？'))return;
+   busy=true;try{if(action==='approveCorrection'){if(conflict||!x)throw Error('请核对档案冲突');const proposed=mergeCorrection(x.catalogPatch||{},r.changes,snapshotStats(snap));if(proposed.name&&records.some(y=>y.catalogKey!==x.catalogKey&&catalogKey(y.name)===catalogKey(proposed.name)))throw Error('已有同名档案')}
+    await api('/emby-wiki-catalog-admin',{method:'POST',headers:headers(),body:JSON.stringify({action,id:r.id,sourceId:r.sourceId,version:x?.catalogVersion||0,baseStats:snap?snapshotStats(snap):undefined})});
+    busy=false;await load();
+   }catch(e){err.textContent=e.message;err.className='wk-notice wk-error'}finally{busy=false}
+  };
+  const controls=el('div',undefined,'wk-admin-tools'),approve=button('通过并更新本服',()=>act('approveCorrection'));approve.disabled=conflict;controls.append(approve,button('拒绝',()=>act('rejectCorrection')));article.append(controls);root.append(article);
+ }
+ if(!pending.length)root.append(el('p','暂无待审核纠错','wk-hint'));
+}
 function render(){
  const q=search.value.trim().toLowerCase();
  const list=records.filter(x=>[x.name,x.catalogBaseName,...(x.aliases||[])].join(' ').toLowerCase().includes(q)&&(filter.value==='all'||filter.value==='hidden'&&x.catalogHidden||filter.value==='visible'&&!x.catalogHidden||filter.value==='missing'&&!x.catalogHidden&&!['website','channel','group','bot'].some(k=>x[k])||filter.value==='edited'&&Object.keys(x.catalogPatch).length));
