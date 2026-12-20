@@ -1,8 +1,8 @@
 // The directory and site-wide search must agree on exclusions, edits and statistics.
-import {api} from './emby-wiki-ui.mjs?v=20261220.directory1';
+import {api} from './emby-wiki-ui.mjs?v=20261220.archive1';
 import {applyCatalogOverrides} from './emby-wiki-overrides.mjs?v=20261130.cms1';
 import {editorialSummary} from './emby-wiki-editorial.mjs?v=20261130.community40';
-import {mergeWikiCatalog,fetchWikiSupplement,libraryView} from './emby-wiki-catalog.mjs?v=20261220.cc1';
+import {mergeWikiCatalog,fetchWikiSupplement,libraryView} from './emby-wiki-catalog.mjs?v=20261220.archive1';
 import {compareWikiNames,nameKey} from './emby-wiki-sort.mjs?v=20261220.directory1';
 
 const sources=new Map();
@@ -68,7 +68,7 @@ export function indexRecord(x,translate) {
  const names=[x.name,x.catalogBaseName,...(x.aliases||[])].filter(Boolean);
  const tags=[x.nature,x.state||'待核实',...(x.wikiHonorTags||[]),...(x.contents||[]),...(x.qualities||[])].filter(Boolean);
  const fields=[...names,...names.map(nameKey),...tags,...tags.map(translate),x.summary,x.network,x.pricing,
-  x.registration,x.retention,x.extraContent,x.extraQuality];
+  x.registration,x.retention,x.extraContent,x.extraQuality,x.archiveProfile?.registration,x.archiveProfile?.storage,x.archiveProfile?.nature,x.archiveProfile?.summary,...(x.archiveProfile?.tags||[])];
  const counts=Object.fromEntries(Object.keys(countKeys).map(k=>[k,metric(x,k)]));
  return {x,counts,names:names.map(compact),text:fields.filter(Boolean).map(compact).join(' '),
   hasStats:Object.values(counts).some(m=>m.value!=null)};
