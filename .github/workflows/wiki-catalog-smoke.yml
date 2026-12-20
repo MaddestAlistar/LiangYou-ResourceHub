@@ -33,5 +33,7 @@ jobs:
           assert.equal(p.item.catalogKey,target.catalogKey);
           assert.ok(!('catalogPatch' in p.item)&&!('sources' in p.item),'Internal reconciliation metadata excluded');
           assert.equal(p.item.name,target.name);
+          const search=await fetch(endpoint+'?mode=search&q='+encodeURIComponent(target.name),{headers,signal:AbortSignal.timeout(20000)});
+          assert.equal(search.status,200);assert.ok((await search.json()).keys.includes(target.catalogKey));
           console.log('Protected catalog live smoke test passed; directory records:',d.items.length);
           JS
