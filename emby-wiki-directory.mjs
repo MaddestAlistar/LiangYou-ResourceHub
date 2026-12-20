@@ -70,7 +70,7 @@ export function indexRecord(x,translate) {
  const fields=[...names,...names.map(nameKey),...tags,...tags.map(translate),x.summary,x.network,x.pricing,
   x.operatorFamily,x.registration,x.retention,x.extraContent,x.extraQuality,x.archiveProfile?.registration,x.archiveProfile?.storage,x.archiveProfile?.nature,x.archiveProfile?.summary,...(x.archiveProfile?.tags||[])];
  const counts=Object.fromEntries(Object.keys(countKeys).map(k=>[k,metric(x,k)]));
- return {x,counts,names:names.map(compact),text:fields.filter(Boolean).map(compact).join(' '),
+ return {x,counts,names:[...new Set([...names,...names.map(nameKey)].map(compact).filter(Boolean))],text:fields.filter(Boolean).map(compact).join(' '),
   hasStats:Object.values(counts).some(m=>m.value!=null)};
 }
 export function exactNameMatches(records,query){const name=compact(query);return name?records.filter(record=>record.names.includes(name)):[];}
