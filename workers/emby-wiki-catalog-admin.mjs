@@ -23,7 +23,6 @@ export async function serveCatalogOverrides(request,env,{origin='',allowed='http
  }
  try{
   if(request.method==='GET'){const {items,corrections}=await load();return reply({ok:true,items,...(admin?{corrections:corrections.map(({clientTag,...r})=>r)}:{})})}
-  if(correction)return await handleCorrection();
   // Administrator correction approvals use the same atomic store as manual edits.
   async function readBody(){
    if(!request.headers.get('content-type')?.startsWith('application/json')||Number(request.headers.get('content-length'))>30000)throw Error('请求格式无效');
@@ -33,6 +32,7 @@ export async function serveCatalogOverrides(request,env,{origin='',allowed='http
   async function store(sha,items,corrections,message){
    return gh('contents/'+PATH,{method:'PUT',body:JSON.stringify({message,content:encode(JSON.stringify({schema:1,items,corrections},null,2)+'\n'),...(sha?{sha}:{})})});
   }
+  if(correction)return await handleCorrection();
   async function handleCorrection(){
    let body,changes,before,reason,clientTag;
    try{body=await readBody();if(!/^correction-[a-f0-9-]{36}$/.test(body.id)||!validKey(body.key)||typeof body.sourceId!=='string'||body.sourceId.length>150||!Number.isInteger(body.version)||body.version<0||body.confirm!==true)throw Error('纠错请求无效');
