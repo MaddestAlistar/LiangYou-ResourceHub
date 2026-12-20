@@ -83,12 +83,14 @@ async function reviewForm(host,server,refresh,onSaved){
  form.onsubmit=async e=>{e.preventDefault();submit.disabled=true;try{const result=await call('submit',{server,score_scale:5,nickname:nick.value.trim(),relationship:role.value,usage_period:period.value,body:body.value.trim(),scores:Object.fromEntries([...controls].map(([k,n])=>[k,Number(n.value)]))});msg.textContent=result.status==='approved'?'评价已公开':'已提交，审核通过后才公开';if(onSaved)await onSaved(msg.textContent);else await refresh()}catch(e){msg.textContent=e.message}finally{submit.disabled=false}};
  if(mine&&mine.status!=='hidden')form.append(btn('撤回我的评价',async()=>{if(!confirm('确认撤回这份评价？'))return;try{await call('withdraw',{server});await refresh()}catch(e){msg.textContent=e.message}}));host.append(form);
 }
-export function mountComments(server,{preview=false}={}){
+export async function fetchRatingDirectory(){const data=await req(API+'?ratings=1',{headers:{apikey:KEY}});return data.ratings||{}}
+export function mountComments(server,{preview=false,onRating}={}){
  const root=node('section',undefined,'wk-profile-section');root.classList.add('wk-community');root.append(p('正在读取社区评价…'));
  let version=0,composeOpen=preview,lastMessage='';
  async function refresh(){
   const turn=++version;try{
    const data=preview?await call('previewFeed'):await feed(server);if(turn!==version)return;
+   onRating?.(data.enabled&&data.rating_count?{score:Number(data.scores.overall),count:Number(data.rating_count)}:null);
    if(!data.enabled){root.hidden=true;return}root.hidden=false;root.replaceChildren();
    const heading=node('div',undefined,'wk-review-heading');const title=node('h3',preview?'管理员私有测试区':'社区评价');title.append(node('span',String(data.review_count||0),'wk-review-count'));
    const composer=node('div',undefined,'wk-review-composer');composer.hidden=!composeOpen;
@@ -96,6 +98,8 @@ export function mountComments(server,{preview=false}={}){
    const overview=node('div',undefined,'wk-rating-overview');const total=node('div',undefined,'wk-rating-total');
    total.append(node('span','综合体验'),node('strong',data.scores?Number(data.scores.overall).toFixed(1):'—'),starDisplay(data.scores?.overall||0),node('small',data.rating_count+' 人评分 · 满分 5'));overview.append(total);
    const bars=node('div',undefined,'wk-rating-bars');for(const [k,label] of scoreFields){const row=node('div',undefined,'wk-rating-row');const meter=node('progress');meter.max=5;meter.value=data.scores?Number(data.scores[k]):0;meter.setAttribute('aria-label',label);row.append(node('span',label),meter,node('b',data.scores?Number(data.scores[k]).toFixed(1):'—'));bars.append(row)}overview.append(bars);root.append(overview);
+   if(Array.isArray(data.distribution)&&data.distribution.length===5){const distribution=node('details',undefined,'wk-review-distribution');distribution.append(node('summary','星级分布'));const bars=node('div',undefined,'wk-rating-bars');for(let i=5;i>=1;i--){const n=Number(data.distribution[i-1])||0;const row=node('div',undefined,'wk-rating-row');const meter=node('progress');meter.max=Math.max(1,data.rating_count);meter.value=n;meter.setAttribute('aria-label',i+'星 '+n+'人');row.append(node('span',i+' 星'),meter,node('b',String(n)));bars.append(row)}distribution.append(bars,p('按每条评价的综合分四舍五入归入星级。'));root.append(distribution)}
+
    if(lastMessage){const msg=p(lastMessage);msg.setAttribute('role','status');msg.classList.add('wk-review-success');root.append(msg)}
    root.append(composer);
    if(token())await reviewForm(composer,server,refresh,async message=>{lastMessage=message;composeOpen=false;await refresh()});
