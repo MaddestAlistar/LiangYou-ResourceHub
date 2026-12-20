@@ -44,7 +44,7 @@ function showReview(parent,r,{refresh,server}){
 }
 async function reviewForm(host,server,refresh){
  let mine;try{mine=(await call('mine',{server})).item}catch(e){host.append(p(e.message));return}
- const form=node('form',undefined,'wk-form-section');form.append(node('h3',mine?'修改我的评价':'发表评价'),p('每个已验证邮箱账户对每个服仅能提交一份评价；修改后需要重新审核。身份及使用时长为自行声明，不代表已认证实际使用。'));
+ const form=node('form',undefined,'wk-form-section');form.append(node('h3',mine?'修改我的评价':'发表评价'),p('每个已验证邮箱账户对每个服仅能提交一份评价；普通账号发表或修改后需审核，本站评论管理员可直接公开。身份及使用时长为自行声明，不代表已认证实际使用。'));
  if(mine)form.append(p('当前状态：'+(statuses[mine.status]||mine.status)+(mine.moderation_note?' · '+mine.moderation_note:'')));
  const nick=field(form,'昵称',input('text','请输入昵称（不要填邮箱）',40));nick.required=true;nick.value=mine?.nickname||'';
  const role=field(form,'你与服务器的关系',select(roles,'请选择'));role.required=true;role.value=mine?.relationship||'';
@@ -53,14 +53,14 @@ async function reviewForm(host,server,refresh){
  function showRatings(){const visible=role.value==='user';ratings.hidden=!visible;for(const n of controls.values()){n.disabled=!visible;n.required=visible}}role.onchange=showRatings;showRatings();
  form.append(p('管理员、腐竹和资料整理者可发表说明，但不计入综合评分。'));
  const body=field(form,'真实体验',node('textarea'));body.required=true;body.minLength=10;body.maxLength=1500;body.rows=4;body.value=mine?.body||'';
- const msg=notice(form);const submit=node('button','提交审核','wk-button');submit.type='submit';form.append(submit);
- form.onsubmit=async e=>{e.preventDefault();submit.disabled=true;try{await call('submit',{server,nickname:nick.value.trim(),relationship:role.value,usage_period:period.value,body:body.value.trim(),scores:Object.fromEntries([...controls].map(([k,n])=>[k,Number(n.value)]))});msg.textContent='已提交，审核通过后才公开';await refresh()}catch(e){msg.textContent=e.message}finally{submit.disabled=false}};
+ const msg=notice(form);const submit=node('button','提交评价','wk-button');submit.type='submit';form.append(submit);
+ form.onsubmit=async e=>{e.preventDefault();submit.disabled=true;try{const result=await call('submit',{server,nickname:nick.value.trim(),relationship:role.value,usage_period:period.value,body:body.value.trim(),scores:Object.fromEntries([...controls].map(([k,n])=>[k,Number(n.value)]))});msg.textContent=result.status==='approved'?'评价已公开':'已提交，审核通过后才公开';await refresh()}catch(e){msg.textContent=e.message}finally{submit.disabled=false}};
  if(mine&&mine.status!=='hidden')form.append(btn('撤回我的评价',async()=>{if(!confirm('确认撤回这份评价？'))return;try{await call('withdraw',{server});await refresh()}catch(e){msg.textContent=e.message}}));host.append(form);
 }
 export function mountComments(server,{preview=false}={}){
  const root=node('section',undefined,'wk-profile-section');root.hidden=false;root.classList.add('wk-community');root.append(p('正在读取社区评价…'));
  let version=0;async function refresh(){const turn=++version;try{const data=preview?await call('previewFeed'):await feed(server);if(turn!==version)return;if(!data.enabled){root.hidden=true;return}
- root.hidden=false;root.replaceChildren(node('h3',preview?'管理员私有测试区':'社区评价'),p(preview?'此处仅管理员可访问，测试内容不会出现在正式服务器档案。':'邮箱已验证不代表已核实片库使用经历。评论经管理员审核后公开。'));
+ root.hidden=false;root.replaceChildren(node('h3',preview?'管理员私有测试区':'社区评价'),p(preview?'此处仅管理员可访问，测试内容不会出现在正式服务器档案。':'邮箱已验证不代表已核实片库使用经历。普通账号评论经审核后公开，本站评论管理员免审。'));
  root.append(p(data.rating_count+' 人评分 · '+data.review_count+' 条公开评价'));
  const overview=node('div',undefined,'wk-rating-overview');const total=node('div',undefined,'wk-rating-total');total.append(node('span','综合体验'),node('strong',data.scores?Number(data.scores.overall).toFixed(1):'—'),node('small','满分 10 · '+data.rating_count+' 人评分'));overview.append(total);const bars=node('div',undefined,'wk-rating-bars');for(const [k,label] of scoreFields){const row=node('div',undefined,'wk-rating-row');const meter=node('progress');meter.max=10;meter.value=data.scores?Number(data.scores[k]):0;meter.setAttribute('aria-label',label);row.append(node('span',label),meter,node('b',data.scores?Number(data.scores[k]).toFixed(1):'—'));bars.append(row)}overview.append(bars);root.append(overview);
  const list=node('div');root.append(list);for(const r of data.items||[])showReview(list,r,{refresh,server});if(!data.items?.length)list.append(node('p','暂无公开评价，欢迎分享你的真实体验。','wk-community-empty'));
