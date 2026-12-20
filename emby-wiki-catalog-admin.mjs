@@ -102,3 +102,26 @@ function edit(x){
 dialog.addEventListener('cancel',e=>{if(busy)e.preventDefault()});
 $('wiki-catalog-refresh').onclick=load;$('load').addEventListener('click',load);
 search.oninput=()=>{page=1;render()};filter.onchange=()=>{page=1;render()};
+
+
+/* Read-only quality audit; never mutates records or calls APIs. */
+const auditPanel=el('section',undefined,'wk-form-section');
+auditPanel.append(el('h3','档案质量检查'),el('p','仅检查已加载的可见档案；疑似重复与缺项均需人工核实。','wk-hint'));
+const auditOutput=el('div'),auditRun=button('检查重复与资料缺项',()=>{
+ auditOutput.replaceChildren();
+ if(busy||!records.length){auditOutput.append(el('p','请先成功加载档案。','wk-hint'));return}
+ const active=records.filter(x=>!x.catalogHidden),groups=new Map();
+ const norm=v=>String(v||'').normalize('NFKC').toLowerCase().replace(/[\s\p{P}\p{S}]+/gu,'');
+ for(const x of active){for(const n of new Set([x.name,...(Array.isArray(x.aliases)?x.aliases:[])].map(norm).filter(Boolean))){if(!groups.has(n))groups.set(n,[]);groups.get(n).push(x)}}
+ const duplicates=[...groups.values()].filter(g=>g.length>1),missing=active.map(x=>({x,fields:[!x.summary?'简介':'',!x.nature?'性质':'',!x.state||x.state==='待核实'?'运营状态':'',!['website','channel','group','bot'].some(k=>x[k])?'公开入口':''].filter(Boolean)})).filter(r=>r.fields.length);
+ auditOutput.append(el('p','已检查 '+active.length+' 份可见档案 · 疑似重名/别名冲突 '+duplicates.length+' 组 · 资料待补 '+missing.length+' 份','wk-hint'));
+ function entry(label,x){const row=el('div',undefined,'wk-catalog-admin-row');row.append(el('span',label),button('编辑资料',()=>{if(!busy)edit(x)}));return row}
+ auditOutput.append(el('h3','疑似重复（最多显示 30 组）'));
+ for(const g of duplicates.slice(0,30)){const group=el('div',undefined,'wk-form-section');for(const x of g)group.append(entry(x.name,x));auditOutput.append(group)}
+ auditOutput.append(el('h3','资料待补（最多显示 50 份）'));
+ for(const {x,fields} of missing.slice(0,50))auditOutput.append(entry(x.name+' · '+fields.join('、'),x));
+ if(!duplicates.length&&!missing.length)auditOutput.append(el('p','本次规则未发现问题。','wk-hint'));
+});
+auditPanel.append(auditRun,auditOutput);host.before(auditPanel);
+$('wiki-catalog-refresh').addEventListener('click',()=>auditOutput.replaceChildren());
+$('load').addEventListener('click',()=>auditOutput.replaceChildren());
