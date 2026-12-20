@@ -31,6 +31,18 @@ jobs:
           import assert from 'node:assert/strict';
           const endpoint='https://edojyfbjjicrvexnmqyt.supabase.co/functions/v1/wiki-catalog';
           const origin='https://maddestalistar.github.io';
+          const worker='https://liangyou-icon-review.maddestalistar.workers.dev';
+          const store='https://edojyfbjjicrvexnmqyt.supabase.co/functions/v1/wiki-private-store';
+          const noStore=await fetch(store+'?document=entries',{signal:AbortSignal.timeout(15000)});
+          assert.equal(noStore.status,401,'Private store requires server key');
+          const wrong=await fetch(worker+'/wiki-storage-auth',{headers:{'X-Wiki-Storage-Key':'0'.repeat(64)},signal:AbortSignal.timeout(15000)});
+          assert.equal(wrong.status,401,'Storage authentication denies invalid keys');
+          for(const path of ['/emby-wiki-feed','/emby-wiki-catalog-feed']){
+            const result=await fetch(worker+path,{headers:{Origin:origin},signal:AbortSignal.timeout(45000)});
+            assert.equal(result.status,200,'Verify migrated metadata read');
+            const value=await result.json();assert.ok(value.ok&&Array.isArray(value.items));
+            console.log('Metadata feed count:',value.items.length);
+          }
           const deniedAdmin=await fetch(endpoint+'?mode=admin',{headers:{Origin:origin},signal:AbortSignal.timeout(20000)});
           assert.equal(deniedAdmin.status,401,'Admin catalog requires a key');
           const invalidAdmin=await fetch(endpoint+'?mode=admin',{headers:{Origin:origin,'X-Admin-Key':'invalid-smoke-test-key-000000000000'},signal:AbortSignal.timeout(20000)});
