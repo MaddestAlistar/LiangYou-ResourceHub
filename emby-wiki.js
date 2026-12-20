@@ -1,4 +1,4 @@
-import {getDirectory,indexRecord,filterDirectory,wikiEntry} from './emby-wiki-directory.mjs?v=20261220.standalone1';
+import {getDirectory,indexRecord,filterDirectory,wikiEntry} from './emby-wiki-directory.mjs?v=20261220.cc1';
 import {preferredLanguage,setPreferredLanguage} from './emby-wiki-lang.mjs?v=20261112.square1';
 import {catalogKey} from './emby-wiki-overrides.mjs?v=20261130.cms1';
 import {avatarSources,attachWikiAvatar} from './emby-wiki-icons.mjs?v=20261130.paid19';
@@ -375,8 +375,8 @@ if(root){
   const {x}=r;active=keyOf(r);
   const fragment=document.createDocumentFragment(),bar=el('div',undefined,'wk-profile-actions');
   const output=el('div',undefined,'wk-hint');output.id='wiki-share-status';output.setAttribute('role','status');
-  bar.append(saveButton(r),pickButton(r),action(tr('复制档案链接','Copy profile link'),()=>copyProfile(r,output)),
-   action(tr('复制资料摘要','Copy profile summary'),()=>copyData(r,output)));
+  bar.append(saveButton(r),pickButton(r),action(tr('复制链接','Copy link'),()=>copyProfile(r,output)),
+   action(tr('复制摘要','Copy summary'),()=>copyData(r,output)));
   const content=details(x,{compact:true});
   // Even links supplied by contributors must not lead back to the resource hub.
   const project=new URL('./',location.href);
