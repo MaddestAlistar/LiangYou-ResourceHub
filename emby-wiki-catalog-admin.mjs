@@ -1,5 +1,5 @@
-import {el,api,archiveProfileFields} from './emby-wiki-ui.mjs?v=20261220.community2';
-import {mergeWikiCatalog,fetchWikiSupplement,libraryView} from './emby-wiki-catalog.mjs?v=20261220.community2';
+import {el,api,archiveProfileFields} from './emby-wiki-ui.mjs?v=20261220.starlight1';
+import {mergeWikiCatalog,fetchWikiSupplement,libraryView} from './emby-wiki-catalog.mjs?v=20261220.starlight1';
 import {editorialSummary} from './emby-wiki-editorial.mjs?v=20261130.community40';
 import {compareWikiNames} from './emby-wiki-sort.mjs?v=20261130.premium1';
 import {applyCatalogOverrides,validateCatalogPatch,catalogCountFields,catalogKey} from './emby-wiki-overrides.mjs?v=20261130.cms1';
