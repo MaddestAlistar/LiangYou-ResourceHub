@@ -1,0 +1,81 @@
+name: Remove retired Wiki-containing Pages archives
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/cleanup-retired-wiki-pages-artifacts.yml'
+permissions:
+  actions: write
+  contents: read
+jobs:
+  cleanup:
+    if: github.repository == 'maddestalistar/LiangYou-ResourceHub' || github.repository == 'MaddestAlistar/LiangYou-ResourceHub'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - name: Remove only historical Pages artifacts whose source tree contains retired Wiki archives
+        env:
+          TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import os, json, urllib.request, urllib.error
+          root='https://api.github.com/repos/'+os.environ['GITHUB_REPOSITORY']
+          headers={'Authorization':'Bearer '+os.environ['TOKEN'],'Accept':'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'}
+          cutoff='2026-12-20T19:56:54Z'
+          def api(path,method='GET'):
+              req=urllib.request.Request(root+path,headers=headers,method=method)
+              try:
+                  with urllib.request.urlopen(req,timeout=20) as r:
+                      return r.status,json.loads(r.read() or b'null')
+              except urllib.error.HTTPError as e:
+                  if e.code in (404,410,422):return e.code,None
+                  raise
+          artifacts=[]
+          for page in range(1,101):
+              status,data=api('/actions/artifacts?per_page=100&page='+str(page))
+              if status!=200:raise SystemExit('Unable to list artifacts')
+              batch=data['artifacts'];artifacts.extend(batch)
+              if len(batch)<100:break
+          else:raise SystemExit('Inventory exceeds bounded scan')
+          safe=[a for a in artifacts if a['name']=='github-pages' and not a['expired'] and a['created_at']>=cutoff]
+          if not safe:raise SystemExit('No recent clean-deployment artifact to preserve; stop')
+          cache={}
+          def contains_retired(sha):
+              if sha in cache:return cache[sha]
+              result=None
+              status,c=api('/git/commits/'+sha)
+              if status==200:
+                  status,t=api('/git/trees/'+c['tree']['sha'])
+                  if status==200:
+                      roots={x['path']:x for x in t['tree']}
+                      if any(p in roots for p in ('emby-wiki-catalog.mjs','emby-wiki-editorial.mjs')):result=True
+                      elif 'assets' not in roots:result=False
+                      else:
+                          status,a=api('/git/trees/'+roots['assets']['sha'])
+                          if status==200:
+                              data=next((x for x in a['tree'] if x['path']=='data'),None)
+                              if not data:result=False
+                              else:
+                                  status,d=api('/git/trees/'+data['sha'])
+                                  if status==200:result=any(x['path'] in ('emby-atlas.json','emby-telegram.json','emby-statistics.json') for x in d['tree'])
+              cache[sha]=result
+              return result
+          candidates=[a for a in artifacts if a['name']=='github-pages' and not a['expired'] and '2026-11-27T00:00:00Z'<=a['created_at']<cutoff]
+          removed=0;unknown=0;clean=0
+          for a in candidates:
+              sha=(a.get('workflow_run') or {}).get('head_sha')
+              if not sha:unknown+=1;continue
+              verdict=contains_retired(sha)
+              if verdict is None:unknown+=1;continue
+              if not verdict:clean+=1;continue
+              status,_=api('/actions/artifacts/'+str(a['id']),'DELETE')
+              if status in (204,404,410):removed+=1
+              else:raise SystemExit('Unexpected delete response')
+          print('Old Pages artifacts removed:',removed)
+          print('Clean historical Pages artifacts retained:',clean)
+          print('Unverifiable candidates left untouched:',unknown)
+          print('Recent deployment artifacts retained:',len(safe))
+          print('PAGES_ARCHIVE_CLEANUP_OK')
+          PY
