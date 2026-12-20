@@ -16,7 +16,7 @@ if(root){
  const overview=$('wiki-overview'),view=$('wiki-view'),refresh=$('wiki-refresh');
  let listMode=matchMedia('(max-width:600px)').matches;
  try{const stored=localStorage.getItem('liangyou-wiki-view');if(stored)listMode=stored==='list'}catch{}
- const ratingMap=new Map();let ratingsReady=false,ratingsLoading=false,honorOnly=false,detailTab='profile';
+ const ratingMap=new Map();let ratingsReady=false,ratingsLoading=false,detailTab='profile';
  let rows=[],matches=[],favorites=new Set(),page=1,active=null,loading=false,loaded=false,partial=false,failed=false;
  let requested=new URL(location.href).searchParams.get('emby'),notice='';
  let language=preferredLanguage();
@@ -273,7 +273,7 @@ if(root){
  function renderOverview(){
   if(!overview)return;overview.hidden=!loaded;if(!loaded)return;
   const data=[
-   [tr('收录档案','All profiles'),rows.length,()=>{clearFilters();changed()},!search.value&&!nature.value&&!state.value&&!honorOnly&&![stats,saved].some(pressed)],
+   [tr('收录档案','All profiles'),rows.length,()=>{clearFilters();changed()},!search.value&&!nature.value&&!state.value&&![stats,saved].some(pressed)],
    [tr('正常运营','Operating'),rows.filter(r=>r.x.state==='正常运营').length,()=>{clearFilters();state.value='正常运营';changed()},state.value==='正常运营'],
    [tr('公益服','Community'),rows.filter(r=>r.x.nature==='公益服').length,()=>{clearFilters();nature.value='公益服';changed()},nature.value==='公益服'],
    [t('公费服'),rows.filter(r=>r.x.nature==='公费服').length,()=>{clearFilters();nature.value='公费服';changed()},nature.value==='公费服']
@@ -282,7 +282,7 @@ if(root){
    const b=action('',fn,'wk-overview-tile');b.append(el('span',label),el('strong',numberFormat.format(count)));
    setPressed(b,selected);return b;
   }));
-  const quick=$('wiki-quick-categories'),quickScroll=quick.scrollLeft;const choices=[['',tr('全部','All')],['honor',t('三幻神')],...['公费服','付费服','公益服','半公益服','机场服','私服'].filter(k=>NATURES.includes(k)).map(k=>[k,t(k)])];quick.replaceChildren(...choices.map(([k,label])=>{const b=action(label,()=>{honorOnly=k==='honor';nature.value=honorOnly?'':k;changed()},'wk-category-chip');setPressed(b,k==='honor'?honorOnly:!honorOnly&&nature.value===k);return b}));quick.scrollLeft=quickScroll;
+  const quick=$('wiki-quick-categories'),quickScroll=quick.scrollLeft;const choices=[['',tr('全部','All')],...['公费服','付费服','公益服','半公益服','机场服','私服'].filter(k=>NATURES.includes(k)).map(k=>[k,t(k)])];quick.replaceChildren(...choices.map(([k,label])=>{const b=action(label,()=>{nature.value=k;changed()},'wk-category-chip');setPressed(b,nature.value===k);return b}));quick.scrollLeft=quickScroll;
  }
  function showPage(){
   const total=matches.length,pages=Math.ceil(total/pageSize);
@@ -319,23 +319,23 @@ if(root){
   syncActions();
  }
  function render(){
-  reset.hidden=!search.value&&!nature.value&&!state.value&&!honorOnly&&sort.value==='name'&&![stats,saved].some(pressed);
+  reset.hidden=!search.value&&!nature.value&&!state.value&&sort.value==='name'&&![stats,saved].some(pressed);
   syncSaved();feedback();renderOverview();
   if(!loaded)return;
   matches=filterDirectory(rows,{query:search.value,nature:nature.value,state:state.value,
-   stats:pressed(stats),honor:honorOnly,saved:pressed(saved)?favorites:null,sort:sort.value});
+   stats:pressed(stats),saved:pressed(saved)?favorites:null,sort:sort.value});
   if(['rating','reviewCount'].includes(sort.value)){const by=sort.value==='rating'?'score':'count';matches.sort((a,b)=>(ratingMap.get(keyOf(b))?.[by]??-1)-(ratingMap.get(keyOf(a))?.[by]??-1)||(ratingMap.get(keyOf(b))?.count??0)-(ratingMap.get(keyOf(a))?.count??0));}
   showPage();
  }
  function changed(){page=1;notice='';render()}
  function clearFilters(){
-  search.value=nature.value=state.value='';honorOnly=false;sort.value='name';
+  search.value=nature.value=state.value='';sort.value='name';
   for(const b of [saved,stats])setPressed(b,false);
  }
  function clearAll(){clearFilters();changed();search.focus({preventScroll:true})}
  search.oninput=e=>{if(!e.isComposing)changed()};
  search.addEventListener('compositionend',changed);
- nature.onchange=()=>{honorOnly=false;changed()};state.onchange=sort.onchange=changed;
+ nature.onchange=state.onchange=sort.onchange=changed;
  const filterToggle=$('wiki-filter-toggle'),advanced=$('wiki-advanced-filters');filterToggle.onclick=()=>{advanced.hidden=!advanced.hidden;setPressed(filterToggle,!advanced.hidden);filterToggle.setAttribute('aria-expanded',String(!advanced.hidden))};
  for(const b of [saved,stats])b.onclick=()=>{setPressed(b,!pressed(b));changed()};
  reset.onclick=clearAll;
