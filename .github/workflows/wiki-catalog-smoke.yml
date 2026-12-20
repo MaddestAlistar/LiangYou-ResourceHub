@@ -53,6 +53,11 @@ jobs:
           assert.equal(p.item.catalogKey,target.catalogKey);
           assert.ok(!('catalogPatch' in p.item)&&!('sources' in p.item),'Internal reconciliation metadata excluded');
           assert.equal(p.item.name,target.name);
+          const repeat=await fetch(endpoint+'?mode=profile&key='+encodeURIComponent(target.catalogKey),{headers,signal:AbortSignal.timeout(20000)});
+          assert.equal(repeat.status,200,'Repeat profile read remains available');
+          const missing=await fetch(endpoint+'?mode=profile&key=__wiki_invalid_profile_smoke__',{headers,signal:AbortSignal.timeout(20000)});
+          assert.equal(missing.status,404,'Invalid keys do not return archived data');
+          assert.equal((await missing.json()).ok,false);
           const search=await fetch(endpoint+'?mode=search&q='+encodeURIComponent(target.name),{headers,signal:AbortSignal.timeout(20000)});
           assert.equal(search.status,200);assert.ok((await search.json()).keys.includes(target.catalogKey));
           console.log('Protected catalog live smoke test passed; directory records:',d.items.length);
