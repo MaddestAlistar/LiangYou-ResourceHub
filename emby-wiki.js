@@ -1,4 +1,4 @@
-import {getPage,getProfile,indexRecord,wikiEntry} from './emby-wiki-gateway.mjs?v=20261221.page2';
+import {getPage,getProfile,indexRecord,wikiEntry} from './emby-wiki-gateway.mjs?v=20261221.fast1';
 import {preferredLanguage,setPreferredLanguage} from './emby-wiki-lang.mjs?v=20261112.square1';
 import {catalogKey} from './emby-wiki-overrides.mjs?v=20261130.cms1';
 import {avatarSources,attachWikiAvatar} from './emby-wiki-icons.mjs?v=20261220.avatarEdit1';
@@ -402,12 +402,35 @@ if(root){
    input.focus();input.select();
   }
  }
+ function profileMetrics(r,preview=false){
+  const metrics=el('section',undefined,'wk-profile-metrics');
+  const scoreCell=el(preview?'div':'button',undefined,'wk-profile-metric wk-profile-rating');if(!preview)scoreCell.type='button';const scoreNumber=el('strong','—'),scoreNote=el('small',tr('暂无评分','Not rated'));scoreCell.append(el('span',tr('社区评分','Rating')),scoreNumber,scoreNote);metrics.append(scoreCell);
+  const paintScore=rating=>{
+   const parts=ratingParts(rating);
+   scoreNumber.textContent=parts.length?parts[0][0]+' ★ '+parts[0][1].score.toFixed(1):'—';
+   scoreNumber.style.fontSize='1rem';
+   scoreNote.textContent=parts.length>1?parts[1][0]+' ★ '+parts[1][1].score.toFixed(1):parts.length?parts[0][1].count+tr(' 条评分',' ratings'):tr('暂无评分','Not rated');
+  };paintScore(ratingMap.get(keyOf(r)));
+  if(!ratingsReady&&!ratingMap.has(keyOf(r)))scoreNote.textContent=tr('读取评分中…','Loading ratings…');
+  for(const [label,m,unit] of [[t('电影'),r.counts.movies,tr('部','titles')],[t('剧集'),r.counts.series,tr('部','titles')],[t('集数'),r.counts.episodes,tr('集','episodes')]]){
+   const cell=el('div',undefined,'wk-profile-metric');
+   cell.append(el('span',label),el('strong',value(m)),el('small',m.value===null?tr('未提供','Not provided'):unit+' · '+t(m.method)));metrics.append(cell);
+  }
+  return {metrics,scoreCell,paintScore};
+ }
  async function open(r){
   const key=keyOf(r),seq=++detailSeq;
   if(active!==key)detailTab='profile';active=key;
-  present(r.x.name,[t(r.x.nature||'未分类'),t(r.x.state||'待核实')].join(' · '),el('p',tr('正在读取档案…','Loading profile…'),'wk-empty'));
+  const preview=document.createDocumentFragment();
+  const {metrics}=profileMetrics(r,true);
+  const status=el('p',tr('正在补全档案和使用规则…','Loading details and rules…'),'wk-hint');
+  status.setAttribute('role','status');
+  preview.append(metrics,status);
+  present(r.x.name,[t(r.x.nature||'未分类'),t(r.x.state||'待核实')].join(' · '),preview);
+  const slow=setTimeout(()=>{if(seq===detailSeq&&status.isConnected)status.textContent=tr('连接较慢，仍在读取完整资料…','Still loading details…')},3500);
   try{const d=await getProfile(key);if(seq!==detailSeq||!dialog.open)return;const row=indexRecord(d.item,v=>labels[v]||v);known.set(key,row);renderProfile(row);}
   catch(e){if(seq!==detailSeq||!dialog.open)return;const panel=el('div',undefined,'wk-empty');panel.append(el('p',e.message),action(tr('重新加载','Retry'),()=>open(r),'wk-button wk-secondary'));present(r.x.name,'EMBY WIKI',panel);}
+  finally{clearTimeout(slow)}
  }
  function renderProfile(r){
   const {x}=r;if(active!==keyOf(r))detailTab='profile';active=keyOf(r);
@@ -433,18 +456,7 @@ if(root){
   if(honorRow)head.append(honorRow);
   if(links?.childElementCount)head.append(links);
   head.append(bar,output);
-  const metrics=el('section',undefined,'wk-profile-metrics');
-  const scoreCell=el('button',undefined,'wk-profile-metric wk-profile-rating');scoreCell.type='button';const scoreNumber=el('strong','—'),scoreNote=el('small',tr('暂无评分','Not rated'));scoreCell.append(el('span',tr('社区评分','Rating')),scoreNumber,scoreNote);metrics.append(scoreCell);
-  const paintScore=rating=>{
-   const parts=ratingParts(rating);
-   scoreNumber.textContent=parts.length?parts[0][0]+' ★ '+parts[0][1].score.toFixed(1):'—';
-   scoreNumber.style.fontSize='1rem';
-   scoreNote.textContent=parts.length>1?parts[1][0]+' ★ '+parts[1][1].score.toFixed(1):parts.length?parts[0][1].count+tr(' 条评分',' ratings'):tr('暂无评分','Not rated');
-  };paintScore(ratingMap.get(keyOf(r)));
-  for(const [label,m,unit] of [[t('电影'),r.counts.movies,tr('部','titles')],[t('剧集'),r.counts.series,tr('部','titles')],[t('集数'),r.counts.episodes,tr('集','episodes')]]){
-   const cell=el('div',undefined,'wk-profile-metric');
-   cell.append(el('span',label),el('strong',value(m)),el('small',m.value===null?tr('未提供','Not provided'):unit+' · '+t(m.method)));metrics.append(cell);
-  }
+  const {metrics,scoreCell,paintScore}=profileMetrics(r);
   const network=String(publicWikiText(x.network||'')||'');const streams=x.archiveProfile?.streams;for(const [label,val,note] of [[tr('线路','Network'),network.length<=14?network:'',network.length>14?tr('详见规则','See rules'):''],[tr('同时播放','Streams'),Number.isSafeInteger(streams)&&streams>=0?String(streams):'',tr('路','streams')]]){const cell=el('div',undefined,'wk-profile-metric');cell.append(el('span',label),el('strong',val||'—'),el('small',val?note:note===tr('详见规则','See rules')?note:tr('未提供','Not provided')));metrics.append(cell)}
   const groups=el('div',undefined,'wk-profile-sections'),dl=content.querySelector('dl');const profile=el('div',undefined,'wk-profile-sections'),rules=el('div',undefined,'wk-profile-sections'),statsPanel=el('div',undefined,'wk-profile-sections');
   if(dl){
@@ -554,10 +566,11 @@ if(root){
   pageInfo={total:data.total,overview:data.overview,hidden:data.hidden||[]};page=data.page;
   loaded=true;partial=data.partial;render();
  }
- async function refreshRatings(){if(ratingsLoading)return;ratingsLoading=true;try{const values=await fetchRatingDirectory();ratingMap.clear();for(const [key,v] of Object.entries(values)){if(Number.isFinite(v.score)&&v.score>=1&&v.score<=5&&Number.isSafeInteger(v.count)&&v.count>0)ratingMap.set(key,v)}ratingsReady=true;if(loaded)render()}catch{ratingsReady=false}finally{ratingsLoading=false}}
+ let ratingsAt=0;
+ async function refreshRatings(force=false){if(ratingsLoading||(!force&&ratingsReady&&Date.now()-ratingsAt<45000))return;ratingsLoading=true;try{const values=await fetchRatingDirectory();ratingMap.clear();for(const [key,v] of Object.entries(values)){if(Number.isFinite(v.score)&&v.score>=1&&v.score<=5&&Number.isSafeInteger(v.count)&&v.count>0)ratingMap.set(key,v)}ratingsAt=Date.now();ratingsReady=true;if(loaded)render()}catch{ratingsReady=false}finally{ratingsLoading=false}}
  async function load(force=false,nextPage=page){
   clearTimeout(searchTimer);const seq=++loadSeq;
-  refreshRatings();
+  refreshRatings(force);
   if(refresh)refresh.disabled=true;loading=true;failed=false;notice='';feedback();
   list.setAttribute('aria-busy','true');if(!loaded)syncStatic();syncSaved();
   try{

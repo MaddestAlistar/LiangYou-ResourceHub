@@ -14,14 +14,14 @@ async function request(mode,params={}){
 export async function getDirectory({force=false}={}){
  if(!force&&snapshot&&Date.now()-snapshot.cachedAt<120000)return snapshot;
  if(pending)return pending;
- pending=request('directory').then(data=>{if(!Array.isArray(data.items))throw Error('档案格式无效');profiles.clear();searches.clear();return snapshot={...data,cachedAt:Date.now()}}).finally(()=>{pending=null});return pending;
+ pending=request('directory').then(data=>{if(!Array.isArray(data.items))throw Error('档案格式无效');profiles.clear();inFlightProfiles.clear();searches.clear();return snapshot={...data,cachedAt:Date.now()}}).finally(()=>{pending=null});return pending;
 }
 const pageCache=new Map(),pagePending=new Map();
 export async function getPage({page=1,query='',nature='',state='',stats=false,sort='name',saved=null,force=false}={}){
  const params={page,q:String(query).slice(0,100),nature,state,stats:stats?'1':'0',sort};
  if(saved!==null){params.saved='1';params.ids=JSON.stringify([...saved].slice(0,500).sort())}
  const key=JSON.stringify(params);
- if(force){pageCache.clear();profiles.clear();searches.clear()}
+ if(force){pageCache.clear();profiles.clear();inFlightProfiles.clear();searches.clear()}
  const cached=pageCache.get(key);if(!force&&cached&&Date.now()-cached.cachedAt<45000)return cached;
  if(pagePending.has(key))return pagePending.get(key);
  const job=request('page',params).then(data=>{
@@ -31,10 +31,19 @@ export async function getPage({page=1,query='',nature='',state='',stats=false,so
  }).finally(()=>pagePending.delete(key));
  pagePending.set(key,job);return job;
 }
+const inFlightProfiles=new Map();
 export async function getProfile(key,{force=false}={}){
- const old=profiles.get(key);if(!force&&old&&Date.now()-old.cachedAt<120000)return old;
- const d=await request('profile',{key});if(!d.item||d.item.catalogKey!==key)throw Error('档案编号不一致');
- const result={...d,cachedAt:Date.now()};profiles.set(key,result);return result;
+ const old=profiles.get(key);
+ if(!force&&old&&Date.now()-old.cachedAt<120000)return old;
+ if(!force&&inFlightProfiles.has(key))return inFlightProfiles.get(key);
+ const job=request('profile',{key}).then(d=>{
+  if(!d.item||d.item.catalogKey!==key)throw Error('档案编号不一致');
+  const result={...d,cachedAt:Date.now()};
+  if(inFlightProfiles.get(key)===job)profiles.set(key,result);
+  return result;
+ }).finally(()=>{if(inFlightProfiles.get(key)===job)inFlightProfiles.delete(key)});
+ inFlightProfiles.set(key,job);
+ return job;
 }
 export async function searchDirectory(q){
  const key=String(q||'').trim().slice(0,100);if(!key)return [];
