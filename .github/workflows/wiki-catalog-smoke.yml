@@ -39,9 +39,7 @@ jobs:
           assert.equal(wrong.status,401,'Storage authentication denies invalid keys');
           for(const path of ['/emby-wiki-feed','/emby-wiki-catalog-feed']){
             const result=await fetch(worker+path,{headers:{Origin:origin},signal:AbortSignal.timeout(45000)});
-            assert.equal(result.status,200,'Verify migrated metadata read');
-            const value=await result.json();assert.ok(value.ok&&Array.isArray(value.items));
-            console.log('Metadata feed count:',value.items.length);
+            assert.equal(result.status,403,'Legacy bulk metadata feed must be closed');
           }
           const deniedAdmin=await fetch(endpoint+'?mode=admin',{headers:{Origin:origin},signal:AbortSignal.timeout(20000)});
           assert.equal(deniedAdmin.status,401,'Admin catalog requires a key');
@@ -59,6 +57,7 @@ jobs:
           assert.ok(pg2.items.every(x=>!pg1.items.some(y=>y.catalogKey===x.catalogKey)));
           const searchPage=await (await fetch(endpoint+'?mode=page&q='+encodeURIComponent(pg1.items[0].name),{headers,signal:AbortSignal.timeout(30000)})).json();
           assert.ok(searchPage.items.some(x=>x.catalogKey===pg1.items[0].catalogKey));
+          const savedPage=await (await fetch(endpoint+'?mode=page',{method:'POST',headers:{...headers,'Content-Type':'application/json'},body:JSON.stringify({saved:'1',ids:JSON.stringify([pg1.items[0].catalogKey])}),signal:AbortSignal.timeout(30000)})).json();assert.equal(savedPage.total,1);assert.equal(savedPage.items[0].catalogKey,pg1.items[0].catalogKey);
           const noMonitor=await fetch(endpoint+'?mode=monitor',{headers,signal:AbortSignal.timeout(15000)});
           assert.equal(noMonitor.status,401,'Monitoring requires admin authentication');
           const denied=await fetch(endpoint,{signal:AbortSignal.timeout(20000)});
@@ -66,7 +65,7 @@ jobs:
           const response=await fetch(endpoint+'?mode=directory',{headers,signal:AbortSignal.timeout(40000)});
           assert.equal(response.status,200,'Directory response');
           const d=await response.json();
-          assert.ok(d.ok&&Array.isArray(d.items)&&d.items.length>100,'Directory returned substantive records');
+          assert.ok(d.ok&&Array.isArray(d.items)&&d.items.length===12&&d.total>100,'Legacy directory is capped to a server page');
           assert.ok(d.items.every(x=>!('summary' in x)&&!('pricing' in x)&&!('group' in x)),'Directory must not leak full detail');
           const target=d.items.find(x=>x.name.toLowerCase()==='omega')||d.items[0];
           const detail=await fetch(endpoint+'?mode=profile&key='+encodeURIComponent(target.catalogKey),{headers,signal:AbortSignal.timeout(20000)});
@@ -82,5 +81,5 @@ jobs:
           assert.equal((await missing.json()).ok,false);
           const search=await fetch(endpoint+'?mode=search&q='+encodeURIComponent(target.name),{headers,signal:AbortSignal.timeout(20000)});
           assert.equal(search.status,200);assert.ok((await search.json()).keys.includes(target.catalogKey));
-          console.log('Protected catalog live smoke test passed; directory records:',d.items.length);
+          console.log('Protected catalog live smoke test passed; directory records:',d.total,'page size:',d.items.length);
           JS

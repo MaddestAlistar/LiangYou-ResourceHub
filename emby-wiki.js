@@ -1,4 +1,4 @@
-import {getPage,getProfile,indexRecord,wikiEntry} from './emby-wiki-gateway.mjs?v=20261221.page1';
+import {getPage,getProfile,indexRecord,wikiEntry} from './emby-wiki-gateway.mjs?v=20261221.page2';
 import {preferredLanguage,setPreferredLanguage} from './emby-wiki-lang.mjs?v=20261112.square1';
 import {catalogKey} from './emby-wiki-overrides.mjs?v=20261130.cms1';
 import {avatarSources,attachWikiAvatar} from './emby-wiki-icons.mjs?v=20261220.avatarEdit1';

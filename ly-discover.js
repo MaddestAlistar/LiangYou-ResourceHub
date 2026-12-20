@@ -86,7 +86,7 @@ const adapters=[
  adapter('reviews','app','良友 APP 指南','App reviews',async add=>{const d=await get('data/lyx-reviews.json');for(const x of expect(d.reviews))if(x.status==='published'){const scores=arr(x.scores),weights=[.30,.20,.20,.10,.10,.10];const score=scores.length===6&&scores.every(n=>typeof n==='number'&&n>=0&&n<=100)?Math.round(scores.reduce((n,s,i)=>n+s*weights[i],0)*10)/10:null;add(x.id,x.name,'lyx-review.html#detail/'+encodeURIComponent(x.id),x.summary||x.review,{tags:[x.platform,x.category,...field(x.tags)],score,updated:x.updatedAt,image:x.icon,names:[x.name,x.subtitle,x.tagline],keys:[linkKey(x.url)?.key,linkKey(x.appStoreUrl)?.key]})}return timeOf(d)}),
  adapter('cloud','cloud','云存储 Wiki','Cloud Wiki',async add=>{const html=await get('cloud-wiki.html',false),match=html.match(/const DATA\s*=\s*(\[[\s\S]*?\]);/);if(!match)throw Error('Cloud index unavailable');for(const x of expect(JSON.parse(match[1])))add(x.name,x.name,'cloud-wiki.html?item='+encodeURIComponent(x.name),x.desc,{tags:[x.category,...field(x.tags),...field(x.related)]});return ''}),
  adapter('emby','emby','Emby Wiki','Emby Wiki',async add=>{
-  const {getPage,wikiEntry}=await import('./emby-wiki-gateway.mjs?v=20261221.page1');
+  const {getPage,wikiEntry}=await import('./emby-wiki-gateway.mjs?v=20261221.page2');
   const d=await getPage();
   for(const x of d.items){
    const entry=wikiEntry(x);
@@ -201,7 +201,7 @@ function scheduleEmbySearch(){
  if(!q||linkKey(q)||(select.value&&select.value!=='emby')||mode!=='search')return;
  if(embySearchPending===q||embySearchResult?.query===q)return;
  embySearchTimer=setTimeout(async()=>{embySearchPending=q;try{
-  const {getPage,wikiEntry}=await import('./emby-wiki-gateway.mjs?v=20261221.page1');
+  const {getPage,wikiEntry}=await import('./emby-wiki-gateway.mjs?v=20261221.page2');
   const d=await getPage({query:q});
   const items=d.items.map(wikiEntry).map(normalize).filter(Boolean);
   if(search.value.trim().slice(0,100)===q){embySearchResult={query:q,items,total:d.total,keys:new Set(items.map(x=>new URL(x.url,location.href).searchParams.get('emby')))};if(dialog.open&&mode==='search')render()}
