@@ -11,6 +11,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 3
     steps:
+      - uses: actions/checkout@v4
+      - name: Verify active source dependency inventory
+        run: |
+          git grep -nE 'emby-(atlas|telegram|statistics)\.json|emby-wiki-(catalog|editorial)\.mjs' -- '*.js' '*.mjs' '*.html' '*.py' '*.yml' '*.json' ':!emby-wiki-catalog.mjs' ':!emby-wiki-editorial.mjs' ':!.github/workflows/wiki-catalog-smoke.yml' || true
       - name: Verify production protected catalog and anonymous rejection
         shell: bash
         run: |
