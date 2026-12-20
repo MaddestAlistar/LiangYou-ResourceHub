@@ -1,0 +1,37 @@
+name: Wiki protected catalog smoke test
+on:
+  push:
+    paths:
+      - '.github/workflows/wiki-catalog-smoke.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Verify production protected catalog and anonymous rejection
+        shell: bash
+        run: |
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          const endpoint='https://edojyfbjjicrvexnmqyt.supabase.co/functions/v1/wiki-catalog';
+          const origin='https://maddestalistar.github.io';
+          const headers={Origin:origin};
+          const denied=await fetch(endpoint,{signal:AbortSignal.timeout(20000)});
+          assert.equal(denied.status,403,'Direct requests without Origin must be rejected');
+          const response=await fetch(endpoint+'?mode=directory',{headers,signal:AbortSignal.timeout(40000)});
+          assert.equal(response.status,200,'Directory response');
+          const d=await response.json();
+          assert.ok(d.ok&&Array.isArray(d.items)&&d.items.length>100,'Directory returned substantive records');
+          assert.ok(d.items.every(x=>!('summary' in x)&&!('pricing' in x)&&!('group' in x)),'Directory must not leak full detail');
+          const target=d.items.find(x=>x.name.toLowerCase()==='omega')||d.items[0];
+          const detail=await fetch(endpoint+'?mode=profile&key='+encodeURIComponent(target.catalogKey),{headers,signal:AbortSignal.timeout(20000)});
+          assert.equal(detail.status,200);
+          const p=await detail.json();
+          assert.equal(p.item.catalogKey,target.catalogKey);
+          assert.ok(!('catalogPatch' in p.item)&&!('sources' in p.item),'Internal reconciliation metadata excluded');
+          assert.equal(p.item.name,target.name);
+          console.log('Protected catalog live smoke test passed; directory records:',d.items.length);
+          JS
