@@ -54,6 +54,7 @@ try{
   assert.equal(await page.locator('#wiki-advanced-filters').isVisible(),false);
   await page.locator('#wiki-filter-toggle').click();assert.equal(await page.locator('#wiki-advanced-filters').isVisible(),true);assert.ok(await page.locator('#wiki-sort option[value=rating]').count());await page.locator('#wiki-filter-toggle').click();
   await page.locator('#wiki-search').fill('Omega');
+  await page.waitForFunction(()=>document.querySelectorAll('.wk-directory-card').length===1&&document.querySelector('.wk-directory-action')?.textContent==='Omega'&&document.getElementById('wiki-list').getAttribute('aria-busy')==='false');
   const honorCard=page.getByRole('button',{name:'查看 Omega 的完整档案',exact:true});
   await honorCard.waitFor();
   // The profile action and star/compare controls are independent sibling buttons.
@@ -63,6 +64,7 @@ try{
   assert.ok(badges.items.every(x=>Math.abs(x.y-badges.items[0].y)<2&&x.right<=badges.right+1),`${width}px honor badge wraps or clips: ${JSON.stringify(badges)}`);
   await card.getByRole('button',{name:'加入对比 Omega',exact:true}).click();
   await page.locator('#wiki-search').fill('长数字排版测试');
+  await page.waitForFunction(()=>document.querySelectorAll('.wk-directory-card').length===1&&document.querySelector('.wk-directory-action')?.textContent==='长数字排版测试'&&document.getElementById('wiki-list').getAttribute('aria-busy')==='false');
   await page.getByRole('button',{name:'查看 长数字排版测试 的完整档案',exact:true}).waitFor();
   await page.getByRole('button',{name:'加入对比 长数字排版测试',exact:true}).click();
   await page.locator('#wiki-compare').click();
@@ -83,6 +85,7 @@ try{
   for(const n of detail){assert.ok(n.scroll<=n.width+1,`${width}px detail clipped`);assert.equal(n.wrap,'nowrap')}
   await page.getByRole('button',{name:'关闭档案',exact:true}).click();
   await page.locator('#wiki-search').fill('历史统计展示测试');
+  await page.waitForFunction(()=>document.querySelectorAll('.wk-directory-card').length===1&&document.querySelector('.wk-directory-action')?.textContent==='历史统计展示测试'&&document.getElementById('wiki-list').getAttribute('aria-busy')==='false');
   await page.getByRole('button',{name:'查看 历史统计展示测试 的完整档案',exact:true}).click();
   await page.locator('.wk-profile-tab[data-tab=stats]').click();
   const body=await page.locator('#wiki-detail').innerText();
