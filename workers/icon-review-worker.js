@@ -1,3 +1,4 @@
+import {verifyWikiStorage} from './wiki-private-store.mjs';
 import {serveCatalogOverrides} from './emby-wiki-catalog-admin.mjs';
 import { serveEmbyWiki } from "./emby-wiki.mjs";
 import { inspectImage } from "../icon-image.mjs";
@@ -17,6 +18,7 @@ export default {async fetch(request,env){
  try {
  if(request.method==="OPTIONS")return new Response(null,{status:204,headers:{"Access-Control-Allow-Origin":origin===allowed?origin:"null","Access-Control-Allow-Methods":"GET, POST, OPTIONS","Access-Control-Allow-Headers":"Content-Type, X-Admin-Key","Access-Control-Max-Age":"600"}});
  const url=new URL(request.url);
+ if(url.pathname==='/wiki-storage-auth')return verifyWikiStorage(request,env);
  if(["/emby-wiki-catalog-feed","/emby-wiki-catalog-admin","/emby-wiki-correction"].includes(url.pathname))return await serveCatalogOverrides(request,env,{origin,allowed});
  if(["/emby-wiki-submit","/emby-wiki-feed","/emby-wiki-admin"].includes(url.pathname))return await serveEmbyWiki(request,env,{origin,allowed});
  if(url.pathname==="/news-feed"||url.pathname==="/news-admin"||url.pathname==="/news-video-upload"||url.pathname==="/news-image-upload")return await serveTechNews(request,env,{origin,allowed});

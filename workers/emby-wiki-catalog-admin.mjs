@@ -1,3 +1,4 @@
+import {privateWikiGithub} from './wiki-private-store.mjs';
 import {inspectImage} from '../icon-image.mjs';
 import {catalogKey,validateCatalogPatch,safeCorrectionAvatar} from '../emby-wiki-overrides.mjs';
 import {validateChanges,mergeCorrection,same} from '../emby-wiki-correction.mjs';
@@ -14,7 +15,8 @@ export async function serveCatalogOverrides(request,env,{origin='',allowed='http
  if(correction&&origin!==allowed)return reply({error:'Origin not allowed'},403);
  if(!(correction?['POST']:['GET',...(admin?['POST']:[])]).includes(request.method))return reply({error:'Method not allowed'},405);
  if(!env.GITHUB_TOKEN||!env.REVIEW_REPO)return reply({error:'档案修订服务未配置'},503);
- const gh=(path,opts={})=>fetcher('https://api.github.com/repos/'+env.REVIEW_REPO+'/'+path,{...opts,headers:{Authorization:'Bearer '+env.GITHUB_TOKEN,Accept:'application/vnd.github+json','Content-Type':'application/json','User-Agent':'LiangYou-Wiki-Catalog','X-GitHub-Api-Version':'2022-11-28'},signal:AbortSignal.timeout(20000)});
+ const legacy=(path,opts={})=>fetcher('https://api.github.com/repos/'+env.REVIEW_REPO+'/'+path,{...opts,headers:{Authorization:'Bearer '+env.GITHUB_TOKEN,Accept:'application/vnd.github+json','Content-Type':'application/json','User-Agent':'LiangYou-Wiki-Catalog','X-GitHub-Api-Version':'2022-11-28'},signal:AbortSignal.timeout(20000)});
+ const gh=privateWikiGithub(env,fetcher,legacy);
  async function load(){
   const r=await gh('contents/'+PATH);
   if(r.status===404)return {sha:null,items:[],corrections:[]};

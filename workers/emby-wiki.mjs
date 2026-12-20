@@ -1,3 +1,4 @@
+import {privateWikiGithub} from './wiki-private-store.mjs';
 import {validateWiki,chinaDate} from '../emby-wiki-schema.mjs';
 const PATH='emby-wiki/entries.json',LIMIT=300,MAX_BODY=700000;
 const idOK=id=>typeof id==='string'&&/^wiki-[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(id);
@@ -66,7 +67,7 @@ export async function serveEmbyWiki(request,env,{origin='',allowed='https://madd
  if(admin){const key=request.headers.get('X-Admin-Key')||'';if(!env.ADMIN_KEY||key.length<24||key!==env.ADMIN_KEY)return json({error:'管理员密钥错误'},401,cors)}
  if((feed&&request.method!=='GET')||(!feed&&!admin&&request.method!=='POST')||(admin&&!['GET','POST'].includes(request.method)))return json({error:'Method not allowed'},405,cors);
  try{
-  const gh=github(env,fetcher);
+  const gh=privateWikiGithub(env,fetcher,github(env,fetcher));
   if(request.method==='GET'){
    const {data}=await load(gh);
    const items=data.items.filter(x=>!feed||x.status==='approved').map(x=>feed?publicItem(x):((({clientTag,digest,...rest})=>rest)(x))).sort((a,b)=>(b.updatedAt||'').localeCompare(a.updatedAt||''));
