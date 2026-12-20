@@ -1,4 +1,4 @@
-import {el,api,archiveProfileFields,safeCover} from './emby-wiki-ui.mjs?v=20261220.avatarEdit1';
+import {el,api,archiveProfileFields,safeCover} from './emby-wiki-ui.mjs?v=20261221.private1';
 import {avatarSources,attachWikiAvatar} from './emby-wiki-icons.mjs?v=20261220.avatarEdit1';
 import {libraryView} from './emby-wiki-library-view.mjs?v=20261221.private1';
 import {validateCatalogPatch,catalogCountFields,catalogKey,safeCorrectionAvatar} from './emby-wiki-overrides.mjs?v=20261220.avatarEdit1';
