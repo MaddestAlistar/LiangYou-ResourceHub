@@ -86,8 +86,8 @@ const adapters=[
  adapter('reviews','app','良友 APP 指南','App reviews',async add=>{const d=await get('data/lyx-reviews.json');for(const x of expect(d.reviews))if(x.status==='published'){const scores=arr(x.scores),weights=[.30,.20,.20,.10,.10,.10];const score=scores.length===6&&scores.every(n=>typeof n==='number'&&n>=0&&n<=100)?Math.round(scores.reduce((n,s,i)=>n+s*weights[i],0)*10)/10:null;add(x.id,x.name,'lyx-review.html#detail/'+encodeURIComponent(x.id),x.summary||x.review,{tags:[x.platform,x.category,...field(x.tags)],score,updated:x.updatedAt,image:x.icon,names:[x.name,x.subtitle,x.tagline],keys:[linkKey(x.url)?.key,linkKey(x.appStoreUrl)?.key]})}return timeOf(d)}),
  adapter('cloud','cloud','云存储 Wiki','Cloud Wiki',async add=>{const html=await get('cloud-wiki.html',false),match=html.match(/const DATA\s*=\s*(\[[\s\S]*?\]);/);if(!match)throw Error('Cloud index unavailable');for(const x of expect(JSON.parse(match[1])))add(x.name,x.name,'cloud-wiki.html?item='+encodeURIComponent(x.name),x.desc,{tags:[x.category,...field(x.tags),...field(x.related)]});return ''}),
  adapter('emby','emby','Emby Wiki','Emby Wiki',async add=>{
-  const {getDirectory,wikiEntry}=await import('./emby-wiki-gateway.mjs?v=20261221.private1');
-  const d=await getDirectory();
+  const {getPage,wikiEntry}=await import('./emby-wiki-gateway.mjs?v=20261221.page1');
+  const d=await getPage();
   for(const x of d.items){
    const entry=wikiEntry(x);
    add(x.id||x.catalogKey,x.name,entry.url,entry.desc,entry);
@@ -101,8 +101,8 @@ const adapters=[
  adapter('media','media','影视情报','Media catalog',async add=>{const d=await get('data/media-intel.json');if(!d.works||typeof d.works!=='object')throw Error('Invalid media catalog');for(const [id,x] of Object.entries(d.works)){if(!x?.title)continue;const keys=[id,...arr(x.aliases),...arr(x.links).map(v=>linkKey(v?.url)?.key),x.imdb_id?'imdb-'+x.imdb_id:'',x.tmdb_id?'tmdb-'+(x.kind==='tv'?'tv':'movie')+'-'+x.tmdb_id:''];add(id,x.title,'#media',x.overview,{term:x.title,tags:[x.original_title,...field(x.profile?.genres),...field(x.profile?.keywords)],names:[x.title,x.original_title,x.english_title,...arr(x.alternative_titles).filter(v=>typeof v==='string')],keys,image:x.poster,updated:x.date,variant:x.kind==='anime'?'anime':x.kind==='tv'||x.kind==='series'?'series':arr(x.categories).includes('movies')?'movies':arr(x.categories).includes('upcoming')?'upcoming':'movies',metric:x.profile?.status})}return timeOf(d)}),
  ...[['fixtures','data/real-sports.json','赛事日历','Fixtures'],['extras','data/extra-sports.json','补充赛事','Supplemental sports'],['board','data/board-games.json','棋牌赛事','Board games']].map(([id,url,zh,eng])=>adapter(id,'sports',zh,eng,async add=>{const d=await get(url),teams=new Map();for(const x of expect(d.events)){if(!x.home||!x.away)continue;const title=x.home+' vs '+x.away;add(x.id,title,'#sports',x.league,{tags:[x.sport,x.stage,x.home,x.away],term:x.home,updated:x.start_time,metric:[x.status,x.score_home!=null&&x.score_away!=null?x.score_home+' : '+x.score_away:''].filter(Boolean).join(' · ')});for(const name of [x.home,x.away]){const k=norm(name)+'|'+norm(x.sport);if(!teams.has(k))teams.set(k,{name,sport:x.sport,games:[]});teams.get(k).games.push(x)}}for(const [k,x] of teams){const recent=x.games.sort((a,b)=>String(b.start_time).localeCompare(String(a.start_time))).slice(0,5);add('team:'+id+':'+k,x.name,'#sports',recent.map(g=>g.home+' vs '+g.away).join(' · '),{term:x.name,tags:[x.sport,...recent.map(g=>g.league)],metric:recent.map(g=>[g.id,g.status,g.score_home,g.score_away,g.start_time].join(':')).join('|')})}for(const x of arr(d.standings))if(x.title)add('standing:'+x.id,x.title,'#sports',x.league,{tags:[x.sport],term:x.league});return timeOf(d)}))
 ];
-function cacheRead(a){try{const d=JSON.parse(localStorage.getItem(CACHE+a.id)||'null');if(!d||!Number.isFinite(d.at)||Date.now()-d.at>TTL||!Array.isArray(d.items))return null;return {at:d.at,updated:d.updated,items:d.items.map(normalize).filter(x=>x&&x.source===a.id)}}catch{return null}}
-function cacheWrite(a,items,updated){try{const payload=JSON.stringify({at:Date.now(),updated,items});if(payload.length<=850000)localStorage.setItem(CACHE+a.id,payload)}catch{}}
+function cacheRead(a){try{if(a.id==='emby')localStorage.removeItem(CACHE+'emby');const d=JSON.parse(localStorage.getItem(CACHE+(a.id==='emby'?'emby-paged':a.id))||'null');if(!d||!Number.isFinite(d.at)||Date.now()-d.at>TTL||!Array.isArray(d.items))return null;return {at:d.at,updated:d.updated,items:d.items.map(normalize).filter(x=>x&&x.source===a.id)}}catch{return null}}
+function cacheWrite(a,items,updated){try{const payload=JSON.stringify({at:Date.now(),updated,items});if(payload.length<=850000)localStorage.setItem(CACHE+(a.id==='emby'?'emby-paged':a.id),payload)}catch{}}
 function replaceSource(a,items){for(const [id,x] of entries)if(x.source===a.id)entries.delete(id);for(const x of items)entries.set(x.id,x)}
 async function load(force=false){
  if(loading||(!force&&loaded&&Date.now()-loadedAt<300000))return;
@@ -201,16 +201,20 @@ function scheduleEmbySearch(){
  if(!q||linkKey(q)||(select.value&&select.value!=='emby')||mode!=='search')return;
  if(embySearchPending===q||embySearchResult?.query===q)return;
  embySearchTimer=setTimeout(async()=>{embySearchPending=q;try{
-  const {searchDirectory}=await import('./emby-wiki-gateway.mjs?v=20261221.private1');
-  const keys=await searchDirectory(q);
-  if(search.value.trim().slice(0,100)===q){embySearchResult={query:q,keys:new Set(keys)};if(dialog.open&&mode==='search')render()}
+  const {getPage,wikiEntry}=await import('./emby-wiki-gateway.mjs?v=20261221.page1');
+  const d=await getPage({query:q});
+  const items=d.items.map(wikiEntry).map(normalize).filter(Boolean);
+  if(search.value.trim().slice(0,100)===q){embySearchResult={query:q,items,total:d.total,keys:new Set(items.map(x=>new URL(x.url,location.href).searchParams.get('emby')))};if(dialog.open&&mode==='search')render()}
  }catch{}finally{if(embySearchPending===q)embySearchPending=''}},450);
 }
 function rankedQuery(){
  const q=searchWords(search.value),ref=linkKey(search.value);
- const remote=embySearchResult?.query===search.value.trim().slice(0,100)?embySearchResult.keys:null;
+ const remoteResult=embySearchResult?.query===search.value.trim().slice(0,100)?embySearchResult:null;
+ const remote=remoteResult?.keys;
  scheduleEmbySearch();
- const found=[...entries.values()].filter(x=>(!select.value||select.value===x.category)&&(q.length||select.value||x.category==='section')).map(x=>[x,ref?(x.keys.includes(ref.key)?1000:-1):Math.max(queryScore(x,q),x.category==='emby'&&remote?.has(new URL(x.url,location.href).searchParams.get('emby'))?1:-1)]).filter(x=>x[1]>=0);
+ const combined=new Map(entries);
+ for(const x of remoteResult?.items||[])combined.set(x.id,x);
+ const found=[...combined.values()].filter(x=>(!select.value||select.value===x.category)&&(q.length||select.value||x.category==='section')).map(x=>[x,ref?(x.keys.includes(ref.key)?1000:-1):Math.max(queryScore(x,q),x.category==='emby'&&remote?.has(new URL(x.url,location.href).searchParams.get('emby'))?1:-1)]).filter(x=>x[1]>=0);
  found.sort((a,b)=>sort.value==='name'?a[0].title.localeCompare(b[0].title):sort.value==='recent'?String(b[0].updated).localeCompare(String(a[0].updated))||b[1]-a[1]:sort.value==='score'?(b[0].score??-1)-(a[0].score??-1)||b[1]-a[1]:b[1]-a[1]);return found.map(x=>x[0])
 }
 function related(x){
@@ -241,6 +245,10 @@ function render(){
   else if(!q)for(const q of [...new Set([...state.searches,'Emby','NAS','CarPlay','4K','IPTV'])].slice(0,12))suggestions.append(B(q,()=>runQuery(q)));
   if(q)for(const tag of [...new Set(items.slice(0,8).flatMap(x=>x.tags))].filter(v=>v.length<=32&&norm(v)!==norm(q)).slice(0,6))suggestions.append(B(tag,()=>runQuery(tag,select.value)));
   rows(items,t('没有匹配项，试试其他关键词。','No matches. Try another query.'));
+  if((!select.value||select.value==='emby')&&(select.value==='emby'||embySearchResult?.query===q&&embySearchResult.total>embySearchResult.items.length)){
+   const more=N('a',t('在 Emby Wiki 浏览完整分页结果 ↗','Browse all paged results in Emby Wiki ↗'),'lyd-status');
+   const u=new URL('emby-wiki.html',base);if(q)u.searchParams.set('q',q);more.href=u.href;results.append(more);
+  }
  }else if(mode==='discover'){
   status.textContent=t('基于本机关注、收藏与主题关联，不使用全站用户画像。','Based on local follows, saved items and topic matches; no shared user profile.')+pending;
   heading('继续探索','Continue exploring');const recent=state.history.slice(0,4);for(const x of recent)results.append(row(x));if(!recent.length)results.append(N('p',t('从搜索或精选资源开始。','Start with search or featured resources.'),'lyd-empty'));

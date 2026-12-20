@@ -566,6 +566,7 @@ if(root){
  }
  $('wiki-retry').onclick=()=>load(true);
 
+ search.value=(new URL(location.href).searchParams.get('q')||'').slice(0,100);
  syncSaved();
  load();
 }
