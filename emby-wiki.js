@@ -1,9 +1,9 @@
-import {getDirectory,indexRecord,filterDirectory,wikiEntry} from './emby-wiki-directory.mjs?v=20261220.cc1';
+import {getDirectory,indexRecord,filterDirectory,wikiEntry} from './emby-wiki-directory.mjs?v=20261220.archive1';
 import {preferredLanguage,setPreferredLanguage} from './emby-wiki-lang.mjs?v=20261112.square1';
 import {catalogKey} from './emby-wiki-overrides.mjs?v=20261130.cms1';
 import {avatarSources,attachWikiAvatar} from './emby-wiki-icons.mjs?v=20261130.paid19';
 import {NATURES,STATES} from './emby-wiki-schema.mjs';
-import {el,details,safeCover} from './emby-wiki-ui.mjs?v=20261220.directory1';
+import {el,details,safeCover,archiveProfileFields} from './emby-wiki-ui.mjs?v=20261220.archive1';
 
 const $=id=>document.getElementById(id),root=$('emby-wiki');
 if(root){
@@ -35,7 +35,8 @@ if(root){
   '简介':'Overview','投稿人':'Submitted by','投稿日期':'Submission date',
   '官方网站':'Official website','频道':'Channel','群组':'Group','机器人':'Bot',
   '统计凭证':'Statistics evidence','统计凭证截图':'Statistics screenshot',
-  '统计凭证截图，点击查看原图':'Statistics screenshot — open original'
+  '统计凭证截图，点击查看原图':'Statistics screenshot — open original',
+  '档案记录性质':'Reported category','注册状态（参考）':'Registration status (reference)','存储架构':'Storage','同时播放（路）':'Concurrent streams','资源特色':'Media features','补充介绍':'Additional overview','参考电影（部）':'Reference movie count','参考总集数（集）':'Reference episode count','历史剧集（部）':'Historical series count','资料核实日期':'Archive verification date','参考说明':'Reference notes','开放注册':'Open registration','关闭注册':'Closed registration','限时开放':'Limited registration','邀请制':'Invitation only','半公益服':'Semi-community','私服':'Private'
  };
  const t=value=>language==='en'&&Object.hasOwn(labels,value)?labels[value]:value;
  function localizeText(value){
@@ -354,7 +355,7 @@ if(root){
   const fields=[[t('分类'),t(x.nature||'未分类')],[t('运营状态'),t(x.state||'待核实')],
    ...[['movies','电影'],['series','剧集'],['episodes','集数']].map(([k,label])=>[t(label),counts[k].value===null?'':value(counts[k])+' ('+t(counts[k].method)+')']),
    [t('统计日期'),x.statsDate],[t('开号条件'),x.registration],[t('保号规则'),x.retention],[t('线路与访问'),x.network],[t('费用说明'),x.pricing],
-   [t('资源内容'),[...(x.contents||[]),x.extraContent].filter(Boolean).map(t).join(' · ')],[t('画质与规格'),[...(x.qualities||[]),x.extraQuality].filter(Boolean).map(t).join(' · ')],[t('简介'),x.summary]];
+   [t('资源内容'),[...(x.contents||[]),x.extraContent].filter(Boolean).map(t).join(' · ')],[t('画质与规格'),[...(x.qualities||[]),x.extraQuality].filter(Boolean).map(t).join(' · ')],[t('简介'),x.summary],...archiveProfileFields(x).map(([k,v])=>[t(k),v])];
   const text=[x.name,...fields.filter(([,v])=>v).map(([k,v])=>k+'：'+v),wikiEntry(x).url].join('\n');
   try{await navigator.clipboard.writeText(text);output.textContent=tr('已复制档案资料','Profile data copied')}
   catch{const input=el('textarea');input.readOnly=true;input.value=text;input.setAttribute('aria-label',tr('待复制内容','Text to copy'));output.replaceChildren(tr('请长按复制内容','Select and copy the text'),input);input.focus();input.select()}
@@ -402,7 +403,7 @@ if(root){
   }
   const groups=el('div',undefined,'wk-profile-sections'),dl=content.querySelector('dl');
   if(dl){
-   const children=Array.from(dl.children),ruleKeys=new Set(['开号条件','保号规则','费用说明','线路与访问'].map(t)),statKeys=new Set(['统计日期','录入日期','统计口径','投稿人','投稿日期'].map(t));
+   const children=Array.from(dl.children),ruleKeys=new Set(['开号条件','保号规则','费用说明','线路与访问','注册状态（参考）','同时播放（路）'].map(t)),statKeys=new Set(['统计日期','录入日期','统计口径','投稿人','投稿日期','参考电影（部）','参考总集数（集）','历史剧集（部）','资料核实日期','参考说明'].map(t));
    const categories=[{title:tr('基础资料','Profile'),items:[]},{title:tr('使用规则','Usage rules'),items:[]},{title:tr('数据与来源','Data & provenance'),items:[]}];
    for(let i=0;i+1<children.length;i+=2){const label=children[i].textContent;categories[ruleKeys.has(label)?1:statKeys.has(label)?2:0].items.push([children[i],children[i+1]])}
    for(const group of categories){if(!group.items.length)continue;const section=el('section',undefined,'wk-profile-section'),fields=el('dl');section.append(el('h3',group.title));for(const pair of group.items)fields.append(...pair);section.append(fields);groups.append(section)}
