@@ -18,6 +18,7 @@ try{
    const url=new URL(route.request().url());
    if(url.pathname==='/emby-wiki-feed')return route.fulfill({json:{ok:true,items:[{name:'Omega',nature:'公费服',state:'正常运营',movies:13477,series:20117},{name:'长数字排版测试',movies:100000000,series:99999999,episodes:100000000,moviesWithVersions:100000000,seriesWithVersions:100000000,episodesWithVersions:100000000,statsDate:'2026-11-28'},{name:'历史统计展示测试',publicStats:{movies:7374,series:1234,episodes:56789,date:'2026-10-01',method:'unspecified',sourceName:'测试来源名称',sourceUrl:'https://example.com/source'}}]}});
    if(url.pathname==='/emby-wiki-catalog-feed')return route.fulfill({json:{ok:true,items:[]}});
+   if(url.pathname.endsWith('/functions/v1/wiki-comments')){if(url.searchParams.get('ratings')==='1')return route.fulfill({json:{ok:true,enabled:true,ratings:{omega:{score:4.2,count:2}}}});return route.fulfill({json:{ok:true,enabled:true,review_count:0,rating_count:0,scores:null,distribution:[0,0,0,0,0],items:[]}})}
    if(url.pathname==='/emby-wiki-correction'){correctionPayload=route.request().postDataJSON();return route.fulfill({json:{ok:true,id:correctionPayload.id,status:'pending'}})}
    if(url.hostname==='127.0.0.1')return route.continue();
    return route.abort();
@@ -31,6 +32,8 @@ try{
   assert.deepEqual(await page.locator('a[href]').evaluateAll(nodes=>nodes.map(a=>a.href)),[base+'/emby-wiki-submit.html']);
   assert.equal(await page.locator('.site-header,#ly-discover,#library').count(),0);
   assert.equal(await page.locator('#wiki-sort').inputValue(),'name');
+  assert.equal(await page.locator('#wiki-advanced-filters').isVisible(),false);
+  await page.locator('#wiki-filter-toggle').click();assert.equal(await page.locator('#wiki-advanced-filters').isVisible(),true);assert.ok(await page.locator('#wiki-sort option[value=rating]').count());await page.locator('#wiki-filter-toggle').click();
   await page.locator('#wiki-search').fill('Omega');
   const honorCard=page.getByRole('button',{name:'查看 Omega 的完整档案',exact:true});
   await honorCard.waitFor();
@@ -50,19 +53,22 @@ try{
   await comparison.getByRole('button',{name:'关闭档案'}).click();
   await page.locator('#wiki-clear').click();
   const metrics=await page.locator('.wk-directory-count>strong').evaluateAll(nodes=>nodes.map(n=>({text:n.textContent,width:n.clientWidth,scroll:n.scrollWidth,overflow:getComputedStyle(n).overflow,whiteSpace:getComputedStyle(n).whiteSpace})));
-  assert.deepEqual(metrics.map(x=>x.text),['100,000,000','99,999,999']);
+  assert.deepEqual(metrics.map(x=>x.text),['100,000,000','99,999,999','—']);
   for(const n of metrics)assert.ok(n.scroll<=n.width+1,`${width}px card clipped: ${JSON.stringify(n)}`);
   await page.getByRole('button',{name:'查看 长数字排版测试 的完整档案',exact:true}).click();
+  assert.equal(await page.locator('.wk-profile-tabs button').count(),4);
+  await page.locator('.wk-profile-tab[data-tab=stats]').click();
   const detail=await page.locator('.wk-version-row strong').evaluateAll(nodes=>nodes.map(n=>({text:n.textContent,width:n.clientWidth,scroll:n.scrollWidth,wrap:getComputedStyle(n).whiteSpace})));
   for(const n of detail){assert.ok(n.scroll<=n.width+1,`${width}px detail clipped`);assert.equal(n.wrap,'nowrap')}
   await page.getByRole('button',{name:'关闭档案',exact:true}).click();
   await page.locator('#wiki-search').fill('历史统计展示测试');
   await page.getByRole('button',{name:'查看 历史统计展示测试 的完整档案',exact:true}).click();
+  await page.locator('.wk-profile-tab[data-tab=stats]').click();
   const body=await page.locator('#wiki-detail').innerText();
   assert.ok(body.includes('7,374')&&body.includes('2026-10-01'));
   assert.ok(!body.includes('资料来源')&&!body.includes('测试来源名称')&&!body.includes('原始消息'));
   assert.equal(await page.locator('#wiki-detail a[href="https://example.com/source"]').count(),0);
-  await page.locator('.wk-profile-contribute a').click();
+  await page.locator('.wk-correction-link').click();
   await page.waitForURL(u=>u.pathname==='/emby-wiki-edit.html'&&u.searchParams.get('emby')==='历史统计展示测试');
   await page.locator('#correction-name').waitFor();
   assert.equal(await page.locator('#correction-name').inputValue(),'历史统计展示测试');
