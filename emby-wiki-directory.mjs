@@ -1,5 +1,5 @@
 // The directory and site-wide search must agree on exclusions, edits and statistics.
-import {api} from './emby-wiki-ui.mjs?v=20261220.icons2';
+import {api,publicWikiText} from './emby-wiki-ui.mjs?v=20261220.display1';
 import {applyCatalogOverrides} from './emby-wiki-overrides.mjs?v=20261130.cms1';
 import {editorialSummary} from './emby-wiki-editorial.mjs?v=20261130.community40';
 import {mergeWikiCatalog,fetchWikiSupplement,libraryView} from './emby-wiki-catalog.mjs?v=20261220.archive1';
@@ -94,7 +94,7 @@ export function wikiEntry(x){
  url.searchParams.set('emby',x.catalogKey);
  return {
   id:'emby:'+(x.id||x.catalogKey),category:'emby',source:'emby',title:x.name,
-  url:url.href,term:x.name,desc:String(x.summary||'').slice(0,650),
+  url:url.href,term:x.name,desc:String(publicWikiText(x.summary||'')).slice(0,650),
   tags:[x.nature,x.state,...(x.wikiHonorTags||[]),...(x.contents||[]),...(x.qualities||[])].filter(Boolean),
   updated:x.updatedAt||x.statsDate||'',names:x.aliases||[],
   metric:[x.state,x.registration].filter(Boolean).join(' · ').slice(0,160)
