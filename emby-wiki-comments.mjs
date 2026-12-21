@@ -50,7 +50,15 @@ function showReview(parent,r,{refresh,server}){
   const rating=node('div',undefined,'wk-review-card-score');rating.append(starDisplay(average),node('strong',average.toFixed(1)));article.append(rating);
   const details=node('div',undefined,'wk-review-dimensions');for(const [k,label] of scoreFields){const chip=node('span');chip.append(node('span',label),node('b',String(r[k])));details.append(chip)}article.append(details);
  }
- const body=node('p',r.body,'wk-review-body');if(r.archived){article.append(body,p('资料记录时长 · '+r.usage_period+' · 未经本站验证'));parent.append(article);return}
+ const rawBody=String(r.body||'');
+ const archiveTail=/\s*（档案转述；原帖未打星，评分为整理估计，未评价维度(?:以中性3分暂记|按默认4分暂记，并非原作者实际评分)。）\s*来源：\s*(https?:\/\/[^\s]+)\s*$/;
+ const archiveNote=/\s*（历史整理评分；未提及维度默认4分，非原作者逐项评分。）\s*$/;
+ const archiveMatch=r.archived?rawBody.match(archiveTail):null;
+ const displayBody=r.archived?rawBody.replace(archiveTail,'').replace(archiveNote,'').trim():rawBody;
+ const body=node('p',displayBody,'wk-review-body');if(r.archived){
+  article.append(body,p('资料记录时长 · '+r.usage_period+' · 未经本站验证'));
+  if(archiveMatch){const disclosure=node('details',undefined,'wk-hint');disclosure.append(node('summary','查看原始出处'));try{const url=new URL(archiveMatch[1]);if(url.protocol==='https:'||url.protocol==='http:'){const link=node('a','查看原帖');link.href=url.href;link.target='_blank';link.rel='noopener noreferrer';disclosure.append(link)}}catch{}article.append(disclosure)}
+  parent.append(article);return}
  article.append(body,p((periods[r.usage_period]||'使用时长未注明')+' · 身份与时长自述'));
  const msg=notice(article);let busy=false;const helpful=btn('有帮助 · '+(r.helpful||0),async()=>{if(!token()){msg.textContent='请先验证邮箱登录';return}if(busy)return;busy=true;try{await call('vote',{id:r.id,helpful:true});await refresh()}catch(e){msg.textContent=e.message}finally{busy=false}});
  const report=btn('举报',()=>{if(!token()){msg.textContent='请先验证邮箱登录';return}if(article.querySelector('.wk-review-report'))return;const form=node('div',undefined,'wk-review-report');const reason=field(form,'举报原因',node('textarea'));reason.maxLength=500;const send=btn('提交举报',async()=>{if(reason.value.trim().length<3){msg.textContent='请填写举报原因';return}send.disabled=true;try{await call('report',{id:r.id,reason:reason.value});form.remove();msg.textContent='举报已提交，等待管理员处理'}catch(e){msg.textContent=e.message}finally{send.disabled=false}});form.append(send,btn('取消',()=>form.remove()));article.append(form)});
@@ -108,7 +116,7 @@ export function mountComments(server,{preview=false,onRating}={}){
    }
    if(history){
     const summary=node('div',undefined,'wk-review-card');
-    summary.append(node('strong','历史评分 ★ '+history.score.toFixed(1)+' / 5 · '+history.count+' 条'),p('历史收录评价来自整理资料，含改写反馈及根据档案整理的内容。昵称为资料中的称谓，身份、使用经历及评分未经本站验证，不计入已验证用户评分。'));
+    summary.append(node('strong','历史评分 ★ '+history.score.toFixed(1)+' / 5 · '+history.count+' 条'),p('历史评价为公开反馈及档案资料整理，评分为参考估分（未提及维度默认4分），非原作者逐项打分；不计入本站已验证用户评分。'));
     root.append(summary);
    }
    if(lastMessage){const msg=p(lastMessage);msg.setAttribute('role','status');msg.classList.add('wk-review-success');root.append(msg)}
