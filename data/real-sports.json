@@ -2,39 +2,183 @@
   "schema": 1,
   "fixture_schema_version": 11,
   "source_type": "official_fixtures",
-  "generated_at": "2026-12-21T05:34:18Z",
+  "generated_at": "2026-12-21T13:19:56Z",
   "interval_hours": 6,
   "sources": [
     {
       "tag": "api-sports",
       "status": "partial",
-      "count": 235,
+      "count": 237,
       "failed_groups": 10
     },
     {
       "tag": "pandascore",
       "status": "ok",
-      "count": 68,
+      "count": 70,
       "failed_groups": 0
     }
   ],
   "status": "partial",
   "events": [
     {
-      "id": "basketball-519926",
-      "provider": "api-sports",
-      "sport": "basketball",
-      "league": "NBA",
-      "stage": "2026-2027",
-      "start_time": "2026-12-21T03:00:00Z",
+      "id": "panda-1872347",
+      "provider": "pandascore",
+      "sport": "esports",
+      "league": "CIS Battle",
+      "stage": "Group Stage",
+      "tournament_id": 22650,
+      "tournament_name": "Group Stage",
+      "start_time": "2026-12-21T11:00:00Z",
       "status": "live",
-      "status_detail": "Quarter 4",
-      "home": "Los Angeles Clippers",
-      "away": "Indiana Pacers",
-      "score_home": 124,
-      "score_away": 130,
-      "prominence": 410,
-      "source_url": "https://www.api-basketball.com/"
+      "status_detail": "",
+      "home": "MODUS",
+      "away": "Legends Gaming",
+      "score_home": 1,
+      "score_away": 1,
+      "best_of": 3,
+      "winner_id": null,
+      "prominence": 90,
+      "source_url": "https://www.pandascore.co/"
+    },
+    {
+      "id": "panda-1856468",
+      "provider": "pandascore",
+      "sport": "esports",
+      "league": "European Pro League",
+      "stage": "Playoffs",
+      "tournament_id": 22581,
+      "tournament_name": "Playoffs",
+      "start_time": "2026-12-21T11:30:00Z",
+      "status": "live",
+      "status_detail": "",
+      "home": "Glitch Agency",
+      "away": "NAVI Junior",
+      "score_home": 0,
+      "score_away": 1,
+      "best_of": 3,
+      "winner_id": null,
+      "prominence": 90,
+      "source_url": "https://www.pandascore.co/"
+    },
+    {
+      "id": "panda-1885046",
+      "provider": "pandascore",
+      "sport": "esports",
+      "league": "Esports Pro Circuit",
+      "stage": "Seed Stage Group B",
+      "tournament_id": 22704,
+      "tournament_name": "Seed Stage Group B",
+      "start_time": "2026-12-21T12:00:00Z",
+      "status": "live",
+      "status_detail": "",
+      "home": "Zero Tenacity",
+      "away": "Eclipse",
+      "score_home": 1,
+      "score_away": 0,
+      "best_of": 3,
+      "winner_id": null,
+      "prominence": 90,
+      "source_url": "https://www.pandascore.co/"
+    },
+    {
+      "id": "panda-1882372",
+      "provider": "pandascore",
+      "sport": "esports",
+      "league": "BetBoom Streamers Battle",
+      "stage": "Group A",
+      "tournament_id": 22690,
+      "tournament_name": "Group A",
+      "start_time": "2026-12-21T12:20:00Z",
+      "status": "live",
+      "status_detail": "",
+      "home": "Team OverDrive",
+      "away": "Team Solo",
+      "score_home": 0,
+      "score_away": 1,
+      "best_of": 3,
+      "winner_id": null,
+      "prominence": 90,
+      "source_url": "https://www.pandascore.co/"
+    },
+    {
+      "id": "panda-1885228",
+      "provider": "pandascore",
+      "sport": "esports",
+      "league": "United21",
+      "stage": "Playoffs",
+      "tournament_id": 22709,
+      "tournament_name": "Playoffs",
+      "start_time": "2026-12-21T12:30:00Z",
+      "status": "live",
+      "status_detail": "",
+      "home": "Fortress",
+      "away": "KOMANDA",
+      "score_home": 0,
+      "score_away": 1,
+      "best_of": 3,
+      "winner_id": null,
+      "prominence": 90,
+      "source_url": "https://www.pandascore.co/"
+    },
+    {
+      "id": "panda-1885161",
+      "provider": "pandascore",
+      "sport": "esports",
+      "league": "Winline Star Series",
+      "stage": "Group A",
+      "tournament_id": 22707,
+      "tournament_name": "Group A",
+      "start_time": "2026-12-21T13:10:00Z",
+      "status": "live",
+      "status_detail": "",
+      "home": "Stariy Bog Club",
+      "away": "Recrent Club",
+      "score_home": 0,
+      "score_away": 0,
+      "best_of": 3,
+      "winner_id": null,
+      "prominence": 90,
+      "source_url": "https://www.pandascore.co/"
+    },
+    {
+      "id": "panda-1885173",
+      "provider": "pandascore",
+      "sport": "esports",
+      "league": "Winline Star Series",
+      "stage": "Group B",
+      "tournament_id": 22708,
+      "tournament_name": "Group B",
+      "start_time": "2026-12-21T13:10:00Z",
+      "status": "live",
+      "status_detail": "",
+      "home": "Cooman Club",
+      "away": "Daxak Club",
+      "score_home": 0,
+      "score_away": 0,
+      "best_of": 3,
+      "winner_id": null,
+      "prominence": 90,
+      "source_url": "https://www.pandascore.co/"
+    },
+    {
+      "id": "panda-1876584",
+      "provider": "pandascore",
+      "sport": "esports",
+      "league": "EPL Masters",
+      "stage": "Group A",
+      "tournament_id": 22676,
+      "tournament_name": "Group A",
+      "start_time": "2026-12-21T13:15:00Z",
+      "status": "live",
+      "status_detail": "",
+      "home": "Team Lynx",
+      "away": "HULIGANI",
+      "score_home": 0,
+      "score_away": 0,
+      "best_of": 3,
+      "winner_id": null,
+      "prominence": 325,
+      "source_url": "https://www.pandascore.co/"
     },
     {
       "id": "basketball-538803",
@@ -61,8 +205,24 @@
       "start_time": "2026-12-21T17:00:00Z",
       "status": "scheduled",
       "status_detail": "Not Started",
-      "home": "Coachella Valley Lakers",
-      "away": "Maine Celtics",
+      "home": "Maine Celtics",
+      "away": "Coachella Valley Lakers",
+      "score_home": null,
+      "score_away": null,
+      "prominence": 410,
+      "source_url": "https://www.api-basketball.com/"
+    },
+    {
+      "id": "basketball-539101",
+      "provider": "api-sports",
+      "sport": "basketball",
+      "league": "NBA - G League",
+      "stage": "2026-2027",
+      "start_time": "2026-12-21T19:00:00Z",
+      "status": "scheduled",
+      "status_detail": "Not Started",
+      "home": "San Diego Clippers",
+      "away": "Windy City Bulls",
       "score_home": null,
       "score_away": null,
       "prominence": 410,
@@ -79,6 +239,22 @@
       "status_detail": "Not Started",
       "home": "Sioux Falls Skyforce",
       "away": "Greensboro Swarm",
+      "score_home": null,
+      "score_away": null,
+      "prominence": 410,
+      "source_url": "https://www.api-basketball.com/"
+    },
+    {
+      "id": "basketball-539102",
+      "provider": "api-sports",
+      "sport": "basketball",
+      "league": "NBA - G League",
+      "stage": "2026-2027",
+      "start_time": "2026-12-21T21:30:00Z",
+      "status": "scheduled",
+      "status_detail": "Not Started",
+      "home": "Austin Toros Spurs",
+      "away": "Osceola Magic",
       "score_home": null,
       "score_away": null,
       "prominence": 410,
@@ -389,46 +565,6 @@
       "source_url": "https://www.api-basketball.com/"
     },
     {
-      "id": "panda-1876583",
-      "provider": "pandascore",
-      "sport": "esports",
-      "league": "EPL Masters",
-      "stage": "Group A",
-      "tournament_id": 22676,
-      "tournament_name": "Group A",
-      "start_time": "2026-12-21T10:00:00Z",
-      "status": "scheduled",
-      "status_detail": "",
-      "home": "CyberHero",
-      "away": "V",
-      "score_home": null,
-      "score_away": null,
-      "best_of": 3,
-      "winner_id": null,
-      "prominence": 325,
-      "source_url": "https://www.pandascore.co/"
-    },
-    {
-      "id": "panda-1876584",
-      "provider": "pandascore",
-      "sport": "esports",
-      "league": "EPL Masters",
-      "stage": "Group A",
-      "tournament_id": 22676,
-      "tournament_name": "Group A",
-      "start_time": "2026-12-21T13:00:00Z",
-      "status": "scheduled",
-      "status_detail": "",
-      "home": "Team Lynx",
-      "away": "HULIGANI",
-      "score_home": null,
-      "score_away": null,
-      "best_of": 3,
-      "winner_id": null,
-      "prominence": 325,
-      "source_url": "https://www.pandascore.co/"
-    },
-    {
       "id": "panda-1876596",
       "provider": "pandascore",
       "sport": "esports",
@@ -641,218 +777,6 @@
       "source_url": "https://www.api-basketball.com/"
     },
     {
-      "id": "basketball-531121",
-      "provider": "api-sports",
-      "sport": "basketball",
-      "league": "NCAA Women",
-      "stage": "2026-2027",
-      "start_time": "2026-12-21T16:00:00Z",
-      "status": "scheduled",
-      "status_detail": "Not Started",
-      "home": "Temple Owls W",
-      "away": "North Dakota St W",
-      "score_home": null,
-      "score_away": null,
-      "prominence": 220,
-      "source_url": "https://www.api-basketball.com/"
-    },
-    {
-      "id": "basketball-533455",
-      "provider": "api-sports",
-      "sport": "basketball",
-      "league": "NCAA Women",
-      "stage": "2026-2027",
-      "start_time": "2026-12-21T16:00:00Z",
-      "status": "scheduled",
-      "status_detail": "Not Started",
-      "home": "Hofstra W",
-      "away": "Delaware State W",
-      "score_home": null,
-      "score_away": null,
-      "prominence": 220,
-      "source_url": "https://www.api-basketball.com/"
-    },
-    {
-      "id": "panda-1872346",
-      "provider": "pandascore",
-      "sport": "esports",
-      "league": "CIS Battle",
-      "stage": "Group Stage",
-      "tournament_id": 22650,
-      "tournament_name": "Group Stage",
-      "start_time": "2026-12-21T08:00:00Z",
-      "status": "scheduled",
-      "status_detail": "",
-      "home": "Monaspa",
-      "away": "Level UP",
-      "score_home": null,
-      "score_away": null,
-      "best_of": 3,
-      "winner_id": null,
-      "prominence": 90,
-      "source_url": "https://www.pandascore.co/"
-    },
-    {
-      "id": "panda-1856467",
-      "provider": "pandascore",
-      "sport": "esports",
-      "league": "European Pro League",
-      "stage": "Playoffs",
-      "tournament_id": 22581,
-      "tournament_name": "Playoffs",
-      "start_time": "2026-12-21T09:00:00Z",
-      "status": "scheduled",
-      "status_detail": "",
-      "home": "Nice Try",
-      "away": "Fire Flux Esports",
-      "score_home": null,
-      "score_away": null,
-      "best_of": 3,
-      "winner_id": null,
-      "prominence": 90,
-      "source_url": "https://www.pandascore.co/"
-    },
-    {
-      "id": "panda-1885227",
-      "provider": "pandascore",
-      "sport": "esports",
-      "league": "United21",
-      "stage": "Playoffs",
-      "tournament_id": 22709,
-      "tournament_name": "Playoffs",
-      "start_time": "2026-12-21T09:00:00Z",
-      "status": "scheduled",
-      "status_detail": "",
-      "home": "Bad Beavers",
-      "away": "The Chosen Few",
-      "score_home": null,
-      "score_away": null,
-      "best_of": 3,
-      "winner_id": null,
-      "prominence": 90,
-      "source_url": "https://www.pandascore.co/"
-    },
-    {
-      "id": "panda-1872347",
-      "provider": "pandascore",
-      "sport": "esports",
-      "league": "CIS Battle",
-      "stage": "Group Stage",
-      "tournament_id": 22650,
-      "tournament_name": "Group Stage",
-      "start_time": "2026-12-21T11:00:00Z",
-      "status": "scheduled",
-      "status_detail": "",
-      "home": "MODUS",
-      "away": "Legends Gaming",
-      "score_home": null,
-      "score_away": null,
-      "best_of": 3,
-      "winner_id": null,
-      "prominence": 90,
-      "source_url": "https://www.pandascore.co/"
-    },
-    {
-      "id": "panda-1856468",
-      "provider": "pandascore",
-      "sport": "esports",
-      "league": "European Pro League",
-      "stage": "Playoffs",
-      "tournament_id": 22581,
-      "tournament_name": "Playoffs",
-      "start_time": "2026-12-21T11:30:00Z",
-      "status": "scheduled",
-      "status_detail": "",
-      "home": "Glitch Agency",
-      "away": "NAVI Junior",
-      "score_home": null,
-      "score_away": null,
-      "best_of": 3,
-      "winner_id": null,
-      "prominence": 90,
-      "source_url": "https://www.pandascore.co/"
-    },
-    {
-      "id": "panda-1885228",
-      "provider": "pandascore",
-      "sport": "esports",
-      "league": "United21",
-      "stage": "Playoffs",
-      "tournament_id": 22709,
-      "tournament_name": "Playoffs",
-      "start_time": "2026-12-21T11:30:00Z",
-      "status": "scheduled",
-      "status_detail": "",
-      "home": "Fortress",
-      "away": "KOMANDA",
-      "score_home": null,
-      "score_away": null,
-      "best_of": 3,
-      "winner_id": null,
-      "prominence": 90,
-      "source_url": "https://www.pandascore.co/"
-    },
-    {
-      "id": "panda-1882372",
-      "provider": "pandascore",
-      "sport": "esports",
-      "league": "BetBoom Streamers Battle",
-      "stage": "Group A",
-      "tournament_id": 22690,
-      "tournament_name": "Group A",
-      "start_time": "2026-12-21T12:00:00Z",
-      "status": "scheduled",
-      "status_detail": "",
-      "home": "Team OverDrive",
-      "away": "Team Solo",
-      "score_home": null,
-      "score_away": null,
-      "best_of": 3,
-      "winner_id": null,
-      "prominence": 90,
-      "source_url": "https://www.pandascore.co/"
-    },
-    {
-      "id": "panda-1885046",
-      "provider": "pandascore",
-      "sport": "esports",
-      "league": "Esports Pro Circuit",
-      "stage": "Seed Stage Group B",
-      "tournament_id": 22704,
-      "tournament_name": "Seed Stage Group B",
-      "start_time": "2026-12-21T12:00:00Z",
-      "status": "scheduled",
-      "status_detail": "",
-      "home": "Zero Tenacity",
-      "away": "Eclipse",
-      "score_home": null,
-      "score_away": null,
-      "best_of": 3,
-      "winner_id": null,
-      "prominence": 90,
-      "source_url": "https://www.pandascore.co/"
-    },
-    {
-      "id": "panda-1885161",
-      "provider": "pandascore",
-      "sport": "esports",
-      "league": "Winline Star Series",
-      "stage": "Group A",
-      "tournament_id": 22707,
-      "tournament_name": "Group A",
-      "start_time": "2026-12-21T13:00:00Z",
-      "status": "scheduled",
-      "status_detail": "",
-      "home": "Stariy Bog Club",
-      "away": "Recrent Club",
-      "score_home": null,
-      "score_away": null,
-      "best_of": 3,
-      "winner_id": null,
-      "prominence": 90,
-      "source_url": "https://www.pandascore.co/"
-    },
-    {
       "id": "panda-1872348",
       "provider": "pandascore",
       "sport": "esports",
@@ -973,6 +897,242 @@
       "source_url": "https://www.pandascore.co/"
     },
     {
+      "id": "panda-1885162",
+      "provider": "pandascore",
+      "sport": "esports",
+      "league": "Winline Star Series",
+      "stage": "Group A",
+      "tournament_id": 22707,
+      "tournament_name": "Group A",
+      "start_time": "2026-12-21T16:00:00Z",
+      "status": "scheduled",
+      "status_detail": "",
+      "home": "GPK Club",
+      "away": "Stariy Bog Club",
+      "score_home": null,
+      "score_away": null,
+      "best_of": 3,
+      "winner_id": null,
+      "prominence": 90,
+      "source_url": "https://www.pandascore.co/"
+    },
+    {
+      "id": "panda-1885172",
+      "provider": "pandascore",
+      "sport": "esports",
+      "league": "Winline Star Series",
+      "stage": "Group B",
+      "tournament_id": 22708,
+      "tournament_name": "Group B",
+      "start_time": "2026-12-21T16:00:00Z",
+      "status": "scheduled",
+      "status_detail": "",
+      "home": "Daxak Club",
+      "away": "Rostik999 Club",
+      "score_home": null,
+      "score_away": null,
+      "best_of": 3,
+      "winner_id": null,
+      "prominence": 90,
+      "source_url": "https://www.pandascore.co/"
+    },
+    {
+      "id": "panda-1872349",
+      "provider": "pandascore",
+      "sport": "esports",
+      "league": "CIS Battle",
+      "stage": "Group Stage",
+      "tournament_id": 22650,
+      "tournament_name": "Group Stage",
+      "start_time": "2026-12-21T17:00:00Z",
+      "status": "scheduled",
+      "status_detail": "",
+      "home": "Zero Tenacity",
+      "away": "Spirit Academy",
+      "score_home": null,
+      "score_away": null,
+      "best_of": 3,
+      "winner_id": null,
+      "prominence": 90,
+      "source_url": "https://www.pandascore.co/"
+    },
+    {
+      "id": "panda-1874462",
+      "provider": "pandascore",
+      "sport": "esports",
+      "league": "TESFED Turkish Cup",
+      "stage": "Playoffs",
+      "tournament_id": 22656,
+      "tournament_name": "Playoffs",
+      "start_time": "2026-12-21T17:30:00Z",
+      "status": "scheduled",
+      "status_detail": "",
+      "home": "Eternal Fire",
+      "away": "Pcific Esports",
+      "score_home": null,
+      "score_away": null,
+      "best_of": 3,
+      "winner_id": null,
+      "prominence": 90,
+      "source_url": "https://www.pandascore.co/"
+    },
+    {
+      "id": "panda-1882364",
+      "provider": "pandascore",
+      "sport": "esports",
+      "league": "BetBoom Streamers Battle",
+      "stage": "Group B",
+      "tournament_id": 22691,
+      "tournament_name": "Group B",
+      "start_time": "2026-12-21T18:00:00Z",
+      "status": "scheduled",
+      "status_detail": "",
+      "home": "Team buster",
+      "away": "Team Shadowkek",
+      "score_home": null,
+      "score_away": null,
+      "best_of": 3,
+      "winner_id": null,
+      "prominence": 90,
+      "source_url": "https://www.pandascore.co/"
+    },
+    {
+      "id": "panda-1885031",
+      "provider": "pandascore",
+      "sport": "esports",
+      "league": "Esports Pro Circuit",
+      "stage": "Seed Stage Group A",
+      "tournament_id": 22703,
+      "tournament_name": "Seed Stage Group A",
+      "start_time": "2026-12-21T18:00:00Z",
+      "status": "scheduled",
+      "status_detail": "",
+      "home": "Team Synapse",
+      "away": "Team Lynx",
+      "score_home": null,
+      "score_away": null,
+      "best_of": 3,
+      "winner_id": null,
+      "prominence": 90,
+      "source_url": "https://www.pandascore.co/"
+    },
+    {
+      "id": "panda-1873599",
+      "provider": "pandascore",
+      "sport": "esports",
+      "league": "CCT Europe",
+      "stage": "Playoffs",
+      "tournament_id": 22644,
+      "tournament_name": "Playoffs",
+      "start_time": "2026-12-21T19:00:00Z",
+      "status": "scheduled",
+      "status_detail": "",
+      "home": "DNK",
+      "away": "ENCELADE",
+      "score_home": null,
+      "score_away": null,
+      "best_of": 3,
+      "winner_id": null,
+      "prominence": 90,
+      "source_url": "https://www.pandascore.co/"
+    },
+    {
+      "id": "panda-1872350",
+      "provider": "pandascore",
+      "sport": "esports",
+      "league": "CIS Battle",
+      "stage": "Group Stage",
+      "tournament_id": 22650,
+      "tournament_name": "Group Stage",
+      "start_time": "2026-12-22T08:00:00Z",
+      "status": "scheduled",
+      "status_detail": "",
+      "home": "Monaspa",
+      "away": "4Pirates",
+      "score_home": null,
+      "score_away": null,
+      "best_of": 3,
+      "winner_id": null,
+      "prominence": 90,
+      "source_url": "https://www.pandascore.co/"
+    },
+    {
+      "id": "panda-1885032",
+      "provider": "pandascore",
+      "sport": "esports",
+      "league": "Esports Pro Circuit",
+      "stage": "Seed Stage Group A",
+      "tournament_id": 22703,
+      "tournament_name": "Seed Stage Group A",
+      "start_time": "2026-12-22T09:00:00Z",
+      "status": "scheduled",
+      "status_detail": "",
+      "home": "Team Synapse",
+      "away": "Legends Gaming",
+      "score_home": null,
+      "score_away": null,
+      "best_of": 3,
+      "winner_id": null,
+      "prominence": 90,
+      "source_url": "https://www.pandascore.co/"
+    },
+    {
+      "id": "panda-1885229",
+      "provider": "pandascore",
+      "sport": "esports",
+      "league": "United21",
+      "stage": "Playoffs",
+      "tournament_id": 22709,
+      "tournament_name": "Playoffs",
+      "start_time": "2026-12-22T09:00:00Z",
+      "status": "scheduled",
+      "status_detail": "",
+      "home": "VOIT",
+      "away": "Passion Academy",
+      "score_home": null,
+      "score_away": null,
+      "best_of": 3,
+      "winner_id": null,
+      "prominence": 90,
+      "source_url": "https://www.pandascore.co/"
+    },
+    {
+      "id": "panda-1885230",
+      "provider": "pandascore",
+      "sport": "esports",
+      "league": "United21",
+      "stage": "Playoffs",
+      "tournament_id": 22709,
+      "tournament_name": "Playoffs",
+      "start_time": "2026-12-22T11:30:00Z",
+      "status": "scheduled",
+      "status_detail": "",
+      "home": "Invicta",
+      "away": "Esport Academy Copenhagen",
+      "score_home": null,
+      "score_away": null,
+      "best_of": 3,
+      "winner_id": null,
+      "prominence": 90,
+      "source_url": "https://www.pandascore.co/"
+    },
+    {
+      "id": "basketball-519926",
+      "provider": "api-sports",
+      "sport": "basketball",
+      "league": "NBA",
+      "stage": "2026-2027",
+      "start_time": "2026-12-21T03:00:00Z",
+      "status": "finished",
+      "status_detail": "Game Finished",
+      "home": "Los Angeles Clippers",
+      "away": "Indiana Pacers",
+      "score_home": 124,
+      "score_away": 132,
+      "prominence": 410,
+      "source_url": "https://www.api-basketball.com/"
+    },
+    {
       "id": "basketball-528058",
       "provider": "api-sports",
       "sport": "basketball",
@@ -1044,7 +1204,7 @@
       "stage": "2026-2027",
       "start_time": "2026-12-21T01:30:00Z",
       "status": "finished",
-      "status_detail": "Game Finished",
+      "status_detail": "After Over Time",
       "home": "Loyola Chicago",
       "away": "Nevada",
       "score_home": 86,
@@ -1210,22 +1370,6 @@
       "score_home": 96,
       "score_away": 109,
       "prominence": 410,
-      "source_url": "https://www.api-basketball.com/"
-    },
-    {
-      "id": "basketball-528055",
-      "provider": "api-sports",
-      "sport": "basketball",
-      "league": "NCAA",
-      "stage": "2026-2027",
-      "start_time": "2026-12-21T00:00:00Z",
-      "status": "finished",
-      "status_detail": "Game Finished",
-      "home": "Kent State",
-      "away": "Nebraska O.",
-      "score_home": 56,
-      "score_away": 63,
-      "prominence": 220,
       "source_url": "https://www.api-basketball.com/"
     }
   ],
@@ -1394,12 +1538,12 @@
               "match_id": "1643099",
               "previous_matches": [
                 {
-                  "match_id": "1643092",
-                  "type": "loser"
-                },
-                {
                   "match_id": "1643098",
                   "type": "winner"
+                },
+                {
+                  "match_id": "1643092",
+                  "type": "loser"
                 }
               ],
               "bracket_side": "lower",
@@ -1420,12 +1564,12 @@
               "match_id": "1643097",
               "previous_matches": [
                 {
-                  "match_id": "1643090",
-                  "type": "loser"
-                },
-                {
                   "match_id": "1643095",
                   "type": "winner"
+                },
+                {
+                  "match_id": "1643090",
+                  "type": "loser"
                 }
               ],
               "bracket_side": "lower",
@@ -1441,12 +1585,12 @@
               "match_id": "1643096",
               "previous_matches": [
                 {
-                  "match_id": "1643091",
-                  "type": "loser"
-                },
-                {
                   "match_id": "1643094",
                   "type": "winner"
+                },
+                {
+                  "match_id": "1643091",
+                  "type": "loser"
                 }
               ],
               "bracket_side": "lower",
@@ -1506,11 +1650,11 @@
               "match_id": "1643098",
               "previous_matches": [
                 {
-                  "match_id": "1643096",
+                  "match_id": "1643097",
                   "type": "winner"
                 },
                 {
-                  "match_id": "1643097",
+                  "match_id": "1643096",
                   "type": "winner"
                 }
               ],
@@ -2281,11 +2425,11 @@
               "match_id": "1856466",
               "previous_matches": [
                 {
-                  "match_id": "1856461",
+                  "match_id": "1856462",
                   "type": "winner"
                 },
                 {
-                  "match_id": "1856462",
+                  "match_id": "1856461",
                   "type": "winner"
                 }
               ],
@@ -2341,11 +2485,11 @@
               "match_id": "1856463",
               "previous_matches": [
                 {
-                  "match_id": "1856455",
+                  "match_id": "1856456",
                   "type": "winner"
                 },
                 {
-                  "match_id": "1856456",
+                  "match_id": "1856455",
                   "type": "winner"
                 }
               ],
@@ -2361,8 +2505,8 @@
             {
               "home": "Glitch Agency",
               "away": "NAVI Junior",
-              "score_home": null,
-              "score_away": null,
+              "score_home": 0,
+              "score_away": 1,
               "match_id": "1856468",
               "previous_matches": [
                 {
@@ -2380,8 +2524,8 @@
             {
               "home": "Nice Try",
               "away": "Fire Flux Esports",
-              "score_home": null,
-              "score_away": null,
+              "score_home": 1,
+              "score_away": 2,
               "match_id": "1856467",
               "previous_matches": [
                 {
@@ -2394,7 +2538,8 @@
                 }
               ],
               "best_of": 3,
-              "start_time": "2026-12-21T09:00:00Z"
+              "start_time": "2026-12-21T09:00:00Z",
+              "winner": "Fire Flux Esports"
             }
           ]
         }
@@ -2975,16 +3120,16 @@
         },
         {
           "rank": 2,
-          "team": "Zero Tenacity",
-          "wins": 2,
-          "losses": 1,
+          "team": "CyberHero",
+          "wins": 3,
+          "losses": 2,
           "group": ""
         },
         {
           "rank": 3,
-          "team": "CyberHero",
+          "team": "Zero Tenacity",
           "wins": 2,
-          "losses": 2,
+          "losses": 1,
           "group": ""
         },
         {
@@ -3002,10 +3147,10 @@
           "group": ""
         },
         {
-          "rank": 6,
+          "rank": 5,
           "team": "V",
           "wins": 1,
-          "losses": 1,
+          "losses": 2,
           "group": ""
         },
         {
@@ -3018,6 +3163,96 @@
       ],
       "sport": "esports",
       "prominence": 325
+    },
+    {
+      "id": "panda-22650",
+      "title": "CIS Battle · Group Stage",
+      "kind": "esports",
+      "provider": "pandascore",
+      "league": "CIS Battle",
+      "stage": "Group Stage",
+      "phase_group": "",
+      "groups": [
+        {
+          "rank": 1,
+          "team": "MODUS",
+          "wins": 6,
+          "losses": 0,
+          "group": ""
+        },
+        {
+          "rank": 2,
+          "team": "Legends Gaming",
+          "wins": 4,
+          "losses": 1,
+          "group": ""
+        },
+        {
+          "rank": 3,
+          "team": "Monaspa",
+          "wins": 3,
+          "losses": 3,
+          "group": ""
+        },
+        {
+          "rank": 4,
+          "team": "Yellow Submarine",
+          "wins": 3,
+          "losses": 1,
+          "group": ""
+        },
+        {
+          "rank": 5,
+          "team": "Zero Tenacity",
+          "wins": 3,
+          "losses": 1,
+          "group": ""
+        },
+        {
+          "rank": 6,
+          "team": "4Pirates",
+          "wins": 3,
+          "losses": 3,
+          "group": ""
+        },
+        {
+          "rank": 7,
+          "team": "Spirit Academy",
+          "wins": 2,
+          "losses": 2,
+          "group": ""
+        },
+        {
+          "rank": 8,
+          "team": "ggsel",
+          "wins": 1,
+          "losses": 1,
+          "group": ""
+        },
+        {
+          "rank": 9,
+          "team": "7Hope eSports",
+          "wins": 1,
+          "losses": 7,
+          "group": ""
+        },
+        {
+          "rank": 10,
+          "team": "Team Synapse",
+          "wins": 0,
+          "losses": 2,
+          "group": ""
+        },
+        {
+          "rank": 11,
+          "team": "Level UP",
+          "wins": 0,
+          "losses": 5,
+          "group": ""
+        }
+      ],
+      "sport": "esports",
+      "prominence": 90
     },
     {
       "id": "panda-22704",
@@ -3065,99 +3300,9 @@
         }
       ],
       "sport": "esports",
-      "prominence": 90
-    },
-    {
-      "id": "panda-22650",
-      "title": "CIS Battle · Group Stage",
-      "kind": "esports",
-      "provider": "pandascore",
-      "league": "CIS Battle",
-      "stage": "Group Stage",
-      "phase_group": "",
-      "groups": [
-        {
-          "rank": 1,
-          "team": "MODUS",
-          "wins": 6,
-          "losses": 0,
-          "group": ""
-        },
-        {
-          "rank": 2,
-          "team": "Legends Gaming",
-          "wins": 4,
-          "losses": 1,
-          "group": ""
-        },
-        {
-          "rank": 3,
-          "team": "4Pirates",
-          "wins": 3,
-          "losses": 3,
-          "group": ""
-        },
-        {
-          "rank": 4,
-          "team": "Monaspa",
-          "wins": 2,
-          "losses": 3,
-          "group": ""
-        },
-        {
-          "rank": 5,
-          "team": "Yellow Submarine",
-          "wins": 3,
-          "losses": 1,
-          "group": ""
-        },
-        {
-          "rank": 6,
-          "team": "Zero Tenacity",
-          "wins": 3,
-          "losses": 1,
-          "group": ""
-        },
-        {
-          "rank": 7,
-          "team": "Spirit Academy",
-          "wins": 2,
-          "losses": 2,
-          "group": ""
-        },
-        {
-          "rank": 8,
-          "team": "ggsel",
-          "wins": 1,
-          "losses": 1,
-          "group": ""
-        },
-        {
-          "rank": 9,
-          "team": "7Hope eSports",
-          "wins": 1,
-          "losses": 7,
-          "group": ""
-        },
-        {
-          "rank": 10,
-          "team": "Team Synapse",
-          "wins": 0,
-          "losses": 2,
-          "group": ""
-        },
-        {
-          "rank": 11,
-          "team": "Level UP",
-          "wins": 0,
-          "losses": 4,
-          "group": ""
-        }
-      ],
-      "sport": "esports",
       "prominence": 90,
       "status": "stale",
-      "verified_at": "2026-12-20T23:24:57Z"
+      "verified_at": "2026-12-21T05:34:18Z"
     }
   ],
   "phase_coverage": {
