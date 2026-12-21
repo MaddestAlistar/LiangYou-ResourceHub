@@ -32,9 +32,13 @@ export async function getPage({page=1,query='',nature='',state='',stats=false,so
  pagePending.set(key,job);return job;
 }
 const inFlightProfiles=new Map();
-export async function getProfile(key,{force=false}={}){
+export function cachedProfile(key){
  const old=profiles.get(key);
- if(!force&&old&&Date.now()-old.cachedAt<120000)return old;
+ return old&&Date.now()-old.cachedAt<120000?old:null;
+}
+export async function getProfile(key,{force=false}={}){
+ const old=cachedProfile(key);
+ if(!force&&old)return old;
  if(!force&&inFlightProfiles.has(key))return inFlightProfiles.get(key);
  const job=request('profile',{key}).then(d=>{
   if(!d.item||d.item.catalogKey!==key)throw Error('档案编号不一致');

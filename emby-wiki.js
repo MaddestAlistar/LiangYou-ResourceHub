@@ -1,4 +1,4 @@
-import {getPage,getProfile,indexRecord,wikiEntry} from './emby-wiki-gateway.mjs?v=20261221.fast1';
+import {getPage,getProfile,cachedProfile,indexRecord,wikiEntry} from './emby-wiki-gateway.mjs?v=20261221.entry1';
 import {preferredLanguage,setPreferredLanguage} from './emby-wiki-lang.mjs?v=20261112.square1';
 import {catalogKey} from './emby-wiki-overrides.mjs?v=20261130.cms1';
 import {avatarSources,attachWikiAvatar} from './emby-wiki-icons.mjs?v=20261220.avatarEdit1';
@@ -24,7 +24,7 @@ if(root){
   return parts;
  }
  const ratingMap=new Map();let ratingsReady=false,ratingsLoading=false,detailTab='profile';
- let openingKey=null,detailSeq=0,searchTimer,loadSeq=0;
+ let detailSeq=0,searchTimer,loadSeq=0;
  let pageInfo={total:0,overview:{all:0,operating:0,community:0,sponsored:0},hidden:[]};
  const known=new Map();
  let rows=[],matches=[],favorites=new Set(),page=1,active=null,loading=false,loaded=false,partial=false,failed=false;
@@ -272,10 +272,8 @@ if(root){
   if(dateLabel(x))meta.append(el('span',dateLabel(x)));
   if(method(r))meta.append(el('span',method(r)));
   const footer=el('div',undefined,'wk-directory-footer');
-  const detail=action('',()=>openingKey===keyOf(r)?cancelOpening():open(r),'wk-directory-link');
-  detail.dataset.profileKey=keyOf(r);
-  detail.setAttribute('aria-live','polite');
-  paintDetailButton(detail);
+  const detail=action(tr('详情 →','Details →'),()=>open(r),'wk-directory-link');
+  detail.setAttribute('aria-haspopup','dialog');
   footer.append(detail,pickButton(r));
   box.append(header,badges,numbers,meta,footer);return box;
  }
@@ -339,7 +337,6 @@ if(root){
   showPage();
  }
  function changed(){
-  cancelOpening();
   notice='';clearTimeout(searchTimer);++loadSeq;loading=false;
   searchTimer=setTimeout(()=>load(false,1),250);
   reset.hidden=!search.value&&!nature.value&&!state.value&&sort.value==='name'&&![stats,saved].some(pressed);
@@ -379,6 +376,7 @@ if(root){
   $('wiki-detail-title').textContent=title;
   $('wiki-detail-meta').textContent=meta;
   dialog.classList.toggle('wk-comparison',compare);
+  dialog.classList.toggle('wk-opening',!!content.classList?.contains('wk-entry'));
   dialog.querySelector('.wk-correction-link')?.remove();
   const top=dialog.open?dialog.scrollTop:0;
   body.replaceChildren(content);
@@ -423,41 +421,42 @@ if(root){
   }
   return {metrics,scoreCell,paintScore};
  }
- function paintDetailButton(b){
-  const busy=b.dataset.profileKey===openingKey;
-  b.textContent=busy?tr('读取中 ×','Loading ×'):tr('详情 →','Details →');
-  if(busy)b.setAttribute('aria-label',tr('正在读取，点击取消','Loading, click to cancel'));
-  else b.removeAttribute('aria-label');
+ function showEntry(r){
+  const stage=el('section',undefined,'wk-entry');
+  const emblem=el('div',undefined,'wk-entry-emblem');
+  emblem.setAttribute('aria-hidden','true');
+  const mark=r.x.name?cover(r.x):el('span','良','wk-directory-cover');
+  emblem.append(mark);
+  const label=el('div',tr('正在打开档案','Opening profile'),'wk-entry-label');
+  label.setAttribute('role','status');
+  stage.append(emblem,label);
+  present(r.x.name||tr('服务器档案','Server profile'),'LIANGYOU · EMBY WIKI',stage);
+  dialog.scrollTop=0;
+  return label;
  }
- function setOpening(key){
-  openingKey=key;
-  list.querySelectorAll('.wk-directory-link[data-profile-key]').forEach(paintDetailButton);
- }
- function cancelOpening(){
-  if(openingKey===null)return;
-  ++detailSeq;
-  setOpening(null);
- }
- document.addEventListener('keydown',event=>{
-  if(event.key==='Escape'&&!dialog.open)cancelOpening();
- });
  async function open(r){
-  const key=keyOf(r);
-  if(openingKey===key)return;
-  const seq=++detailSeq;
-  setOpening(key);
+  const key=keyOf(r),seq=++detailSeq;
+  let slow;
   try{
-   const d=await getProfile(key);
-   if(seq!==detailSeq)return;
+   let d=cachedProfile(key);
+   if(!d){
+    const pending=getProfile(key);
+    const label=showEntry(r);
+    slow=setTimeout(()=>{
+     if(seq===detailSeq&&label.isConnected)label.textContent=tr('连接较慢，请稍候','Still connecting…');
+    },4500);
+    d=await pending;
+    if(seq!==detailSeq||!dialog.open)return;
+   }
    const row=indexRecord(d.item,v=>labels[v]||v);
    known.set(key,row);
    renderProfile(row);
   }catch(e){
-   if(seq!==detailSeq)return;
+   if(seq!==detailSeq||(!dialog.open&&slow!==undefined))return;
    const panel=el('div',undefined,'wk-empty');
    panel.append(el('p',e.message),action(tr('重新加载','Retry'),()=>open(r),'wk-button wk-secondary'));
-   present(r.x.name,'EMBY WIKI',panel);
-  }finally{if(seq===detailSeq)setOpening(null)}
+   present(r.x.name||tr('服务器档案','Server profile'),'EMBY WIKI',panel);
+  }finally{clearTimeout(slow)}
  }
  function renderProfile(r){
   const {x}=r;if(active!==keyOf(r))detailTab='profile';active=keyOf(r);
@@ -511,7 +510,6 @@ if(root){
  async function compare(){
   const selected=[...picks].map(find).filter(Boolean);
   if(selected.length<2)return;
-  cancelOpening();
   const seq=++detailSeq;active='compare';
   present(tr('服务器对比','Compare servers'),'EMBY WIKI',el('p',tr('正在读取档案…','Loading profiles…'),'wk-empty'),true);
   try{const chosen=await Promise.all(selected.map(async r=>indexRecord((await getProfile(keyOf(r))).item,v=>labels[v]||v)));
@@ -555,7 +553,9 @@ if(root){
  $('wiki-compare').onclick=compare;
  $('wiki-detail-close').onclick=()=>dialog.close();
  dialog.addEventListener('close',()=>{
-  cancelOpening();detailSeq++;active=null;detailTab='profile';body.replaceChildren();
+  if(dialog.open)return;
+  dialog.classList.remove('wk-opening');
+  detailSeq++;active=null;detailTab='profile';body.replaceChildren();
   if(new URL(location.href).searchParams.has('emby')){
    const url=new URL(location.href);url.searchParams.delete('emby');history.replaceState(history.state,'',url);
   }
@@ -597,7 +597,6 @@ if(root){
  let ratingsAt=0;
  async function refreshRatings(force=false){if(ratingsLoading||(!force&&ratingsReady&&Date.now()-ratingsAt<45000))return;ratingsLoading=true;try{const values=await fetchRatingDirectory();ratingMap.clear();for(const [key,v] of Object.entries(values)){if(Number.isFinite(v.score)&&v.score>=1&&v.score<=5&&Number.isSafeInteger(v.count)&&v.count>0)ratingMap.set(key,v)}ratingsAt=Date.now();ratingsReady=true;if(loaded)render()}catch{ratingsReady=false}finally{ratingsLoading=false}}
  async function load(force=false,nextPage=page){
-  cancelOpening();
   clearTimeout(searchTimer);const seq=++loadSeq;
   refreshRatings(force);
   if(refresh)refresh.disabled=true;loading=true;failed=false;notice='';feedback();
@@ -606,11 +605,7 @@ if(root){
    const result=await getPage({force,page:nextPage,query:search.value,nature:nature.value,state:state.value,stats:pressed(stats),saved:pressed(saved)?favorites:null,sort:sort.value});
    if(seq!==loadSeq)return false;
    receive(result);
-   if(requested){
-    const key=catalogKey(requested);requested=null;
-    try{let r=find(key);if(!r){const d=await getProfile(key);r=indexRecord(d.item,v=>labels[v]||v);known.set(keyOf(r),r)}if(seq===loadSeq)open(r)}
-    catch{if(seq===loadSeq)notice=tr('这份档案暂不可用，可以试试搜索名称。','This profile is unavailable. Try searching by name.')}
-   }else if(force)refreshDialog();
+   if(force)refreshDialog();
    return true;
   }catch(error){
    if(seq!==loadSeq)return false;
@@ -625,4 +620,8 @@ if(root){
  search.value=(new URL(location.href).searchParams.get('q')||'').slice(0,100);
  syncSaved();
  load();
+ if(requested){
+  const key=catalogKey(requested);
+  if(key&&key.length<=150)open({x:{catalogKey:key,name:''}});
+ }
 }
