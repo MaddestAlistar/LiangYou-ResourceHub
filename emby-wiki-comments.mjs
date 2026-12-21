@@ -51,7 +51,7 @@ function showReview(parent,r,{refresh,server}){
   const details=node('div',undefined,'wk-review-dimensions');for(const [k,label] of scoreFields){const chip=node('span');chip.append(node('span',label),node('b',String(r[k])));details.append(chip)}article.append(details);
  }
  const rawBody=String(r.body||'');
- const archiveTail=/\s*（档案转述；原帖未打星，评分为整理估计，未评价维度(?:以中性3分暂记|按默认4分暂记，并非原作者实际评分)。）\s*来源：\s*(https?:\/\/[^\s]+)\s*$/;
+ const archiveTail=/\s*（档案转述；(?:原帖未打星，评分为整理估计，未评价维度(?:以中性3分暂记|按默认4分暂记，并非原作者实际评分)|原帖评分及体验按本站五项换算，未评价维度按默认4分暂记)。）\s*来源：\s*(https?:\/\/[^\s]+)\s*$/;
  const archiveNote=/\s*（历史整理评分；未提及维度默认4分，非原作者逐项评分。）\s*$/;
  const archiveMatch=r.archived?rawBody.match(archiveTail):null;
  const displayBody=r.archived?rawBody.replace(archiveTail,'').replace(archiveNote,'').trim():rawBody;
