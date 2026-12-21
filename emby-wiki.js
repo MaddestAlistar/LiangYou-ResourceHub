@@ -1,4 +1,4 @@
-import {getPage,getProfile,cachedProfile,indexRecord,wikiEntry} from './emby-wiki-gateway.mjs?v=20261221.entry1';
+import {getPage,getProfile,cachedProfile,indexRecord,wikiEntry} from './emby-wiki-gateway.mjs?v=20261221.home1';
 import {preferredLanguage,setPreferredLanguage} from './emby-wiki-lang.mjs?v=20261112.square1';
 import {catalogKey} from './emby-wiki-overrides.mjs?v=20261130.cms1';
 import {avatarSources,attachWikiAvatar} from './emby-wiki-icons.mjs?v=20261220.avatarEdit1';
@@ -612,7 +612,7 @@ if(root){
    failed=true;if(!loaded)renderError();else notice=error.message||tr('暂时无法同步，请重试。','Unable to refresh. Try again.');
    console.warn('Emby Wiki:',error);return false;
   }finally{
-   if(seq===loadSeq){loading=false;if(refresh)refresh.disabled=false;list.setAttribute('aria-busy','false');feedback();}
+   if(seq===loadSeq){loading=false;if(refresh)refresh.disabled=false;list.setAttribute('aria-busy','false');window.wikiReady?.();feedback();}
   }
  }
  $('wiki-retry').onclick=()=>load(true);

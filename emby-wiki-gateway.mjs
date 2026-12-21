@@ -6,7 +6,9 @@ let snapshot=null,pending=null;const profiles=new Map(),searches=new Map();
 async function request(mode,params={}){
  const url=new URL(API);url.searchParams.set('mode',mode);for(const [k,v] of Object.entries(params))url.searchParams.set(k,String(v));
  const useBody=mode==='page'&&url.href.length>6000;
- const r=await fetch(useBody?API+'?mode=page':url,{signal:AbortSignal.timeout(25000),cache:'no-store',...(useBody?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(params)}:{})});
+ const first=mode==='page'?globalThis.wikiFirstPage:null;
+ if(first)delete globalThis.wikiFirstPage;
+ const r=first?.url===url.href?await first.response:await fetch(useBody?API+'?mode=page':url,{signal:AbortSignal.timeout(25000),cache:'no-store',...(useBody?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(params)}:{})});
  let data;try{data=await r.json()}catch{}
  if(!r.ok||!data?.ok){const err=new Error(data?.error||'档案服务暂不可用，请稍后重试');err.status=r.status;throw err}
  return data;

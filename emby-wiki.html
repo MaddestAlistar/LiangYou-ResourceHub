@@ -9,10 +9,96 @@
   <title>Emby Wiki · 服务器档案</title>
   <meta name="description" content="查询 Emby 服务器档案，按分类、运营状态和媒体库规模筛选，收藏、对比或提交服务器资料。">
   <link rel="preconnect" href="https://edojyfbjjicrvexnmqyt.supabase.co" crossorigin>
-  <link rel="stylesheet" href="./emby-wiki.css?v=20261221.entry1">
-  <script type="module" src="./emby-wiki.js?v=20261221.entry1"></script>
+  <style>
+    #wiki-intro{display:none}
+    html.wk-start,html.wk-start body{overflow:hidden;background:#080f20;margin:0}
+    .wk-start .wk-masthead,.wk-start .wk-shell{visibility:hidden}
+    .wk-start #wiki-intro{
+      position:fixed;inset:0;z-index:1000;display:flex;flex-direction:column;
+      align-items:center;justify-content:center;text-align:center;isolation:isolate;
+      font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#f6f7fb;
+      background:radial-gradient(ellipse at 12% -5%,#16445f88,transparent 54%),
+      radial-gradient(ellipse at 95% 100%,#30275e9c,transparent 59%),#080f20
+    }
+    #wiki-intro .boot-orbit{width:clamp(158px,min(52vw,30vh),232px);aspect-ratio:1;
+      display:grid;place-items:center;position:relative;margin-bottom:26px;
+      background:radial-gradient(circle,#2d506680,transparent 70%)}
+    .boot-mark{width:52%;height:auto;filter:drop-shadow(0 4px 18px #ffe5b62b)}
+    .boot-orbit:before,.boot-orbit:after{content:"";position:absolute;inset:0;border:1px solid #96deed26;
+      border-radius:50%;border-top-color:#8cdbde;transform:rotate(-50deg);animation:wk-orbit 5s linear infinite}
+    .boot-orbit:after{inset:10%;border-color:#e9ce9c26;border-right-color:#f4d49c;animation: wk-orbit 3.5s linear infinite reverse}
+    #wiki-intro strong{font-size:clamp(30px,8vw,46px);line-height:1.15;letter-spacing:-.04em}
+    #wiki-intro small{margin:12px 0 38px;font-size:12px;color:#abbfd2;letter-spacing:.22em}
+    #wiki-intro .boot-light{height:2px;width:116px;overflow:hidden;background:#cdebf420;border-radius:3px}
+    .boot-light:before{content:"";display:block;height:100%;background:linear-gradient(90deg,transparent,#abeee9,transparent);animation:wk-light 1.8s ease-in-out infinite}
+    #wiki-intro footer{position:absolute;bottom:max(6vh,env(safe-area-inset-bottom));font-size:12px;color:#c5b593;letter-spacing:.26em}
+    #wiki-intro a{margin-top:18px;color:#f3dba9;font-size:15px;padding:10px 20px;border:1px solid #e5c58b66;border-radius:24px;text-decoration:none}
+    @keyframes wk-orbit{to{transform:rotate(310deg)}}
+    @keyframes wk-light{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+    @media(prefers-reduced-motion:reduce){.boot-orbit:before,.boot-orbit:after,.boot-light:before{animation:none}}
+    @media(max-height:510px){#wiki-intro footer{display:none}#wiki-intro .boot-orbit{width:26vh;margin-bottom:10px}#wiki-intro small{margin:6px 0 16px}}
+  </style>
+  <script>
+    (()=>{
+      const root=document.documentElement;
+      root.classList.add('wk-start');
+      let styled=false,ready=false;
+      const retry=()=>{
+        const link=document.getElementById('wiki-boot-retry');
+        if(link){link.href=location.href;link.hidden=false}
+        else document.addEventListener('DOMContentLoaded',retry,{once:true});
+      };
+      const timeout=setTimeout(retry,9000);
+      const reveal=()=>{
+        if(!styled||!ready)return;
+        clearTimeout(timeout);
+        root.classList.remove('wk-start');
+        document.getElementById('wiki-intro')?.remove();
+        delete window.wikiReady;
+      };
+      window.wikiReady=()=>{ready=true;reveal()};
+      const css=document.createElement('link');
+      css.rel='stylesheet';css.media='print';css.href='./emby-wiki.css?v=20261221.entry1';
+      css.onload=()=>{css.media='all';styled=true;reveal()};
+      css.onerror=retry;
+      document.head.append(css);
+      const url=new URL('https://edojyfbjjicrvexnmqyt.supabase.co/functions/v1/wiki-catalog');
+      const q=(new URL(location.href).searchParams.get('q')||'').slice(0,100);
+      url.search=new URLSearchParams({mode:'page',page:'1',q,nature:'',state:'',stats:'0',sort:'name'});
+      if(window.fetch&&window.AbortSignal?.timeout){
+        const response=fetch(url,{cache:'no-store',signal:AbortSignal.timeout(25000)});
+        response.catch(()=>{});
+        window.wikiFirstPage={url:url.href,response};
+      }
+    })();
+  </script>
+  <noscript><link rel="stylesheet" href="./emby-wiki.css?v=20261221.entry1"></noscript>
+  <link rel="modulepreload" href="./emby-wiki-gateway.mjs?v=20261221.home1">
+  <link rel="modulepreload" href="./emby-wiki-lang.mjs?v=20261112.square1">
+  <link rel="modulepreload" href="./emby-wiki-overrides.mjs?v=20261130.cms1">
+  <link rel="modulepreload" href="./emby-wiki-icons.mjs?v=20261220.avatarEdit1">
+  <link rel="modulepreload" href="./emby-wiki-schema.mjs">
+  <link rel="modulepreload" href="./emby-wiki-ui.mjs?v=20261221.private1">
+  <link rel="modulepreload" href="./emby-wiki-comments.mjs?v=20261221.archive1">
+  <script type="module" src="./emby-wiki.js?v=20261221.home1"></script>
 </head>
 <body class="wk-standalone">
+  <div id="wiki-intro" role="status" aria-label="正在打开良友 Emby Wiki">
+    <div class="boot-orbit" aria-hidden="true"><svg class="boot-mark" viewBox="0 -60 560 560" width="90" height="90" aria-hidden="true" focusable="false">
+        <defs><linearGradient id="boot-silver" x1="0" y1="0" x2="1" y2="1" gradientUnits="objectBoundingBox"><stop offset="0" stop-color="#fff2cf"/><stop offset="1" stop-color="#d8af69"/></linearGradient></defs>
+        <g fill="url(#boot-silver)">
+          <path d="M184 384H266L328 341H184Z"/>
+          <path d="M22 264L20 274L21 284L24 292L29 299L45 311L65 319L81 323L110 327L175 328L203 326L250 320L309 309L321 305H327L412 384H467L405 326L372 293L375 291L422 276L447 266L477 252L503 237L517 227L533 212L542 197L543 184L540 177L534 171L517 163L492 158L461 157L477 158L491 161L503 165L515 172L523 183L522 197L517 206L497 226L477 240L458 251L416 271L368 290L326 249L423 179L424 177L266 83V111L356 177L266 248L322 301L321 302L295 301L262 307L207 313L141 314L113 311L90 306L76 301L61 292L51 281L47 269L48 257L51 248L61 231L80 210L103 191L132 172L161 157L139 166L109 181L69 207L40 234L29 249Z"/>
+          <path d="M440 77Q434 104 406 111Q434 118 440 145Q446 118 473 111Q446 104 440 77Z"/>
+          <path d="M238 19L184 53V288L238 249Z"/>
+        </g>
+      </svg></div>
+    <strong>Emby Wiki</strong>
+    <small>服务器档案</small>
+    <div class="boot-light" aria-hidden="true"></div>
+    <a id="wiki-boot-retry" hidden href="">重新加载</a>
+    <footer>良友科技</footer>
+  </div>
   <header class="wk-masthead">
     <div class="wk-signature">
       <svg class="wk-emblem" viewBox="0 -60 560 560" width="34" height="34" aria-hidden="true" focusable="false">
@@ -55,15 +141,15 @@
       </div>
       <div class="wk-toolbar">
         <div class="wk-filters wk-unified-actions">
-          <button type="button" id="wiki-saved" aria-pressed="false"></button>
+          <button type="button" id="wiki-saved" aria-pressed="false">收藏</button>
           <button type="button" id="wiki-stats" aria-pressed="false">已统计</button>
           <button type="button" id="wiki-refresh" class="wk-quiet">刷新资料</button>
           <button type="button" id="wiki-view" class="wk-quiet" aria-pressed="false">列表视图</button>
         </div>
-        <div class="wk-toolbar-meta"><button type="button" id="wiki-reset" class="wk-quiet" hidden>重置</button><p id="wiki-count" class="wk-count" role="status">正在准备服务器档案…</p></div>
+        <div class="wk-toolbar-meta"><button type="button" id="wiki-reset" class="wk-quiet" hidden>重置</button><p id="wiki-count" class="wk-count" role="status"></p></div>
       </div>
       <div class="wk-feedback" hidden><span id="wiki-message" role="status"></span><button id="wiki-retry" class="wk-quiet" type="button" hidden>重新加载</button></div>
-      <div id="wiki-list" class="wk-grid" aria-busy="true"><p class="wk-empty">正在读取档案…</p></div>
+      <div id="wiki-list" class="wk-grid" aria-busy="true"></div>
       <nav id="wiki-pages" aria-label="档案翻页" hidden>
         <button type="button" class="wk-quiet" id="wiki-prev">上一页</button>
         <select id="wiki-page" aria-label="跳转到指定页"></select>
