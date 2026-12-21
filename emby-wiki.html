@@ -58,7 +58,7 @@
       };
       window.wikiReady=()=>{ready=true;reveal()};
       const css=document.createElement('link');
-      css.rel='stylesheet';css.media='print';css.href='./emby-wiki.css?v=20261221.entry1';
+      css.rel='stylesheet';css.media='print';css.href='./emby-wiki.css?v=20261221.adaptive1';
       css.onload=()=>{css.media='all';styled=true;reveal()};
       css.onerror=retry;
       document.head.append(css);
@@ -72,7 +72,7 @@
       }
     })();
   </script>
-  <noscript><link rel="stylesheet" href="./emby-wiki.css?v=20261221.entry1"></noscript>
+  <noscript><link rel="stylesheet" href="./emby-wiki.css?v=20261221.adaptive1"></noscript>
   <link rel="modulepreload" href="./emby-wiki-gateway.mjs?v=20261221.home1">
   <link rel="modulepreload" href="./emby-wiki-lang.mjs?v=20261112.square1">
   <link rel="modulepreload" href="./emby-wiki-overrides.mjs?v=20261130.cms1">
@@ -80,7 +80,7 @@
   <link rel="modulepreload" href="./emby-wiki-schema.mjs">
   <link rel="modulepreload" href="./emby-wiki-ui.mjs?v=20261221.private1">
   <link rel="modulepreload" href="./emby-wiki-comments.mjs?v=20261221.archive1">
-  <script type="module" src="./emby-wiki.js?v=20261221.home1"></script>
+  <script type="module" src="./emby-wiki.js?v=20261221.adaptive1"></script>
 </head>
 <body class="wk-standalone">
   <div id="wiki-intro" role="status" aria-label="正在打开良友 Emby Wiki">

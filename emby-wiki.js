@@ -405,21 +405,30 @@ if(root){
    input.focus();input.select();
   }
  }
+ // Presentation-only: never treat an explicit numeric zero as missing data.
+ function hasProfileValue(v){
+  const text=String(v??'').trim().replace(/[。！!]+$/u,'');
+  return !!text&&!/^(?:—|–|-|未提供|暂无|暂无资料|暂无补充资料|暂无简介|待补充|待核实|未知|未注明|未填写|未公布|不详|N\/?A|Not provided|Unknown|Pending|No additional details|具体资源特色与服务配置尚待补充)$/iu.test(text);
+ }
  function profileMetrics(r){
-  const metrics=el('section',undefined,'wk-profile-metrics');
-  const scoreCell=el('button',undefined,'wk-profile-metric wk-profile-rating');scoreCell.type='button';const scoreNumber=el('strong','—'),scoreNote=el('small',tr('暂无评分','Not rated'));scoreCell.append(el('span',tr('社区评分','Rating')),scoreNumber,scoreNote);metrics.append(scoreCell);
+  const metrics=el('section',undefined,'wk-profile-metrics wk-adaptive-metrics');
+  const scoreCell=el('button',undefined,'wk-profile-review-link');scoreCell.type='button';
+  const scoreNumber=el('strong'),scoreNote=el('small'),ratingTitle=el('span',tr('社区评分','Community rating'));
+  scoreCell.append(ratingTitle,scoreNumber,scoreNote,el('span','›','wk-review-arrow'));
   const paintScore=rating=>{
    const parts=ratingParts(rating);
-   scoreNumber.textContent=parts.length?parts[0][0]+' ★ '+parts[0][1].score.toFixed(1):'—';
-   scoreNumber.style.fontSize='1rem';
-   scoreNote.textContent=parts.length>1?parts[1][0]+' ★ '+parts[1][1].score.toFixed(1):parts.length?parts[0][1].count+tr(' 条评分',' ratings'):tr('暂无评分','Not rated');
+   scoreNumber.textContent=parts.length?parts[0][0]+' ★ '+parts[0][1].score.toFixed(1):tr('参与评价','Share a review');
+   scoreNote.textContent=parts.length>1?parts[1][0]+' ★ '+parts[1][1].score.toFixed(1):parts.length?parts[0][1].count+tr(' 条评分',' ratings'):tr('分享真实使用体验','Share your experience');
+   scoreCell.classList.toggle('wk-has-rating',parts.length>0);
   };paintScore(ratingMap.get(keyOf(r)));
-  if(!ratingsReady&&!ratingMap.has(keyOf(r)))scoreNote.textContent=tr('读取评分中…','Loading ratings…');
-  for(const [label,m,unit] of [[t('电影'),r.counts.movies,tr('部','titles')],[t('剧集'),r.counts.series,tr('部','titles')],[t('集数'),r.counts.episodes,tr('集','episodes')]]){
+  if(!ratingsReady&&!ratingMap.has(keyOf(r)))scoreNote.textContent=tr('评分读取中…','Loading ratings…');
+  const rows=[[t('电影'),r.counts.movies,tr('部','titles')],[t('剧集'),r.counts.series,tr('部','titles')],[t('集数'),r.counts.episodes,tr('集','episodes')]].filter(([,m])=>m.value!=null);
+  const sharedMethod=rows.length>1&&rows.every(([,m])=>m.method===rows[0][1].method)?rows[0][1].method:'';
+  for(const [label,m,unit] of rows){
    const cell=el('div',undefined,'wk-profile-metric');
-   cell.append(el('span',label),el('strong',value(m)),el('small',m.value===null?tr('未提供','Not provided'):unit+' · '+t(m.method)));metrics.append(cell);
+   cell.append(el('span',label),el('strong',value(m)),el('small',sharedMethod?unit:unit+' · '+t(m.method)));metrics.append(cell);
   }
-  return {metrics,scoreCell,paintScore};
+  return {metrics,scoreCell,paintScore,sharedMethod};
  }
  function showEntry(r){
   const stage=el('section',undefined,'wk-entry');
@@ -475,34 +484,67 @@ if(root){
   if(x.historicalStats&&language==='en'){
    for(const p of content.querySelectorAll('p.wk-hint'))if(p.textContent.startsWith('历史统计 · '))p.textContent='Historical figures · '+(x.statsDate||'Undated')+' · Not live';
   }
+  // Remove only empty/placeholder presentation text; leave the source record intact.
+  const summary=content.querySelector('.wk-detail-hero p');
+  if(summary&&!hasProfileValue(summary.textContent))summary.remove();
   localizeDisplay(content);
   const head=el('section',undefined,'wk-profile-hero');
   const hero=content.querySelector('.wk-detail-hero'),links=content.querySelector('.wk-links'),honorRow=content.querySelector('.wk-honor-row');
-  if(hero)head.append(hero);else head.append(cover(x));
+  if(hero?.childElementCount)head.append(hero);else{hero?.remove();head.append(cover(x))}
+  if(!hero?.querySelector('p'))head.classList.add('wk-profile-compact');
   if(honorRow)head.append(honorRow);
   if(links?.childElementCount)head.append(links);
   head.append(bar,output);
-  const {metrics,scoreCell,paintScore}=profileMetrics(r);
-  const network=String(publicWikiText(x.network||'')||'');const streams=x.archiveProfile?.streams;for(const [label,val,note] of [[tr('线路','Network'),network.length<=14?network:'',network.length>14?tr('详见规则','See rules'):''],[tr('同时播放','Streams'),Number.isSafeInteger(streams)&&streams>=0?String(streams):'',tr('路','streams')]]){const cell=el('div',undefined,'wk-profile-metric');cell.append(el('span',label),el('strong',val||'—'),el('small',val?note:note===tr('详见规则','See rules')?note:tr('未提供','Not provided')));metrics.append(cell)}
+  const {metrics,scoreCell,paintScore,sharedMethod}=profileMetrics(r);
+  const network=String(publicWikiText(x.network||'')||'');const streams=x.archiveProfile?.streams;
+  if(hasProfileValue(network)){
+   const cell=el('div',undefined,'wk-profile-metric');
+   cell.append(el('span',tr('线路','Network')),el('strong',network.length<=14?network:tr('详见规则','See rules')));metrics.append(cell);
+  }
+  if(Number.isSafeInteger(streams)&&streams>=0){
+   const cell=el('div',undefined,'wk-profile-metric');
+   cell.append(el('span',tr('同时播放','Streams')),el('strong',String(streams)),el('small',tr('路','streams')));metrics.append(cell);
+  }
+  metrics.dataset.count=String(metrics.childElementCount);
+  const hasMetrics=metrics.childElementCount>0;
+  if(sharedMethod)metrics.append(el('p',tr('片库统计 · ','Library counts · ')+t(sharedMethod),'wk-profile-method'));
   const groups=el('div',undefined,'wk-profile-sections'),dl=content.querySelector('dl');const profile=el('div',undefined,'wk-profile-sections'),rules=el('div',undefined,'wk-profile-sections'),statsPanel=el('div',undefined,'wk-profile-sections');
   if(dl){
    const children=Array.from(dl.children),ruleKeys=new Set(['开号条件','保号规则','费用说明','线路与访问','注册状态（参考）','同时播放（路）','设备上限','客户端限制'].map(t)),statKeys=new Set(['统计日期','录入日期','统计口径','投稿人','投稿日期','参考电影（部）','参考总集数（集）','历史剧集（部）','资料核实日期','参考说明'].map(t));
    const categories=[{title:tr('基础资料','Profile'),items:[]},{title:tr('使用规则','Usage rules'),items:[]},{title:tr('统计资料','Statistics'),items:[]}];
-   for(let i=0;i+1<children.length;i+=2){const label=children[i].textContent;categories[ruleKeys.has(label)?1:statKeys.has(label)?2:0].items.push([children[i],children[i+1]])}
+   for(let i=0;i+1<children.length;i+=2){const label=children[i].textContent;if(!hasProfileValue(children[i+1].textContent))continue;categories[ruleKeys.has(label)?1:statKeys.has(label)?2:0].items.push([children[i],children[i+1]])}
    for(const [i,group] of categories.entries()){if(!group.items.length)continue;const section=el('section',undefined,'wk-profile-section'),fields=el('dl');section.append(el('h3',group.title));for(const pair of group.items)fields.append(...pair);section.append(fields);[profile,rules,statsPanel][i].append(section)}
    dl.remove();
   }
   const statistics=content.querySelector('.wk-version-stats');
-  if(statistics?.childElementCount){const extra=el('details',undefined,'wk-profile-section wk-profile-stat-detail');extra.append(el('summary',tr('查看完整统计口径','View full counting methods')),statistics);statsPanel.append(extra)}
+  if(statistics?.childElementCount){
+   for(const row of statistics.querySelectorAll('.wk-version-row'))if(!Array.from(row.querySelectorAll('strong')).some(v=>hasProfileValue(v.textContent)))row.remove();
+   const extra=el('details',undefined,'wk-profile-section wk-profile-stat-detail');extra.append(el('summary',tr('查看完整统计口径','View full counting methods')),statistics);statsPanel.append(extra);
+  }else statistics?.remove();
   const submit=el('a',tr('纠错资料','Suggest correction'),'wk-quiet wk-correction-link');const editURL=new URL('./emby-wiki-edit.html',location.href);editURL.searchParams.set('emby',x.catalogKey);submit.href=editURL.href;
-  statsPanel.append(content);if(!profile.childElementCount)profile.append(el('p',tr('暂无补充资料','No additional details'),'wk-empty'));if(!rules.childElementCount)rules.append(el('p',tr('暂无使用规则记录，请以官方公告为准。','No recorded rules. Check official announcements.'),'wk-empty'));
+  // Empty links and empty statistics containers must not create a visible tab.
+  for(const node of content.querySelectorAll('.wk-links,.wk-stats'))if(!node.childElementCount)node.remove();
+  if(content.childElementCount)statsPanel.append(content);
+  const hasProfile=profile.childElementCount>0,hasRules=rules.childElementCount>0,hasStats=statsPanel.childElementCount>0;
+  const needsContribution=!hasProfile||!hasRules;
+  const contribute=el('section',undefined,'wk-profile-contribute wk-adaptive-contribute');
+  if(needsContribution){
+   const copy=el('div');copy.append(el('strong',tr('共同完善档案','Help complete this profile')),el('p',tr('欢迎补充已核实的资料、线路及使用规则。','Contribute verified information, network details and usage rules.')));
+   const link=el('a',tr('补充资料 ›','Contribute ›'),'wk-quiet');link.href=editURL.href;contribute.append(copy,link);
+  }
   const reviews=el('div',undefined,'wk-profile-review-panel');reviews.append(mountComments(x.catalogKey,{onRating:rating=>{const previous=ratingMap.get(keyOf(r));if(rating)ratingMap.set(keyOf(r),rating);else ratingMap.delete(keyOf(r));paintScore(rating);if(previous?.score!==rating?.score||previous?.count!==rating?.count)render()}}));
   const nav=el('div',undefined,'wk-profile-tabs');nav.setAttribute('role','group');nav.setAttribute('aria-label',tr('档案分区','Profile sections'));
-  const tabs=[['profile',tr('基础资料','Profile'),profile],['rules',tr('使用规则','Rules'),rules],['reviews',tr('社区评价','Reviews'),reviews],['stats',tr('统计资料','Statistics'),statsPanel]];
+  const tabs=[...(hasProfile?[['profile',tr('基础资料','Profile'),profile]]:[]),...(hasRules?[['rules',tr('使用规则','Rules'),rules]]:[]),['reviews',tr('社区评价','Reviews'),reviews],...(hasStats?[['stats',tr('统计资料','Statistics'),statsPanel]]:[])];
+  nav.style.setProperty('--wk-tab-count',String(tabs.length));
   function selectTab(k,scroll=false){detailTab=k;for(const [id,,panel] of tabs){panel.hidden=id!==k;setPressed(nav.querySelector('[data-tab='+id+']'),id===k)}if(scroll)nav.scrollIntoView({block:'nearest',behavior:'smooth'})}
   for(const [id,label,panel] of tabs){const b=action(label,()=>selectTab(id),'wk-profile-tab');b.dataset.tab=id;nav.append(b);groups.append(panel)}
-  selectTab(detailTab);scoreCell.onclick=()=>selectTab('reviews',true);fragment.append(head,metrics,nav,groups);
-  present(x.name,[t(x.nature||'未分类'),t(x.state||'待核实')].join(' · '),fragment);
+  selectTab(tabs.some(([id])=>id===detailTab)?detailTab:hasProfile?'profile':hasRules?'rules':'reviews');
+  scoreCell.onclick=()=>selectTab('reviews',true);
+  fragment.append(head);if(hasMetrics)fragment.append(metrics);fragment.append(scoreCell);
+  if(needsContribution)fragment.append(contribute);
+  fragment.append(nav,groups);
+  const meta=[hasProfileValue(x.nature)&&x.nature!=='未分类'?t(x.nature):'',hasProfileValue(x.state)?t(x.state):''].filter(Boolean);
+  present(x.name,meta.length?meta.join(' · '):tr('服务器档案 · 资料待完善','Server profile · Contributions welcome'),fragment);
   $('wiki-detail-close').before(submit);
   nav.style.top=dialog.querySelector('.wk-dialog-head').offsetHeight+'px';
   syncActions();
