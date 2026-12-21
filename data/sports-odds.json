@@ -2,26 +2,26 @@
   "schema": 1,
   "source_type": "bookmaker_reference",
   "odds_schema_version": 1,
-  "generated_at": "2026-12-20T23:25:07Z",
+  "generated_at": "2026-12-21T05:34:26Z",
   "quota_month": "2026-12",
-  "monthly_credits": 116,
+  "monthly_credits": 118,
   "monthly_cap": 210,
-  "provider_remaining": 384,
+  "provider_remaining": 382,
   "last_checked": {
-    "basketball_nba": "2026-12-20T23:25:07Z",
-    "soccer_epl": "2026-12-20T17:20:29Z",
+    "basketball_nba": "2026-12-21T05:34:26Z",
+    "soccer_epl": "2026-12-21T05:34:26Z",
     "soccer_uefa_champs_league": "2026-12-20T10:57:44Z"
   },
   "sources": [
     {
       "tag": "the-odds-api:basketball_nba",
       "status": "ok",
-      "count": 5
+      "count": 10
     },
     {
       "tag": "the-odds-api:soccer_epl",
-      "status": "recent",
-      "count": 10
+      "status": "ok",
+      "count": 11
     },
     {
       "tag": "the-odds-api:soccer_uefa_champs_league",
@@ -31,109 +31,214 @@
   ],
   "events": [
     {
-      "id": "odds-f619028bc3348673fa24593a827e1b4f",
+      "id": "odds-dd9fa39a6ba8816678764ec93ef67b8b",
       "provider": "the-odds-api",
       "sport": "basketball",
       "league": "NBA",
-      "home": "Atlanta Hawks",
-      "away": "Oklahoma City Thunder",
-      "start_time": "2026-12-21T00:10:00Z",
+      "home": "Charlotte Hornets",
+      "away": "Philadelphia 76ers",
+      "start_time": "2026-12-22T00:10:00Z",
       "bookmaker": "FanDuel",
       "outcomes": [
         {
-          "name": "Atlanta Hawks",
-          "decimal": 1.93
+          "name": "Charlotte Hornets",
+          "decimal": 1.94
         },
         {
-          "name": "Oklahoma City Thunder",
-          "decimal": 1.93
+          "name": "Philadelphia 76ers",
+          "decimal": 1.91
         }
       ],
-      "quote_at": "2026-12-20T23:24:47Z"
+      "quote_at": "2026-12-21T05:34:06Z"
     },
     {
-      "id": "odds-7368856be3f6d4491e4926d982f05ff8",
+      "id": "odds-f8ea204f50d5bb3fef7bea4eed6acd37",
+      "provider": "the-odds-api",
+      "sport": "basketball",
+      "league": "NBA",
+      "home": "Cleveland Cavaliers",
+      "away": "New York Knicks",
+      "start_time": "2026-12-22T00:10:00Z",
+      "bookmaker": "FanDuel",
+      "outcomes": [
+        {
+          "name": "Cleveland Cavaliers",
+          "decimal": 1.76
+        },
+        {
+          "name": "New York Knicks",
+          "decimal": 2.12
+        }
+      ],
+      "quote_at": "2026-12-21T05:34:06Z"
+    },
+    {
+      "id": "odds-cb8922b3ac0e004b0dbf29e5bf98509e",
+      "provider": "the-odds-api",
+      "sport": "basketball",
+      "league": "NBA",
+      "home": "Orlando Magic",
+      "away": "Sacramento Kings",
+      "start_time": "2026-12-22T00:10:00Z",
+      "bookmaker": "FanDuel",
+      "outcomes": [
+        {
+          "name": "Orlando Magic",
+          "decimal": 1.18
+        },
+        {
+          "name": "Sacramento Kings",
+          "decimal": 5.2
+        }
+      ],
+      "quote_at": "2026-12-21T05:34:06Z"
+    },
+    {
+      "id": "odds-5cfb7d965de425be6f221c01d4fd4d36",
+      "provider": "the-odds-api",
+      "sport": "basketball",
+      "league": "NBA",
+      "home": "Brooklyn Nets",
+      "away": "Portland Trail Blazers",
+      "start_time": "2026-12-22T00:40:00Z",
+      "bookmaker": "FanDuel",
+      "outcomes": [
+        {
+          "name": "Brooklyn Nets",
+          "decimal": 3.0
+        },
+        {
+          "name": "Portland Trail Blazers",
+          "decimal": 1.41
+        }
+      ],
+      "quote_at": "2026-12-21T05:34:06Z"
+    },
+    {
+      "id": "odds-1e66036661055475504803371bc82ec3",
+      "provider": "the-odds-api",
+      "sport": "basketball",
+      "league": "NBA",
+      "home": "Miami Heat",
+      "away": "Chicago Bulls",
+      "start_time": "2026-12-22T00:40:00Z",
+      "bookmaker": "FanDuel",
+      "outcomes": [
+        {
+          "name": "Chicago Bulls",
+          "decimal": 3.6
+        },
+        {
+          "name": "Miami Heat",
+          "decimal": 1.31
+        }
+      ],
+      "quote_at": "2026-12-21T05:34:06Z"
+    },
+    {
+      "id": "odds-5a32e711737a0a8e2e2e1882a3d375b9",
       "provider": "the-odds-api",
       "sport": "basketball",
       "league": "NBA",
       "home": "New Orleans Pelicans",
-      "away": "San Antonio Spurs",
-      "start_time": "2026-12-21T00:10:00Z",
+      "away": "Memphis Grizzlies",
+      "start_time": "2026-12-22T01:10:00Z",
       "bookmaker": "FanDuel",
       "outcomes": [
         {
+          "name": "Memphis Grizzlies",
+          "decimal": 1.6
+        },
+        {
           "name": "New Orleans Pelicans",
-          "decimal": 4.4
+          "decimal": 2.42
+        }
+      ],
+      "quote_at": "2026-12-21T05:34:06Z"
+    },
+    {
+      "id": "odds-ed4c5282f50add2243a234ceedcd6f90",
+      "provider": "the-odds-api",
+      "sport": "basketball",
+      "league": "NBA",
+      "home": "San Antonio Spurs",
+      "away": "Milwaukee Bucks",
+      "start_time": "2026-12-22T01:10:00Z",
+      "bookmaker": "FanDuel",
+      "outcomes": [
+        {
+          "name": "Milwaukee Bucks",
+          "decimal": 7.1
         },
         {
           "name": "San Antonio Spurs",
-          "decimal": 1.23
+          "decimal": 1.11
         }
       ],
-      "quote_at": "2026-12-20T23:24:47Z"
+      "quote_at": "2026-12-21T05:34:06Z"
     },
     {
-      "id": "odds-e58faf763286daa4529f08c169a0f70a",
+      "id": "odds-f5a5219eab1cc44727004fe2bbc4ea22",
       "provider": "the-odds-api",
       "sport": "basketball",
       "league": "NBA",
-      "home": "Boston Celtics",
-      "away": "Detroit Pistons",
-      "start_time": "2026-12-21T01:10:00Z",
+      "home": "Minnesota Timberwolves",
+      "away": "Phoenix Suns",
+      "start_time": "2026-12-22T01:10:00Z",
       "bookmaker": "FanDuel",
       "outcomes": [
         {
-          "name": "Boston Celtics",
-          "decimal": 1.27
+          "name": "Minnesota Timberwolves",
+          "decimal": 1.29
         },
         {
-          "name": "Detroit Pistons",
-          "decimal": 4.0
+          "name": "Phoenix Suns",
+          "decimal": 3.75
         }
       ],
-      "quote_at": "2026-12-20T23:24:47Z"
+      "quote_at": "2026-12-21T05:34:06Z"
     },
     {
-      "id": "odds-b1721a91fff98ad0e9ea93c9efdff72e",
+      "id": "odds-483be8704eeb3002663fd426b539bc84",
       "provider": "the-odds-api",
       "sport": "basketball",
       "league": "NBA",
-      "home": "Milwaukee Bucks",
-      "away": "Golden State Warriors",
-      "start_time": "2026-12-21T01:10:00Z",
-      "bookmaker": "FanDuel",
-      "outcomes": [
-        {
-          "name": "Golden State Warriors",
-          "decimal": 1.53
-        },
-        {
-          "name": "Milwaukee Bucks",
-          "decimal": 2.58
-        }
-      ],
-      "quote_at": "2026-12-20T23:24:47Z"
-    },
-    {
-      "id": "odds-0f149fbe9cee55717a879f879613bbc2",
-      "provider": "the-odds-api",
-      "sport": "basketball",
-      "league": "NBA",
-      "home": "Los Angeles Clippers",
+      "home": "Los Angeles Lakers",
       "away": "Indiana Pacers",
-      "start_time": "2026-12-21T03:10:00Z",
+      "start_time": "2026-12-22T03:10:00Z",
       "bookmaker": "FanDuel",
       "outcomes": [
         {
           "name": "Indiana Pacers",
-          "decimal": 1.56
+          "decimal": 4.2
+        },
+        {
+          "name": "Los Angeles Lakers",
+          "decimal": 1.25
+        }
+      ],
+      "quote_at": "2026-12-21T05:34:06Z"
+    },
+    {
+      "id": "odds-9536629c7d2edf902f2dd7eac0729c35",
+      "provider": "the-odds-api",
+      "sport": "basketball",
+      "league": "NBA",
+      "home": "Los Angeles Clippers",
+      "away": "Denver Nuggets",
+      "start_time": "2026-12-22T03:40:00Z",
+      "bookmaker": "FanDuel",
+      "outcomes": [
+        {
+          "name": "Denver Nuggets",
+          "decimal": 1.27
         },
         {
           "name": "Los Angeles Clippers",
-          "decimal": 2.5
+          "decimal": 3.95
         }
       ],
-      "quote_at": "2026-12-20T23:24:47Z"
+      "quote_at": "2026-12-21T05:34:06Z"
     },
     {
       "id": "odds-99bda48fd8bed04e7157ac15a1b50a9a",
@@ -147,18 +252,18 @@
       "outcomes": [
         {
           "name": "Aston Villa",
-          "decimal": 3.16
+          "decimal": 3.22
         },
         {
           "name": "Chelsea",
-          "decimal": 2.04
+          "decimal": 2.08
         },
         {
           "name": "Draw",
-          "decimal": 3.65
+          "decimal": 3.7
         }
       ],
-      "quote_at": "2026-12-20T17:19:33Z"
+      "quote_at": "2026-12-21T05:32:23Z"
     },
     {
       "id": "odds-9b2b8f1670af8c1e03edf1e9f5e2e2f7",
@@ -183,7 +288,7 @@
           "decimal": 3.4
         }
       ],
-      "quote_at": "2026-12-20T17:20:18Z"
+      "quote_at": "2026-12-21T05:34:19Z"
     },
     {
       "id": "odds-0b8ecdf8f5e3a8d2aed9fb8c890c0f25",
@@ -201,14 +306,14 @@
         },
         {
           "name": "Tottenham Hotspur",
-          "decimal": 2.1
+          "decimal": 2.15
         },
         {
           "name": "Draw",
-          "decimal": 3.7
+          "decimal": 3.6
         }
       ],
-      "quote_at": "2026-12-20T17:19:34Z"
+      "quote_at": "2026-12-21T05:31:09Z"
     },
     {
       "id": "odds-a9308d139486c3c9767c76add61aada4",
@@ -222,18 +327,18 @@
       "outcomes": [
         {
           "name": "Brentford",
-          "decimal": 1.76
+          "decimal": 1.71
         },
         {
           "name": "Ipswich Town",
-          "decimal": 4.0
+          "decimal": 4.2
         },
         {
           "name": "Draw",
-          "decimal": 3.8
+          "decimal": 3.9
         }
       ],
-      "quote_at": "2026-12-20T17:19:33Z"
+      "quote_at": "2026-12-21T05:32:23Z"
     },
     {
       "id": "odds-e2a2fa09d2bd02cdc67c863c701b4d39",
@@ -247,18 +352,18 @@
       "outcomes": [
         {
           "name": "Brighton and Hove Albion",
-          "decimal": 1.95
+          "decimal": 1.83
         },
         {
           "name": "Fulham",
-          "decimal": 3.6
+          "decimal": 4.0
         },
         {
           "name": "Draw",
-          "decimal": 3.5
+          "decimal": 3.6
         }
       ],
-      "quote_at": "2026-12-20T17:20:18Z"
+      "quote_at": "2026-12-21T05:34:19Z"
     },
     {
       "id": "odds-7064340b123ba9c9621fc6e531258efa",
@@ -272,18 +377,18 @@
       "outcomes": [
         {
           "name": "Everton",
-          "decimal": 1.69
+          "decimal": 1.8
         },
         {
           "name": "Sunderland",
-          "decimal": 4.9
+          "decimal": 4.4
         },
         {
           "name": "Draw",
-          "decimal": 3.5
+          "decimal": 3.4
         }
       ],
-      "quote_at": "2026-12-20T17:20:18Z"
+      "quote_at": "2026-12-21T05:34:19Z"
     },
     {
       "id": "odds-680ffa7384c1137e4ff2049506e55af2",
@@ -297,18 +402,18 @@
       "outcomes": [
         {
           "name": "Hull City",
-          "decimal": 5.2
+          "decimal": 5.3
         },
         {
           "name": "Liverpool",
-          "decimal": 1.53
+          "decimal": 1.52
         },
         {
           "name": "Draw",
-          "decimal": 4.2
+          "decimal": 4.3
         }
       ],
-      "quote_at": "2026-12-20T17:19:33Z"
+      "quote_at": "2026-12-21T05:32:23Z"
     },
     {
       "id": "odds-ea74062cacb8d0c5b9267b578f2c63db",
@@ -330,10 +435,10 @@
         },
         {
           "name": "Draw",
-          "decimal": 3.9
+          "decimal": 3.85
         }
       ],
-      "quote_at": "2026-12-20T17:19:33Z"
+      "quote_at": "2026-12-21T05:32:23Z"
     },
     {
       "id": "odds-35e5fdddd98872b3c4efe4a58ce46563",
@@ -347,18 +452,18 @@
       "outcomes": [
         {
           "name": "Chelsea",
-          "decimal": 1.68
+          "decimal": 1.66
         },
         {
           "name": "Coventry City",
-          "decimal": 4.3
+          "decimal": 4.4
         },
         {
           "name": "Draw",
           "decimal": 4.0
         }
       ],
-      "quote_at": "2026-12-20T17:19:33Z"
+      "quote_at": "2026-12-21T05:32:23Z"
     },
     {
       "id": "odds-5b74cd66d034e40568553b0e702b69f1",
@@ -372,18 +477,43 @@
       "outcomes": [
         {
           "name": "Manchester United",
-          "decimal": 2.07
+          "decimal": 2.11
         },
         {
           "name": "Nottingham Forest",
-          "decimal": 3.2
+          "decimal": 3.12
         },
         {
           "name": "Draw",
           "decimal": 3.5
         }
       ],
-      "quote_at": "2026-12-20T17:19:33Z"
+      "quote_at": "2026-12-21T05:32:23Z"
+    },
+    {
+      "id": "odds-66cb0f1b125af7ca4659af3183762b24",
+      "provider": "the-odds-api",
+      "sport": "football",
+      "league": "Premier League",
+      "home": "Crystal Palace",
+      "away": "Arsenal",
+      "start_time": "2026-12-27T19:00:00Z",
+      "bookmaker": "MyBookie.ag",
+      "outcomes": [
+        {
+          "name": "Arsenal",
+          "decimal": 1.44
+        },
+        {
+          "name": "Crystal Palace",
+          "decimal": 6.0
+        },
+        {
+          "name": "Draw",
+          "decimal": 4.6
+        }
+      ],
+      "quote_at": "2026-12-21T05:32:23Z"
     }
   ]
 }
