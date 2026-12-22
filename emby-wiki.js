@@ -5,7 +5,7 @@ import {avatarSources,attachWikiAvatar} from './emby-wiki-icons.mjs?v=20261220.a
 import {NATURES,STATES} from './emby-wiki-schema.mjs';
 import {el,details,safeCover,archiveProfileFields,publicWikiText} from './emby-wiki-ui.mjs?v=20261221.private1';
 
-import {mountComments,fetchRatingDirectory} from './emby-wiki-comments.mjs?v=20261222.archive4';
+import {ROOT,KEY,token,loginUI,sessionExpiry,mountComments,fetchRatingDirectory} from './emby-wiki-comments.mjs?v=shelf1';
 
 const $=id=>document.getElementById(id),root=$('emby-wiki');
 if(root){
@@ -165,6 +165,7 @@ if(root){
  function syncSaved(){
   const items=readSaved().favorites.filter(x=>x?.category==='emby');
   favorites=new Set(items.map(x=>{try{const k=new URL(x.url,location.href).searchParams.get('emby');if(k)return k}catch{}const id=String(x.id||'').replace(/^emby:/,'');return [...known.values()].find(r=>r.x.id===id)?.x.catalogKey||id}).filter(Boolean));
+  if(account)favorites=new Set([...shelf.values()].filter(v=>v.star).map(v=>v.k));
   saved.textContent=tr('收藏 ','Saved ')+favorites.size;
  }
  const value=m=>m.value===null?'—':numberFormat.format(m.value)+(m.minimum?'+':'');
@@ -188,7 +189,7 @@ if(root){
  }
  function saveButton(r){
   const b=action('',()=>{
-   const result=toggleSaved(r.x);
+   if(token()){bookmark(r.x);return}const result=toggleSaved(r.x);
    if(result!=='ok'){
     const message=result==='full'?tr('收藏已满，请先取消部分收藏。','Remove a saved item to free up space.'):
      tr('浏览器未允许存储，本次收藏仅在当前页面有效。','Storage unavailable. Saved for this page only.');
@@ -471,7 +472,7 @@ if(root){
   const {x}=r;if(active!==keyOf(r))detailTab='profile';active=keyOf(r);
   const fragment=document.createDocumentFragment(),bar=el('div',undefined,'wk-profile-actions');
   const output=el('div',undefined,'wk-hint');output.id='wiki-share-status';output.setAttribute('role','status');
-  bar.append(saveButton(r),pickButton(r),action(tr('复制链接','Copy link'),()=>copyProfile(r,output)),
+  const manage=action(tr('加入我的 · 使用与账本','My server · Manage'),()=>showShelf(x));manage.style.gridColumn='1 / -1';bar.append(manage,saveButton(r),pickButton(r),action(tr('复制链接','Copy link'),()=>copyProfile(r,output)),
    action(tr('复制摘要','Copy summary'),()=>copyData(r,output)));
   const content=details(x,{compact:true});
   // Even links supplied by contributors must not lead back to the resource hub.
@@ -658,6 +659,164 @@ if(root){
   }
  }
  $('wiki-retry').onclick=()=>load(true);
+
+ // Private shelf shares the existing short-lived OTP session.
+ const mine=el('dialog',undefined,'ly-shelf'),pane=el('div'),hint=el('div'),heading=el('h2'),top=el('header');
+ const entry=action('个人中心',()=>showShelf(),'wk-button wk-secondary');
+ const controls=el('div');controls.style.cssText='display:flex;flex-wrap:wrap;gap:8px';
+ const submitLink=root.querySelector('.wk-head a');submitLink.before(controls);controls.append(entry,submitLink);
+ const css=el('style');css.textContent=`
+ .ly-shelf{box-sizing:border-box;background:#101d31;color:#edf3ff;border:1px solid #354965;border-radius:22px;padding:0;width:min(540px,94vw);max-height:88dvh;overflow:auto;overscroll-behavior:contain;box-shadow:0 24px 80px #0006;font:15px/1.55 system-ui}
+ .ly-shelf::backdrop{background:#020913a8;backdrop-filter:blur(5px)}
+ .ly-shelf *{box-sizing:border-box;min-width:0;overflow-wrap:anywhere}
+ .ly-shelf header,.ly-shelf .srow{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+ .ly-shelf header{position:sticky;top:0;background:#101d31;padding:16px 18px 10px;z-index:1}
+ .ly-shelf h2{font-size:20px;margin:0;color:#fff}
+ .ly-shelf>div{padding:0 18px 18px;display:grid;gap:12px}
+ .ly-shelf>div:empty{display:none}
+ .ly-shelf button,.ly-shelf select,.ly-shelf input{font:inherit;font-size:16px;max-width:100%;color:#eef5ff;background:#1c304b;border:1px solid #344e70;border-radius:11px;padding:9px 12px;color-scheme:dark}
+ .ly-shelf button{cursor:pointer;font-size:14px}
+ .ly-shelf button:disabled{opacity:.55}
+ .ly-shelf button.primary,.ly-shelf button:hover{background:#f1d298;color:#112138;border-color:transparent}
+ .ly-shelf input:not([type=checkbox]),.ly-shelf select{display:block;width:100%;margin-top:5px}
+ .ly-shelf label,.ly-shelf small,.ly-shelf p{display:block;color:#bbcde5;font-size:14px;margin:0}
+ .ly-shelf article,.ly-shelf form,.ly-shelf .wk-form-section{display:grid;gap:10px;padding:14px;border-radius:15px;background:#172941}
+ .ly-shelf article strong,.ly-shelf [role=status]{color:#f1d298}
+ .ly-shelf .srow button{flex:1 1 auto}
+ .ly-shelf .danger{color:#ffb9b5}
+ @media(max-width:600px){#emby-wiki .wk-head:has(.ly-account){flex-wrap:wrap}.wk-head .ly-account{width:100%}#emby-wiki .wk-head .ly-account>*{width:auto;flex:1;justify-content:center}}
+ `;controls.className='ly-account';document.head.append(css);
+ hint.setAttribute('role','status');mine.setAttribute('aria-label','个人中心');
+ top.append(heading,action('关闭 ×',()=>mine.close()));mine.append(top,hint,pane);document.body.append(mine);
+ const stages=['未标记','正在使用','曾经使用','准备入手','已经弃用'];
+ const row=(...nodes)=>{const e=el('div',undefined,'srow');e.append(...nodes);return e};
+ const note=v=>el('small',v);
+ const stamp=x=>JSON.stringify([x.updatedAt||'',x.state||'',x.registration||'',x.statsDate||'']).slice(0,600);
+ const days=d=>d?Math.round((Date.parse(d)-Date.parse(new Date(Date.now()+28800000).toISOString().slice(0,10)))/86400000):Infinity;
+ const dueText=d=>days(d)<0?'已到期':days(d)===0?'今天到期':days(d)+' 天后到期';
+ let shelf=new Map(),account='',ready=false,epoch=0,viewId=0,busy=false,tab='全部',updates=new Map(),timer,authDirty=false;
+ function badge(){
+  const count=[...shelf.values()].filter(v=>days(v.due)<=14||updates.has(v.k)).length;
+  entry.textContent=tr('个人中心','My Wiki')+(account&&count?' · '+count:'');
+ }
+ async function rest(path,method='GET',data){
+  const t=token();if(!t||account!==t)throw Error('登录已过期');
+  const res=await fetch(ROOT+'/rest/v1/'+path,{method,cache:'no-store',headers:{apikey:KEY,Authorization:'Bearer '+t,'Content-Type':'application/json',Prefer:'resolution=merge-duplicates,return=minimal'},body:data?JSON.stringify(data):undefined,signal:AbortSignal.timeout(15000)});
+  if(!res.ok||t!==token())throw Error('同步失败');
+  return method==='GET'?res.json():null;
+ }
+ function startShelf(){
+  const id=++epoch;account=token();ready=false;shelf.clear();updates.clear();clearTimeout(timer);tab='全部';badge();refreshSaved();
+  if(!account)return;
+  timer=setTimeout(()=>{token();if(!token()&&account)startShelf()},Math.max(1,sessionExpiry()-Date.now()+30));
+  rest('wiki_shelf?select=*&order=k').then(data=>{
+   if(id!==epoch)return;
+   shelf=new Map(data.map(v=>[v.k,v]));ready=true;refreshSaved();badge();
+   if(mine.open&&pane.dataset.wait==='1')showShelf(pendingX);
+   checkWatches(id);
+  }).catch(()=>{if(id!==epoch)return;entry.textContent='个人中心 · 重试';if(mine.open){pane.replaceChildren(note('同步暂时失败，请稍后重试。'),action('重试',()=>startShelf()))}});
+ }
+ async function checkWatches(id){
+  const keys=[...shelf.values()].filter(v=>v.watched).map(v=>v.k);
+  if(!keys.length)return;
+  try{
+   for(let i=0;i<keys.length;i+=12){
+    if(id!==epoch)return;
+    const data=await getPage({saved:new Set(keys.slice(i,i+12))});
+    if(id!==epoch)return;
+    for(const x of data.items){const v=shelf.get(x.catalogKey);if(v?.watched&&v.watched!==stamp(x))updates.set(v.k,x)}
+    badge();
+   }
+   if(mine.open&&pane.dataset.home==='1'&&['关注','提醒','全部'].includes(tab))home();
+  }catch{if(mine.open)hint.textContent='部分订阅暂时无法检查'}
+ }
+ async function write(items,remove=false,done=()=>{}){
+  if(busy||!ready)return;
+  const id=epoch,view=viewId;busy=true;
+  const buttons=[...mine.querySelectorAll('button:not(:disabled)')];buttons.forEach(b=>b.disabled=true);
+  try{
+   if(remove)await rest('wiki_shelf?k=eq.'+encodeURIComponent(items[0].k),'DELETE');
+   else await rest('wiki_shelf?on_conflict=owner_id,k','POST',items.map(({owner_id,...v})=>v));
+   if(id!==epoch)return;
+   for(const v of items){if(remove)shelf.delete(v.k);else shelf.set(v.k,v);if(remove||!v.watched||stamp(updates.get(v.k)||{})===v.watched)updates.delete(v.k)}
+   badge();refreshSaved();if(view===viewId)done();
+  }catch{if(id===epoch){if(mine.open)hint.textContent='未能保存，请检查网络后重试。';else alert('收藏未能同步，请重试。')}}
+  finally{busy=false;buttons.forEach(b=>b.disabled=false)}
+ }
+ function record(x){return shelf.get(x.catalogKey)||{k:x.catalogKey,title:x.name,stage:0,star:false,cost:null,due:null,watched:null}}
+ function bookmark(x){
+  if(!ready){showShelf(x);return}
+  const v={...record(x),star:!record(x).star};
+  write([v],!v.star&&!v.stage&&!v.watched&&v.cost==null&&!v.due);
+ }
+ let pendingX=null;
+ function pageTitle(title){
+  viewId++;heading.textContent=title;pane.replaceChildren();hint.textContent='';mine.scrollTop=0;pane.dataset.home='';pane.dataset.wait='';
+ }
+ function showShelf(x=null){
+  pendingX=x;pageTitle(x?.name||'个人中心');if(!mine.open)mine.showModal();
+  if(!token()){loginUI(pane,()=>showShelf(x));return}
+  if(!ready){pane.dataset.wait='1';pane.append(note('正在同步个人记录…'));startShelf();return}
+  if(x)edit(x);else home();
+ }
+ mine.addEventListener('close',()=>{viewId++;pane.replaceChildren();pendingX=null;if(authDirty){authDirty=false;refreshDialog()}});
+ window.addEventListener('pageshow',e=>{if(e.persisted){if(mine.open)mine.close();startShelf()}});
+ window.addEventListener('wiki-account',()=>{authDirty=mine.open;startShelf();if(!account&&mine.open)showShelf()});
+ function edit(x){
+  const v=record(x),form=el('form');
+  const field=(title,type,value)=>{const l=el('label',title),i=el('input');i.type=type;if(type==='checkbox'){i.checked=!!value;l.prepend(i)}else{i.value=value??'';l.append(i)}form.append(l);return i};
+  const stage=el('select');stages.forEach((s,i)=>stage.add(new Option(s,i)));stage.value=v.stage;
+  const label=el('label','使用状态');label.append(stage);form.append(label);
+  const star=field(' 收藏到账号','checkbox',v.star),watch=field(' 关注档案变动','checkbox',v.watched);
+  const cost=field('累计支出（元，可留空）','number',v.cost);cost.min=0;cost.max=99999999.99;cost.step='.01';
+  const due=field('到期日（长期有效请留空）','date',v.due);due.min='1900-01-01';due.max='9999-12-31';
+  const save=el('button','保存','primary');save.type='submit';
+  const next={...v,title:x.name};
+  form.onsubmit=e=>{e.preventDefault();const item={...next,stage:+stage.value,star:star.checked,cost:cost.value===''?null:+cost.value,due:due.value||null,watched:watch.checked?(updates.get(v.k)?stamp(updates.get(v.k)):v.watched||stamp(find(v.k)?.x||x)):null};
+   if(!item.stage&&!item.star&&!item.watched&&item.cost===null&&!item.due){hint.textContent='请至少填写一项，或移除记录。';return}
+   write([item],false,()=>{tab='全部';home();hint.textContent='已保存到个人中心'})};
+  form.append(row(action('返回个人中心',()=>showShelf()),save));
+  if(shelf.has(v.k))form.append(action('移除个人记录',()=>{if(confirm('移除该服的收藏、账本、状态与订阅？评论会保留。'))write([v],true,()=>home())},'danger'));
+  pane.append(note('仅自己可见 · 到期前 14 天起在站内提醒'),form);
+ }
+ function visit(k,name){mine.close();setTimeout(()=>open({x:{catalogKey:k,name}}),0)}
+ function home(){
+  pageTitle('个人中心');pane.dataset.home='1';pendingX=null;
+  const list=[...shelf.values()].sort((a,b)=>days(a.due)-days(b.due)),active=list.filter(v=>v.stage===1).length;
+  const stats=el('article');stats.append(el('strong','在用 '+active+' 台　·　收藏 '+list.filter(v=>v.star).length+' 台'),note('累计支出 ¥'+(list.reduce((s,v)=>s+Math.round((v.cost||0)*100),0)/100).toFixed(2)+'　·　仅自己可见'));pane.append(stats);
+  const tabs=['全部','收藏','在用','账本','关注','提醒','评价','账户'];
+  pane.append(row(...tabs.map(t=>action(t,()=>{tab=t;home()},tab===t?'primary':''))));
+  const id=viewId;
+  if(tab==='账户'){
+   const local=new Map();
+   for(const item of readSaved().favorites.filter(i=>i?.category==='emby')){
+    try{const k=new URL(item.url,location.href).searchParams.get('emby');if(k&&k.length<=150&&!shelf.get(k)?.star)local.set(k,{...record({catalogKey:k,name:String(item.title||k).slice(0,240)}),star:true})}catch{}
+   }
+   if(local.size)pane.append(note('请确认本机收藏属于你。导入后本机副本会保留。'),action('导入本机收藏 · '+local.size,()=>write([...local.values()],false,()=>{home();hint.textContent='导入完成'})));
+   else pane.append(note('没有待导入的本机收藏。'));
+   loginUI(pane,()=>showShelf());return;
+  }
+  if(tab==='评价'){
+   pane.append(note('正在读取个人评价…'));
+   rest('wiki_reviews?select=server_key,body,status,created_at,library,playback,stability,service,updates&order=created_at.desc').then(data=>{
+    if(id!==viewId)return;pane.lastChild.remove();
+    if(!data.length)pane.append(note('还没有发表过评价。'));
+    for(const r of data){const card=el('article'),name=shelf.get(r.server_key)?.title||find(r.server_key)?.x.name||r.server_key;
+     card.append(action(name,()=>visit(r.server_key,name)),note(r.created_at.slice(0,10)+' · '+({approved:'已通过',pending:'待审核',rejected:'未通过'}[r.status]||r.status)),el('p',r.body),note('片库 '+r.library+' · 播放 '+r.playback+' · 稳定 '+r.stability+' · 服务 '+r.service+' · 更新 '+r.updates));pane.append(card)}
+   }).catch(()=>{if(id===viewId)pane.lastChild.textContent='读取失败，请重新点选评价。'});return;
+  }
+  const visible=list.filter(v=>({'全部':true,'收藏':v.star,'在用':v.stage===1,'账本':v.cost!=null||v.due,'关注':v.watched,'提醒':days(v.due)<=14||updates.has(v.k)})[tab]);
+  if(tab==='关注'||tab==='提醒')pane.append(note('登录时检查目录状态、注册信息及更新日期。到期提醒按北京时间计算。'));
+  if(!visible.length)pane.append(note(tab==='提醒'?'暂无提醒。':'暂无记录。打开服务器档案，点击「加入我的」即可填写。'));
+  for(const v of visible){
+   const card=el('article'),x=updates.get(v.k)||find(v.k)?.x||{catalogKey:v.k,name:v.title};
+   card.append(row(action(v.title,()=>visit(v.k,v.title)),action('编辑',()=>showShelf(x))),note([stages[v.stage],v.star?'已收藏':'',v.watched?'已关注':'',v.cost!=null?'¥'+Number(v.cost).toFixed(2):''].filter(Boolean).join(' · ')));
+   if(v.due)card.append(el(days(v.due)<=14?'strong':'small',v.due+' · '+dueText(v.due)));
+   if(updates.has(v.k))card.append(el('strong','档案有更新'),action('标为已读',()=>write([{...v,watched:stamp(x)}],false,home)));
+   pane.append(card);
+  }
+ }
+ startShelf();
 
  search.value=(new URL(location.href).searchParams.get('q')||'').slice(0,100);
  syncSaved();

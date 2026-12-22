@@ -7,7 +7,7 @@ const scoreFields=[['stability','线路稳定性'],['library','片库丰富度']
 const roles={user:'该服用户',owner:'腐竹本人',admin:'管理员',editor:'资料整理者'},periods={trial:'刚开始体验',month:'使用1个月以内',quarter:'使用1至3个月',long:'使用3个月以上'};
 const statuses={pending:'待审核',approved:'已公开',rejected:'未通过',hidden:'已隐藏'};
 let session=null;try{const x=JSON.parse(sessionStorage.getItem(STORE)||'null');if(x?.token&&x.exp>Date.now())session=x;else sessionStorage.removeItem(STORE)}catch{}
-function saveSession(value){session=value;try{if(value)sessionStorage.setItem(STORE,JSON.stringify(value));else sessionStorage.removeItem(STORE)}catch{}}
+function saveSession(value){session=value;window.dispatchEvent(new Event('wiki-account'));try{if(value)sessionStorage.setItem(STORE,JSON.stringify(value));else sessionStorage.removeItem(STORE)}catch{}}
 function token(){if(session?.exp>Date.now())return session.token;if(session)saveSession(null);return ''}
 function node(tag,text,cls){const n=document.createElement(tag);if(text!==undefined)n.textContent=String(text);if(cls)n.className=cls;return n}
 function btn(label,fn){const b=node('button',label,'wk-button wk-secondary');b.type='button';b.onclick=fn;return b}
@@ -142,3 +142,6 @@ export function mountCommentModeration(root){
  }catch(e){msg.textContent=e.message}};root.append(status,btn('刷新评价',load),results);status.onchange=load;await load()}
  render();
 }
+
+export {ROOT,KEY,token,loginUI};
+export const sessionExpiry=()=>session?.exp||0;
