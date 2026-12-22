@@ -123,8 +123,8 @@ if(root){
   $('wiki-clear').textContent=tr('清空','Clear');
   $('wiki-detail-close').textContent=tr('关闭 ×','Close ×');
   $('wiki-detail-close').setAttribute('aria-label',tr('关闭档案','Close dialog'));
-  $('wiki-note').textContent=tr('运营状态与片库数量为档案记录，非实时监测。统计日期和多版本口径可能不同，请以官方公告为准。',
-   'These records are not live. Dates and counting methods vary. Check official announcements for current rules.');
+  $('wiki-note').textContent=tr('运营状态与片库数量为档案记录，非实时监测。统计日期和多版本口径可能不同，请以官方公告为准。同境界良友阁标识优先。',
+   'These records are not live. Dates and counting methods vary. Check official announcements for current rules. At the same realm, Liangyou Guild members rank first.');
   if(!loaded&&!failed){
    $('wiki-count').textContent=tr('正在读取档案…','Loading profiles…');
    list.replaceChildren(...Array.from({length:6},()=>{const tile=el('div',undefined,'wk-directory-skeleton');tile.setAttribute('aria-hidden','true');tile.append(el('span'),el('span'),el('span'));return tile}));
@@ -970,8 +970,8 @@ if(root){
  const colors=['#b3d7e3','#8ddcc3','#ffce74','#c8acff','#ffe4ab'];
  const steps=el('div',undefined,'ly-steps');
  seatNames.forEach((name,i)=>{const step=el('span',name);step.style.color=colors[i];step.append(el('small',[0,3,10,25,60][i]+' 分'));steps.append(step)});
- guide.append(el('summary','境界与修为'),steps,el('p','每份公开评价积 3 分，每参与一条不同的公开讨论积 1 分。回复自己的评价不计分。同境界良友阁优先。'));
- foot.append(el('span','原著名为虚构角色，良友阁为本站用户','ly-legend'),action('展示设置',()=>{roll.close();tab='全部';showShelf()},'ly-roll-link'));
+ guide.append(el('summary','境界与修为'),steps,el('p','每份公开评价积 3 分，每参与一条不同的公开讨论积 1 分。回复自己的评价不计分。'));
+ guide.append(action('展示设置',()=>{roll.close();tab='全部';showShelf()},'ly-roll-link'));
  function paintRealm(target,name,i){
   target.classList.toggle('ly-ascended',i===4);
   target.style.setProperty('--tone',colors[i]);
@@ -982,7 +982,7 @@ if(root){
  function openBoard(){
   if(!roll.open)roll.showModal();roll.scrollTop=0;guide.open=false;displayRoll()
  }
- sheet.append(head,listRank,guide,foot);roll.append(sheet);document.body.append(roll);
+ sheet.append(head,listRank,guide);roll.append(sheet);document.body.append(roll);
  let rollSeq=0,originY=null;
  head.addEventListener('touchstart',e=>{originY=e.touches[0].clientY},{passive:true});
  head.addEventListener('touchend',e=>{if(originY!==null&&e.changedTouches[0].clientY-originY>65)roll.close();originY=null},{passive:true});
