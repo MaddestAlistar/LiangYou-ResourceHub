@@ -817,12 +817,7 @@ if(root){
  .ly-roll footer{padding-top:8px}
  @media(max-width:760px){.ly-roll header:before{top:7px;background:#b6d7ce77}}
  @media(max-width:360px){.ly-roll header .ly-close{top:6px;right:6px}}
- .ly-roll .ly-illusions h3{position:sticky;top:0;z-index:1;display:flex;gap:10px;align-items:center;background:#102b2d;color:#a2bfbc;font:400 12px/1.5 system-ui;letter-spacing:.08em;margin:6px 0 0;padding:6px 10px}
- .ly-roll .ly-illusions h3:before,.ly-roll .ly-illusions h3:after{content:'';height:1px;flex:1;background:#8dbeb82a}
- .ly-roll .ly-illusions .ly-seat{padding-block:12px}
- .ly-roll .ly-illusions .ly-seat b{font-size:15px;font-weight:450;color:#d6e6e3}
- .ly-roll .ly-illusions .ly-seat small{color:#88bdb2;font:14px system-ui;text-align:center}
- .ly-roll .ly-illusions .ly-seat span{font-size:12px}
+ .ly-roll .ly-seat .ly-npc{display:inline-block;border:1px solid #8bbdbb55;border-radius:5px;padding:1px 4px;margin-left:7px;vertical-align:middle;color:#a4d2ca;font:500 10px/1.3 system-ui;letter-spacing:.04em}
  `;controls.className='ly-account';document.head.append(css);
  hint.setAttribute('role','status');mine.setAttribute('aria-label','个人中心');
  top.append(heading,action('关闭 ×',()=>mine.close()));mine.append(top,hint,pane);document.body.append(mine);
@@ -972,7 +967,7 @@ if(root){
  const steps=el('div',undefined,'ly-steps');
  seatNames.forEach((name,i)=>{const step=el('span',name);step.style.color=colors[i];step.append(el('small',[0,3,10,25,60][i]+' 分'));steps.append(step)});
  guide.append(el('summary','境界与修为'),steps,el('p','每份公开评价积 3 分，每参与一条不同的公开讨论积 1 分。回复自己的评价不计分。'));
- foot.append(el('span','按贡献排序 · 前 100 位'),action('展示设置',()=>{roll.close();tab='全部';showShelf()},'ly-roll-link'));
+ foot.append(el('span','同境界真人优先'),action('展示设置',()=>{roll.close();tab='全部';showShelf()},'ly-roll-link'));
  function paintRealm(target,name,i){
   target.classList.toggle('ly-ascended',i===4);
   target.style.setProperty('--tone',colors[i]);
@@ -989,22 +984,19 @@ if(root){
  head.addEventListener('touchend',e=>{if(originY!==null&&e.changedTouches[0].clientY-originY>65)roll.close();originY=null},{passive:true});
  roll.addEventListener('click',e=>{if(e.target===roll)roll.close()});
  roll.addEventListener('close',()=>{rollSeq++;guide.open=false});
- // Decorative characters only. Keep them out of the account, score and ranking data.
+ // NPCs have a display realm only, never an account or actual contribution score.
  const spirits='木木 今天也没睡醒 k7 一只方糖 阿远的硬盘 迟到两分钟 竹 电影看到一半 nora_7 小满 半碗牛肉面 没开字幕 山外有风 LEO. 等雨停了再走 麦子不加糖 十七 只看不收藏 云游中 7号放映厅 青柠 今晚吃点啥 老周在摸鱼 嗯 周末再说吧 小熊没带伞 Qiu_ 拾光机 夏天的冰可乐 烟火 早八起不来 番茄炒蛋 404号房 一杯温水就好 暮色里 阿北'.split(' ');
- function addSpirits(people){
+ function realmRows(people){
   const key=n=>n.normalize('NFKC').toLowerCase().replace(/\s+/g,'');
   const used=new Set(people.map(p=>key(p.nickname)));
-  const remaining=Math.max(0,spirits.length-Math.max(0,people.length-1));
-  const names=spirits.filter(n=>!used.has(key(n))).slice(0,remaining);
-  if(!names.length)return;
-  const group=el('section',undefined,'ly-illusions'),title=el('h3','示例');
-  group.append(title);
-  names.forEach((name,i)=>{
-   const level=i<3?4:i<10?3:i<21?2:1;
-   const line=el('div',undefined,'ly-seat'),tag=el('span',seatNames[level-1]+'期');
-   tag.style.color=colors[level-1];line.append(el('small','◇'),el('b',name),tag);group.append(line);
+  const count=Math.max(0,spirits.length-Math.max(0,people.length-100));
+  const rivals=spirits.slice(0,count).map((base,i)=>{
+   let nickname=base,serial=1;
+   while(used.has(key(nickname)))nickname=base+'·'+serial++;
+   used.add(key(nickname));
+   return {nickname,level:i<3?4:i<10?3:i<21?2:1,npc:true};
   });
-  listRank.append(group);
+  return [...people.slice(0,136),...rivals].sort((a,b)=>b.level-a.level);
  }
  async function displayRoll(){
   if(!roll.open)return;
@@ -1014,12 +1006,13 @@ if(root){
    const {items}=await honorRoll();if(seq!==rollSeq)return;
    const people=items.filter(v=>v&&typeof v.nickname==='string'&&Number.isInteger(v.level)&&v.level>=1&&v.level<=5);
    listRank.replaceChildren();listRank.scrollTop=0;
-   if(!people.length)listRank.append(el('p','暂无道友上榜，可在个人中心开启展示。'));
-   people.forEach(({nickname,level},i)=>{
+   realmRows(people).forEach(({nickname,level,npc},i)=>{
     const line=el('div',undefined,'ly-seat'),tag=el('span',seatNames[level-1]+'期');tag.style.color=colors[level-1];
-    line.append(el('small',String(i+1).padStart(2,'0')),el('b',nickname),tag);listRank.append(line)
+    const name=el('b',nickname);
+    if(npc){const flag=el('em','NPC','ly-npc');flag.title='系统角色';name.append(flag)}
+    line.append(el('small',String(i+1).padStart(2,'0')),name,tag);listRank.append(line)
    });
-   addSpirits(people);
+
   }catch{if(seq===rollSeq)listRank.replaceChildren(el('p','仙榜暂时无法读取'),action('重试',displayRoll,'ly-roll-link'))}
  }
  function visibility(host,m){
@@ -1028,7 +1021,7 @@ if(root){
   label.append(check,el('span','在仙榜展示'));host.append(label,tip);
   check.onchange=async()=>{
    const next=check.checked;check.disabled=true;
-   try{await setVisibility(next);tip.textContent=next?'已加入仙榜，按贡献排序展示前 100 位。':'已从仙榜隐藏，公开评论不受影响。';displayRoll()}
+   try{await setVisibility(next);tip.textContent=next?'已加入仙榜，最多展示 136 位。':'已从仙榜隐藏，公开评论不受影响。';displayRoll()}
    catch(e){check.checked=!next;tip.textContent=e.message}
    finally{check.disabled=false}
   };

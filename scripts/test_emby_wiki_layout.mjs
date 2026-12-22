@@ -73,10 +73,10 @@ try{
   await board.locator('.ly-roll-list').getByText('化神').waitFor();
   assert.ok(await board.evaluate(e=>e.scrollWidth<=e.clientWidth+1));
   assert.equal(await board.locator('.ly-switch,.ly-gallery').count(),0);
-  assert.equal(await board.locator('.ly-roll-list > .ly-seat').count(),2);
-  assert.equal(await board.locator('.ly-illusions .ly-seat').count(),35);
-  assert.equal(await board.locator('.ly-illusions h3').innerText(),'示例');
-  const samples=await board.locator('.ly-illusions .ly-seat b').allTextContents();
+  assert.equal(await board.locator('.ly-roll-list > .ly-seat').count(),38);
+  assert.equal(await board.locator('.ly-npc').count(),36);
+  assert.equal(await board.locator('.ly-roll-list .ly-seat').nth(4).locator('b').innerText(),'星河');
+  const samples=await board.locator('.ly-seat:has(.ly-npc) b').evaluateAll(els=>els.map(el=>el.firstChild.textContent));
   assert.equal(new Set(samples).size,samples.length);
   for(const size of [1,2,3,4,5,6])assert.ok(samples.some(n=>n.length===size));
   await board.locator('summary').click();
