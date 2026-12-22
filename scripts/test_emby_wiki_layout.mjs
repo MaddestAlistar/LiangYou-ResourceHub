@@ -69,7 +69,7 @@ try{
   assert.equal(await board.isVisible(),false);
   await page.getByRole('button',{name:'仙榜',exact:true}).click();
   await board.getByText('光影藏家').waitFor();
-  await board.locator('.ly-roll-list').getByText('星河').waitFor();
+  await board.locator('.ly-roll-list').getByText('星河',{exact:true}).waitFor();
   await board.locator('.ly-roll-list').getByText('化神').waitFor();
   assert.ok(await board.evaluate(e=>e.scrollWidth<=e.clientWidth+1));
   assert.equal(await board.locator('.ly-switch,.ly-gallery').count(),0);
