@@ -72,6 +72,12 @@ try{
   await board.locator('.ly-roll-list').getByText('星河').waitFor();
   await board.locator('.ly-roll-list').getByText('化神').waitFor();
   assert.ok(await board.evaluate(e=>e.scrollWidth<=e.clientWidth+1));
+  await board.getByRole('button',{name:'境界预览'}).click();
+  assert.equal(await board.locator('.ly-gallery .ly-member').count(),5);
+  await board.locator('.ly-gallery').getByText('元婴期',{exact:true}).click();
+  await board.getByText('60 分突破至化神',{exact:false}).waitFor();
+  assert.ok(await board.evaluate(e=>e.scrollWidth<=e.clientWidth+1));
+  await board.getByRole('button',{name:'仙榜排名'}).click();
   await board.locator('summary').click();
   await board.getByText('60 分',{exact:true}).waitFor();
   if(width<=760)assert.ok(await board.evaluate(e=>Math.abs(e.getBoundingClientRect().bottom-innerHeight)<2));
@@ -159,7 +165,9 @@ try{
   await page.locator('.wk-directory-card').first().waitFor();
   assert.ok(profileRequests.includes('omega')&&profileRequests.includes('历史统计展示测试'),'Details are fetched individually');
   assert.equal(rawRequests.length,0,'Public raw catalog files are not fetched');
-  await page.goto(base+'/emby-wiki.html');
+  await page.goto(base+'/emby-wiki.html#realms=Preview');
+  await board.locator('.ly-gallery .ly-member').first().getByText('Preview',{exact:true}).waitFor();
+  await board.getByRole('button',{name:'关闭仙榜'}).click();
   const modal=page.locator('.ly-shelf');
   await page.getByRole('button',{name:'个人中心'}).click();
   await modal.locator('input[type=email]').fill('ab@example.invalid');
