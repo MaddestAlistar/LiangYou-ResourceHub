@@ -770,7 +770,7 @@ if(root){
  .ly-shelf .ly-id progress{appearance:none;height:6px;border:0;border-radius:8px;background:#39485d;overflow:hidden}
  .ly-shelf progress::-webkit-progress-bar{background:#39485d}
  .ly-shelf progress::-webkit-progress-value{background:linear-gradient(90deg,#ad8651,#ffe0a4);border-radius:8px}
- #emby-wiki .wk-head .ly-account button.ly-member,.ly-roll .ly-gallery button.ly-member{
+ #emby-wiki .wk-head .ly-account button.ly-member{
   --tone:#a9d9e7;box-sizing:border-box;position:relative;display:flex;align-items:center;justify-content:flex-start;
   border:1px solid color-mix(in srgb,var(--tone) 37%,#192a40);border-radius:14px;
   background:radial-gradient(ellipse at 12% 110%,color-mix(in srgb,var(--tone) 13%,transparent),transparent 70%),linear-gradient(115deg,#213651,#121f33);
@@ -789,13 +789,13 @@ if(root){
  .ly-member .ly-realm:after{content:'';width:18px;height:1px;background:linear-gradient(90deg,currentColor,transparent);opacity:.65}
  .ly-member .ly-caret{margin-left:auto;width:6px;height:6px;border:solid var(--tone);border-width:1px 1px 0 0;transform:rotate(45deg);opacity:.75;flex:none}
  .ly-member .ly-unread{position:absolute;top:3px;right:4px;background:#ffdfac;color:#2a2030;font:600 10px/15px system-ui;min-width:15px;border-radius:10px;text-align:center}
- #emby-wiki .ly-account button.ly-ascended,.ly-roll .ly-gallery button.ly-ascended{background:radial-gradient(ellipse at 15% 0%,#ffdb8930,transparent 70%),linear-gradient(120deg,#282d3b,#111c31);border-color:#bfa16c99;box-shadow:inset 0 1px 0 #fce4ae26}
+ #emby-wiki .ly-account button.ly-ascended{background:radial-gradient(ellipse at 15% 0%,#ffdb8930,transparent 70%),linear-gradient(120deg,#282d3b,#111c31);border-color:#bfa16c99;box-shadow:inset 0 1px 0 #fce4ae26}
  .ly-ascended .ly-seal{box-shadow:0 0 0 2px #172033,0 0 0 3px #dcba786b,0 0 14px #edc47730}
  .ly-ascended .ly-public-name{color:#fff2d9}
  @media(max-width:760px){
  #emby-wiki .wk-head .ly-account{width:100%;display:grid!important;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}
  #emby-wiki .wk-head .ly-account button.ly-member,#emby-wiki .wk-head .ly-account .wk-button{width:100%;max-width:none;min-width:0}
- #emby-wiki .wk-head .ly-account button.ly-member,.ly-roll .ly-gallery button.ly-member{padding:8px 10px;gap:9px}
+ #emby-wiki .wk-head .ly-account button.ly-member{padding:8px 10px;gap:9px}
  }
  @media(max-width:370px){.ly-member .ly-seal{width:29px;height:29px}.ly-member .ly-caret{display:none}.ly-member .ly-public-name{font-size:14px}#emby-wiki .wk-head .ly-account .wk-button{padding-inline:7px}}
  .ly-roll{background:#071b20;border:1px solid #8baea753;scrollbar-width:thin}
@@ -804,9 +804,6 @@ if(root){
  .ly-roll header h2{color:#fff0c8;text-shadow:0 2px 12px #021d1f;font-size:clamp(24px,7.5vw,32px);letter-spacing:.13em}
  .ly-roll header h2:after{content:"";display:block;width:72%;height:1px;background:linear-gradient(90deg,#e8bf70,transparent);margin-top:6px}
  .ly-roll header .ly-close{position:absolute;top:9px;right:8px;width:30px;height:30px;line-height:1;padding:0;background:#071e24c9;color:#f4e6c8;border:1px solid #fed89238}
- .ly-roll .ly-switch{display:flex;border-bottom:1px solid #8fbdba33;gap:24px}
- .ly-roll .ly-switch button{font-size:14px;color:#adcbc8;letter-spacing:.06em;padding:8px 0 11px;border-bottom:2px solid transparent}
- .ly-roll .ly-switch button[aria-pressed=true]{color:#ffe3a8;border-color:#edc787;font-weight:600}
  .ly-roll .ly-seat{padding:15px 12px;grid-template-columns:28px minmax(0,1fr) auto}
  .ly-roll .ly-seat:first-child{background:linear-gradient(110deg,#96743838,#153132 85%);border-color:#b99b5c80}
  .ly-roll .ly-seat:nth-child(-n+3) small{font:600 18px Georgia,serif;text-align:center;color:#ffd792}
@@ -814,18 +811,18 @@ if(root){
  .ly-roll .ly-seat:nth-child(3) small{color:#dbab8e}
  .ly-roll .ly-seat b{color:#f2f8f7;font-size:16px}
  .ly-roll .ly-seat span{background:#02191e55}
- .ly-roll .ly-switch+div:empty{display:none}
- .ly-roll .ly-gallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
  .ly-roll [hidden]{display:none!important}
- .ly-roll .ly-gallery button.ly-member{width:100%;font-family:system-ui;font-weight:700;box-sizing:border-box}
- .ly-roll .ly-gallery .ly-member:last-child{grid-column:1/-1;justify-self:center;width:calc(50% - 5px)}
- .ly-roll .ly-gallery .ly-member[aria-pressed=true]{outline:1px solid var(--tone);outline-offset:2px}
- .ly-roll .ly-description{text-align:center;margin:14px 0 0;color:#e9d7b6;font-size:13px}
  .ly-roll details{padding-block:2px}
  .ly-roll summary,.ly-roll p,.ly-roll footer{color:#b7cfce}
  .ly-roll footer{padding-top:8px}
  @media(max-width:760px){.ly-roll header:before{top:7px;background:#b6d7ce77}}
- @media(max-width:360px){.ly-roll .ly-gallery{gap:8px}.ly-roll .ly-gallery .ly-member{padding:8px;gap:7px}.ly-roll header .ly-close{top:6px;right:6px}}
+ @media(max-width:360px){.ly-roll header .ly-close{top:6px;right:6px}}
+ .ly-roll .ly-illusions h3{position:sticky;top:0;z-index:1;display:flex;justify-content:space-between;align-items:center;background:#102b2d;color:#abd8ce;font-weight:550;font-size:13px;letter-spacing:.07em;margin:10px 0 0;padding:10px 9px;border-bottom:1px solid #8dbeb832}
+ .ly-roll .ly-illusions h3 small{font-size:11px;letter-spacing:0;font-weight:400;color:#aac1bf}
+ .ly-roll .ly-illusions .ly-seat{padding-block:12px}
+ .ly-roll .ly-illusions .ly-seat b{font-size:15px;font-weight:450;color:#d6e6e3}
+ .ly-roll .ly-illusions .ly-seat small{color:#88bdb2;font:14px system-ui;text-align:center}
+ .ly-roll .ly-illusions .ly-seat span{font-size:12px}
  `;controls.className='ly-account';document.head.append(css);
  hint.setAttribute('role','status');mine.setAttribute('aria-label','个人中心');
  top.append(heading,action('关闭 ×',()=>mine.close()));mine.append(top,hint,pane);document.body.append(mine);
@@ -965,7 +962,7 @@ if(root){
   }catch{if(viewId===id)target.replaceChildren(note('推荐暂时无法读取'),action('重试',home))}
  }
  const roll=el('dialog',undefined,'ly-roll'),titleBar=el('div',undefined,'ly-titlebar'),titleEl=$('wiki-title');
- const reveal=action(tr('仙榜','Ranks'),()=>openBoard(false),'ly-rank-open');
+ const reveal=action(tr('仙榜','Ranks'),()=>openBoard(),'ly-rank-open');
  reveal.setAttribute('aria-haspopup','dialog');titleEl.before(titleBar);titleBar.append(titleEl,reveal);
  const sheet=el('div',undefined,'ly-inside'),head=el('header'),headingRank=el('h2','良友仙榜'),listRank=el('div',undefined,'ly-roll-list'),guide=el('details'),foot=el('footer');
  headingRank.id='ly-rank-title';roll.setAttribute('aria-labelledby',headingRank.id);
@@ -976,10 +973,6 @@ if(root){
  seatNames.forEach((name,i)=>{const step=el('span',name);step.style.color=colors[i];step.append(el('small',[0,3,10,25,60][i]+' 分'));steps.append(step)});
  guide.append(el('summary','境界与修为'),steps,el('p','每份公开评价积 3 分，每参与一条不同的公开讨论积 1 分。回复自己的评价不计分。'));
  foot.append(el('span','按贡献排序 · 前 100 位'),action('展示设置',()=>{roll.close();tab='全部';showShelf()},'ly-roll-link'));
- const switcher=el('nav',undefined,'ly-switch'),gallery=el('section'),grid=el('div',undefined,'ly-gallery'),description=el('p',undefined,'ly-description');
- gallery.append(grid,description);description.setAttribute('aria-live','polite');
- const ranking=action('仙榜排名',()=>showMode(false),''),previews=action('境界预览',()=>showMode(true),'');
- switcher.append(ranking,previews);
  function paintRealm(target,name,i){
   target.classList.toggle('ly-ascended',i===4);
   target.style.setProperty('--tone',colors[i]);
@@ -987,35 +980,31 @@ if(root){
   stack.append(el('span',name,'ly-public-name'),el('small',seatNames[i]+'期','ly-realm'));
   target.replaceChildren(seal,stack,caret);
  }
- function selectRealm(i){
-  [...grid.children].forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));
-  const scores=[0,3,10,25,60];
-  description.textContent=seatNames[i]+'期 · '+scores[i]+' 分起'+(i===4?' · 最高境界':' · '+scores[i+1]+' 分突破至'+seatNames[i+1]);
+ function openBoard(){
+  if(!roll.open)roll.showModal();roll.scrollTop=0;guide.open=false;displayRoll()
  }
- function showMode(preview){
-  gallery.hidden=!preview;listRank.hidden=preview;
-  ranking.setAttribute('aria-pressed',String(!preview));previews.setAttribute('aria-pressed',String(preview));
-  guide.open=false;
-  if(!preview){displayRoll();return}
-  const sample=new URLSearchParams(location.hash.slice(1)).get('realms')||identityName||'道友';
-  grid.replaceChildren();
-  seatNames.forEach((name,i)=>{
-   const btn=action('',()=>selectRealm(i),'ly-member');paintRealm(btn,Array.from(sample).slice(0,20).join(''),i);grid.append(btn);
-  });selectRealm(0);
- }
- function openBoard(preview=false){
-  if(!roll.open)roll.showModal();roll.scrollTop=0;showMode(preview)
- }
- function linkedPreview(){
-  if(!requested&&new URLSearchParams(location.hash.slice(1)).has('realms'))openBoard(true)
- }
- window.addEventListener('hashchange',linkedPreview);
- sheet.append(head,switcher,listRank,gallery,guide,foot);roll.append(sheet);document.body.append(roll);
+ sheet.append(head,listRank,guide,foot);roll.append(sheet);document.body.append(roll);
  let rollSeq=0,originY=null;
  head.addEventListener('touchstart',e=>{originY=e.touches[0].clientY},{passive:true});
  head.addEventListener('touchend',e=>{if(originY!==null&&e.changedTouches[0].clientY-originY>65)roll.close();originY=null},{passive:true});
  roll.addEventListener('click',e=>{if(e.target===roll)roll.close()});
- roll.addEventListener('close',()=>{rollSeq++;guide.open=false;grid.replaceChildren();if(location.hash.startsWith('#realms'))history.replaceState(history.state,'',location.pathname+location.search)});
+ roll.addEventListener('close',()=>{rollSeq++;guide.open=false});
+ // Decorative characters only. Keep them out of the account, score and ranking data.
+ const spirits='白鹿寻山 醉卧云台 迟暮青衫 小楼听雨 玄微散人 陆沉舟 竹影入窗 沈听澜 江上潮生 落霞渡 松间煮茶 清风过隙 叶无尘 一盏寒星 星河入砚 沧海拾光 问剑青崖 一剑知秋 九霄听雪 砚池客 顾长风 长安旧梦 夜雨藏锋 衣上浮云 归云子 扶摇万里 北冥有鱼 南山不语 风起沧溟 鹤眠松雪 林疏月 抱月而眠 望舒 洛川客 青灯照夜 云外孤舟'.split(' ');
+ function addSpirits(people){
+  const used=new Set(people.map(p=>p.nickname));
+  const remaining=Math.max(0,spirits.length-Math.max(0,people.length-1));
+  const names=spirits.filter(n=>!used.has(n)).slice(0,remaining);
+  if(!names.length)return;
+  const group=el('section',undefined,'ly-illusions'),title=el('h3','幻影道友');
+  title.append(el('small','虚构角色 · 不参与排名'));group.append(title);
+  names.forEach((name,i)=>{
+   const level=i<3?4:i<10?3:i<21?2:1;
+   const line=el('div',undefined,'ly-seat'),tag=el('span',seatNames[level-1]+'期');
+   tag.style.color=colors[level-1];line.append(el('small','◇'),el('b',name),tag);group.append(line);
+  });
+  listRank.append(group);
+ }
  async function displayRoll(){
   if(!roll.open)return;
   const seq=++rollSeq;
@@ -1029,6 +1018,7 @@ if(root){
     const line=el('div',undefined,'ly-seat'),tag=el('span',seatNames[level-1]+'期');tag.style.color=colors[level-1];
     line.append(el('small',String(i+1).padStart(2,'0')),el('b',nickname),tag);listRank.append(line)
    });
+   addSpirits(people);
   }catch{if(seq===rollSeq)listRank.replaceChildren(el('p','仙榜暂时无法读取'),action('重试',displayRoll,'ly-roll-link'))}
  }
  function visibility(host,m){
@@ -1143,7 +1133,6 @@ if(root){
  search.value=(new URL(location.href).searchParams.get('q')||'').slice(0,100);
  syncSaved();
  load();
- linkedPreview();
  if(requested){
   const key=catalogKey(requested);
   if(key&&key.length<=150)open({x:{catalogKey:key,name:''}});
