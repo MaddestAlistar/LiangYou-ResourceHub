@@ -22,7 +22,7 @@ jobs:
           for p in assets/data/emby-atlas.json assets/data/emby-telegram.json assets/data/emby-statistics.json emby-wiki-catalog.mjs emby-wiki-editorial.mjs; do
             test ! -e "$p" || { echo "Retired source exists: $p"; exit 1; }
           done
-          if git grep -nE 'emby-(atlas|telegram|statistics)\.json|emby-wiki-(catalog|editorial)\.mjs' -- '*.js' '*.mjs' '*.html' '*.py' '*.yml' '*.json' ':!.github/workflows/wiki-catalog-smoke.yml' ':!.github/workflows/audit-wiki-history.yml' ':!.github/workflows/rehearse-wiki-history-cleanup.yml'; then
+          if git grep -nE 'emby-(atlas|telegram|statistics)\.json|emby-wiki-(catalog|editorial)\.mjs' -- '*.js' '*.mjs' '*.html' '*.py' '*.yml' '*.json' ':!.github/workflows/wiki-catalog-smoke.yml' ':!.github/workflows/audit-wiki-history.yml' ':!.github/workflows/rehearse-wiki-history-cleanup.yml' | grep -vE '^\.github/workflows/cleanup-retired-wiki-pages-artifacts\.yml:[0-9]+:[[:space:]]*if (any\(p in roots for p in |status==200:result=any\(x\[.path.\] in )'; then
             echo "Retired public source still referenced"; exit 1
           fi
       - name: Verify production protected catalog and anonymous rejection
