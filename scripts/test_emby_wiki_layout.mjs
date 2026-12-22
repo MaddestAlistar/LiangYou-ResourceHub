@@ -212,6 +212,8 @@ try{
   const cards=modal.locator('.ly-item');
   const section=name=>modal.locator('.ly-tabs').getByRole('button',{name,exact:true}).click();
   await section('收藏');
+  await modal.getByText('展开修行档案 ↓').click();
+  await modal.getByText('收起修行档案 ↑').click();
   assert.equal(await cards.count(),2);
   assert.ok(await modal.evaluate(e=>e.scrollWidth<=e.clientWidth+1));
   await modal.getByLabel('搜索个人记录').fill('ALP');
@@ -232,7 +234,6 @@ try{
   await modal.getByRole('button',{name:'收藏 Alpha'}).click();
   await modal.getByText('已收藏',{exact:true}).waitFor();
   assert.equal(shelfRows[0].star,true);
-  await modal.getByText('展开修行档案 ↓').click();
   await modal.getByLabel('在仙榜展示').check();
   await modal.getByText('已加入仙榜',{exact:false}).waitFor();
   await modal.getByRole('button',{name:'设置',exact:true}).click();
