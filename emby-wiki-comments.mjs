@@ -6,8 +6,25 @@ function loadTurnstile(){if(window.turnstile)return Promise.resolve(window.turns
 const scoreFields=[['stability','线路稳定性'],['library','片库丰富度'],['updates','资源更新速度'],['playback','播放流畅度'],['service','运营与服务']];
 const roles={user:'该服用户',owner:'腐竹本人',admin:'管理员',editor:'资料整理者'},periods={trial:'刚开始体验',month:'使用1个月以内',quarter:'使用1至3个月',long:'使用3个月以上'};
 const statuses={pending:'待审核',approved:'已公开',rejected:'未通过',hidden:'已隐藏'};
+let identity=null;
+export function profile(){
+ const t=token();if(!t)return Promise.reject(Error('请先登录'));
+ if(identity?.t===t)return identity.job;
+ const job=call('profile').catch(e=>{if(identity?.job===job)identity=null;throw e});
+ identity={t,job};return job;
+}
+export async function rename(nickname){
+ const t=token(),data=await call('rename',{nickname});
+ if(t!==token())throw Error('登录状态已变化，请重新登录');
+ identity={t,job:Promise.resolve(data)};
+ window.dispatchEvent(new Event('wiki-renamed'));return data;
+}
+function author(form){
+ const label=p('正在读取账号昵称…');form.append(label);
+ profile().then(d=>{label.textContent='发布昵称 · '+d.name}).catch(()=>{label.textContent='将使用账号昵称发布'});
+}
 let session=null;try{const x=JSON.parse(sessionStorage.getItem(STORE)||'null');if(x?.token&&x.exp>Date.now())session=x;else sessionStorage.removeItem(STORE)}catch{}
-function saveSession(value){session=value;window.dispatchEvent(new Event('wiki-account'));try{if(value)sessionStorage.setItem(STORE,JSON.stringify(value));else sessionStorage.removeItem(STORE)}catch{}}
+function saveSession(value){identity=null;session=value;window.dispatchEvent(new Event('wiki-account'));try{if(value)sessionStorage.setItem(STORE,JSON.stringify(value));else sessionStorage.removeItem(STORE)}catch{}}
 function token(){if(session?.exp>Date.now())return session.token;if(session)saveSession(null);return ''}
 function node(tag,text,cls){const n=document.createElement(tag);if(text!==undefined)n.textContent=String(text);if(cls)n.className=cls;return n}
 function btn(label,fn){const b=node('button',label,'wk-button wk-secondary');b.type='button';b.onclick=fn;return b}
@@ -24,7 +41,7 @@ let otpCooldownStart=0;
 function loginUI(host,after){
  const section=node('div',undefined,'wk-form-section');host.append(section);
  if(token()){section.append(p('邮箱已验证 · 当前会话有效'),btn('退出登录',async()=>{const t=token();saveSession(null);try{if(t)await auth('logout?scope=local',{},t)}catch{}after()}));return}
- section.append(p('浏览无需登录。发表评价、点赞、举报时需验证邮箱；邮箱不会公开展示。若未收到验证码，请检查垃圾邮件文件夹。'));
+ section.append(p('登录后可同步收藏、管理账本和参与讨论。默认昵称只显示邮箱前两位和 ****@，可在账户设置中修改。'));
  const email=field(section,'邮箱',input('email','QQ / 163 / Outlook / Gmail',254));email.autocomplete='email';
  const otp=field(section,'邮箱验证码',input('text','输入邮件中的完整验证码（6至8位）',8));otp.inputMode='numeric';otp.autocomplete='one-time-code';
  const captcha=node('div');section.append(captcha);const msg=notice(section);let busy=false,last=otpCooldownStart,timer=null,sent='',captchaToken='',captchaRequired=false,configReady=false,widget=null;
@@ -71,12 +88,12 @@ function discussion(article,r,server,refresh){
   opened=!opened;host.replaceChildren();toggle.textContent=opened?'收起回复':'回复';if(!opened)return;
   if(!token()){loginUI(host,refresh);return}
   const form=node('form',undefined,'wk-form-section');host.append(form);
-  const nick=field(form,'公开昵称',input('text','请勿填写邮箱',40)),body=field(form,'回复给 '+r.nickname,node('textarea'));
-  nick.required=body.required=true;body.rows=3;body.maxLength=500;
+  author(form);const body=field(form,'回复给 '+r.nickname,node('textarea'));
+  body.required=true;body.rows=3;body.maxLength=500;
   const msg=notice(form),send=node('button','提交回复','wk-button');send.type='submit';form.append(send,p('普通账号审核后公开，回复不参与评分。'));
   form.onsubmit=async e=>{
    e.preventDefault();if(send.disabled)return;send.disabled=true;
-   try{const res=await call('reply',{...(r.archived?{thread:r.thread}:{id:r.id}),nickname:nick.value.trim(),body:body.value.trim()});
+   try{const res=await call('reply',{...(r.archived?{thread:r.thread}:{id:r.id}),body:body.value.trim()});
     if(res.status==='approved')await refresh();else host.replaceChildren(p('回复已提交，等待审核。'));
    }catch(e){msg.textContent=e.message;send.disabled=false}
   };
@@ -129,7 +146,7 @@ async function reviewForm(host,server,refresh,onSaved){
  let mine;try{mine=(await call('mine',{server})).item}catch(e){host.append(p(e.message));return}
  const form=node('form',undefined,'wk-form-section');form.append(node('h3',mine?'修改我的评价':'发表评价'),p('每个已验证邮箱账户对每个服仅能提交一份评价；普通账号发表或修改后需审核，本站评论管理员可直接公开。身份及使用时长为自行声明，不代表已认证实际使用。'));
  if(mine)form.append(p('当前状态：'+(statuses[mine.status]||mine.status)+(mine.moderation_note?' · '+mine.moderation_note:'')));
- const nick=field(form,'昵称',input('text','请输入昵称（不要填邮箱）',40));nick.required=true;nick.value=mine?.nickname||'';
+ author(form);
  const role=field(form,'你与服务器的关系',select(roles,'请选择'));role.required=true;role.value=mine?.relationship||'user';
  const period=field(form,'使用时长',select(periods,'请选择'));period.required=true;period.value=mine?.usage_period||'';
  const ratings=node('fieldset',undefined,'wk-review-score-form');ratings.append(node('legend','体验评分'),p('轻点星星，1 星最低，5 星最高。'));
@@ -151,7 +168,7 @@ async function reviewForm(host,server,refresh,onSaved){
  ratings.append(average);updateAverage();form.append(ratings);
  const body=field(form,'真实体验',node('textarea'));body.required=true;body.minLength=10;body.maxLength=1500;body.rows=4;body.value=mine?.body||'';
  const msg=notice(form);const submit=node('button','提交评价','wk-button');submit.type='submit';form.append(submit);
- form.onsubmit=async e=>{e.preventDefault();submit.disabled=true;try{const result=await call('submit',{server,score_scale:5,nickname:nick.value.trim(),relationship:role.value,usage_period:period.value,body:body.value.trim(),scores:Object.fromEntries([...controls].map(([k,n])=>[k,Number(n.value)]))});msg.textContent=result.status==='approved'?'评价已公开':'已提交，审核通过后才公开';if(onSaved)await onSaved(msg.textContent);else await refresh()}catch(e){msg.textContent=e.message}finally{submit.disabled=false}};
+ form.onsubmit=async e=>{e.preventDefault();submit.disabled=true;try{const result=await call('submit',{server,score_scale:5,relationship:role.value,usage_period:period.value,body:body.value.trim(),scores:Object.fromEntries([...controls].map(([k,n])=>[k,Number(n.value)]))});msg.textContent=result.status==='approved'?'评价已公开':'已提交，审核通过后才公开';if(onSaved)await onSaved(msg.textContent);else await refresh()}catch(e){msg.textContent=e.message}finally{submit.disabled=false}};
  if(mine&&mine.status!=='hidden')form.append(btn('撤回我的评价',async()=>{if(!confirm('确认撤回这份评价？'))return;try{await call('withdraw',{server});await refresh()}catch(e){msg.textContent=e.message}}));host.append(form);
 }
 export async function fetchRatingDirectory(){const data=await req(API+'?ratings=1',{headers:{apikey:KEY}});return data.ratings||{}}

@@ -5,7 +5,7 @@ import {avatarSources,attachWikiAvatar} from './emby-wiki-icons.mjs?v=20261220.a
 import {NATURES,STATES} from './emby-wiki-schema.mjs';
 import {el,details,safeCover,archiveProfileFields,publicWikiText} from './emby-wiki-ui.mjs?v=20261221.private1';
 
-import {getMerit,rankOf,ROOT,KEY,token,loginUI,sessionExpiry,mountComments,fetchRatingDirectory} from './emby-wiki-comments.mjs?v=community2';
+import {profile,rename,getMerit,rankOf,ROOT,KEY,token,loginUI,sessionExpiry,mountComments,fetchRatingDirectory} from './emby-wiki-comments.mjs?v=identity3';
 
 const $=id=>document.getElementById(id),root=$('emby-wiki');
 if(root){
@@ -685,6 +685,48 @@ if(root){
  .ly-shelf .srow button{flex:1 1 auto}
  .ly-shelf .danger{color:#ffb9b5}
  @media(max-width:600px){#emby-wiki .wk-head:has(.ly-account){flex-wrap:wrap}.wk-head .ly-account{width:100%}#emby-wiki .wk-head .ly-account>*{width:auto;flex:1;justify-content:center}}
+
+ .ly-shelf{width:min(560px,94vw);background:#0e192b;border-color:#30405a;max-height:90dvh;scrollbar-width:thin}
+ .ly-shelf header{background:#0e192b;padding:18px 22px 16px}
+ .ly-shelf header button,.ly-shelf .ly-settings{background:transparent;border:0;padding:6px;color:#bbcee6}
+ .ly-shelf>div{padding:0 22px 22px;gap:16px}
+ .ly-shelf .ly-id{background:linear-gradient(125deg,#203956,#192941 70%);border:1px solid #344967;border-radius:20px;padding:18px;gap:16px}
+ .ly-shelf .ly-user{display:grid;grid-template-columns:46px minmax(0,1fr) auto;gap:12px;align-items:center}
+ .ly-shelf .ly-user b{font-size:18px;line-height:1.4}
+ .ly-shelf .ly-avatar{background:linear-gradient(145deg,#ffeac4,#cba669);color:#24344d;border-radius:50%;display:grid;place-items:center;font-size:20px;font-weight:650;width:46px;height:46px}
+ .ly-shelf .ly-user small{color:#e9ca91;font-size:12px}
+ .ly-shelf .ly-user small:empty{display:none}
+ .ly-shelf .ly-figures{display:grid;grid-template-columns:repeat(3,1fr);border-block:1px solid #ffffff19;padding:14px 0}
+ .ly-shelf .ly-figures button{display:grid;gap:3px;justify-items:center;background:none;border:0;border-radius:0;padding:0;color:#f6f8ff;font-size:21px;font-weight:650;font-variant-numeric:tabular-nums}
+ .ly-shelf .ly-figures button+button{border-left:1px solid #ffffff20}
+ .ly-shelf .ly-figures small{font-size:12px;font-weight:400}
+ .ly-shelf .ly-id details{font-size:14px;color:#f1d298}
+ .ly-shelf .ly-id details>*+*{margin-top:9px}
+ .ly-shelf .ly-id details small,.ly-shelf .ly-id details strong{font-size:13px}
+ .ly-shelf .ly-id>strong{font-size:13px;line-height:1.75}
+ .ly-shelf .ly-tabs{display:grid;grid-template-columns:1.35fr repeat(4,1fr);gap:0;border-bottom:1px solid #2b3b55}
+ .ly-shelf .ly-tabs button{background:transparent;color:#b3c4da;border:0;border-radius:0;padding:10px 0 12px;white-space:nowrap;border-bottom:2px solid transparent}
+ .ly-shelf .ly-tabs button[aria-pressed=true]{border-color:#f2ce90;color:#f2ce90;font-weight:650}
+ .ly-shelf .ly-filter select{width:auto;margin:0;font-size:14px;background:transparent;padding:6px 10px}
+ .ly-shelf .ly-filter option{background:#192941}
+ .ly-shelf .ly-empty{padding:22px 12px;text-align:center;line-height:1.9}
+ .ly-shelf .ly-item .srow button:first-child{flex:1;text-align:left;border:none;font-size:16px;font-weight:600;background:none;color:#eff5ff;padding-left:0}
+ .ly-shelf .ly-item .srow button:last-child{flex:none}
+ .ly-shelf form,.ly-shelf .wk-form-section{gap:16px;padding:18px}
+ .ly-shelf .wk-field{display:grid;gap:4px}
+ .ly-shelf input,.ly-shelf select{min-height:44px}
+ .ly-shelf input[type=checkbox]{min-height:0;accent-color:#dbbe8e}
+ .ly-shelf .wk-form-section p:empty,.ly-shelf .wk-form-section div:empty{display:none}
+ .ly-shelf [role=status]:not(:empty){font-size:14px}
+ .ly-account button{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:210px}
+ .ly-account{min-width:0}
+ @media(max-width:480px){
+ .ly-shelf header{padding:14px 14px 12px}.ly-shelf>div{padding:0 14px 18px;gap:12px}
+ .ly-shelf .ly-id{padding:14px;gap:13px}.ly-shelf .ly-user{gap:9px;grid-template-columns:38px minmax(0,1fr) auto}
+ .ly-shelf .ly-avatar{width:38px;height:38px;font-size:17px}.ly-shelf .ly-user b{font-size:16px}
+ .ly-shelf .ly-settings{font-size:13px;padding:4px}.ly-shelf .ly-tabs button{font-size:13px}
+ .ly-shelf form,.ly-shelf .wk-form-section{padding:14px}.ly-shelf .ly-id>strong{font-size:12px}
+ }
  `;controls.className='ly-account';document.head.append(css);
  hint.setAttribute('role','status');mine.setAttribute('aria-label','个人中心');
  top.append(heading,action('关闭 ×',()=>mine.close()));mine.append(top,hint,pane);document.body.append(mine);
@@ -695,9 +737,16 @@ if(root){
  const days=d=>d?Math.round((Date.parse(d)-Date.parse(new Date(Date.now()+28800000).toISOString().slice(0,10)))/86400000):Infinity;
  const dueText=d=>days(d)<0?'已到期':days(d)===0?'今天到期':days(d)+' 天后到期';
  let shelf=new Map(),account='',ready=false,epoch=0,viewId=0,busy=false,tab='全部',updates=new Map(),timer,authDirty=false;
+ let identityName='';
+ function refreshName(){
+  const id=epoch;
+  if(account)profile().then(d=>{if(id!==epoch)return;identityName=d.name;badge()}).catch(()=>{});
+ }
+ window.addEventListener('wiki-renamed',()=>{refreshName();authDirty=true});
  function badge(){
   const count=[...shelf.values()].filter(v=>days(v.due)<=14||updates.has(v.k)).length;
-  entry.textContent=tr('个人中心','My Wiki')+(account&&count?' · '+count:'');
+  entry.textContent=(account&&identityName?identityName:tr('个人中心','My Wiki'))+(account&&count?' · '+count:'');
+  entry.setAttribute('aria-label',tr('个人中心','My Wiki'));entry.title=identityName||entry.textContent;
  }
  async function rest(path,method='GET',data){
   const t=token();if(!t||account!==t)throw Error('登录已过期');
@@ -706,7 +755,7 @@ if(root){
   return method==='GET'?res.json():null;
  }
  function startShelf(){
-  const id=++epoch;account=token();ready=false;shelf.clear();updates.clear();clearTimeout(timer);tab='全部';badge();refreshSaved();
+  const id=++epoch;account=token();identityName='';refreshName();ready=false;shelf.clear();updates.clear();clearTimeout(timer);tab='全部';badge();refreshSaved();
   if(!account)return;
   timer=setTimeout(()=>{token();if(!token()&&account)startShelf()},Math.max(1,sessionExpiry()-Date.now()+30));
   rest('wiki_shelf?select=*&order=k').then(data=>{
@@ -755,13 +804,13 @@ if(root){
  }
  function showShelf(x=null){
   pendingX=x;pageTitle(x?.name||'个人中心');if(!mine.open)mine.showModal();
-  if(!token()){loginUI(pane,()=>showShelf(x));return}
+  if(!token()){heading.textContent='邮箱登录';loginUI(pane,()=>{if(!mine.open)return;if(x)showShelf(x);else mine.close()});return}
   if(!ready){pane.dataset.wait='1';pane.append(note('正在同步个人记录…'));startShelf();return}
   if(x)edit(x);else home();
  }
  mine.addEventListener('close',()=>{viewId++;pane.replaceChildren();pendingX=null;if(authDirty){authDirty=false;refreshDialog()}});
  window.addEventListener('pageshow',e=>{if(e.persisted){if(mine.open)mine.close();startShelf()}});
- window.addEventListener('wiki-account',()=>{authDirty=mine.open;startShelf();if(!account&&mine.open)showShelf()});
+ window.addEventListener('wiki-account',()=>{authDirty=mine.open;startShelf();if(!account&&mine.open)mine.close()});
  function edit(x){
   const v=record(x),form=el('form');
   const field=(title,type,value)=>{const l=el('label',title),i=el('input');i.type=type;if(type==='checkbox'){i.checked=!!value;l.prepend(i)}else{i.value=value??'';l.append(i)}form.append(l);return i};
@@ -820,22 +869,66 @@ if(root){
    if(r.badges.length)host.append(el('strong','◆ '+r.badges.join('　◆ ')));
   }).catch(()=>{if(id===viewId)label.textContent='贡献等级暂时无法读取'});
  }
+ function switchTo(next){tab=next;home()}
+ function userHeader(list,active,id){
+  const stats=el('article',undefined,'ly-id'),avatar=el('span','·','ly-avatar'),who=el('div'),name=el('b',identityName||'我的账户'),role=note('');
+  who.append(name,role);
+  const user=el('div',undefined,'ly-user');
+  user.append(avatar,who,action('设置',()=>switchTo('账户'),'ly-settings'));stats.append(user);
+  profile().then(d=>{if(viewId!==id)return;name.textContent=d.name;avatar.textContent=d.admin?'管':Array.from(d.name)[0].toUpperCase();role.textContent=d.admin&&d.custom?'尊贵的管理员':d.admin?'社区管理':d.custom?'':'默认昵称'}).catch(()=>{if(viewId===id)role.textContent='昵称读取失败'});
+  const figures=el('div',undefined,'ly-figures');
+  for(const [t,n] of [['在用',active],['收藏',list.filter(v=>v.star).length],['关注',list.filter(v=>v.watched).length]]){
+   const button=action('',()=>switchTo(t),'');button.append(el('span',String(n)),note(t));figures.append(button)
+  }
+  stats.append(figures);pane.append(stats);achievements(stats,id);
+  const filters=['全部','收藏','在用','关注'],isList=filters.includes(tab);
+  const nav=el('nav',undefined,'ly-tabs');nav.setAttribute('aria-label','个人中心分区');
+  for(const t of ['我的服','账本','提醒','推荐','评价']){
+   const b=action(t,()=>switchTo(t==='我的服'?'全部':t),'');
+   b.setAttribute('aria-pressed',String(t==='我的服'?isList:tab===t));nav.append(b);
+  }
+  pane.append(nav);
+  if(isList){
+   const filter=el('select');filter.setAttribute('aria-label','筛选我的服');
+   for(const t of filters)filter.add(new Option(t,t));filter.value=tab;filter.onchange=()=>switchTo(filter.value);
+   const line=row(note('共 '+list.length+' 条个人记录'),filter);line.classList.add('ly-filter');pane.append(line);
+  }
+  if(tab==='账本'){
+   const total=list.reduce((sum,v)=>sum+Math.round((v.cost||0)*100),0)/100;
+   pane.append(row(note('累计支出 · 仅自己可见'),el('strong','¥'+total.toFixed(2))));
+  }
+ }
+ function settingsForm(id){
+  heading.textContent='账户设置';
+  const form=el('form'),label=el('label','公开昵称'),field=el('input'),info=note(''),msg=note(''),save=el('button','保存昵称','primary');
+  field.maxLength=40;field.required=true;field.autocomplete='nickname';field.placeholder='输入新昵称';label.append(field);save.type='submit';msg.setAttribute('role','status');
+  form.append(info,label,note('1–20 个字符。修改后，已发布的评价与回复将同步更新。'),msg,save);
+  pane.append(action('‹ 返回个人中心',()=>switchTo('全部'),'ly-settings'),form);
+  profile().then(d=>{if(viewId!==id)return;info.textContent='当前昵称 · '+d.name+(d.admin&&d.custom?'（尊贵的管理员）':'');if(d.custom&&!field.value)field.value=d.name}).catch(()=>{info.textContent='昵称读取失败'});
+  field.oninput=()=>{msg.textContent='';field.removeAttribute('aria-invalid')};
+  form.onsubmit=async e=>{
+   e.preventDefault();if(save.disabled)return;
+   save.disabled=true;msg.textContent='正在保存…';
+   try{await rename(field.value);if(viewId===id){switchTo('全部');hint.textContent='昵称已更新'}}
+   catch(err){msg.textContent=err.message;field.setAttribute('aria-invalid','true');field.focus()}
+   finally{save.disabled=false}
+  };
+ }
  function home(){
   pageTitle('个人中心');pane.dataset.home='1';pendingX=null;
   const list=[...shelf.values()].sort((a,b)=>days(a.due)-days(b.due)),active=list.filter(v=>v.stage===1).length;
-  const stats=el('article');stats.append(el('strong','在用 '+active+' 台　·　收藏 '+list.filter(v=>v.star).length+' 台'),note('累计支出 ¥'+(list.reduce((s,v)=>s+Math.round((v.cost||0)*100),0)/100).toFixed(2)+'　·　仅自己可见'));pane.append(stats);
-  const tabs=['全部','收藏','在用','账本','关注','提醒','推荐','评价','账户'];
-  pane.append(row(...tabs.map(t=>action(t,()=>{tab=t;home()},tab===t?'primary':''))));
-  const id=viewId;achievements(stats,id);
+  const id=viewId;
+  if(tab!=='账户')userHeader(list,active,id);
   if(tab==='推荐'){recommendations(id,list);return}
   if(tab==='账户'){
+   settingsForm(id);
    const local=new Map();
    for(const item of readSaved().favorites.filter(i=>i?.category==='emby')){
     try{const k=new URL(item.url,location.href).searchParams.get('emby');if(k&&k.length<=150&&!shelf.get(k)?.star)local.set(k,{...record({catalogKey:k,name:String(item.title||k).slice(0,240)}),star:true})}catch{}
    }
    if(local.size)pane.append(note('请确认本机收藏属于你。导入后本机副本会保留。'),action('导入本机收藏 · '+local.size,()=>write([...local.values()],false,()=>{home();hint.textContent='导入完成'})));
    else pane.append(note('没有待导入的本机收藏。'));
-   loginUI(pane,()=>showShelf());return;
+   loginUI(pane,()=>{if(mine.open)mine.close()});return;
   }
   if(tab==='评价'){
    pane.append(note('正在读取个人评价…'));
@@ -848,10 +941,10 @@ if(root){
   }
   const visible=list.filter(v=>({'全部':true,'收藏':v.star,'在用':v.stage===1,'账本':v.cost!=null||v.due,'关注':v.watched,'提醒':days(v.due)<=14||updates.has(v.k)})[tab]);
   if(tab==='关注'||tab==='提醒')pane.append(note('登录时检查目录状态、注册信息及更新日期。到期提醒按北京时间计算。'));
-  if(!visible.length)pane.append(note(tab==='提醒'?'暂无提醒。':'暂无记录。打开服务器档案，点击「加入我的」即可填写。'));
+  if(!visible.length)pane.append(el('small',tab==='提醒'?'暂无提醒。':'暂无记录。打开服务器档案，点击「加入我的」即可填写。','ly-empty'));
   for(const v of visible){
    const card=el('article'),x=updates.get(v.k)||find(v.k)?.x||{catalogKey:v.k,name:v.title};
-   card.append(row(action(v.title,()=>visit(v.k,v.title)),action('编辑',()=>showShelf(x))),note([stages[v.stage],v.star?'已收藏':'',v.watched?'已关注':'',v.cost!=null?'¥'+Number(v.cost).toFixed(2):''].filter(Boolean).join(' · ')));
+   card.className='ly-item';card.append(row(action(v.title,()=>visit(v.k,v.title)),action('编辑',()=>showShelf(x))),note([stages[v.stage],v.star?'已收藏':'',v.watched?'已关注':'',v.cost!=null?'¥'+Number(v.cost).toFixed(2):''].filter(Boolean).join(' · ')));
    if(v.due)card.append(el(days(v.due)<=14?'strong':'small',v.due+' · '+dueText(v.due)));
    if(updates.has(v.k))card.append(el('strong','档案有更新'),action('标为已读',()=>write([{...v,watched:stamp(x)}],false,home)));
    pane.append(card);

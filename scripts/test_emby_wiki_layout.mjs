@@ -13,7 +13,7 @@ const browser=await chromium.launch({headless:true,args:['--no-sandbox']});
 try{
  for(const width of [320,360,390,430,768,1280]){
   const context=await browser.newContext({viewport:{width,height:900}});
-  let correctionPayload;const rawRequests=[],profileRequests=[];
+  let correctionPayload,custom='';const rawRequests=[],profileRequests=[];
   const fixture=[{name:'Omega',catalogKey:'omega',nature:'公费服',state:'正常运营',movies:13477,series:20117,wikiHonorTags:['三幻神'],summary:'用于验证按需加载的详情资料'},{name:'长数字排版测试',catalogKey:'长数字排版测试',contents:['电影'],registration:'开放申请',movies:100000000,series:99999999,episodes:100000000,moviesWithVersions:100000000,seriesWithVersions:100000000,episodesWithVersions:100000000,statsDate:'2026-11-28'},{name:'历史统计展示测试',catalogKey:'历史统计展示测试',reportedMovies:7374,reportedSeries:1234,reportedEpisodes:56789,statsDate:'2026-10-01',historicalStats:true,publicStats:{movies:7374,series:1234,episodes:56789,date:'2026-10-01',method:'unspecified',sourceName:'测试来源名称',sourceUrl:'https://example.com/source'}}];
   await context.route('**/*',async route=>{
    const url=new URL(route.request().url());
@@ -36,10 +36,18 @@ try{
    }
    if(url.pathname==='/emby-wiki-feed')return route.fulfill({json:{ok:true,items:[{name:'Omega',nature:'公费服',state:'正常运营',movies:13477,series:20117},{name:'长数字排版测试',movies:100000000,series:99999999,episodes:100000000,moviesWithVersions:100000000,seriesWithVersions:100000000,episodesWithVersions:100000000,statsDate:'2026-11-28'},{name:'历史统计展示测试',publicStats:{movies:7374,series:1234,episodes:56789,date:'2026-10-01',method:'unspecified',sourceName:'测试来源名称',sourceUrl:'https://example.com/source'}}]}});
    if(url.pathname==='/emby-wiki-catalog-feed')return route.fulfill({json:{ok:true,items:[]}});
+   if(url.pathname==='/auth/v1/otp')return route.fulfill({json:{}});
+   if(url.pathname==='/auth/v1/verify')return route.fulfill({json:{access_token:'local-fixture',expires_in:3600,user:{email_confirmed_at:'verified'}}});
    if(url.pathname==='/rest/v1/wiki_shelf')return route.fulfill({json:[]});
    if(url.pathname.endsWith('/functions/v1/wiki-comments')){
     if(route.request().method()==='POST'){
      const op=route.request().postDataJSON().action;
+     if(op==='profile')return route.fulfill({json:{ok:true,name:custom||'ab****@',admin:false,custom:!!custom}});
+     if(op==='rename'){
+      const nick=route.request().postDataJSON().nickname;
+      if(nick==='重复')return route.fulfill({status:409,json:{ok:false,error:'此昵称已占用'}});
+      custom=nick;return route.fulfill({json:{ok:true,name:custom,custom:true,admin:false}});
+     }
      if(op==='merit')return route.fulfill({json:{ok:true,merit:{reviews:5,threads:3}}});
      if(op==='reply')return route.fulfill({json:{ok:true,status:'pending'}});
      return route.fulfill({json:{ok:true,item:null}});
@@ -139,8 +147,26 @@ try{
   assert.ok(profileRequests.includes('omega')&&profileRequests.includes('历史统计展示测试'),'Details are fetched individually');
   assert.equal(rawRequests.length,0,'Public raw catalog files are not fetched');
   await page.goto(base+'/emby-wiki.html');
-  await page.evaluate(()=>sessionStorage.setItem('ly-wiki-review-session-v1',JSON.stringify({token:'local-fixture',exp:Date.now()+60000})));
+  const modal=page.locator('.ly-shelf');
+  await page.getByRole('button',{name:'个人中心'}).click();
+  await modal.locator('input[type=email]').fill('ab@example.invalid');
+  await modal.getByRole('button',{name:'发送验证码'}).click();
+  await modal.getByText('验证码发送请求已受理',{exact:false}).waitFor();
+  await modal.locator('input[inputmode=numeric]').fill('12345678');
+  await modal.getByRole('button',{name:'验证并登录'}).click();
+  await modal.waitFor({state:'hidden'});
+  await page.getByText('ab****@',{exact:true}).waitFor();
+  await page.getByRole('button',{name:'个人中心'}).click();
+  await modal.getByRole('button',{name:'设置',exact:true}).click();
+  await modal.getByLabel('公开昵称').fill('重复');
+  await modal.getByRole('button',{name:'保存昵称'}).click();
+  await modal.getByText('此昵称已占用').waitFor();
+  await modal.getByLabel('公开昵称').fill('小良测试');
+  await modal.getByRole('button',{name:'保存昵称'}).click();
+  await modal.getByText('昵称已更新').waitFor();
+  assert.ok(await modal.evaluate(e=>e.scrollWidth<=e.clientWidth+1));
   await page.reload();
+  await page.getByText('小良测试',{exact:true}).waitFor();
   await page.getByRole('button',{name:'个人中心'}).click();
   await page.getByText('Lv.3 · 社区分享者',{exact:false}).waitFor();
   await page.getByText('多服体验官',{exact:false}).last().waitFor();
@@ -149,7 +175,7 @@ try{
   await page.locator('.wk-profile-tab[data-tab=reviews]').click();
   await page.getByRole('button',{name:'回复',exact:true}).click();
   const replyForm=page.locator('.wk-review-card form');
-  await replyForm.locator('input').fill('测试用户');
+  await replyForm.getByText('发布昵称 · 小良测试').waitFor();
   await replyForm.locator('textarea').fill('这是测试回复');
   await replyForm.getByRole('button',{name:'提交回复'}).click();
   await page.getByText('回复已提交，等待审核。').waitFor();
