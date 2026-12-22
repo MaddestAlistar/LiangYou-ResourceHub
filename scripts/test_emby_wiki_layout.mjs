@@ -74,7 +74,7 @@ try{
   assert.ok(await board.evaluate(e=>e.scrollWidth<=e.clientWidth+1));
   assert.equal(await board.locator('.ly-switch,.ly-gallery').count(),0);
   assert.equal(await board.locator('.ly-roll-list > .ly-seat').count(),38);
-  assert.equal(await board.getByText('原著名',{exact:true}).count(),36);
+  assert.equal(await board.getByText('原住民',{exact:true}).count(),36);
   assert.equal(await board.getByText('良友阁',{exact:true}).count(),2);
   assert.equal(await board.locator('.ly-seat').first().locator('.ly-guild').innerText(),'良友阁');
   assert.equal(await board.getByText('NPC',{exact:true}).count(),0);
