@@ -15,6 +15,11 @@ try{
   const context=await browser.newContext({viewport:{width,height:900}});
   let correctionPayload,custom='';const rawRequests=[],profileRequests=[];
   const fixture=[{name:'Omega',catalogKey:'omega',nature:'公费服',state:'正常运营',movies:13477,series:20117,wikiHonorTags:['三幻神'],summary:'用于验证按需加载的详情资料'},{name:'长数字排版测试',catalogKey:'长数字排版测试',contents:['电影'],registration:'开放申请',movies:100000000,series:99999999,episodes:100000000,moviesWithVersions:100000000,seriesWithVersions:100000000,episodesWithVersions:100000000,statsDate:'2026-11-28'},{name:'历史统计展示测试',catalogKey:'历史统计展示测试',reportedMovies:7374,reportedSeries:1234,reportedEpisodes:56789,statsDate:'2026-10-01',historicalStats:true,publicStats:{movies:7374,series:1234,episodes:56789,date:'2026-10-01',method:'unspecified',sourceName:'测试来源名称',sourceUrl:'https://example.com/source'}}];
+  const shelfRows=[
+   {k:'alpha',title:'Alpha',star:true,stage:1,cost:98,due:'2030-01-01',watched:null},
+   {k:'beta',title:'Beta',star:false,stage:3,cost:188,due:null,watched:null},
+   {k:'solo',title:'Solo',star:true,stage:0,cost:null,due:null,watched:null}
+  ];
   await context.route('**/*',async route=>{
    const url=new URL(route.request().url());
    if(/\/assets\/data\/emby-(atlas|telegram|statistics)\.json$/.test(url.pathname))rawRequests.push(url.pathname);
@@ -38,7 +43,17 @@ try{
    if(url.pathname==='/emby-wiki-catalog-feed')return route.fulfill({json:{ok:true,items:[]}});
    if(url.pathname==='/auth/v1/otp')return route.fulfill({json:{}});
    if(url.pathname==='/auth/v1/verify')return route.fulfill({json:{access_token:'local-fixture',expires_in:3600,user:{email_confirmed_at:'verified'}}});
-   if(url.pathname==='/rest/v1/wiki_shelf')return route.fulfill({json:[]});
+   if(url.pathname==='/rest/v1/wiki_shelf'){
+    const req=route.request();
+    if(req.method()==='POST'){
+     for(const item of req.postDataJSON())Object.assign(shelfRows.find(v=>v.k===item.k),item);
+    }
+    if(req.method()==='DELETE'){
+     const i=shelfRows.findIndex(v=>'eq.'+v.k===url.searchParams.get('k'));
+     assert.ok(i>=0);shelfRows.splice(i,1);
+    }
+    return route.fulfill({json:shelfRows});
+   }
    if(url.pathname.endsWith('/functions/v1/wiki-comments')){
     if(url.searchParams.get('honors')==='1')return route.fulfill({json:{ok:true,items:[{nickname:'光影藏家',level:5},{nickname:'星河',level:3}]}});
     if(route.request().method()==='POST'){
@@ -183,6 +198,30 @@ try{
   await modal.waitFor({state:'hidden'});
   await page.getByText('ab****@',{exact:true}).waitFor();
   await page.getByRole('button',{name:'个人中心'}).click();
+  await modal.getByText('个人洞府',{exact:true}).waitFor();
+  const cards=modal.locator('.ly-item');
+  const section=name=>modal.locator('.ly-tabs').getByRole('button',{name,exact:true}).click();
+  await section('收藏');
+  assert.equal(await cards.count(),2);
+  assert.ok(await modal.evaluate(e=>e.scrollWidth<=e.clientWidth+1));
+  await modal.getByLabel('搜索个人记录').fill('ALP');
+  assert.equal(await cards.count(),1);
+  await modal.getByRole('button',{name:'取消收藏 Alpha'}).click();
+  await modal.getByText('已取消收藏',{exact:true}).waitFor();
+  assert.equal(shelfRows[0].cost,98);assert.equal(shelfRows[0].due,'2030-01-01');
+  assert.equal(shelfRows[0].stage,1);assert.equal(shelfRows[0].star,false);
+  await modal.getByText('清除筛选').click();
+  await modal.getByRole('button',{name:'取消收藏 Solo'}).click();
+  await modal.getByText('我的收藏 · 0 台').waitFor();
+  assert.equal(shelfRows.length,2);
+  await section('服库');
+  await modal.getByLabel('记录排序').selectOption('支出从高到低');
+  assert.match(await cards.first().innerText(),/Beta/);
+  await modal.getByLabel('使用状态').selectOption('正在使用');
+  assert.equal(await cards.count(),1);
+  await modal.getByRole('button',{name:'收藏 Alpha'}).click();
+  await modal.getByText('已收藏',{exact:true}).waitFor();
+  assert.equal(shelfRows[0].star,true);
   await modal.getByLabel('在仙榜展示').check();
   await modal.getByText('已加入仙榜',{exact:false}).waitFor();
   await modal.getByRole('button',{name:'设置',exact:true}).click();

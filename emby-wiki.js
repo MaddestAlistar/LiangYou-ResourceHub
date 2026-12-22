@@ -112,7 +112,7 @@ if(root){
    ['series',tr('剧集最多','Most series')],['rating',tr('综合评分','Highest rating')],['reviewCount',tr('评价最多','Most reviewed')],['statsDate',tr('最新统计','Latest stats')],['updatedAt',tr('最近更新','Updated')]]);
   sort.title=tr('名称按 A–Z 及拼音排列，同系列相邻，数字在后','A–Z and pinyin, grouped by family, numbers last');
   stats.textContent=tr('已统计','With stats');reset.textContent=tr('重置','Reset');
-  saved.title=tr('查看当前浏览器收藏的服务器','View servers saved in this browser');
+  saved.title=tr('查看收藏的服务器','View saved servers');
   overview?.setAttribute('aria-label',tr('档案总览','Directory overview'));
   if(refresh)refresh.textContent=tr('刷新资料','Refresh');syncView();
   $('wiki-retry').textContent=tr('重新加载','Retry');
@@ -662,7 +662,7 @@ if(root){
 
  // Private shelf shares the existing short-lived OTP session.
  const mine=el('dialog',undefined,'ly-shelf'),pane=el('div'),hint=el('div'),heading=el('h2'),top=el('header');
- const entry=action('个人中心',()=>showShelf(),'wk-button wk-secondary');
+ const entry=action('个人中心',()=>{tab='全部';resetFilters();showShelf()},'wk-button wk-secondary');
  const controls=el('div');controls.style.cssText='display:flex;flex-wrap:wrap;gap:8px';
  const submitLink=root.querySelector('.wk-head a');submitLink.before(controls);controls.append(entry,submitLink);
  const css=el('style');css.textContent=`
@@ -822,6 +822,37 @@ if(root){
  .ly-roll .ly-seat .ly-guild{border-color:#f1cf854f;color:#f5d99d;background:#ffdc8912}
  .ly-roll footer .ly-legend{font-size:12px;line-height:1.6;color:#afc8c6}
  .ly-roll footer .ly-roll-link{flex:none}
+ .ly-shelf .ly-id{
+  background:linear-gradient(100deg,#0c212bee,#102934aa),url('./assets/wiki/immortal-mist.webp') center 65%/cover,#102934;
+  border-color:#426063;gap:12px
+ }
+ .ly-shelf .ly-avatar{border:2px solid #152c36;box-shadow:0 0 0 1px #d9bd86}
+ .ly-shelf .ly-figures{padding:9px 0}
+ .ly-shelf .ly-figures button:is(:hover,[aria-pressed=true]){background:none;color:#ffdc99}
+ .ly-shelf .ly-figures button[aria-pressed=true] small{color:inherit}
+ .ly-shelf .ly-id>strong{font-size:12px;color:#f5dba9;line-height:1.55}
+ .ly-shelf .ly-privacy{display:flex;align-items:center;gap:6px 12px;flex-wrap:wrap}
+ .ly-shelf .ly-privacy>*{font-size:12px}
+ .ly-shelf .ly-tabs{grid-template-columns:repeat(6,minmax(0,1fr));position:sticky;top:68px;background:#0e192b;z-index:1}
+ .ly-shelf header{z-index:2}
+ .ly-shelf .ly-tabs button:hover{background:#192941;color:#ffdfaa}
+ .ly-shelf .ly-tools{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center}
+ .ly-shelf .ly-tools :is(input[type=search],select){margin:0;padding:8px 10px;background:#112139}
+ .ly-shelf .ly-tools select{font-size:14px}
+ .ly-shelf .ly-tools small{font-size:12px}
+ .ly-shelf .ly-results{display:grid;gap:10px}
+ .ly-shelf .ly-item{background:#15253b;border:1px solid #293e57;gap:7px;padding:12px 14px}
+ .ly-shelf .ly-item .srow{flex-wrap:nowrap}
+ .ly-shelf .ly-item .srow button{flex:none;padding:6px 9px;min-height:38px}
+ .ly-shelf .ly-item .srow button:first-child{flex:1;color:#edf6ff}
+ .ly-shelf .ly-item .ly-star{font-size:19px;color:#bed1e7}
+ .ly-shelf .ly-item .ly-star[aria-pressed=true]{color:#ffda94;background:#373439;border-color:#79654d}
+ .ly-shelf .ly-item .ly-star:hover{color:#ffda94;background:#293d59}
+ .ly-shelf .ly-item small{font-size:13px}
+ .ly-shelf .ly-item strong{font-size:13px}
+ .ly-shelf .ly-empty{display:grid;gap:12px;justify-items:center}
+ .ly-shelf .ly-tools input,.ly-shelf .ly-item button{scroll-margin-top:130px}
+ @media(max-width:480px){.ly-shelf .ly-tabs{top:59px}.ly-shelf .ly-item{padding:10px}.ly-shelf .ly-tools select{padding-inline:5px}}
  `;controls.className='ly-account';document.head.append(css);
  hint.setAttribute('role','status');mine.setAttribute('aria-label','个人中心');
  top.append(heading,action('关闭 ×',()=>mine.close()));mine.append(top,hint,pane);document.body.append(mine);
@@ -859,7 +890,7 @@ if(root){
   return method==='GET'?res.json():null;
  }
  function startShelf(){
-  const id=++epoch;account=token();identityName='';myLevel='';refreshName();ready=false;shelf.clear();updates.clear();clearTimeout(timer);tab='全部';badge();refreshSaved();
+  const id=++epoch;account=token();identityName='';myLevel='';refreshName();ready=false;shelf.clear();updates.clear();clearTimeout(timer);tab='全部';resetFilters();shelfOrder='到期优先';badge();refreshSaved();
   if(!account)return;
   timer=setTimeout(()=>{token();if(!token()&&account)startShelf()},Math.max(1,sessionExpiry()-Date.now()+30));
   rest('wiki_shelf?select=*&order=k').then(data=>{
@@ -880,7 +911,7 @@ if(root){
     for(const x of data.items){const v=shelf.get(x.catalogKey);if(v?.watched&&v.watched!==stamp(x))updates.set(v.k,x)}
     badge();
    }
-   if(mine.open&&pane.dataset.home==='1'&&['关注','提醒','全部'].includes(tab))home();
+   if(mine.open&&pane.dataset.home==='1'&&['关注','提醒','全部','收藏','在用'].includes(tab))pane.querySelector('.ly-tools input')?.dispatchEvent(new Event('input'));
   }catch{if(mine.open)hint.textContent='部分订阅暂时无法检查'}
  }
  async function write(items,remove=false,done=()=>{}){
@@ -899,10 +930,15 @@ if(root){
  function record(x){return shelf.get(x.catalogKey)||{k:x.catalogKey,title:x.name,stage:0,star:false,cost:null,due:null,watched:null}}
  function bookmark(x){
   if(!ready){showShelf(x);return}
-  const v={...record(x),star:!record(x).star};
-  write([v],!v.star&&!v.stage&&!v.watched&&v.cost==null&&!v.due);
+  toggleStar(record(x));
+ }
+ function toggleStar(current,done){
+  const v={...current,star:!current.star};
+  write([v],!v.star&&!v.stage&&!v.watched&&v.cost==null&&!v.due,()=>done?.(v));
  }
  let pendingX=null;
+ let shelfQuery='',shelfOrder='到期优先',shelfStage='全部状态';
+ function resetFilters(){shelfQuery='';shelfStage='全部状态'}
  function pageTitle(title){
   viewId++;heading.textContent=title;pane.replaceChildren();hint.textContent='';mine.scrollTop=0;pane.dataset.home='';pane.dataset.wait='';
  }
@@ -927,7 +963,7 @@ if(root){
   const next={...v,title:x.name};
   form.onsubmit=e=>{e.preventDefault();const item={...next,stage:+stage.value,star:star.checked,cost:cost.value===''?null:+cost.value,due:due.value||null,watched:watch.checked?(updates.get(v.k)?stamp(updates.get(v.k)):v.watched||stamp(find(v.k)?.x||x)):null};
    if(!item.stage&&!item.star&&!item.watched&&item.cost===null&&!item.due){hint.textContent='请至少填写一项，或移除记录。';return}
-   write([item],false,()=>{tab='全部';home();hint.textContent='已保存到个人中心'})};
+   write([item],false,()=>{if(tab==='账户'||tab==='推荐'||tab==='评价')tab='全部';home();hint.textContent='已保存到个人中心'})};
   form.append(row(action('返回个人中心',()=>showShelf()),save));
   if(shelf.has(v.k))form.append(action('移除个人记录',()=>{if(confirm('移除该服的收藏、账本、状态与订阅？评论会保留。'))write([v],true,()=>home())},'danger'));
   pane.append(note('仅自己可见 · 到期前 14 天起在站内提醒'),form);
@@ -971,7 +1007,7 @@ if(root){
  const steps=el('div',undefined,'ly-steps');
  seatNames.forEach((name,i)=>{const step=el('span',name);step.style.color=colors[i];step.append(el('small',[0,3,10,25,60][i]+' 分'));steps.append(step)});
  guide.append(el('summary','境界与修为'),steps,el('p','每份公开评价积 3 分，每参与一条不同的公开讨论积 1 分。回复自己的评价不计分。'));
- guide.append(action('展示设置',()=>{roll.close();tab='全部';showShelf()},'ly-roll-link'));
+ guide.append(action('展示设置',()=>{roll.close();tab='全部';resetFilters();showShelf()},'ly-roll-link'));
  function paintRealm(target,name,i){
   target.classList.toggle('ly-ascended',i===4);
   target.style.setProperty('--tone',colors[i]);
@@ -1021,9 +1057,9 @@ if(root){
   }catch{if(seq===rollSeq)listRank.replaceChildren(el('p','仙榜暂时无法读取'),action('重试',displayRoll,'ly-roll-link'))}
  }
  function visibility(host,m){
-  const label=el('label',undefined,'ly-visibility'),check=el('input'),tip=note('仅公开昵称和境界。');
+  const label=el('label',undefined,'ly-visibility'),check=el('input'),tip=note('仅公开昵称和境界，服库私密。');
   check.type='checkbox';check.checked=!!m.visible;
-  label.append(check,el('span','在仙榜展示'));host.append(label,tip);
+  label.append(check,el('span','在仙榜展示'));const privacy=el('div',undefined,'ly-privacy');privacy.append(label,tip);host.append(privacy);
   check.onchange=async()=>{
    const next=check.checked;check.disabled=true;
    try{await setVisibility(next);tip.textContent=next?'已加入仙榜，最多展示 136 位。':'已从仙榜隐藏，公开评论不受影响。';displayRoll()}
@@ -1035,7 +1071,7 @@ if(root){
   const panel=el('details'),label=el('summary','修为与徽章');label.style.cursor='pointer';panel.append(label);host.append(panel);
   getMerit().then(m=>{
    if(viewId!==id)return;
-   visibility(host,m);
+
    const r=rankOf(m);myLevel=r.label;badge();label.textContent=r.label+(r.granted?'　贡献 ':'　修为 ')+r.points+' 分';
    const meter=el('progress');meter.max=r.next||60;meter.value=Math.min(meter.max,r.points);meter.style.cssText='width:100%;accent-color:#dfbd78';
    if(!r.granted)panel.append(meter);
@@ -1044,9 +1080,10 @@ if(root){
     const earned=r.badges.includes(name);panel.append(row(el(earned?'strong':'small',(earned?'◆ ':'◇ ')+name),note(earned?'已获得':rule)));
    }
    if(r.badges.length)host.append(el('strong','◆ '+r.badges.join('　◆ ')));
+   visibility(host,m);
   }).catch(()=>{if(id===viewId)label.textContent='修为暂时无法读取'});
  }
- function switchTo(next){tab=next;home()}
+ function switchTo(next){resetFilters();tab=next;home()}
  function userHeader(list,active,id){
   const stats=el('article',undefined,'ly-id'),avatar=el('span','·','ly-avatar'),who=el('div'),name=el('b',identityName||'我的账户'),role=note('');
   who.append(name,role);
@@ -1055,21 +1092,15 @@ if(root){
   profile().then(d=>{if(viewId!==id)return;name.textContent=d.name;avatar.textContent=d.admin?'管':Array.from(d.name)[0].toUpperCase();role.textContent=d.admin&&d.custom?'尊贵的管理员':d.admin?'社区管理':d.custom?'':'默认昵称'}).catch(()=>{if(viewId===id)role.textContent='昵称读取失败'});
   const figures=el('div',undefined,'ly-figures');
   for(const [t,n] of [['在用',active],['收藏',list.filter(v=>v.star).length],['关注',list.filter(v=>v.watched).length]]){
-   const button=action('',()=>switchTo(t),'');button.append(el('span',String(n)),note(t));figures.append(button)
+   const button=action('',()=>switchTo(t),'');button.setAttribute('aria-pressed',String(tab===t));button.append(el('span',String(n)),note(t));figures.append(button)
   }
   stats.append(figures);pane.append(stats);achievements(stats,id);
-  const filters=['全部','收藏','在用','关注'],isList=filters.includes(tab);
-  const nav=el('nav',undefined,'ly-tabs');nav.setAttribute('aria-label','个人中心分区');
-  for(const t of ['我的服','账本','提醒','推荐','评价']){
-   const b=action(t,()=>switchTo(t==='我的服'?'全部':t),'');
-   b.setAttribute('aria-pressed',String(t==='我的服'?isList:tab===t));nav.append(b);
+  const nav=el('nav',undefined,'ly-tabs');nav.setAttribute('aria-label','个人洞府分区');
+  for(const t of ['全部','收藏','账本','提醒','推荐','评价']){
+   const b=action(t==='全部'?'服库':t,()=>switchTo(t),'');
+   b.setAttribute('aria-pressed',String(t===tab||(t==='全部'&&['在用','关注'].includes(tab))));nav.append(b);
   }
   pane.append(nav);
-  if(isList){
-   const filter=el('select');filter.setAttribute('aria-label','筛选我的服');
-   for(const t of filters)filter.add(new Option(t,t));filter.value=tab;filter.onchange=()=>switchTo(filter.value);
-   const line=row(note('共 '+list.length+' 条个人记录'),filter);line.classList.add('ly-filter');pane.append(line);
-  }
   if(tab==='账本'){
    const total=list.reduce((sum,v)=>sum+Math.round((v.cost||0)*100),0)/100;
    pane.append(row(note('累计支出 · 仅自己可见'),el('strong','¥'+total.toFixed(2))));
@@ -1092,7 +1123,7 @@ if(root){
   };
  }
  function home(){
-  pageTitle('个人中心');pane.dataset.home='1';pendingX=null;
+  pageTitle('个人洞府');pane.dataset.home='1';pendingX=null;
   const list=[...shelf.values()].sort((a,b)=>days(a.due)-days(b.due)),active=list.filter(v=>v.stage===1).length;
   const id=viewId;
   if(tab!=='账户')userHeader(list,active,id);
@@ -1116,16 +1147,65 @@ if(root){
      card.append(action(name,()=>visit(r.server_key,name)),note(r.created_at.slice(0,10)+' · '+({approved:'已通过',pending:'待审核',rejected:'未通过'}[r.status]||r.status)),el('p',r.body),note('片库 '+r.library+' · 播放 '+r.playback+' · 稳定 '+r.stability+' · 服务 '+r.service+' · 更新 '+r.updates));pane.append(card)}
    }).catch(()=>{if(id===viewId)pane.lastChild.textContent='读取失败，请重新点选评价。'});return;
   }
-  const visible=list.filter(v=>({'全部':true,'收藏':v.star,'在用':v.stage===1,'账本':v.cost!=null||v.due,'关注':v.watched,'提醒':days(v.due)<=14||updates.has(v.k)})[tab]);
-  if(tab==='关注'||tab==='提醒')pane.append(note('登录时检查目录状态、注册信息及更新日期。到期提醒按北京时间计算。'));
-  if(!visible.length)pane.append(el('small',tab==='提醒'?'暂无提醒。':'暂无记录。打开服务器档案，点击「加入我的」即可填写。','ly-empty'));
-  for(const v of visible){
-   const card=el('article'),x=updates.get(v.k)||find(v.k)?.x||{catalogKey:v.k,name:v.title};
-   card.className='ly-item';card.append(row(action(v.title,()=>visit(v.k,v.title)),action('编辑',()=>showShelf(x))),note([stages[v.stage],v.star?'已收藏':'',v.watched?'已关注':'',v.cost!=null?'¥'+Number(v.cost).toFixed(2):''].filter(Boolean).join(' · ')));
-   if(v.due)card.append(el(days(v.due)<=14?'strong':'small',v.due+' · '+dueText(v.due)));
-   if(updates.has(v.k))card.append(el('strong','档案有更新'),action('标为已读',()=>write([{...v,watched:stamp(x)}],false,home)));
-   pane.append(card);
+  renderShelf(list);
+ }
+ function renderShelf(list){
+  const tools=el('div',undefined,'ly-tools'),results=el('div',undefined,'ly-results');
+  const query=el('input'),count=note('');
+  query.type='search';query.value=shelfQuery;query.placeholder='搜索服务器';
+  query.setAttribute('aria-label','搜索个人记录');count.setAttribute('aria-live','polite');
+  function select(label,values,current,change){
+   const menu=el('select');menu.setAttribute('aria-label',label);
+   for(const v of values)menu.add(new Option(v,v));
+   menu.value=current;menu.onchange=()=>{change(menu.value);draw()};return menu;
   }
+  const stage=select('使用状态',['全部状态',...stages],shelfStage,v=>shelfStage=v);
+  const order=select('记录排序',['到期优先','名称排序','支出从高到低'],shelfOrder,v=>shelfOrder=v);
+  const title=({'全部':'我的服库','收藏':'我的收藏','在用':'正在使用','关注':'我的关注'})[tab]||tab;
+  tools.append(query,order,count,stage);
+  if(tab==='在用')stage.remove();
+  if(tab==='提醒')pane.append(note('到期前 14 天开始提醒，按北京时间计算。'));
+  pane.append(tools,results);
+  query.oninput=()=>{shelfQuery=query.value;draw()};
+  function draw(){
+   const term=shelfQuery.trim().toLowerCase();
+   const visible=list.filter(v=>({
+    '全部':true,'收藏':v.star,'在用':v.stage===1,'账本':v.cost!=null||v.due,
+    '关注':v.watched,'提醒':days(v.due)<=14||updates.has(v.k)
+   })[tab]&&(shelfStage==='全部状态'||stages[v.stage]===shelfStage)&&v.title.toLowerCase().includes(term));
+   if(shelfOrder==='名称排序')visible.sort((a,b)=>a.title.localeCompare(b.title,'zh-CN',{numeric:true}));
+   if(shelfOrder==='支出从高到低')visible.sort((a,b)=>(b.cost??-1)-(a.cost??-1));
+   count.textContent=title+' · '+visible.length+' 台';
+   results.replaceChildren();
+   if(!visible.length){
+    const filtered=term||shelfStage!=='全部状态';
+    const empty=el('div',undefined,'ly-empty');
+    empty.append(note(filtered?'没有符合条件的记录':({
+     '收藏':'点档案上的书签，或在服库里点星标收藏。','提醒':'暂无到期提醒或档案更新。','关注':'编辑服库记录，勾选「关注档案变动」。',
+     '在用':'把使用状态设为「正在使用」即可在这里查看。','账本':'编辑服库记录，填写支出或到期日。'
+    })[tab]||'打开服务器档案，点「加入我的」建立私密服库。'));
+    if(filtered)empty.append(action('清除筛选',()=>switchTo(tab)));
+    else if(tab!=='全部'&&list.length)empty.append(action('查看服库',()=>switchTo('全部')));
+    else empty.append(action('浏览服务器',()=>{mine.close();search.focus()}));
+    results.append(empty);return;
+   }
+   for(const v of visible){
+    const card=el('article',undefined,'ly-item'),x=updates.get(v.k)||find(v.k)?.x||{catalogKey:v.k,name:v.title};
+    const star=action(v.star?'★':'☆',()=>{
+     toggleStar(v,next=>{
+      const offset=mine.scrollTop;
+      home();hint.textContent=next.star?'已收藏':'已取消收藏';mine.scrollTop=offset;
+     });
+    },'ly-star');
+    star.setAttribute('aria-label',(v.star?'取消收藏 ':'收藏 ')+v.title);star.setAttribute('aria-pressed',String(v.star));
+    card.append(row(action(v.title,()=>visit(v.k,v.title)),star,action('编辑',()=>showShelf(x))),
+     note([stages[v.stage],v.watched?'已关注':'',v.cost!=null?'¥'+Number(v.cost).toFixed(2):''].filter(Boolean).join(' · ')));
+    if(v.due)card.append(el(days(v.due)<=14?'strong':'small',v.due+' · '+dueText(v.due)));
+    if(updates.has(v.k))card.append(el('strong','档案有更新'),action('标为已读',()=>write([{...v,watched:stamp(x)}],false,home)));
+    results.append(card);
+   }
+  }
+  draw();
  }
  startShelf();
 
