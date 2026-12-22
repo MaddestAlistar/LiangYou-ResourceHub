@@ -40,6 +40,7 @@ try{
    if(url.pathname==='/auth/v1/verify')return route.fulfill({json:{access_token:'local-fixture',expires_in:3600,user:{email_confirmed_at:'verified'}}});
    if(url.pathname==='/rest/v1/wiki_shelf')return route.fulfill({json:[]});
    if(url.pathname.endsWith('/functions/v1/wiki-comments')){
+    if(url.searchParams.get('honors')==='1')return route.fulfill({json:{ok:true,items:[{nickname:'光影藏家',level:5},{nickname:'星河',level:3}]}});
     if(route.request().method()==='POST'){
      const op=route.request().postDataJSON().action;
      if(op==='profile')return route.fulfill({json:{ok:true,name:custom||'ab****@',admin:false,custom:!!custom}});
@@ -64,6 +65,13 @@ try{
   await page.goto(width===320?base+'/index.html#emby-wiki':url,{waitUntil:'commit'});
   await page.waitForURL(url);
   await page.locator('.wk-directory-card').first().waitFor();
+  const board=page.locator('.ly-roll');
+  await board.locator('summary').getByText('光影藏家').waitFor();
+  await board.locator('summary').click();
+  await board.locator('.ly-roll-list').getByText('星河').waitFor();
+  await board.locator('.ly-roll-list').getByText('Lv.5 · 黑金席').waitFor();
+  assert.ok(await board.evaluate(e=>e.scrollWidth<=e.clientWidth+1));
+  await board.locator('summary').click();
   assert.deepEqual(await page.locator('a[href]').evaluateAll(nodes=>nodes.map(a=>a.href)),[base+'/emby-wiki-submit.html']);
   assert.equal(await page.locator('.site-header,#ly-discover,#library').count(),0);
   assert.equal(await page.locator('#wiki-sort').inputValue(),'name');
@@ -157,6 +165,8 @@ try{
   await modal.waitFor({state:'hidden'});
   await page.getByText('ab****@',{exact:true}).waitFor();
   await page.getByRole('button',{name:'个人中心'}).click();
+  await modal.getByLabel('在首页展示').check();
+  await modal.getByText('已加入荣誉榜',{exact:false}).waitFor();
   await modal.getByRole('button',{name:'设置',exact:true}).click();
   await modal.getByLabel('公开昵称').fill('重复');
   await modal.getByRole('button',{name:'保存昵称'}).click();
@@ -168,8 +178,8 @@ try{
   await page.reload();
   await page.getByText('小良测试',{exact:true}).waitFor();
   await page.getByRole('button',{name:'个人中心'}).click();
-  await page.getByText('Lv.3 · 社区分享者',{exact:false}).waitFor();
-  await page.getByText('多服体验官',{exact:false}).last().waitFor();
+  await modal.getByText('Lv.3 · 蓝钻席',{exact:false}).waitFor();
+  await page.getByText('全景之眼',{exact:false}).last().waitFor();
   await page.locator('.ly-shelf').getByRole('button',{name:'推荐',exact:true}).click();
   await page.locator('.ly-shelf').getByRole('button',{name:'查看档案'}).first().click();
   await page.locator('.wk-profile-tab[data-tab=reviews]').click();

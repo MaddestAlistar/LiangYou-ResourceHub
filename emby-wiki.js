@@ -5,7 +5,7 @@ import {avatarSources,attachWikiAvatar} from './emby-wiki-icons.mjs?v=20261220.a
 import {NATURES,STATES} from './emby-wiki-schema.mjs';
 import {el,details,safeCover,archiveProfileFields,publicWikiText} from './emby-wiki-ui.mjs?v=20261221.private1';
 
-import {profile,rename,getMerit,rankOf,ROOT,KEY,token,loginUI,sessionExpiry,mountComments,fetchRatingDirectory} from './emby-wiki-comments.mjs?v=identity3';
+import {seatNames,honorRoll,setVisibility,profile,rename,getMerit,rankOf,ROOT,KEY,token,loginUI,sessionExpiry,mountComments,fetchRatingDirectory} from './emby-wiki-comments.mjs?v=honor4';
 
 const $=id=>document.getElementById(id),root=$('emby-wiki');
 if(root){
@@ -727,6 +727,30 @@ if(root){
  .ly-shelf .ly-settings{font-size:13px;padding:4px}.ly-shelf .ly-tabs button{font-size:13px}
  .ly-shelf form,.ly-shelf .wk-form-section{padding:14px}.ly-shelf .ly-id>strong{font-size:12px}
  }
+
+ #emby-wiki .ly-roll{margin:12px 0 16px;min-width:0;border:1px solid #5d5039;border-radius:14px;background:linear-gradient(112deg,#252839,#111d30 76%);color:#edf3ff}
+ #emby-wiki .ly-roll summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:14px;padding:12px 16px;min-height:46px}
+ #emby-wiki .ly-roll summary::-webkit-details-marker{display:none}
+ #emby-wiki .ly-roll summary strong{color:#f4d196;font-size:14px;white-space:nowrap}
+ #emby-wiki .ly-seat{display:flex;align-items:center;flex:1;min-width:0;gap:12px;font-size:14px}
+ #emby-wiki .ly-seat b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:550}
+ #emby-wiki .ly-seat span{white-space:nowrap;font-size:12px;letter-spacing:.02em}
+ #emby-wiki .ly-seat small,#emby-wiki .ly-vacant{color:#afbbcf;font-size:12px;font-variant-numeric:tabular-nums}
+ #emby-wiki .ly-chevron{color:#d3b784;margin-left:auto;font-size:17px;line-height:1}
+ #emby-wiki .ly-roll details[open] .ly-chevron{transform:rotate(180deg)}
+ #emby-wiki .ly-roll details[open] summary .ly-seat{visibility:hidden}
+ #emby-wiki .ly-roll-list{margin:0 16px;max-height:40dvh;overflow:auto}
+ #emby-wiki .ly-roll-list .ly-seat{padding:12px 0;border-top:1px solid #ffffff16}
+ #emby-wiki .ly-roll-list b{white-space:normal;overflow-wrap:anywhere}
+ #emby-wiki .ly-roll p{margin:4px 16px;color:#b8c6da;font-size:13px;line-height:1.65}
+ #emby-wiki .ly-roll-link{margin:4px 16px 12px;padding:5px 0;background:none;border:0;font-size:13px;color:#f4d196;cursor:pointer}
+ .ly-shelf .ly-visibility{display:flex;gap:8px;align-items:center;color:#eff5ff;cursor:pointer}
+ .ly-shelf .ly-visibility input{width:17px;height:17px;margin:0}
+ .ly-shelf .ly-id details summary{scroll-margin-top:80px}
+ .ly-shelf .ly-id progress{appearance:none;height:6px;border:0;border-radius:8px;background:#39485d;overflow:hidden}
+ .ly-shelf progress::-webkit-progress-bar{background:#39485d}
+ .ly-shelf progress::-webkit-progress-value{background:linear-gradient(90deg,#ad8651,#ffe0a4);border-radius:8px}
+ @media(max-width:480px){#emby-wiki .ly-roll summary{padding:10px;gap:8px}#emby-wiki .ly-roll summary strong{font-size:12px}#emby-wiki .ly-seat{gap:6px;font-size:13px}#emby-wiki .ly-seat span{font-size:11px}}
  `;controls.className='ly-account';document.head.append(css);
  hint.setAttribute('role','status');mine.setAttribute('aria-label','个人中心');
  top.append(heading,action('关闭 ×',()=>mine.close()));mine.append(top,hint,pane);document.body.append(mine);
@@ -737,15 +761,22 @@ if(root){
  const days=d=>d?Math.round((Date.parse(d)-Date.parse(new Date(Date.now()+28800000).toISOString().slice(0,10)))/86400000):Infinity;
  const dueText=d=>days(d)<0?'已到期':days(d)===0?'今天到期':days(d)+' 天后到期';
  let shelf=new Map(),account='',ready=false,epoch=0,viewId=0,busy=false,tab='全部',updates=new Map(),timer,authDirty=false;
- let identityName='';
+ let identityName='',myLevel='';
  function refreshName(){
   const id=epoch;
+  if(account)getMerit().then(m=>{if(id===epoch){myLevel=rankOf(m).label;badge()}}).catch(()=>{});
   if(account)profile().then(d=>{if(id!==epoch)return;identityName=d.name;badge()}).catch(()=>{});
  }
- window.addEventListener('wiki-renamed',()=>{refreshName();authDirty=true});
+ window.addEventListener('wiki-renamed',()=>{refreshName();displayRoll();authDirty=true});
  function badge(){
   const count=[...shelf.values()].filter(v=>days(v.due)<=14||updates.has(v.k)).length;
   entry.textContent=(account&&identityName?identityName:tr('个人中心','My Wiki'))+(account&&count?' · '+count:'');
+  if(account&&identityName&&myLevel){
+   const label=el('span',identityName+(count?' · '+count:'')),level=el('small',myLevel);
+   label.style.cssText='display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap';
+   level.style.cssText='display:block;font-size:11px;color:inherit;opacity:.87';
+   const stack=el('span');stack.style.cssText='display:grid;min-width:0;line-height:1.45';stack.append(label,level);entry.replaceChildren(stack)
+  }
   entry.setAttribute('aria-label',tr('个人中心','My Wiki'));entry.title=identityName||entry.textContent;
  }
  async function rest(path,method='GET',data){
@@ -755,7 +786,7 @@ if(root){
   return method==='GET'?res.json():null;
  }
  function startShelf(){
-  const id=++epoch;account=token();identityName='';refreshName();ready=false;shelf.clear();updates.clear();clearTimeout(timer);tab='全部';badge();refreshSaved();
+  const id=++epoch;account=token();identityName='';myLevel='';refreshName();ready=false;shelf.clear();updates.clear();clearTimeout(timer);tab='全部';badge();refreshSaved();
   if(!account)return;
   timer=setTimeout(()=>{token();if(!token()&&account)startShelf()},Math.max(1,sessionExpiry()-Date.now()+30));
   rest('wiki_shelf?select=*&order=k').then(data=>{
@@ -856,14 +887,54 @@ if(root){
    if(!result.size)target.append(note('本批暂无新的匹配档案。'));
   }catch{if(viewId===id)target.replaceChildren(note('推荐暂时无法读取'),action('重试',home))}
  }
+ const roll=el('section',undefined,'ly-roll');roll.hidden=true;overview.after(roll);
+ let rollSeq=0;
+ const metal=['#cedcf0','#f8ebd3','#8ed4ff','#d0adff','#ffda83'];
+ function seat(item){
+  const level=item.level;
+  const cell=el('div',undefined,'ly-seat'),name=el('b',item.nickname),title=el('span','Lv.'+level+' · '+seatNames[level-1]);
+  name.title=item.nickname;title.style.color=metal[level-1];cell.append(name,title);return cell;
+ }
+ async function displayRoll(){
+  const seq=++rollSeq;
+  try{
+   const {items}=await honorRoll();if(seq!==rollSeq||!Array.isArray(items))return;
+   const people=items.filter(v=>v&&typeof v.nickname==='string'&&Number.isInteger(v.level)&&v.level>=1&&v.level<=5);
+   const box=el('details'),summary=el('summary'),list=el('div',undefined,'ly-roll-list');
+   summary.append(el('strong','良友荣誉榜'));
+   if(people.length)summary.append(seat(people[0]));
+   else summary.append(el('span','首席虚位以待','ly-vacant'));
+   const mark=el('span','⌄','ly-chevron');mark.setAttribute('aria-hidden','true');summary.append(mark);
+   box.append(summary);
+   if(people.length){
+    people.forEach((person,i)=>{const line=seat(person);line.prepend(el('small',String(i+1).padStart(2,'0')));list.append(line)});
+    box.append(list);
+   }
+   box.append(el('p','按公开贡献排序，最多展示 100 位。可在个人中心选择是否展示。'));
+   const go=action('管理我的展示',()=>{if(!account){showShelf();return}tab='全部';showShelf()},'ly-roll-link');box.append(go);
+   roll.replaceChildren(box);roll.hidden=false;
+  }catch{if(seq===rollSeq)roll.hidden=true}
+ }
+ function visibility(host,m){
+  const label=el('label',undefined,'ly-visibility'),check=el('input'),tip=note('仅展示昵称和等级。');
+  check.type='checkbox';check.checked=!!m.visible;
+  label.append(check,el('span','在首页展示'));host.append(label,tip);
+  check.onchange=async()=>{
+   const next=check.checked;check.disabled=true;
+   try{await setVisibility(next);tip.textContent=next?'已加入荣誉榜，按贡献排序展示前 100 位。':'已从荣誉榜隐藏，公开评论不受影响。';displayRoll()}
+   catch(e){check.checked=!next;tip.textContent=e.message}
+   finally{check.disabled=false}
+  };
+ }
  function achievements(host,id){
   const panel=el('details'),label=el('summary','贡献等级与徽章');label.style.cursor='pointer';panel.append(label);host.append(panel);
   getMerit().then(m=>{
    if(viewId!==id)return;
-   const r=rankOf(m);label.textContent=r.label+'　'+r.points+' 分';
+   visibility(host,m);
+   const r=rankOf(m);myLevel=r.label;badge();label.textContent=r.label+'　'+r.points+' 分';
    const meter=el('progress');meter.max=r.next||60;meter.value=Math.min(meter.max,r.points);meter.style.cssText='width:100%;accent-color:#dfbd78';
    panel.append(meter,note(r.next?'距离下一级还差 '+(r.next-r.points)+' 分':'已达最高等级'),note('已通过评价 '+m.reviews+' 份 × 3 分 · 参与讨论 '+m.threads+' 条 × 1 分'),note('同一原评只记一次，回复自己的评价不计分。仅统计当前公开贡献。'));
-   for(const [name,rule] of [['初次评测','评价 1 个服'],['多服体验官','评价 5 个服'],['热心答疑','参与 3 条讨论'],['良友共建者','评价 10 个服并参与 10 条讨论']]){
+   for(const [name,rule] of [['首映之印','评价 1 个服'],['全景之眼','评价 5 个服'],['银幕回响','参与 3 条讨论'],['金幕勋章','评价 10 个服并参与 10 条讨论']]){
     const earned=r.badges.includes(name);panel.append(row(el(earned?'strong':'small',(earned?'◆ ':'◇ ')+name),note(earned?'已获得':rule)));
    }
    if(r.badges.length)host.append(el('strong','◆ '+r.badges.join('　◆ ')));
@@ -950,7 +1021,7 @@ if(root){
    pane.append(card);
   }
  }
- startShelf();
+ startShelf();displayRoll();
 
  search.value=(new URL(location.href).searchParams.get('q')||'').slice(0,100);
  syncSaved();

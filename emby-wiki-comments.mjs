@@ -59,10 +59,13 @@ function starDisplay(score){
  const base=node('span','★★★★★','wk-review-stars-base');base.setAttribute('aria-hidden','true');
  const fill=node('span','★★★★★','wk-review-stars-fill');fill.setAttribute('aria-hidden','true');fill.style.width=(value*20)+'%';wrap.append(base,fill);return wrap;
 }
+export const seatNames=['星银席','铂金席','蓝钻席','紫曜席','黑金席'];
+export const honorRoll=()=>req(API+'?honors=1',{headers:{apikey:KEY}});
+export const setVisibility=visible=>call('honorVisibility',{visible});
 export function rankOf({reviews=0,threads=0}={}){
  const points=reviews*3+threads,steps=[0,3,10,25,60],i=steps.filter(n=>points>=n).length-1;
- const badges=[reviews>=1&&'初次评测',reviews>=5&&'多服体验官',threads>=3&&'热心答疑',reviews>=10&&threads>=10&&'良友共建者'].filter(Boolean);
- return {points,badges,label:'Lv.'+(i+1)+' · '+['初见探索者','体验记录者','社区分享者','资深鉴赏家','良友先行者'][i],next:steps[i+1]};
+ const badges=[reviews>=1&&'首映之印',reviews>=5&&'全景之眼',threads>=3&&'银幕回响',reviews>=10&&threads>=10&&'金幕勋章'].filter(Boolean);
+ return {points,badges,label:'Lv.'+(i+1)+' · '+seatNames[i],next:steps[i+1]};
 }
 export const getMerit=async()=> (await call('merit')).merit;
 function showRank(host,m){
