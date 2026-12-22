@@ -4,7 +4,7 @@ const PREVIEW='__wiki_private_preview__';
 let turnstilePromise;
 function loadTurnstile(){if(window.turnstile)return Promise.resolve(window.turnstile);if(!turnstilePromise)turnstilePromise=new Promise((resolve,reject)=>{const script=document.createElement('script');script.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';script.async=true;script.onload=()=>window.turnstile?.ready(()=>resolve(window.turnstile));script.onerror=()=>{turnstilePromise=undefined;reject(Error('人机验证加载失败'))};document.head.append(script)});return turnstilePromise}
 const scoreFields=[['stability','线路稳定性'],['library','片库丰富度'],['updates','资源更新速度'],['playback','播放流畅度'],['service','运营与服务']];
-const roles={user:'该服用户',owner:'腐竹本人',admin:'管理员',editor:'资料整理者'},periods={trial:'刚开始体验',month:'使用1个月以内',quarter:'使用1至3个月',long:'使用3个月以上'};
+const roles={user:'该服用户',owner:'服主自述',admin:'管理自述',editor:'资料整理者'},periods={trial:'刚开始体验',month:'使用1个月以内',quarter:'使用1至3个月',long:'使用3个月以上'};
 const statuses={pending:'待审核',approved:'已公开',rejected:'未通过',hidden:'已隐藏'};
 let identity=null;
 export function profile(){
@@ -65,7 +65,9 @@ export const setVisibility=visible=>call('honorVisibility',{visible});
 export function rankOf({reviews=0,threads=0,grantedRealm=null}={}){
  const points=reviews*3+threads,steps=[0,3,10,25,60],i=grantedRealm===5?4:steps.filter(n=>points>=n).length-1;
  const badges=[reviews>=1&&'首映之印',reviews>=5&&'全景之眼',threads>=3&&'银幕回响',reviews>=10&&threads>=10&&'金幕勋章'].filter(Boolean);
- return {points,badges,granted:grantedRealm===5,index:i,label:seatNames[i]+'期',next:steps[i+1]};
+ const floor=steps[i],next=steps[i+1],phase=next?['初境','中境','后境'][Math.floor(3*(points-floor)/(next-floor))]:'';
+ const title=['听风散人','云岫道长','玄光真人','紫府真君','太初仙尊'][i];
+ return {points,badges,granted:grantedRealm===5,index:i,label:seatNames[i]+'期',next,floor,phase,title};
 }
 export const getMerit=async()=> (await call('merit')).merit;
 function showRank(host,m){
@@ -82,7 +84,7 @@ function discussion(article,r,server,refresh){
   wrap.append(node('summary','本站回复 · '+replies.length));
   for(const item of replies){
    const part=node('div');part.style.cssText='border-left:2px solid #7d95bb;padding:4px 12px;margin:12px 0';
-   part.append(node('strong',item.nickname+' '));showRank(part,item.merit);
+   part.append(node('strong',item.nickname+' '));if(item.official===true){const seal=node('span','官方回应','wk-review-role');seal.style.color='#ffdb93';part.append(seal)}showRank(part,item.merit);
    part.append(node('p',item.body,'wk-review-body'),p(item.date.slice(0,10)));wrap.append(part);
   }block.append(wrap);
  }
@@ -194,6 +196,16 @@ export function mountComments(server,{preview=false,onRating}={}){
    const bars=node('div',undefined,'wk-rating-bars');for(const [k,label] of scoreFields){const row=node('div',undefined,'wk-rating-row');const meter=node('progress');meter.max=5;meter.value=data.scores?Number(data.scores[k]):0;meter.setAttribute('aria-label',label);row.append(node('span',label),meter,node('b',data.scores?Number(data.scores[k]).toFixed(1):'—'));bars.append(row)}overview.append(bars);root.append(overview);
    if(Array.isArray(data.distribution)&&data.distribution.length===5){const distribution=node('details',undefined,'wk-review-distribution');distribution.append(node('summary','已验证用户星级分布'));const bars=node('div',undefined,'wk-rating-bars');for(let i=5;i>=1;i--){const n=Number(data.distribution[i-1])||0;const row=node('div',undefined,'wk-rating-row');const meter=node('progress');meter.max=Math.max(1,data.rating_count);meter.value=n;meter.setAttribute('aria-label',i+'星 '+n+'人');row.append(node('span',i+' 星'),meter,node('b',String(n)));bars.append(row)}distribution.append(bars,p('按每条评价的综合分四舍五入归入星级。'));root.append(distribution)}
 
+   }
+   if(!preview&&data.trend?.length>1){
+    const trend=node('details',undefined,'wk-review-distribution');
+    trend.append(node('summary','月度评分趋势 · '+data.trend.length+' 个月'),p('按当前公开评价的最近更新时间分组，展示最近 12 个有评价的月份，不含历史收录。'));
+    for(const v of data.trend){
+     const line=node('div'),bar=node('progress');line.style.cssText='display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:10px;margin:9px 0;font-size:13px';
+     bar.max=5;bar.value=v.score;bar.style.cssText='width:100%;min-width:0;accent-color:#e5c288';bar.setAttribute('aria-label',v.month+' 均分');
+     line.append(node('span',v.month),bar,node('span',Number(v.score).toFixed(1)+' 分 · '+v.n+' 人'));trend.append(line);
+    }
+    root.append(trend);
    }
    if(history){
     const summary=node('div',undefined,'wk-review-card');

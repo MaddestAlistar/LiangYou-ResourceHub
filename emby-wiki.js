@@ -5,7 +5,7 @@ import {avatarSources,attachWikiAvatar} from './emby-wiki-icons.mjs?v=20261220.a
 import {NATURES,STATES} from './emby-wiki-schema.mjs';
 import {el,details,safeCover,archiveProfileFields,publicWikiText} from './emby-wiki-ui.mjs?v=20261221.private1';
 
-import {seatNames,honorRoll,setVisibility,profile,rename,getMerit,rankOf,ROOT,KEY,token,loginUI,sessionExpiry,mountComments,fetchRatingDirectory} from './emby-wiki-comments.mjs?v=realm6';
+import {seatNames,honorRoll,setVisibility,profile,rename,getMerit,rankOf,ROOT,KEY,token,loginUI,sessionExpiry,mountComments,fetchRatingDirectory} from './emby-wiki-comments.mjs?v=dao1';
 
 const $=id=>document.getElementById(id),root=$('emby-wiki');
 if(root){
@@ -444,7 +444,7 @@ if(root){
   dialog.scrollTop=0;
   return label;
  }
- async function open(r){
+ async function open(r,reviews=false){
   const key=keyOf(r),seq=++detailSeq;
   let slow;
   try{
@@ -460,7 +460,7 @@ if(root){
    }
    const row=indexRecord(d.item,v=>labels[v]||v);
    known.set(key,row);
-   renderProfile(row);
+   renderProfile(row);if(reviews)navToReviews();
   }catch(e){
    if(seq!==detailSeq||(!dialog.open&&slow!==undefined))return;
    const panel=el('div',undefined,'wk-empty');
@@ -468,6 +468,7 @@ if(root){
    present(r.x.name||tr('服务器档案','Server profile'),'EMBY WIKI',panel);
   }finally{clearTimeout(slow)}
  }
+ function navToReviews(){body.querySelector('.wk-profile-tab[data-tab=reviews]')?.click()}
  function renderProfile(r){
   const {x}=r;if(active!==keyOf(r))detailTab='profile';active=keyOf(r);
   const fragment=document.createDocumentFragment(),bar=el('div',undefined,'wk-profile-actions');
@@ -534,6 +535,7 @@ if(root){
    const link=el('a',tr('补充资料 ›','Contribute ›'),'wk-quiet');link.href=editURL.href;contribute.append(copy,link);
   }
   const reviews=el('div',undefined,'wk-profile-review-panel');reviews.append(mountComments(x.catalogKey,{onRating:rating=>{const previous=ratingMap.get(keyOf(r));if(rating)ratingMap.set(keyOf(r),rating);else ratingMap.delete(keyOf(r));paintScore(rating);if(previous?.score!==rating?.score||previous?.count!==rating?.count)render()}}));
+  reviews.append(action(tr('服主认证申请与进度','Owner verification'),()=>claimOwner(x),'wk-quiet'));
   const nav=el('div',undefined,'wk-profile-tabs');nav.setAttribute('role','group');nav.setAttribute('aria-label',tr('档案分区','Profile sections'));
   const tabs=[...(hasProfile?[['profile',tr('基础资料','Profile'),profile]]:[]),...(hasRules?[['rules',tr('使用规则','Rules'),rules]]:[]),['reviews',tr('社区评价','Reviews'),reviews],...(hasStats?[['stats',tr('统计资料','Statistics'),statsPanel]]:[])];
   nav.style.setProperty('--wk-tab-count',String(tabs.length));
@@ -853,6 +855,46 @@ if(root){
  .ly-shelf .ly-empty{display:grid;gap:12px;justify-items:center}
  .ly-shelf .ly-tools input,.ly-shelf .ly-item button{scroll-margin-top:130px}
  @media(max-width:480px){.ly-shelf .ly-tabs{top:59px}.ly-shelf .ly-item{padding:10px}.ly-shelf .ly-tools select{padding-inline:5px}}
+ .ly-shelf .ly-id{--hue:#ebcc94;background:linear-gradient(155deg,#102434ed,#0e1a29f7 68%),url('./assets/wiki/immortal-mist.webp') center/cover;border:1px solid #344858;gap:14px}
+ .ly-shelf .ly-user{grid-template-columns:68px minmax(0,1fr) auto;gap:12px}
+ .ly-shelf .ly-user b{display:block;color:#f8deb0;font-size:21px;letter-spacing:.04em}
+ .ly-shelf .ly-user small{color:#b6c6d5;font-size:12px}
+ .ly-shelf .ly-user .dao-realm{font-size:14px;font-weight:600;color:var(--hue)}
+ .ly-shelf .dao-who{display:flex;gap:3px 7px;align-items:center;flex-wrap:wrap}
+ .ly-shelf .dao-who em{font:11px/1.7 system-ui;border:1px solid #d7e6fc25;border-radius:20px;background:#c8d4e018;color:#e2ebf6;padding:0 6px}
+ .ly-shelf .ly-avatar{position:relative;overflow:hidden;width:68px;height:68px;border:2px solid #182532;box-shadow:0 0 0 1px var(--hue);background:radial-gradient(circle at 63% 35%,#fff5cc 0 13%,var(--hue) 14% 16%,transparent 17%),linear-gradient(150deg,#0c2737,#618d91 58%,#ddd3ae)}
+ .ly-shelf .ly-avatar:before,.ly-shelf .ly-avatar:after{content:'';position:absolute;inset:0;background:linear-gradient(125deg,#17354a 35%,#8fbeb8 36%,#21425a 72%);clip-path:polygon(0 67%,22% 41%,34% 49%,41% 31%,57% 62%,67% 55%,82% 70%,100% 45%,100% 100%,0 100%)}
+ .ly-shelf .ly-avatar:after{background:linear-gradient(165deg,#2f696d 64%,#d6c696 65%,#0a1d2b 67%);clip-path:polygon(0 48%,22% 65%,46% 76%,60% 68%,84% 50%,100% 41%,100% 100%,0 100%)}
+ .ly-shelf .dao-body{display:grid;gap:12px}
+ .ly-shelf .dao-body .ly-figures{border-bottom:0;padding:12px 0 0}
+ .ly-shelf .dao-body .ly-figures button{color:#f5d8a3}
+ .ly-shelf .dao-body .ly-figures small{font-size:12px}
+ .ly-shelf .dao-line,.ly-shelf .dao-practice{display:flex;align-items:center;justify-content:space-between;gap:6px;color:#f4d197;font-size:13px;flex-wrap:wrap}
+ .ly-shelf .dao-meter progress{display:block;width:100%;margin:7px 0 0}
+ .ly-shelf .dao-meter small,.ly-shelf .dao-explain small,.ly-shelf .dao-badges small,.ly-shelf .dao-practice small{font-size:12px}
+ .ly-shelf .dao-badges{display:grid;gap:7px;font-size:13px}
+ .ly-shelf .dao-medals{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+ .ly-shelf .dao-medals button{display:grid;justify-items:center;gap:6px;padding:11px 0 8px;font-size:12px;color:#adbed0;background:#1b2c3d;border:1px solid transparent}
+ .ly-shelf .dao-medals button.earned{color:#f6d393;background:linear-gradient(150deg,#334149,#203140);border-color:#bb965735}
+ .ly-shelf .dao-medals button:is([aria-pressed=true],:hover){border-color:#e2c38d}
+ .ly-shelf .dao-medals svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+ .ly-shelf .dao-practice{border-block:1px solid #ffffff18;padding:10px 0 5px}
+ .ly-shelf .dao-practice .srow{flex-basis:100%}
+ .ly-shelf .dao-practice button.dao-sign{color:#ffe1aa;border-color:#c9a96777;background:#c9a96712}
+ .ly-shelf .srow button.dao-link{background:none;border:0;flex:none;padding:5px 0;color:#efd19c;font-size:13px}
+ .ly-shelf .dao-compact .dao-body{display:none}
+ .ly-shelf .dao-compact .ly-avatar{width:44px;height:44px}
+ .ly-shelf .dao-compact .ly-user{grid-template-columns:44px minmax(0,1fr) auto}
+ .ly-shelf .dao-compact .ly-user b{font-size:16px}
+ .ly-shelf button.dao-fold{padding:5px 0;background:none;color:#dbc89f;border:none;font-size:13px}
+ @media(max-width:370px){
+  .ly-shelf .ly-avatar{width:49px;height:49px}
+  .ly-shelf .ly-user{grid-template-columns:49px minmax(0,1fr) auto;gap:8px}
+  .ly-shelf .ly-user b{font-size:18px}
+  .ly-shelf .dao-medals{gap:4px}
+  .ly-shelf .dao-medals button{font-size:11px}
+  .ly-shelf .ly-id{padding:11px}
+ }
  `;controls.className='ly-account';document.head.append(css);
  hint.setAttribute('role','status');mine.setAttribute('aria-label','个人中心');
  top.append(heading,action('关闭 ×',()=>mine.close()));mine.append(top,hint,pane);document.body.append(mine);
@@ -968,7 +1010,7 @@ if(root){
   if(shelf.has(v.k))form.append(action('移除个人记录',()=>{if(confirm('移除该服的收藏、账本、状态与订阅？评论会保留。'))write([v],true,()=>home())},'danger'));
   pane.append(note('仅自己可见 · 到期前 14 天起在站内提醒'),form);
  }
- function visit(k,name){mine.close();setTimeout(()=>open({x:{catalogKey:k,name}}),0)}
+ function visit(k,name,reviews=false){mine.close();setTimeout(()=>open({x:{catalogKey:k,name}},reviews),0)}
  async function recommendations(id,list){
   const target=el('div');target.style.cssText='display:grid;gap:12px';target.append(note('正在匹配档案…'));pane.append(target);
   try{
@@ -1067,34 +1109,166 @@ if(root){
    finally{check.disabled=false}
   };
  }
- function achievements(host,id){
-  const panel=el('details'),label=el('summary','修为与徽章');label.style.cursor='pointer';panel.append(label);host.append(panel);
-  getMerit().then(m=>{
+ async function dao(op,k='',val=''){
+  const t=token();
+  if(!t||account!==t)throw Error('登录已过期');
+  const res=await fetch(ROOT+'/rest/v1/rpc/wiki_dao',{method:'POST',cache:'no-store',headers:{apikey:KEY,Authorization:'Bearer '+t,'Content-Type':'application/json'},body:JSON.stringify({op,k,val}),signal:AbortSignal.timeout(12000)});
+  const data=await res.json();
+  if(!res.ok||t!==token())throw Error('未能同步');
+  return data;
+ }
+ function guardButton(label,task,cls=''){
+  const b=action(label,async()=>{
+   const id=viewId;b.disabled=true;hint.textContent='';
+   try{await task(id,b)}catch{if(viewId===id)hint.textContent='操作未完成，请检查网络、权限或认证状态后重试。'}
+   finally{b.disabled=false}
+  },cls);
+  return b;
+ }
+ function markIcon(i){
+  const paths=[
+   'M12 2C14 8 21 9 20 15A8 8 0 0 1 4 14Q4 11 7 8Q7 12 10 12Q13 9 12 2ZM12 15Q17 20 12 22Q7 20 12 15Z',
+   'M6 3H17Q20 3 20 6V17H8V6Q8 3 6 3Q3 3 3 7H8M8 17H5Q5 21 8 21H19Q22 21 22 17H20M11 8H16M11 12H15',
+   'M12 2L20 5V12Q20 19 12 22Q4 19 4 12V5ZM8 12L11 15L16 9',
+   'M2 6L7 11L12 3L17 11L22 6L19 17H5ZM6 21H18'
+  ];
+  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg'),path=document.createElementNS(svg.namespaceURI,'path');
+  svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');path.setAttribute('d',paths[i]);svg.append(path);return svg;
+ }
+ function achievements(host,id,list,realm,daoName){
+  const body=el('div',undefined,'dao-body'),meterBox=el('div',undefined,'dao-meter'),grid=el('div',undefined,'dao-medals');
+  const explain=el('div',undefined,'dao-explain'),summary=el('div',undefined,'ly-figures'),tip=note('读取修为…');
+  const score=el('span','—'),count=el('span','—');
+  for(const [title,value,fn] of [['修为',score,()=>{explain.hidden=!explain.hidden}],['仙缘收藏',el('span',list.filter(v=>v.star).length),()=>switchTo('收藏')],['贡献记录',count,()=>journal('ledger')]]){
+   const b=action('',fn,'');b.append(value,note(title));summary.append(b);
+  }
+  explain.hidden=true;
+  explain.append(note('每个服的公开评价 +3，同一原评下的有效讨论 +1。回复自己的评价不计分。'),note('贡献以当前公开记录为准，签到与收藏不改变仙榜排名。'));
+  const practice=el('div',undefined,'dao-practice'),help=note(''),box=el('div',undefined,'dao-badges');
+  help.setAttribute('aria-live','polite');
+  box.append(row(el('b','仙途成就'),action('修炼明细 ›',()=>journal('ledger'),'dao-link')),grid,help);
+  body.append(summary,explain,tip,meterBox,box,practice);host.append(body);
+  function loadMerit(){
+   tip.textContent='读取修为…';
+   getMerit().then(m=>{
+    if(viewId!==id)return;
+    const r=rankOf(m);myLevel=r.label;badge();
+    host.style.setProperty('--hue',colors[r.index]);
+    realm.textContent=r.label+(r.phase?' · '+r.phase:'');
+    daoName.textContent='道号 · '+r.title;
+    score.textContent=r.points.toLocaleString('zh-CN');count.textContent=m.reviews+m.threads;
+    tip.remove();
+    const status=el('div',undefined,'dao-line');
+    if(r.next){
+     const progress=el('progress');progress.max=r.next-r.floor;progress.value=r.points-r.floor;
+     progress.setAttribute('aria-label','本境突破进度');
+     status.append(note('距'+seatNames[r.index+1]+'期还差 '+(r.next-r.points)+' 修为'),el('b',Math.floor(progress.position*100)+'%'));
+     meterBox.append(status,progress);
+    }else{
+     status.append(note(r.granted?'管理员特授 · 贡献独立累计':'化神圆满 · 已达最高境界'),el('b','圆满'));meterBox.append(status);
+    }
+    const rules=[['初入仙途','首映之印',m.reviews,1,'公开评价'],['万卷藏经','全景之眼',m.reviews,5,'公开评价'],['护阁使者','银幕回响',m.threads,3,'有效讨论'],['一方仙尊','金幕勋章',Math.min(m.reviews,m.threads),10,'评价和讨论各']];
+    const next=rules.findIndex(a=>a[2]<a[3]);
+    rules.forEach(([title,medal,n,target,unit],i)=>{
+     const earned=r.badges.includes(medal);
+     const info=medal+' · '+(earned?'已达成':i===3?'评价 '+m.reviews+'/10 · 讨论 '+m.threads+'/10':unit+' '+n+'/'+target);
+     const b=action('',()=>{help.textContent=info;for(const item of grid.children)item.setAttribute('aria-pressed',String(b===item))},earned?'earned':'');
+     b.append(markIcon(i),el('span',title));b.setAttribute('aria-label',title+' '+info);grid.append(b);
+     if(i===next||next===-1&&i===3)help.textContent=info;
+    });
+    if(r.badges.length)explain.append(note('已获印记 · '+r.badges.join('、')));
+    visibility(body,m);
+   }).catch(()=>{if(viewId===id)tip.replaceChildren(action('修为读取失败，重试',loadMerit))});
+  }
+  loadMerit();
+  function paint(d){
    if(viewId!==id)return;
-
-   const r=rankOf(m);myLevel=r.label;badge();label.textContent=r.label+(r.granted?'　贡献 ':'　修为 ')+r.points+' 分';
-   const meter=el('progress');meter.max=r.next||60;meter.value=Math.min(meter.max,r.points);meter.style.cssText='width:100%;accent-color:#dfbd78';
-   if(!r.granted)panel.append(meter);
-   panel.append(note(r.granted?'管理员特授 · 贡献分独立统计':r.next?'距突破至'+seatNames[r.index+1]+'还差 '+(r.next-r.points)+' 分':'已达化神境'),note('已通过评价 '+m.reviews+' 份 × 3 分 · 参与讨论 '+m.threads+' 条 × 1 分'),note('同一原评只记一次，回复自己的评价不计分。仅统计当前公开贡献。'));
-   for(const [name,rule] of [['首映之印','评价 1 个服'],['全景之眼','评价 5 个服'],['银幕回响','参与 3 条讨论'],['金幕勋章','评价 10 个服并参与 10 条讨论']]){
-    const earned=r.badges.includes(name);panel.append(row(el(earned?'strong':'small',(earned?'◆ ':'◇ ')+name),note(earned?'已获得':rule)));
+   const sign=guardButton('今日修炼',async()=>paint(await dao('practice')),'dao-sign');
+   const title=d.days>=100?'百日道心':d.days>=30?'静修真人':d.days>=7?'七日行者':'初修道友';
+   const description=el('div');description.append(el('b',title+' · '+d.days+' 天'),note('连续 '+d.streak+' 天 · 北京时间零点更新'));
+   practice.replaceChildren(description,d.done?el('b','今日已修'):sign);
+   const unread=d.messages.filter(v=>v.unread).length;
+   const mail=action('传音'+(unread?' · '+unread:'')+' ›',()=>journal('desk'),'dao-link');
+   practice.append(row(mail,action('在用 '+list.filter(v=>v.stage===1).length,()=>switchTo('在用'),'dao-link'),action('关注 '+list.filter(v=>v.watched).length,()=>switchTo('关注'),'dao-link')));
+  }
+  function loadDesk(){dao('desk').then(paint).catch(()=>practice.replaceChildren(action('重新读取签到与传音',loadDesk)))}
+  loadDesk();
+ }
+ async function journal(op){
+  pageTitle(({desk:'传音 · 站内消息',ledger:'修炼明细',claims:'服主认证审核'})[op]);
+  const id=viewId,loading=note('正在读取…');
+  pane.append(action('‹ 返回洞府',home,'ly-settings'),loading);
+  try{
+   const d=await dao(op);if(id!==viewId)return;loading.remove();
+   if(op==='claims'){
+    pane.append(note('请独立核对档案中的官方渠道和公开验证码。仅凭昵称或陌生链接不能确认身份。'));
+    for(const v of d){
+     const card=el('article');
+     card.append(el('strong',v.server),note(v.proof),note('LY-'+v.id));
+     const decide=(label,mode)=>guardButton(label,async()=>{
+      if(!confirm(label+'「'+v.server+'」？'))return;
+      await dao(mode,v.id);if(id===viewId)journal('claims');
+     });
+     if(v.status==='approved')card.append(decide('撤销认证','revoke'));
+     else if(v.own)card.append(note('请另一位管理员审核'));
+     else card.append(row(decide('通过认证','approve'),decide('驳回','reject')));
+     pane.append(card);
+    }
+    if(!d.length)pane.append(note('暂无申请。'));return;
    }
-   if(r.badges.length)host.append(el('strong','◆ '+r.badges.join('　◆ ')));
-   visibility(host,m);
-  }).catch(()=>{if(id===viewId)label.textContent='修为暂时无法读取'});
+   const mail=op==='desk',items=mail?d.messages:d;
+   pane.append(note(mail?'最近 30 条对你评价的公开回复':'最近 100 条计分记录 · 仅统计当前公开贡献'));
+   if(mail&&items.some(x=>x.unread))pane.append(guardButton('全部标为已读',async()=>{
+    await dao('seen','',items.map(x=>x.id).join(','));if(viewId===id)journal('desk');
+   }));
+   if(!items.length)pane.append(note(mail?'还没有收到回复。':'暂无贡献。写下真实体验，审核通过后即可积累修为。'));
+   for(const v of items){
+    const card=el('article'),name=shelf.get(v.server)?.title||find(v.server)?.x.name||v.server;
+    const date=new Date(v.ts).toLocaleDateString('zh-CN',{timeZone:'Asia/Shanghai'});
+    card.append(row(el('strong',mail?(v.unread?'● ':'')+v.nickname:v.pts===3?'公开评价 +3':'参与讨论 +1'),note(date)));
+    if(mail)card.append(el('p',v.body));
+    card.append(action(name+' · 查看评价 ›',()=>visit(v.server,name,true)));pane.append(card);
+   }
+  }catch{if(id===viewId)loading.replaceChildren(action('读取失败，重试',()=>journal(op)))}
+ }
+ function claimOwner(x){
+  pageTitle('服主认证 · '+x.name);if(!mine.open)mine.showModal();
+  const id=viewId;
+  if(!token()){loginUI(pane,()=>{if(mine.open)claimOwner(x)});return}
+  const target=el('article');pane.append(target);
+  function paint(d){
+   if(id!==viewId)return;
+   const status={pending:'正在等待管理员核验。',approved:'已认证。此后在该服发布的回复审核公开后会显示「官方回应」。',rejected:'申请未通过，24 小时后可重新提交。',revoked:'认证已撤销，24 小时后可重新提交。',limit:'今天的申请已达上限。'};
+   target.replaceChildren(note(status[d.status]||'请在该服已知的官方频道或官网公开发布下方验证码，再提交公告链接。请勿提交密码或登录凭据。'));
+   if(!['draft','rejected','revoked'].includes(d.status))return;
+   const input=el('input');input.readOnly=true;input.value='LY-'+d.code;input.onclick=()=>input.select();input.setAttribute('aria-label','公开验证码');
+   const url=el('input');url.type='url';url.placeholder='https://…';url.setAttribute('aria-label','官方公告链接');url.maxLength=400;
+   target.append(input,url,guardButton('提交认证',async()=>{
+    if(!url.value.startsWith('https://')||!url.checkValidity()){hint.textContent='请填写 HTTPS 公告链接';return}
+    paint(await dao('submit',x.catalogKey,url.value.trim()));
+   }));
+  }
+  dao('claim',x.catalogKey).then(paint).catch(()=>target.replaceChildren(action('重新读取',()=>claimOwner(x))));
  }
  function switchTo(next){resetFilters();tab=next;home()}
- function userHeader(list,active,id){
-  const stats=el('article',undefined,'ly-id'),avatar=el('span','·','ly-avatar'),who=el('div'),name=el('b',identityName||'我的账户'),role=note('');
-  who.append(name,role);
+ function userHeader(list,id){
+  const stats=el('article',undefined,'ly-id'),avatar=el('span',undefined,'ly-avatar'),who=el('div'),name=el('b',identityName||'我的账户'),role=el('em','良友阁');
+  const realm=el('span',myLevel,'dao-realm'),daoName=note(''),line=el('div',undefined,'dao-who');
+  line.append(realm,role);who.append(name,line,daoName);
   const user=el('div',undefined,'ly-user');
   user.append(avatar,who,action('设置',()=>switchTo('账户'),'ly-settings'));stats.append(user);
-  profile().then(d=>{if(viewId!==id)return;name.textContent=d.name;avatar.textContent=d.admin?'管':Array.from(d.name)[0].toUpperCase();role.textContent=d.admin&&d.custom?'尊贵的管理员':d.admin?'社区管理':d.custom?'':'默认昵称'}).catch(()=>{if(viewId===id)role.textContent='昵称读取失败'});
-  const figures=el('div',undefined,'ly-figures');
-  for(const [t,n] of [['在用',active],['收藏',list.filter(v=>v.star).length],['关注',list.filter(v=>v.watched).length]]){
-   const button=action('',()=>switchTo(t),'');button.setAttribute('aria-pressed',String(tab===t));button.append(el('span',String(n)),note(t));figures.append(button)
-  }
-  stats.append(figures);pane.append(stats);achievements(stats,id);
+  profile().then(d=>{if(viewId!==id)return;name.textContent=d.name;if(d.admin)role.textContent='尊贵的管理员'}).catch(()=>{if(viewId===id)role.textContent='昵称读取失败'});
+  pane.append(stats);
+  if(tab!=='全部'){
+   stats.classList.add('dao-compact');
+   const fold=action('展开修行档案 ↓',()=>{
+    const compact=stats.classList.toggle('dao-compact');
+    fold.textContent=compact?'展开修行档案 ↓':'收起修行档案 ↑';
+    fold.setAttribute('aria-expanded',String(!compact));
+    if(!compact&&!stats.querySelector('.dao-body'))achievements(stats,id,list,realm,daoName);
+   },'dao-fold');
+   fold.setAttribute('aria-expanded','false');stats.append(fold);
+  }else achievements(stats,id,list,realm,daoName);
   const nav=el('nav',undefined,'ly-tabs');nav.setAttribute('aria-label','个人洞府分区');
   for(const t of ['全部','收藏','账本','提醒','推荐','评价']){
    const b=action(t==='全部'?'服库':t,()=>switchTo(t),'');
@@ -1124,12 +1298,14 @@ if(root){
  }
  function home(){
   pageTitle('个人洞府');pane.dataset.home='1';pendingX=null;
-  const list=[...shelf.values()].sort((a,b)=>days(a.due)-days(b.due)),active=list.filter(v=>v.stage===1).length;
+  const list=[...shelf.values()].sort((a,b)=>days(a.due)-days(b.due));
   const id=viewId;
-  if(tab!=='账户')userHeader(list,active,id);
+  if(tab!=='账户')userHeader(list,id);
   if(tab==='推荐'){recommendations(id,list);return}
   if(tab==='账户'){
    settingsForm(id);
+   const tools=row(action('我的传音',()=>journal('desk')),action('贡献记录',()=>journal('ledger')));pane.append(tools);
+   profile().then(d=>{if(id===viewId&&d.admin)tools.append(action('服主认证审核',()=>journal('claims')))}).catch(()=>{});
    const local=new Map();
    for(const item of readSaved().favorites.filter(i=>i?.category==='emby')){
     try{const k=new URL(item.url,location.href).searchParams.get('emby');if(k&&k.length<=150&&!shelf.get(k)?.star)local.set(k,{...record({catalogKey:k,name:String(item.title||k).slice(0,240)}),star:true})}catch{}
@@ -1164,7 +1340,7 @@ if(root){
   const title=({'全部':'我的服库','收藏':'我的收藏','在用':'正在使用','关注':'我的关注'})[tab]||tab;
   tools.append(query,order,count,stage);
   if(tab==='在用')stage.remove();
-  if(tab==='提醒')pane.append(note('到期前 14 天开始提醒，按北京时间计算。'));
+  if(tab==='提醒')pane.append(action('传音 · 查看收到的回复 ›',()=>journal('desk')),note('到期前 14 天开始提醒，按北京时间计算。'));
   pane.append(tools,results);
   query.oninput=()=>{shelfQuery=query.value;draw()};
   function draw(){

@@ -20,6 +20,7 @@ try{
    {k:'beta',title:'Beta',star:false,stage:3,cost:188,due:null,watched:null},
    {k:'solo',title:'Solo',star:true,stage:0,cost:null,due:null,watched:null}
   ];
+  let practiced=false,seen=false;
   await context.route('**/*',async route=>{
    const url=new URL(route.request().url());
    if(/\/assets\/data\/emby-(atlas|telegram|statistics)\.json$/.test(url.pathname))rawRequests.push(url.pathname);
@@ -43,6 +44,15 @@ try{
    if(url.pathname==='/emby-wiki-catalog-feed')return route.fulfill({json:{ok:true,items:[]}});
    if(url.pathname==='/auth/v1/otp')return route.fulfill({json:{}});
    if(url.pathname==='/auth/v1/verify')return route.fulfill({json:{access_token:'local-fixture',expires_in:3600,user:{email_confirmed_at:'verified'}}});
+   if(url.pathname==='/rest/v1/rpc/wiki_dao'){
+    const {op}=route.request().postDataJSON();
+    if(op==='claim')return route.fulfill({json:{status:'draft',code:'test-key'}});
+    if(op==='submit')return route.fulfill({json:{status:'pending'}});
+    if(op==='ledger')return route.fulfill({json:[{server:'omega',pts:3,ts:'2026-11-11'}]});
+    if(op==='practice')practiced=true;
+    if(op==='seen')seen=true;
+    return route.fulfill({json:{days:practiced?7:6,streak:1,done:practiced,messages:[{id:'1',server:'omega',nickname:'测试',body:'测试回信',ts:'2026-12-01',unread:!seen}]}});
+   }
    if(url.pathname==='/rest/v1/wiki_shelf'){
     const req=route.request();
     if(req.method()==='POST'){
@@ -68,7 +78,7 @@ try{
      if(op==='reply')return route.fulfill({json:{ok:true,status:'pending'}});
      return route.fulfill({json:{ok:true,item:null}});
     }
-    if(url.searchParams.get('server')==='omega')return route.fulfill({json:{ok:true,enabled:true,review_count:0,rating_count:0,items:[],history:{count:1,score:4,items:[{nickname:'历史测试',thread:'12',body:'测试反馈',usage_period:'一个月'}]}}});
+    if(url.searchParams.get('server')==='omega')return route.fulfill({json:{ok:true,enabled:true,review_count:0,rating_count:0,items:[],trend:[{month:'2026-11',n:1,score:4},{month:'2026-12',n:2,score:4.5}],history:{count:1,score:4,items:[{replies:[{nickname:'测试服主',official:true,date:'2026-12-01',body:'已处理'}],nickname:'历史测试',thread:'12',body:'测试反馈',usage_period:'一个月'}]}}});
     if(url.searchParams.get('ratings')==='1')return route.fulfill({json:{ok:true,enabled:true,ratings:{omega:{score:4.2,count:2}}}});return route.fulfill({json:{ok:true,enabled:true,review_count:0,rating_count:0,scores:null,distribution:[0,0,0,0,0],items:[]}})}
    if(url.pathname==='/emby-wiki-correction'){correctionPayload=route.request().postDataJSON();return route.fulfill({json:{ok:true,id:correctionPayload.id,status:'pending'}})}
    if(url.hostname==='127.0.0.1')return route.continue();
@@ -222,6 +232,7 @@ try{
   await modal.getByRole('button',{name:'收藏 Alpha'}).click();
   await modal.getByText('已收藏',{exact:true}).waitFor();
   assert.equal(shelfRows[0].star,true);
+  await modal.getByText('展开修行档案 ↓').click();
   await modal.getByLabel('在仙榜展示').check();
   await modal.getByText('已加入仙榜',{exact:false}).waitFor();
   await modal.getByRole('button',{name:'设置',exact:true}).click();
@@ -240,10 +251,33 @@ try{
   assert.equal(await page.locator('.ly-ascended').count(),width===390?1:0);
   await page.getByRole('button',{name:'个人中心'}).click();
   await modal.getByText(width===390?'化神期':'金丹期',{exact:false}).waitFor();
-  await page.getByText('全景之眼',{exact:false}).last().waitFor();
+  await modal.getByText('万卷藏经',{exact:true}).click();
+  await modal.getByText('全景之眼 · 已达成',{exact:true}).waitFor();
+  await modal.getByText(width===390?'道号 · 太初仙尊':'道号 · 玄光真人').waitFor();
+  if(width!==390)await modal.getByText('53%',{exact:true}).waitFor();
+  await modal.getByText('今日修炼',{exact:true}).click();
+  await modal.getByText('七日行者 · 7 天').waitFor();
+  assert.ok(await modal.evaluate(e=>e.scrollWidth<=e.clientWidth+1));
+  await modal.getByText('传音 · 1 ›').click();
+  await modal.getByText('测试回信').waitFor();
+  await modal.getByText('全部标为已读').click();
+  await modal.getByText('测试回信').waitFor();
+  assert.ok(seen);
+  await modal.getByText('‹ 返回洞府').click();
+  await modal.getByText('贡献记录',{exact:true}).click();
+  await modal.getByText('公开评价 +3').waitFor();
+  await modal.getByText('‹ 返回洞府').click();
   await page.locator('.ly-shelf').getByRole('button',{name:'推荐',exact:true}).click();
   await page.locator('.ly-shelf').getByRole('button',{name:'查看档案'}).first().click();
   await page.locator('.wk-profile-tab[data-tab=reviews]').click();
+  await page.getByText('官方回应',{exact:true}).waitFor();
+  await page.getByText('月度评分趋势',{exact:false}).click();
+  await page.getByText('4.5 分 · 2 人').waitFor();
+  await page.getByText('服主认证申请与进度').click();
+  await modal.getByLabel('官方公告链接').fill('https://example.org/test');
+  await modal.getByText('提交认证').click();
+  await modal.getByText('正在等待管理员核验。').waitFor();
+  await modal.locator('header button').click();
   await page.getByRole('button',{name:'回复',exact:true}).click();
   const replyForm=page.locator('.wk-review-card form');
   await replyForm.getByText('发布昵称 · 小良测试').waitFor();
