@@ -5,7 +5,7 @@ import {avatarSources,attachWikiAvatar} from './emby-wiki-icons.mjs?v=20261220.a
 import {NATURES,STATES} from './emby-wiki-schema.mjs';
 import {el,details,safeCover,archiveProfileFields,publicWikiText} from './emby-wiki-ui.mjs?v=20261221.private1';
 
-import {seatNames,honorRoll,setVisibility,profile,rename,getMerit,rankOf,ROOT,KEY,token,loginUI,sessionExpiry,mountComments,fetchRatingDirectory} from './emby-wiki-comments.mjs?v=realm5';
+import {seatNames,honorRoll,setVisibility,profile,rename,getMerit,rankOf,ROOT,KEY,token,loginUI,sessionExpiry,mountComments,fetchRatingDirectory} from './emby-wiki-comments.mjs?v=realm6';
 
 const $=id=>document.getElementById(id),root=$('emby-wiki');
 if(root){
@@ -770,6 +770,34 @@ if(root){
  .ly-shelf .ly-id progress{appearance:none;height:6px;border:0;border-radius:8px;background:#39485d;overflow:hidden}
  .ly-shelf progress::-webkit-progress-bar{background:#39485d}
  .ly-shelf progress::-webkit-progress-value{background:linear-gradient(90deg,#ad8651,#ffe0a4);border-radius:8px}
+ #emby-wiki .wk-head .ly-account button.ly-member{
+  --tone:#a9d9e7;box-sizing:border-box;position:relative;display:flex;align-items:center;justify-content:flex-start;
+  border:1px solid color-mix(in srgb,var(--tone) 37%,#192a40);border-radius:14px;
+  background:radial-gradient(ellipse at 12% 110%,color-mix(in srgb,var(--tone) 13%,transparent),transparent 70%),linear-gradient(115deg,#213651,#121f33);
+  box-shadow:inset 0 1px 0 #ffffff0b;min-height:58px;min-width:0;width:188px;gap:10px;padding:8px 12px;
+  text-align:left;color:#f3f6ff!important;transition:border-color .2s
+ }
+ #emby-wiki .ly-account button.ly-member:hover{border-color:var(--tone)}
+ .ly-member .ly-seal{position:relative;isolation:isolate;flex:none;display:block;width:35px;height:35px;border-radius:50%;border:1px solid var(--tone);background:linear-gradient(160deg,#121b2d,#243955);box-shadow:0 0 0 3px #ffffff08;overflow:hidden}
+ .ly-member .ly-seal:before,.ly-member .ly-seal:after{content:"";position:absolute}
+ .ly-member .ly-seal:before{width:10px;height:10px;top:5px;right:6px;background:var(--tone);border-radius:50%;box-shadow:0 0 10px var(--tone)}
+ .ly-member .ly-seal:after{inset:0;background:linear-gradient(155deg,var(--tone) 45%,#354357 46% 60%,var(--tone) 61% 65%,#203149 66%);clip-path:polygon(0 74%,16% 54%,23% 58%,40% 29%,62% 65%,72% 54%,100% 80%,100% 100%,0 100%)}
+ .ly-member .ly-nameplate{display:grid;gap:3px;min-width:0;line-height:1.28}
+ .ly-member .ly-public-name{font-size:15px;font-weight:650;letter-spacing:.03em;text-overflow:ellipsis;white-space:nowrap;overflow:hidden}
+ .ly-member .ly-realm{display:flex;align-items:center;gap:5px;color:var(--tone);font-size:11px;font-weight:550;letter-spacing:.1em}
+ .ly-member .ly-realm:before{content:'';width:5px;height:5px;transform:rotate(45deg);background:currentColor}
+ .ly-member .ly-realm:after{content:'';width:18px;height:1px;background:linear-gradient(90deg,currentColor,transparent);opacity:.65}
+ .ly-member .ly-caret{margin-left:auto;width:6px;height:6px;border:solid var(--tone);border-width:1px 1px 0 0;transform:rotate(45deg);opacity:.75;flex:none}
+ .ly-member .ly-unread{position:absolute;top:3px;right:4px;background:#ffdfac;color:#2a2030;font:600 10px/15px system-ui;min-width:15px;border-radius:10px;text-align:center}
+ #emby-wiki .ly-account button.ly-ascended{background:radial-gradient(ellipse at 15% 0%,#ffdb8930,transparent 70%),linear-gradient(120deg,#282d3b,#111c31);border-color:#bfa16c99;box-shadow:inset 0 1px 0 #fce4ae26}
+ .ly-ascended .ly-seal{box-shadow:0 0 0 2px #172033,0 0 0 3px #dcba786b,0 0 14px #edc47730}
+ .ly-ascended .ly-public-name{color:#fff2d9}
+ @media(max-width:760px){
+ #emby-wiki .wk-head .ly-account{width:100%;display:grid!important;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}
+ #emby-wiki .wk-head .ly-account button.ly-member,#emby-wiki .wk-head .ly-account .wk-button{width:100%;max-width:none;min-width:0}
+ #emby-wiki .wk-head .ly-account button.ly-member{padding:8px 10px;gap:9px}
+ }
+ @media(max-width:370px){.ly-member .ly-seal{width:29px;height:29px}.ly-member .ly-caret{display:none}.ly-member .ly-public-name{font-size:14px}#emby-wiki .wk-head .ly-account .wk-button{padding-inline:7px}}
  `;controls.className='ly-account';document.head.append(css);
  hint.setAttribute('role','status');mine.setAttribute('aria-label','个人中心');
  top.append(heading,action('关闭 ×',()=>mine.close()));mine.append(top,hint,pane);document.body.append(mine);
@@ -790,11 +818,16 @@ if(root){
  function badge(){
   const count=[...shelf.values()].filter(v=>days(v.due)<=14||updates.has(v.k)).length;
   entry.textContent=(account&&identityName?identityName:tr('个人中心','My Wiki'))+(account&&count?' · '+count:'');
-  if(account&&identityName&&myLevel){
-   const label=el('span',identityName+(count?' · '+count:'')),level=el('small',myLevel);
-   label.style.cssText='display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap';
-   level.style.cssText='display:block;font-size:11px;color:inherit;opacity:.87';
-   const stack=el('span');stack.style.cssText='display:grid;min-width:0;line-height:1.45';stack.append(label,level);entry.replaceChildren(stack)
+  const signed=Boolean(account&&identityName&&myLevel);
+  entry.classList.toggle('ly-member',signed);
+  entry.classList.toggle('ly-ascended',signed&&myLevel===seatNames[4]+'期');
+  if(signed){
+   const index=seatNames.findIndex(n=>n+'期'===myLevel);
+   entry.style.setProperty('--tone',colors[index]||colors[0]);
+   const seal=el('span',undefined,'ly-seal'),stack=el('span',undefined,'ly-nameplate'),caret=el('span',undefined,'ly-caret');
+   stack.append(el('span',identityName,'ly-public-name'),el('small',myLevel,'ly-realm'));
+   entry.replaceChildren(seal,stack,caret);
+   if(count)entry.append(el('span',String(count),'ly-unread'));
   }
   entry.setAttribute('aria-label',tr('个人中心','My Wiki'));entry.title=identityName||entry.textContent;
  }
@@ -955,9 +988,10 @@ if(root){
   getMerit().then(m=>{
    if(viewId!==id)return;
    visibility(host,m);
-   const r=rankOf(m);myLevel=r.label;badge();label.textContent=r.label+'　修为 '+r.points+' 分';
+   const r=rankOf(m);myLevel=r.label;badge();label.textContent=r.label+(r.granted?'　贡献 ':'　修为 ')+r.points+' 分';
    const meter=el('progress');meter.max=r.next||60;meter.value=Math.min(meter.max,r.points);meter.style.cssText='width:100%;accent-color:#dfbd78';
-   panel.append(meter,note(r.next?'距突破至'+seatNames[r.index+1]+'还差 '+(r.next-r.points)+' 分':'已达化神境'),note('已通过评价 '+m.reviews+' 份 × 3 分 · 参与讨论 '+m.threads+' 条 × 1 分'),note('同一原评只记一次，回复自己的评价不计分。仅统计当前公开贡献。'));
+   if(!r.granted)panel.append(meter);
+   panel.append(note(r.granted?'管理员特授 · 贡献分独立统计':r.next?'距突破至'+seatNames[r.index+1]+'还差 '+(r.next-r.points)+' 分':'已达化神境'),note('已通过评价 '+m.reviews+' 份 × 3 分 · 参与讨论 '+m.threads+' 条 × 1 分'),note('同一原评只记一次，回复自己的评价不计分。仅统计当前公开贡献。'));
    for(const [name,rule] of [['首映之印','评价 1 个服'],['全景之眼','评价 5 个服'],['银幕回响','参与 3 条讨论'],['金幕勋章','评价 10 个服并参与 10 条讨论']]){
     const earned=r.badges.includes(name);panel.append(row(el(earned?'strong':'small',(earned?'◆ ':'◇ ')+name),note(earned?'已获得':rule)));
    }

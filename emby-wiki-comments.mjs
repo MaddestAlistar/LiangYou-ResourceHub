@@ -62,10 +62,10 @@ function starDisplay(score){
 export const seatNames=['炼气','筑基','金丹','元婴','化神'];
 export const honorRoll=()=>req(API+'?honors=1',{headers:{apikey:KEY}});
 export const setVisibility=visible=>call('honorVisibility',{visible});
-export function rankOf({reviews=0,threads=0}={}){
- const points=reviews*3+threads,steps=[0,3,10,25,60],i=steps.filter(n=>points>=n).length-1;
+export function rankOf({reviews=0,threads=0,grantedRealm=null}={}){
+ const points=reviews*3+threads,steps=[0,3,10,25,60],i=grantedRealm===5?4:steps.filter(n=>points>=n).length-1;
  const badges=[reviews>=1&&'首映之印',reviews>=5&&'全景之眼',threads>=3&&'银幕回响',reviews>=10&&threads>=10&&'金幕勋章'].filter(Boolean);
- return {points,badges,index:i,label:seatNames[i]+'期',next:steps[i+1]};
+ return {points,badges,granted:grantedRealm===5,index:i,label:seatNames[i]+'期',next:steps[i+1]};
 }
 export const getMerit=async()=> (await call('merit')).merit;
 function showRank(host,m){

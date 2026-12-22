@@ -49,7 +49,7 @@ try{
       if(nick==='重复')return route.fulfill({status:409,json:{ok:false,error:'此昵称已占用'}});
       custom=nick;return route.fulfill({json:{ok:true,name:custom,custom:true,admin:false}});
      }
-     if(op==='merit')return route.fulfill({json:{ok:true,merit:{reviews:5,threads:3}}});
+     if(op==='merit')return route.fulfill({json:{ok:true,merit:{reviews:5,threads:3,grantedRealm:width===390?5:null}}});
      if(op==='reply')return route.fulfill({json:{ok:true,status:'pending'}});
      return route.fulfill({json:{ok:true,item:null}});
     }
@@ -182,8 +182,12 @@ try{
   assert.ok(await modal.evaluate(e=>e.scrollWidth<=e.clientWidth+1));
   await page.reload();
   await page.getByText('小良测试',{exact:true}).waitFor();
+  const member=page.locator('.ly-member');
+  await member.getByText(width===390?'化神期':'金丹期',{exact:true}).waitFor();
+  assert.ok(await member.evaluate(e=>e.scrollWidth<=e.clientWidth+1&&e.getBoundingClientRect().right<=innerWidth));
+  assert.equal(await page.locator('.ly-ascended').count(),width===390?1:0);
   await page.getByRole('button',{name:'个人中心'}).click();
-  await modal.getByText('金丹期',{exact:false}).waitFor();
+  await modal.getByText(width===390?'化神期':'金丹期',{exact:false}).waitFor();
   await page.getByText('全景之眼',{exact:false}).last().waitFor();
   await page.locator('.ly-shelf').getByRole('button',{name:'推荐',exact:true}).click();
   await page.locator('.ly-shelf').getByRole('button',{name:'查看档案'}).first().click();
