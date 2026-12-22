@@ -14,7 +14,7 @@ try{
  for(const width of [320,360,390,430,768,1280]){
   const context=await browser.newContext({viewport:{width,height:900}});
   let correctionPayload;const rawRequests=[],profileRequests=[];
-  const fixture=[{name:'Omega',catalogKey:'omega',nature:'公费服',state:'正常运营',movies:13477,series:20117,wikiHonorTags:['三幻神'],summary:'用于验证按需加载的详情资料'},{name:'长数字排版测试',catalogKey:'长数字排版测试',movies:100000000,series:99999999,episodes:100000000,moviesWithVersions:100000000,seriesWithVersions:100000000,episodesWithVersions:100000000,statsDate:'2026-11-28'},{name:'历史统计展示测试',catalogKey:'历史统计展示测试',reportedMovies:7374,reportedSeries:1234,reportedEpisodes:56789,statsDate:'2026-10-01',historicalStats:true,publicStats:{movies:7374,series:1234,episodes:56789,date:'2026-10-01',method:'unspecified',sourceName:'测试来源名称',sourceUrl:'https://example.com/source'}}];
+  const fixture=[{name:'Omega',catalogKey:'omega',nature:'公费服',state:'正常运营',movies:13477,series:20117,wikiHonorTags:['三幻神'],summary:'用于验证按需加载的详情资料'},{name:'长数字排版测试',catalogKey:'长数字排版测试',contents:['电影'],registration:'开放申请',movies:100000000,series:99999999,episodes:100000000,moviesWithVersions:100000000,seriesWithVersions:100000000,episodesWithVersions:100000000,statsDate:'2026-11-28'},{name:'历史统计展示测试',catalogKey:'历史统计展示测试',reportedMovies:7374,reportedSeries:1234,reportedEpisodes:56789,statsDate:'2026-10-01',historicalStats:true,publicStats:{movies:7374,series:1234,episodes:56789,date:'2026-10-01',method:'unspecified',sourceName:'测试来源名称',sourceUrl:'https://example.com/source'}}];
   await context.route('**/*',async route=>{
    const url=new URL(route.request().url());
    if(/\/assets\/data\/emby-(atlas|telegram|statistics)\.json$/.test(url.pathname))rawRequests.push(url.pathname);
@@ -36,7 +36,16 @@ try{
    }
    if(url.pathname==='/emby-wiki-feed')return route.fulfill({json:{ok:true,items:[{name:'Omega',nature:'公费服',state:'正常运营',movies:13477,series:20117},{name:'长数字排版测试',movies:100000000,series:99999999,episodes:100000000,moviesWithVersions:100000000,seriesWithVersions:100000000,episodesWithVersions:100000000,statsDate:'2026-11-28'},{name:'历史统计展示测试',publicStats:{movies:7374,series:1234,episodes:56789,date:'2026-10-01',method:'unspecified',sourceName:'测试来源名称',sourceUrl:'https://example.com/source'}}]}});
    if(url.pathname==='/emby-wiki-catalog-feed')return route.fulfill({json:{ok:true,items:[]}});
-   if(url.pathname.endsWith('/functions/v1/wiki-comments')){if(url.searchParams.get('ratings')==='1')return route.fulfill({json:{ok:true,enabled:true,ratings:{omega:{score:4.2,count:2}}}});return route.fulfill({json:{ok:true,enabled:true,review_count:0,rating_count:0,scores:null,distribution:[0,0,0,0,0],items:[]}})}
+   if(url.pathname==='/rest/v1/wiki_shelf')return route.fulfill({json:[]});
+   if(url.pathname.endsWith('/functions/v1/wiki-comments')){
+    if(route.request().method()==='POST'){
+     const op=route.request().postDataJSON().action;
+     if(op==='merit')return route.fulfill({json:{ok:true,merit:{reviews:5,threads:3}}});
+     if(op==='reply')return route.fulfill({json:{ok:true,status:'pending'}});
+     return route.fulfill({json:{ok:true,item:null}});
+    }
+    if(url.searchParams.get('server')==='omega')return route.fulfill({json:{ok:true,enabled:true,review_count:0,rating_count:0,items:[],history:{count:1,score:4,items:[{nickname:'历史测试',thread:'12',body:'测试反馈',usage_period:'一个月'}]}}});
+    if(url.searchParams.get('ratings')==='1')return route.fulfill({json:{ok:true,enabled:true,ratings:{omega:{score:4.2,count:2}}}});return route.fulfill({json:{ok:true,enabled:true,review_count:0,rating_count:0,scores:null,distribution:[0,0,0,0,0],items:[]}})}
    if(url.pathname==='/emby-wiki-correction'){correctionPayload=route.request().postDataJSON();return route.fulfill({json:{ok:true,id:correctionPayload.id,status:'pending'}})}
    if(url.hostname==='127.0.0.1')return route.continue();
    return route.abort();
@@ -80,6 +89,9 @@ try{
   await page.getByRole('button',{name:'查看 长数字排版测试 的完整档案',exact:true}).click();
   await page.locator('.wk-profile-tabs button').first().waitFor();
   assert.equal(await page.locator('.wk-profile-tabs button').count(),4);
+  await page.getByRole('button',{name:'加入我的 · 使用与账本'}).click();
+  await page.locator('.ly-shelf input[type=email]').waitFor();
+  await page.locator('.ly-shelf header button').click();
   await page.locator('.wk-profile-tab[data-tab=stats]').click();
   const detail=await page.locator('.wk-version-row strong').evaluateAll(nodes=>nodes.map(n=>({text:n.textContent,width:n.clientWidth,scroll:n.scrollWidth,wrap:getComputedStyle(n).whiteSpace})));
   for(const n of detail){assert.ok(n.scroll<=n.width+1,`${width}px detail clipped`);assert.equal(n.wrap,'nowrap')}
@@ -88,6 +100,8 @@ try{
   await page.waitForFunction(()=>document.querySelectorAll('.wk-directory-card').length===1&&document.querySelector('.wk-directory-action')?.textContent==='历史统计展示测试'&&document.getElementById('wiki-list').getAttribute('aria-busy')==='false');
   await page.getByRole('button',{name:'查看 历史统计展示测试 的完整档案',exact:true}).click();
   await page.locator('.wk-profile-tab[data-tab=stats]').click();
+  assert.equal(await page.locator('.wk-profile-tab[data-tab=rules]').count(),0);
+  assert.equal(await page.locator('.wk-profile-tab[data-tab=reviews]').count(),1);
   const body=await page.locator('#wiki-detail').innerText();
   assert.ok(body.includes('7,374')&&body.includes('2026-10-01'));
   assert.ok(!body.includes('资料来源')&&!body.includes('测试来源名称')&&!body.includes('原始消息'));
@@ -124,6 +138,21 @@ try{
   await page.locator('.wk-directory-card').first().waitFor();
   assert.ok(profileRequests.includes('omega')&&profileRequests.includes('历史统计展示测试'),'Details are fetched individually');
   assert.equal(rawRequests.length,0,'Public raw catalog files are not fetched');
+  await page.goto(base+'/emby-wiki.html');
+  await page.evaluate(()=>sessionStorage.setItem('ly-wiki-review-session-v1',JSON.stringify({token:'local-fixture',exp:Date.now()+60000})));
+  await page.reload();
+  await page.getByRole('button',{name:'个人中心'}).click();
+  await page.getByText('Lv.3 · 社区分享者',{exact:false}).waitFor();
+  await page.getByText('多服体验官',{exact:false}).last().waitFor();
+  await page.locator('.ly-shelf').getByRole('button',{name:'推荐',exact:true}).click();
+  await page.locator('.ly-shelf').getByRole('button',{name:'查看档案'}).first().click();
+  await page.locator('.wk-profile-tab[data-tab=reviews]').click();
+  await page.getByRole('button',{name:'回复',exact:true}).click();
+  const replyForm=page.locator('.wk-review-card form');
+  await replyForm.locator('input').fill('测试用户');
+  await replyForm.locator('textarea').fill('这是测试回复');
+  await replyForm.getByRole('button',{name:'提交回复'}).click();
+  await page.getByText('回复已提交，等待审核。').waitFor();
   await context.close();console.log(`PASS ${width}px: full card and detail counts`);
  }
 }finally{await browser.close();await new Promise(r=>server.close(r))}

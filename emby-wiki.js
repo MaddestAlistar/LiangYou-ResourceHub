@@ -5,7 +5,7 @@ import {avatarSources,attachWikiAvatar} from './emby-wiki-icons.mjs?v=20261220.a
 import {NATURES,STATES} from './emby-wiki-schema.mjs';
 import {el,details,safeCover,archiveProfileFields,publicWikiText} from './emby-wiki-ui.mjs?v=20261221.private1';
 
-import {ROOT,KEY,token,loginUI,sessionExpiry,mountComments,fetchRatingDirectory} from './emby-wiki-comments.mjs?v=shelf1';
+import {getMerit,rankOf,ROOT,KEY,token,loginUI,sessionExpiry,mountComments,fetchRatingDirectory} from './emby-wiki-comments.mjs?v=community2';
 
 const $=id=>document.getElementById(id),root=$('emby-wiki');
 if(root){
@@ -780,13 +780,54 @@ if(root){
   pane.append(note('仅自己可见 · 到期前 14 天起在站内提醒'),form);
  }
  function visit(k,name){mine.close();setTimeout(()=>open({x:{catalogKey:k,name}}),0)}
+ async function recommendations(id,list){
+  const target=el('div');target.style.cssText='display:grid;gap:12px';target.append(note('正在匹配档案…'));pane.append(target);
+  try{
+   const refs=list.filter(v=>v.stage!==4&&v.stage!==2&&(v.stage===1||v.stage===3||v.star||v.watched)).sort((a,b)=>(b.stage===1)-(a.stage===1)).slice(0,12);
+   const byKey=new Map(refs.map(v=>[v.k,v])),weights=new Map();
+   if(refs.length){
+    const src=await getPage({saved:new Set(byKey.keys())});if(viewId!==id)return;
+    for(const x of src.items){
+     const v=byKey.get(x.catalogKey);
+     if(v&&x.nature&&x.nature!=='未分类')weights.set(x.nature,(weights.get(x.nature)||0)+(v.stage===1?3:v.star?2:1));
+    }
+   }
+   const types=[...weights].sort((a,b)=>b[1]-a[1]).map(x=>x[0]).slice(0,2);
+   const pages=await Promise.all([...types,''].map(nature=>getPage({nature,state:'正常运营',sort:nature?'rating':'updatedAt'})));
+   if(viewId!==id)return;
+   const result=new Map();
+   for(const page of pages)for(const x of page.items){
+    if(!shelf.has(x.catalogKey)&&x.state==='正常运营'&&!result.has(x.catalogKey))result.set(x.catalogKey,x);
+   }
+   target.replaceChildren(note(types.length?'根据在用、收藏和关注的服务器类型推荐，已排除个人记录中的档案。':'先看看近期更新的正常运营档案。收藏或标记在用后，这里会优先匹配同类。'));
+   for(const x of [...result.values()].slice(0,6)){
+    const card=el('article');
+    card.append(el('strong',x.name),note(types.includes(x.nature)?'与你常用或收藏的类型相同 · '+x.nature:[x.nature,'近期更新'].filter(Boolean).join(' · ')),action('查看档案',()=>visit(x.catalogKey,x.name)));target.append(card);
+   }
+   if(!result.size)target.append(note('本批暂无新的匹配档案。'));
+  }catch{if(viewId===id)target.replaceChildren(note('推荐暂时无法读取'),action('重试',home))}
+ }
+ function achievements(host,id){
+  const panel=el('details'),label=el('summary','贡献等级与徽章');label.style.cursor='pointer';panel.append(label);host.append(panel);
+  getMerit().then(m=>{
+   if(viewId!==id)return;
+   const r=rankOf(m);label.textContent=r.label+'　'+r.points+' 分';
+   const meter=el('progress');meter.max=r.next||60;meter.value=Math.min(meter.max,r.points);meter.style.cssText='width:100%;accent-color:#dfbd78';
+   panel.append(meter,note(r.next?'距离下一级还差 '+(r.next-r.points)+' 分':'已达最高等级'),note('已通过评价 '+m.reviews+' 份 × 3 分 · 参与讨论 '+m.threads+' 条 × 1 分'),note('同一原评只记一次，回复自己的评价不计分。仅统计当前公开贡献。'));
+   for(const [name,rule] of [['初次评测','评价 1 个服'],['多服体验官','评价 5 个服'],['热心答疑','参与 3 条讨论'],['良友共建者','评价 10 个服并参与 10 条讨论']]){
+    const earned=r.badges.includes(name);panel.append(row(el(earned?'strong':'small',(earned?'◆ ':'◇ ')+name),note(earned?'已获得':rule)));
+   }
+   if(r.badges.length)host.append(el('strong','◆ '+r.badges.join('　◆ ')));
+  }).catch(()=>{if(id===viewId)label.textContent='贡献等级暂时无法读取'});
+ }
  function home(){
   pageTitle('个人中心');pane.dataset.home='1';pendingX=null;
   const list=[...shelf.values()].sort((a,b)=>days(a.due)-days(b.due)),active=list.filter(v=>v.stage===1).length;
   const stats=el('article');stats.append(el('strong','在用 '+active+' 台　·　收藏 '+list.filter(v=>v.star).length+' 台'),note('累计支出 ¥'+(list.reduce((s,v)=>s+Math.round((v.cost||0)*100),0)/100).toFixed(2)+'　·　仅自己可见'));pane.append(stats);
-  const tabs=['全部','收藏','在用','账本','关注','提醒','评价','账户'];
+  const tabs=['全部','收藏','在用','账本','关注','提醒','推荐','评价','账户'];
   pane.append(row(...tabs.map(t=>action(t,()=>{tab=t;home()},tab===t?'primary':''))));
-  const id=viewId;
+  const id=viewId;achievements(stats,id);
+  if(tab==='推荐'){recommendations(id,list);return}
   if(tab==='账户'){
    const local=new Map();
    for(const item of readSaved().favorites.filter(i=>i?.category==='emby')){

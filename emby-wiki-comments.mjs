@@ -42,9 +42,71 @@ function starDisplay(score){
  const base=node('span','★★★★★','wk-review-stars-base');base.setAttribute('aria-hidden','true');
  const fill=node('span','★★★★★','wk-review-stars-fill');fill.setAttribute('aria-hidden','true');fill.style.width=(value*20)+'%';wrap.append(base,fill);return wrap;
 }
+export function rankOf({reviews=0,threads=0}={}){
+ const points=reviews*3+threads,steps=[0,3,10,25,60],i=steps.filter(n=>points>=n).length-1;
+ const badges=[reviews>=1&&'初次评测',reviews>=5&&'多服体验官',threads>=3&&'热心答疑',reviews>=10&&threads>=10&&'良友共建者'].filter(Boolean);
+ return {points,badges,label:'Lv.'+(i+1)+' · '+['初见探索者','体验记录者','社区分享者','资深鉴赏家','良友先行者'][i],next:steps[i+1]};
+}
+export const getMerit=async()=> (await call('merit')).merit;
+function showRank(host,m){
+ if(!m)return;
+ const r=rankOf(m),tag=node('span',r.label+(r.badges.length?'　◆ '+r.badges.at(-1):''),'wk-review-role');
+ tag.style.cssText='white-space:normal;overflow-wrap:anywhere;color:inherit';host.append(tag);
+}
+function discussion(article,r,server,refresh){
+ if(server===PREVIEW||!(r.thread||r.id))return;
+ const block=node('section');block.style.cssText='display:grid;gap:10px;margin-top:10px;min-width:0;overflow-wrap:anywhere';
+ const replies=r.replies||[];
+ if(replies.length){
+  const wrap=node('details');wrap.open=replies.length<=2;
+  wrap.append(node('summary','本站回复 · '+replies.length));
+  for(const item of replies){
+   const part=node('div');part.style.cssText='border-left:2px solid #7d95bb;padding:4px 12px;margin:12px 0';
+   part.append(node('strong',item.nickname+' '));showRank(part,item.merit);
+   part.append(node('p',item.body,'wk-review-body'),p(item.date.slice(0,10)));wrap.append(part);
+  }block.append(wrap);
+ }
+ const host=node('div');let opened=false;
+ const toggle=btn('回复',()=>{
+  opened=!opened;host.replaceChildren();toggle.textContent=opened?'收起回复':'回复';if(!opened)return;
+  if(!token()){loginUI(host,refresh);return}
+  const form=node('form',undefined,'wk-form-section');host.append(form);
+  const nick=field(form,'公开昵称',input('text','请勿填写邮箱',40)),body=field(form,'回复给 '+r.nickname,node('textarea'));
+  nick.required=body.required=true;body.rows=3;body.maxLength=500;
+  const msg=notice(form),send=node('button','提交回复','wk-button');send.type='submit';form.append(send,p('普通账号审核后公开，回复不参与评分。'));
+  form.onsubmit=async e=>{
+   e.preventDefault();if(send.disabled)return;send.disabled=true;
+   try{const res=await call('reply',{...(r.archived?{thread:r.thread}:{id:r.id}),nickname:nick.value.trim(),body:body.value.trim()});
+    if(res.status==='approved')await refresh();else host.replaceChildren(p('回复已提交，等待审核。'));
+   }catch(e){msg.textContent=e.message;send.disabled=false}
+  };
+ });
+ toggle.style.justifySelf='start';block.append(toggle,host);article.append(block);
+}
+function replyModeration(root){
+ const panel=node('details'),list=node('div'),filter=select(statuses),msg=notice(panel);
+ panel.prepend(node('summary','回复审核'));filter.value='pending';
+ let seq=0;
+ async function load(){
+  const id=++seq;list.replaceChildren();msg.textContent='读取中…';
+  try{
+   const data=await call('replyQueue',{status:filter.value});if(id!==seq)return;
+   msg.textContent='回复 '+data.items.length+' 条';
+   for(const r of data.items){
+    const parent=r.wiki_reviews||r.wiki_archive_reviews;
+    const card=node('article',undefined,'wk-form-section');
+    card.append(node('strong',(parent?.server_key||'')+' · '+r.nickname),p('原评价 · '+(parent?.nickname||'')+'　'+(parent?.body||'').slice(0,160)),node('p',r.body),p(r.created_at.slice(0,10)));
+    const act=async status=>{try{await call('reviewReply',{id:r.id,status});await load()}catch(e){msg.textContent=e.message}};
+    if(r.status==='pending')card.append(btn('通过回复',()=>act('approved')),btn('拒绝回复',()=>act('rejected')));
+    if(r.status==='approved')card.append(btn('隐藏回复',()=>act('hidden')));list.append(card);
+   }
+  }catch(e){msg.textContent=e.message}
+ }
+ filter.onchange=load;panel.ontoggle=()=>{if(panel.open)load()};panel.append(filter,btn('刷新回复',load),list);root.append(panel);
+}
 function showReview(parent,r,{refresh,server}){
  const article=node('article',undefined,'wk-review-card');
- const header=node('div',undefined,'wk-review-card-head');const identity=node('div',undefined,'wk-review-identity');identity.append(node('strong',r.nickname),node('span',r.archived?'历史收录评价':roles[r.relationship]||'用户','wk-review-role'));header.append(identity,node('time',String(r.updated_at||'').slice(0,10),'wk-review-date'));article.append(header);
+ const header=node('div',undefined,'wk-review-card-head');const identity=node('div',undefined,'wk-review-identity');identity.append(node('strong',r.nickname),node('span',r.archived?'历史收录评价':roles[r.relationship]||'用户','wk-review-role'));showRank(identity,r.merit);header.append(identity,node('time',String(r.updated_at||'').slice(0,10),'wk-review-date'));article.append(header);
  if(scoreFields.every(([k])=>Number.isInteger(r[k]))){
   const average=scoreFields.reduce((sum,[k])=>sum+r[k],0)/scoreFields.length;
   const rating=node('div',undefined,'wk-review-card-score');rating.append(starDisplay(average),node('strong',average.toFixed(1)));article.append(rating);
@@ -57,11 +119,11 @@ function showReview(parent,r,{refresh,server}){
  const displayBody=r.archived?rawBody.replace(archiveTail,'').replace(archiveNote,'').replace(/（专业评测·合作）|（合作送测）/g,'（专业评测）').trim():rawBody;
  const body=node('p',displayBody,'wk-review-body');if(r.archived){
   article.append(body,p('资料记录时长 · '+r.usage_period+' · 未经本站验证'+(cooperative?' · 含合作体验':'')));
-  parent.append(article);return}
+  discussion(article,r,server,refresh);parent.append(article);return}
  article.append(body,p((periods[r.usage_period]||'使用时长未注明')+' · 身份与时长自述'));
  const msg=notice(article);let busy=false;const helpful=btn('有帮助 · '+(r.helpful||0),async()=>{if(!token()){msg.textContent='请先验证邮箱登录';return}if(busy)return;busy=true;try{await call('vote',{id:r.id,helpful:true});await refresh()}catch(e){msg.textContent=e.message}finally{busy=false}});
  const report=btn('举报',()=>{if(!token()){msg.textContent='请先验证邮箱登录';return}if(article.querySelector('.wk-review-report'))return;const form=node('div',undefined,'wk-review-report');const reason=field(form,'举报原因',node('textarea'));reason.maxLength=500;const send=btn('提交举报',async()=>{if(reason.value.trim().length<3){msg.textContent='请填写举报原因';return}send.disabled=true;try{await call('report',{id:r.id,reason:reason.value});form.remove();msg.textContent='举报已提交，等待管理员处理'}catch(e){msg.textContent=e.message}finally{send.disabled=false}});form.append(send,btn('取消',()=>form.remove()));article.append(form)});
- const actions=node('div',undefined,'wk-review-card-actions');actions.append(helpful,report);article.append(actions);parent.append(article);
+ const actions=node('div',undefined,'wk-review-card-actions');actions.append(helpful,report);article.append(actions);discussion(article,r,server,refresh);parent.append(article);
 }
 async function reviewForm(host,server,refresh,onSaved){
  let mine;try{mine=(await call('mine',{server})).item}catch(e){host.append(p(e.message));return}
@@ -134,6 +196,7 @@ export function mountComments(server,{preview=false,onRating}={}){
 }
 export function mountCommentModeration(root){
  async function render(){root.replaceChildren(node('h2','Emby Wiki 评论审核'),p('独立邮箱管理员登录。仅获得评论管理权限的账户可以审核；原有投稿审核不受影响。'));loginUI(root,render);if(!token())return;
+ replyModeration(root);
  const status=select(statuses);const results=node('div'),msg=notice(root);
  const load=async()=>{results.replaceChildren();msg.textContent='正在读取评价…';try{const data=await call('moderationList',{status:status.value});if(!root.querySelector('[data-wiki-preview]')){const panel=node('div');panel.dataset.wikiPreview='1';const open=btn('打开私有评论测试区',()=>{const existing=panel.querySelector('section');if(existing)existing.remove();panel.append(mountComments(PREVIEW,{preview:true}))});panel.append(open);root.append(panel)}msg.textContent='评价 '+data.items.length+' 条 · 待处理举报 '+data.reports.length+' 条';
  for(const r of data.items){const card=node('article',undefined,'wk-form-section');card.append(node('strong',(r.server_key===PREVIEW?'私有测试（不会公开）':r.server_key)+' · '+r.nickname),p((roles[r.relationship]||'')+' · '+(periods[r.usage_period]||'')+' · '+String(r.updated_at).slice(0,10)),node('p',r.body));if(scoreFields.every(([k])=>Number.isInteger(r[k])))card.append(p(scoreFields.map(([k,label])=>label+' '+r[k]).join(' · ')));
