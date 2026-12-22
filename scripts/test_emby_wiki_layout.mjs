@@ -74,9 +74,13 @@ try{
   assert.ok(await board.evaluate(e=>e.scrollWidth<=e.clientWidth+1));
   assert.equal(await board.locator('.ly-switch,.ly-gallery').count(),0);
   assert.equal(await board.locator('.ly-roll-list > .ly-seat').count(),38);
-  assert.equal(await board.locator('.ly-npc').count(),36);
+  assert.equal(await board.getByText('原著名',{exact:true}).count(),36);
+  assert.equal(await board.getByText('良友阁',{exact:true}).count(),2);
+  assert.equal(await board.locator('.ly-seat').first().locator('.ly-guild').innerText(),'良友阁');
+  assert.equal(await board.getByText('NPC',{exact:true}).count(),0);
+  assert.ok(await board.locator('.ly-seat').evaluateAll(rows=>rows.every(row=>row.scrollWidth<=row.clientWidth+1)));
   assert.equal(await board.locator('.ly-roll-list .ly-seat').nth(4).locator('b').innerText(),'星河');
-  const samples=await board.locator('.ly-seat:has(.ly-npc) b').evaluateAll(els=>els.map(el=>el.firstChild.textContent));
+  const samples=await board.locator('.ly-seat:has(.ly-fiction) b').evaluateAll(els=>els.map(el=>el.firstChild.textContent));
   assert.equal(new Set(samples).size,samples.length);
   for(const size of [1,2,3,4,5,6])assert.ok(samples.some(n=>n.length===size));
   await board.locator('summary').click();

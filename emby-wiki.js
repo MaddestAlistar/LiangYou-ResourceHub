@@ -817,7 +817,11 @@ if(root){
  .ly-roll footer{padding-top:8px}
  @media(max-width:760px){.ly-roll header:before{top:7px;background:#b6d7ce77}}
  @media(max-width:360px){.ly-roll header .ly-close{top:6px;right:6px}}
- .ly-roll .ly-seat .ly-npc{display:inline-block;border:1px solid #8bbdbb55;border-radius:5px;padding:1px 4px;margin-left:7px;vertical-align:middle;color:#a4d2ca;font:500 10px/1.3 system-ui;letter-spacing:.04em}
+ .ly-roll .ly-seat .ly-identity{display:flex;align-items:center;flex-wrap:wrap;min-width:0;gap:5px 7px}
+ .ly-roll .ly-seat .ly-origin{display:inline-block;white-space:nowrap;border:1px solid #8bbdbb55;background:#78c7ba0c;border-radius:5px;padding:2px 5px;color:#a4d2ca;font:500 11px/1.3 system-ui;letter-spacing:.04em}
+ .ly-roll .ly-seat .ly-guild{border-color:#f1cf854f;color:#f5d99d;background:#ffdc8912}
+ .ly-roll footer .ly-legend{font-size:12px;line-height:1.6;color:#afc8c6}
+ .ly-roll footer .ly-roll-link{flex:none}
  `;controls.className='ly-account';document.head.append(css);
  hint.setAttribute('role','status');mine.setAttribute('aria-label','个人中心');
  top.append(heading,action('关闭 ×',()=>mine.close()));mine.append(top,hint,pane);document.body.append(mine);
@@ -966,8 +970,8 @@ if(root){
  const colors=['#b3d7e3','#8ddcc3','#ffce74','#c8acff','#ffe4ab'];
  const steps=el('div',undefined,'ly-steps');
  seatNames.forEach((name,i)=>{const step=el('span',name);step.style.color=colors[i];step.append(el('small',[0,3,10,25,60][i]+' 分'));steps.append(step)});
- guide.append(el('summary','境界与修为'),steps,el('p','每份公开评价积 3 分，每参与一条不同的公开讨论积 1 分。回复自己的评价不计分。'));
- foot.append(el('span','同境界真人优先'),action('展示设置',()=>{roll.close();tab='全部';showShelf()},'ly-roll-link'));
+ guide.append(el('summary','境界与修为'),steps,el('p','每份公开评价积 3 分，每参与一条不同的公开讨论积 1 分。回复自己的评价不计分。同境界良友阁优先。'));
+ foot.append(el('span','原著名为虚构角色，良友阁为本站用户','ly-legend'),action('展示设置',()=>{roll.close();tab='全部';showShelf()},'ly-roll-link'));
  function paintRealm(target,name,i){
   target.classList.toggle('ly-ascended',i===4);
   target.style.setProperty('--tone',colors[i]);
@@ -1009,8 +1013,9 @@ if(root){
    realmRows(people).forEach(({nickname,level,npc},i)=>{
     const line=el('div',undefined,'ly-seat'),tag=el('span',seatNames[level-1]+'期');tag.style.color=colors[level-1];
     const name=el('b',nickname);
-    if(npc){const flag=el('em','NPC','ly-npc');flag.title='系统角色';name.append(flag)}
-    line.append(el('small',String(i+1).padStart(2,'0')),name,tag);listRank.append(line)
+    const identity=el('div',undefined,'ly-identity'),flag=el('em',npc?'原著名':'良友阁',npc?'ly-origin ly-fiction':'ly-origin ly-guild');
+    flag.title=npc?'虚构角色':'本站用户';identity.append(name,flag);
+    line.append(el('small',String(i+1).padStart(2,'0')),identity,tag);listRank.append(line)
    });
 
   }catch{if(seq===rollSeq)listRank.replaceChildren(el('p','仙榜暂时无法读取'),action('重试',displayRoll,'ly-roll-link'))}
