@@ -1013,7 +1013,7 @@ if(root){
    realmRows(people).forEach(({nickname,level,npc},i)=>{
     const line=el('div',undefined,'ly-seat'),tag=el('span',seatNames[level-1]+'期');tag.style.color=colors[level-1];
     const name=el('b',nickname);
-    const identity=el('div',undefined,'ly-identity'),flag=el('em',npc?'原著名':'良友阁',npc?'ly-origin ly-fiction':'ly-origin ly-guild');
+    const identity=el('div',undefined,'ly-identity'),flag=el('em',npc?'原住民':'良友阁',npc?'ly-origin ly-fiction':'ly-origin ly-guild');
     flag.title=npc?'虚构角色':'本站用户';identity.append(name,flag);
     line.append(el('small',String(i+1).padStart(2,'0')),identity,tag);listRank.append(line)
    });
