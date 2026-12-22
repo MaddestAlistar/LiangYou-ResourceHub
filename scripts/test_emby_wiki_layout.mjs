@@ -21,6 +21,7 @@ try{
    {k:'solo',title:'Solo',star:true,stage:0,cost:null,due:null,watched:null}
   ];
   let practiced=false,seen=false;
+  let pic=0;
   await context.route('**/*',async route=>{
    const url=new URL(route.request().url());
    if(/\/assets\/data\/emby-(atlas|telegram|statistics)\.json$/.test(url.pathname))rawRequests.push(url.pathname);
@@ -44,6 +45,13 @@ try{
    if(url.pathname==='/emby-wiki-catalog-feed')return route.fulfill({json:{ok:true,items:[]}});
    if(url.pathname==='/auth/v1/otp')return route.fulfill({json:{}});
    if(url.pathname==='/auth/v1/verify')return route.fulfill({json:{access_token:'local-fixture',expires_in:3600,user:{email_confirmed_at:'verified'}}});
+   if(url.pathname==='/rest/v1/rpc/wiki_monthly_roll')return route.fulfill({json:{period:'2026-12',items:[{nickname:'月榜测试',level:2}]}});
+   if(url.pathname==='/rest/v1/rpc/wiki_journey'){
+    const {op,k}=route.request().postDataJSON();
+    if(op==='portrait')pic=Number(k);
+    if(op==='annual')return route.fulfill({json:{year:k==='previous'?2025:2026,months:k==='previous'?[]:[{mo:3,reviews:1,threads:2,points:5}]}});
+    return route.fulfill({json:{portrait:pic,ascend:false,level:3}});
+   }
    if(url.pathname==='/rest/v1/rpc/wiki_dao'){
     const {op}=route.request().postDataJSON();
     if(op==='claim')return route.fulfill({json:{status:'draft',code:'test-key'}});
@@ -108,6 +116,11 @@ try{
   const samples=await board.locator('.ly-seat:has(.ly-fiction) b').evaluateAll(els=>els.map(el=>el.firstChild.textContent));
   assert.equal(new Set(samples).size,samples.length);
   for(const size of [1,2,3,4,5,6])assert.ok(samples.some(n=>n.length===size));
+  await board.getByText('本月仙榜',{exact:true}).click();
+  await board.getByText('月榜测试').waitFor();
+  assert.equal(await board.locator('.ly-seat').count(),1);
+  await board.getByText('总榜',{exact:true}).click();
+  await board.getByText('光影藏家').waitFor();
   await board.locator('summary').click();
   await board.getByText('60 分',{exact:true}).waitFor();
   if(width<=760)assert.ok(await board.evaluate(e=>Math.abs(e.getBoundingClientRect().bottom-innerHeight)<2));
@@ -259,6 +272,18 @@ try{
   await modal.getByText('今日修炼',{exact:true}).click();
   await modal.getByText('七日行者 · 7 天').waitFor();
   assert.ok(await modal.evaluate(e=>e.scrollWidth<=e.clientWidth+1));
+  await modal.getByText('隐藏成就',{exact:false}).click();
+  await modal.getByText('朝夕不辍',{exact:false}).waitFor();
+  await modal.getByText('年度修行报告 ›').click();
+  await modal.getByText('5 修为',{exact:true}).waitFor();
+  assert.ok(await modal.evaluate(e=>e.scrollWidth<=e.clientWidth+1));
+  await modal.getByText('去年',{exact:true}).click();
+  await modal.getByText('这一年还没有计分记录。').waitFor();
+  await modal.getByText('‹ 返回洞府').click();
+  await modal.getByRole('button',{name:'更换头像'}).click();
+  await modal.getByText('青霄',{exact:true}).click();
+  await modal.getByText('头像已更新').waitFor();
+  assert.equal(await modal.locator('.ly-user .ly-avatar').getAttribute('data-pic'),'1');
   await modal.getByText('传音 · 1 ›').click();
   await modal.getByText('测试回信').waitFor();
   await modal.getByText('全部标为已读').click();
