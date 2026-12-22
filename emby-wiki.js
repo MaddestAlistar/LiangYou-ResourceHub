@@ -817,8 +817,8 @@ if(root){
  .ly-roll footer{padding-top:8px}
  @media(max-width:760px){.ly-roll header:before{top:7px;background:#b6d7ce77}}
  @media(max-width:360px){.ly-roll header .ly-close{top:6px;right:6px}}
- .ly-roll .ly-illusions h3{position:sticky;top:0;z-index:1;display:flex;justify-content:space-between;align-items:center;background:#102b2d;color:#abd8ce;font-weight:550;font-size:13px;letter-spacing:.07em;margin:10px 0 0;padding:10px 9px;border-bottom:1px solid #8dbeb832}
- .ly-roll .ly-illusions h3 small{font-size:11px;letter-spacing:0;font-weight:400;color:#aac1bf}
+ .ly-roll .ly-illusions h3{position:sticky;top:0;z-index:1;display:flex;gap:10px;align-items:center;background:#102b2d;color:#a2bfbc;font:400 12px/1.5 system-ui;letter-spacing:.08em;margin:6px 0 0;padding:6px 10px}
+ .ly-roll .ly-illusions h3:before,.ly-roll .ly-illusions h3:after{content:'';height:1px;flex:1;background:#8dbeb82a}
  .ly-roll .ly-illusions .ly-seat{padding-block:12px}
  .ly-roll .ly-illusions .ly-seat b{font-size:15px;font-weight:450;color:#d6e6e3}
  .ly-roll .ly-illusions .ly-seat small{color:#88bdb2;font:14px system-ui;text-align:center}
@@ -990,14 +990,15 @@ if(root){
  roll.addEventListener('click',e=>{if(e.target===roll)roll.close()});
  roll.addEventListener('close',()=>{rollSeq++;guide.open=false});
  // Decorative characters only. Keep them out of the account, score and ranking data.
- const spirits='白鹿寻山 醉卧云台 迟暮青衫 小楼听雨 玄微散人 陆沉舟 竹影入窗 沈听澜 江上潮生 落霞渡 松间煮茶 清风过隙 叶无尘 一盏寒星 星河入砚 沧海拾光 问剑青崖 一剑知秋 九霄听雪 砚池客 顾长风 长安旧梦 夜雨藏锋 衣上浮云 归云子 扶摇万里 北冥有鱼 南山不语 风起沧溟 鹤眠松雪 林疏月 抱月而眠 望舒 洛川客 青灯照夜 云外孤舟'.split(' ');
+ const spirits='木木 今天也没睡醒 k7 一只方糖 阿远的硬盘 迟到两分钟 竹 电影看到一半 nora_7 小满 半碗牛肉面 没开字幕 山外有风 LEO. 等雨停了再走 麦子不加糖 十七 只看不收藏 云游中 7号放映厅 青柠 今晚吃点啥 老周在摸鱼 嗯 周末再说吧 小熊没带伞 Qiu_ 拾光机 夏天的冰可乐 烟火 早八起不来 番茄炒蛋 404号房 一杯温水就好 暮色里 阿北'.split(' ');
  function addSpirits(people){
-  const used=new Set(people.map(p=>p.nickname));
+  const key=n=>n.normalize('NFKC').toLowerCase().replace(/\s+/g,'');
+  const used=new Set(people.map(p=>key(p.nickname)));
   const remaining=Math.max(0,spirits.length-Math.max(0,people.length-1));
-  const names=spirits.filter(n=>!used.has(n)).slice(0,remaining);
+  const names=spirits.filter(n=>!used.has(key(n))).slice(0,remaining);
   if(!names.length)return;
-  const group=el('section',undefined,'ly-illusions'),title=el('h3','幻影道友');
-  title.append(el('small','虚构角色 · 不参与排名'));group.append(title);
+  const group=el('section',undefined,'ly-illusions'),title=el('h3','示例');
+  group.append(title);
   names.forEach((name,i)=>{
    const level=i<3?4:i<10?3:i<21?2:1;
    const line=el('div',undefined,'ly-seat'),tag=el('span',seatNames[level-1]+'期');

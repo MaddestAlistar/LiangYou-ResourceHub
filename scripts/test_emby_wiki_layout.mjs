@@ -75,7 +75,10 @@ try{
   assert.equal(await board.locator('.ly-switch,.ly-gallery').count(),0);
   assert.equal(await board.locator('.ly-roll-list > .ly-seat').count(),2);
   assert.equal(await board.locator('.ly-illusions .ly-seat').count(),35);
-  await board.getByText('虚构角色 · 不参与排名').waitFor();
+  assert.equal(await board.locator('.ly-illusions h3').innerText(),'示例');
+  const samples=await board.locator('.ly-illusions .ly-seat b').allTextContents();
+  assert.equal(new Set(samples).size,samples.length);
+  for(const size of [1,2,3,4,5,6])assert.ok(samples.some(n=>n.length===size));
   await board.locator('summary').click();
   await board.getByText('60 分',{exact:true}).waitFor();
   if(width<=760)assert.ok(await board.evaluate(e=>Math.abs(e.getBoundingClientRect().bottom-innerHeight)<2));
