@@ -21,7 +21,7 @@ try{
    {k:'solo',title:'Solo',star:true,stage:0,cost:null,due:null,watched:null}
   ];
   let practiced=false,seen=false;
-  let pic=0;
+  let pic=0,proof='',reviewed=false;
   await context.route('**/*',async route=>{
    const url=new URL(route.request().url());
    if(/\/assets\/data\/emby-(atlas|telegram|statistics)\.json$/.test(url.pathname))rawRequests.push(url.pathname);
@@ -55,7 +55,13 @@ try{
    if(url.pathname==='/rest/v1/rpc/wiki_dao'){
     const {op}=route.request().postDataJSON();
     if(op==='claim')return route.fulfill({json:{status:'draft',code:'test-key'}});
-    if(op==='submit')return route.fulfill({json:{status:'pending'}});
+    if(op==='submit'){
+     proof=route.request().postDataJSON().val;
+     return route.fulfill({json:{status:'pending'}});
+    }
+    if(op==='claims')return route.fulfill({json:reviewed?[]:[{id:'test',server:'omega',changed:'2026-01-01',status:'pending',has_image:true}]});
+    if(op==='proof_image')return route.fulfill({json:{jpg:proof}});
+    if(op==='approve'){reviewed=true;return route.fulfill({json:{ok:true}})}
     if(op==='ledger')return route.fulfill({json:[{server:'omega',pts:3,ts:'2026-11-11'}]});
     if(op==='practice')practiced=true;
     if(op==='seen')seen=true;
@@ -76,7 +82,7 @@ try{
     if(url.searchParams.get('honors')==='1')return route.fulfill({json:{ok:true,items:[{nickname:'光影藏家',level:5},{nickname:'星河',level:3}]}});
     if(route.request().method()==='POST'){
      const op=route.request().postDataJSON().action;
-     if(op==='profile')return route.fulfill({json:{ok:true,name:custom||'ab****@',admin:false,custom:!!custom}});
+     if(op==='profile')return route.fulfill({json:{ok:true,name:custom||'ab****@',admin:!!custom,custom:!!custom}});
      if(op==='rename'){
       const nick=route.request().postDataJSON().nickname;
       if(nick==='重复')return route.fulfill({status:409,json:{ok:false,error:'此昵称已占用'}});
@@ -300,9 +306,20 @@ try{
   await page.getByText('月度评分趋势',{exact:false}).click();
   await page.getByText('4.5 分 · 2 人').waitFor();
   await page.getByText('服主认证申请与进度').click();
-  await modal.getByLabel('官方公告链接').fill('https://example.org/test');
-  await modal.getByText('提交认证').click();
-  await modal.getByText('正在等待管理员核验。').waitFor();
+  const upload=modal.getByLabel('服主证明图片'),sendProof=modal.getByText('提交审核',{exact:true});
+  await upload.waitFor({state:'attached'});
+  assert.equal(await modal.locator('input[type=url]').count(),0);
+  assert.ok(await sendProof.isDisabled());
+  await upload.setInputFiles({name:'invalid.png',mimeType:'image/png',buffer:Buffer.from('invalid')});
+  await modal.getByText('无法读取这张图片',{exact:false}).waitFor();
+  assert.ok(await sendProof.isDisabled());
+  const png=await page.screenshot();
+  await upload.setInputFiles({name:'proof.png',mimeType:'image/png',buffer:png});
+  await modal.getByAltText('待提交的证明截图').waitFor();
+  assert.ok(await modal.evaluate(e=>e.scrollWidth<=e.clientWidth+1));
+  await sendProof.click();
+  await modal.getByText('申请已提交，等待管理员审核。').waitFor();
+  assert.ok(proof.startsWith('/9j/')&&proof.length<=819200);
   await modal.locator('header button').click();
   await page.getByRole('button',{name:'回复',exact:true}).click();
   const replyForm=page.locator('.wk-review-card form');
@@ -310,6 +327,18 @@ try{
   await replyForm.locator('textarea').fill('这是测试回复');
   await replyForm.getByRole('button',{name:'提交回复'}).click();
   await page.getByText('回复已提交，等待审核。').waitFor();
+  await page.getByRole('button',{name:'关闭档案',exact:true}).click();
+  await page.getByRole('button',{name:'个人中心'}).click();
+  await modal.getByRole('button',{name:'设置',exact:true}).click();
+  await modal.getByRole('button',{name:'服主认证审核'}).click();
+  const approve=modal.getByRole('button',{name:'通过认证'});
+  assert.ok(await approve.isDisabled());
+  await modal.getByText('查看证明图片').click();
+  await modal.getByText('放大查看').click();
+  assert.ok(await modal.evaluate(e=>e.scrollWidth<=e.clientWidth+1));
+  page.once('dialog',dialog=>dialog.accept());
+  await approve.click();await modal.getByText('暂无申请。').waitFor();
+  assert.ok(reviewed);
   await context.close();console.log(`PASS ${width}px: full card and detail counts`);
  }
 }finally{await browser.close();await new Promise(r=>server.close(r))}

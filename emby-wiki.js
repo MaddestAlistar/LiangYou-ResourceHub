@@ -924,6 +924,15 @@ if(root){
  @keyframes ly-aura{0%{box-shadow:0 0 0 1px var(--hue)}30%{box-shadow:0 0 18px var(--hue),0 0 0 5px #ffe6ab80}100%{box-shadow:0 0 0 1px var(--hue),0 0 0 20px #ffe6ab00}}
  @keyframes ly-appear{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
  }
+ .ly-shelf .proof-form [hidden],.ly-shelf .proof-form small:empty{display:none!important}
+ .ly-shelf .proof-form{gap:13px;line-height:1.65}
+ .ly-shelf .proof-form button{min-height:44px}
+ .ly-shelf .proof-form>img{display:block;width:100%;max-height:34dvh;object-fit:contain;background:#091525;border-radius:10px}
+ .ly-shelf .proof-form .proof-pick{border:1px dashed #9ab6ce99;color:#ffe1a9;background:#122338;padding:15px}
+ .ly-shelf .proof-form>small:last-child{font-size:12px;color:#b4c6d8}
+ .ly-shelf .proof-frame{max-height:52dvh;overflow:auto;background:#081422;overscroll-behavior:contain;border-radius:10px}
+ .ly-shelf .proof-frame img{display:block;width:100%;height:auto}
+ .ly-shelf .proof-frame.expanded img{width:auto;max-width:none;min-width:100%}
  `;controls.className='ly-account';document.head.append(css);
  hint.setAttribute('role','status');mine.setAttribute('aria-label','个人中心');
  top.append(heading,action('关闭 ×',()=>mine.close()));mine.append(top,hint,pane);document.body.append(mine);
@@ -1341,17 +1350,36 @@ if(root){
   try{
    const d=await dao(op);if(id!==viewId)return;loading.remove();
    if(op==='claims'){
-    pane.append(note('请独立核对档案中的官方渠道和公开验证码。仅凭昵称或陌生链接不能确认身份。'));
+    pane.append(note('核对服务器名称和申请人的管理权限。截图存疑时请独立核实。审核完成后图片自动删除。'));
     for(const v of d){
-     const card=el('article');
-     card.append(el('strong',v.server),note(v.proof),note('LY-'+v.id));
+     const card=el('article',undefined,'proof-form');
+     card.append(el('strong',v.server),note((v.nickname||'未设置昵称')+' · '+new Date(v.changed).toLocaleDateString('zh-CN',{timeZone:'Asia/Shanghai'})));
      const decide=(label,mode)=>guardButton(label,async()=>{
       if(!confirm(label+'「'+v.server+'」？'))return;
       await dao(mode,v.id);if(id===viewId)journal('claims');
      });
      if(v.status==='approved')card.append(decide('撤销认证','revoke'));
      else if(v.own)card.append(note('请另一位管理员审核'));
-     else card.append(row(decide('通过认证','approve'),decide('驳回','reject')));
+     else{
+      const accept=decide('通过认证','approve');
+      accept.disabled=true;
+      if(v.has_image){
+       const view=guardButton('查看证明图片',async()=>{
+        const {jpg}=await dao('proof_image',v.id);
+        if(id!==viewId)return;
+        const image=el('img');image.alt='服主证明截图';image.src='data:image/jpeg;base64,'+jpg;
+        await image.decode();if(id!==viewId)return;
+        const zoom=action('放大查看',()=>{
+         const expanded=frame.classList.toggle('expanded');zoom.textContent=expanded?'适应宽度':'放大查看';
+        });
+        const frame=el('div',undefined,'proof-frame');frame.append(image);
+        view.replaceWith(frame,zoom);accept.disabled=false;
+       });
+       card.append(view);
+      }else if(v.proof){card.append(note('旧版公告 · '+v.proof),note('LY-'+v.id));accept.disabled=false}
+      else card.append(note('没有可查看的证明图片。'));
+      card.append(row(accept,decide('驳回','reject')));
+     }
      pane.append(card);
     }
     if(!d.length)pane.append(note('暂无申请。'));return;
@@ -1371,22 +1399,64 @@ if(root){
    }
   }catch{if(id===viewId)loading.replaceChildren(action('读取失败，重试',()=>journal(op)))}
  }
+ async function encodeProof(file){
+  if(!file||!file.size||file.size>25*1024*1024)throw Error('请选择 25 MB 以内的图片。');
+  if(!/^image\/(jpeg|png|webp|heic|heif)$/i.test(file.type))throw Error('请上传手机截图或 JPG、PNG、WebP 图片。');
+  const image=new Image(),src=URL.createObjectURL(file);
+  try{
+   image.src=src;
+   try{await image.decode()}catch{throw Error('无法读取这张图片，请试试手机截屏后上传。')}
+   const canvas=el('canvas'),ctx=canvas.getContext('2d',{alpha:false});
+   if(!ctx)throw Error('当前浏览器无法处理图片。');
+   for(const edge of [2400,1800,1400,1024]){
+    const scale=Math.min(1,edge/Math.max(image.naturalWidth,image.naturalHeight));
+    canvas.width=Math.max(1,Math.round(image.naturalWidth*scale));
+    canvas.height=Math.max(1,Math.round(image.naturalHeight*scale));
+    ctx.fillStyle='white';ctx.fillRect(0,0,canvas.width,canvas.height);
+    ctx.drawImage(image,0,0,canvas.width,canvas.height);
+    for(const quality of [.9,.78]){
+     const data=canvas.toDataURL('image/jpeg',quality);
+     if(data.startsWith('data:image/jpeg;base64,')&&data.length<=819223)return data;
+    }
+   }
+   throw Error('图片过大，请裁剪到关键区域后重试。');
+  }finally{URL.revokeObjectURL(src)}
+ }
  function claimOwner(x){
   pageTitle('服主认证 · '+x.name);if(!mine.open)mine.showModal();
   const id=viewId;
   if(!token()){loginUI(pane,()=>{if(mine.open)claimOwner(x)});return}
-  const target=el('article');pane.append(target);
+  const target=el('article',undefined,'proof-form');target.append(note('正在读取申请进度…'));pane.append(target);
   function paint(d){
    if(id!==viewId)return;
-   const status={pending:'正在等待管理员核验。',approved:'已认证。此后在该服发布的回复审核公开后会显示「官方回应」。',rejected:'申请未通过，24 小时后可重新提交。',revoked:'认证已撤销，24 小时后可重新提交。',limit:'今天的申请已达上限。'};
-   target.replaceChildren(note(status[d.status]||'请在该服已知的官方频道或官网公开发布下方验证码，再提交公告链接。请勿提交密码或登录凭据。'));
-   if(!['draft','rejected','revoked'].includes(d.status))return;
-   const input=el('input');input.readOnly=true;input.value='LY-'+d.code;input.onclick=()=>input.select();input.setAttribute('aria-label','公开验证码');
-   const url=el('input');url.type='url';url.placeholder='https://…';url.setAttribute('aria-label','官方公告链接');url.maxLength=400;
-   target.append(input,url,guardButton('提交认证',async()=>{
-    if(!url.value.startsWith('https://')||!url.checkValidity()){hint.textContent='请填写 HTTPS 公告链接';return}
-    paint(await dao('submit',x.catalogKey,url.value.trim()));
-   }));
+   const status={pending:'申请已提交，等待管理员审核。',approved:'已通过认证。你在该服发布的回复审核公开后将标注「官方回应」。',rejected:'上次申请未通过，请更换清晰的证明截图。',revoked:'认证已撤销，24 小时后可重新提交。',limit:'申请已达上限，请等待审核或稍后再试。'};
+   target.replaceChildren();
+   if(status[d.status])target.append(el('strong',status[d.status]));
+   if(!['draft','rejected'].includes(d.status))return;
+   const file=el('input'),preview=el('img'),msg=note(''),pick=action('＋ 选择图片或截图',()=>file.click(),'proof-pick');
+   file.type='file';file.accept='image/jpeg,image/png,image/webp,image/heic,image/heif';file.hidden=true;file.setAttribute('aria-label','服主证明图片');
+   preview.alt='待提交的证明截图';preview.hidden=true;
+   msg.setAttribute('role','status');
+   let jpg='';
+   const send=action('提交审核',async()=>{
+    if(!jpg||send.disabled||id!==viewId)return;
+    pick.disabled=send.disabled=true;msg.textContent='正在提交…';
+    try{paint(await dao('submit',x.catalogKey,jpg))}
+    catch{msg.textContent='提交未确认，请重试或重新打开查看进度。';pick.disabled=send.disabled=false}
+   },'primary');
+   send.disabled=true;
+   file.onchange=async()=>{
+    const chosen=file.files[0];if(!chosen)return;
+    file.value='';pick.disabled=send.disabled=true;msg.textContent='正在处理图片…';
+    try{
+     const data=await encodeProof(chosen);if(id!==viewId)return;
+     jpg=data.split(',')[1];preview.src=data;preview.hidden=false;
+     pick.textContent='重新选择';msg.textContent='请确认图片清晰，敏感信息已遮挡。';
+    }catch(e){msg.textContent=e.message+(jpg?' 仍保留上一张图片。':'')}
+    finally{pick.disabled=false;send.disabled=!jpg}
+   };
+   target.append(note('上传一张能看清服务器名称和管理权限的截图，例如管理后台或频道所有者页面。'),
+    note('请先遮挡密码、令牌、二维码和其他用户信息。'),file,preview,pick,msg,send,note('仅供管理员审核，审核结束后删除图片。'));
   }
   dao('claim',x.catalogKey).then(paint).catch(()=>target.replaceChildren(action('重新读取',()=>claimOwner(x))));
  }
