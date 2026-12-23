@@ -5,7 +5,7 @@ import {avatarSources,attachWikiAvatar} from './emby-wiki-icons.mjs?v=20261220.a
 import {NATURES,STATES} from './emby-wiki-schema.mjs';
 import {el,details,safeCover,archiveProfileFields,publicWikiText} from './emby-wiki-ui.mjs?v=20261221.private1';
 
-import {seatNames,honorRoll,setVisibility,profile,rename,getMerit,rankOf,ROOT,KEY,token,loginUI,sessionExpiry,mountComments,fetchRatingDirectory} from './emby-wiki-comments.mjs?v=dao1';
+import {seatNames,honorRoll,setVisibility,profile,rename,getMerit,rankOf,ROOT,KEY,token,loginUI,sessionExpiry,mountComments,fetchRatingDirectory} from './emby-wiki-comments.mjs?v=community1';
 
 const $=id=>document.getElementById(id),root=$('emby-wiki');
 if(root){
@@ -545,7 +545,10 @@ if(root){
   scoreCell.onclick=()=>selectTab('reviews',true);
   fragment.append(head);if(hasMetrics)fragment.append(metrics);fragment.append(scoreCell);
   if(needsContribution)fragment.append(contribute);
-  fragment.append(nav,groups);
+  const entries=el('div',undefined,'hall-entries');
+  const liveButton=action(tr('天机阁 ↗','Live reports'),()=>pulse(x),''),guildButton=action(tr('宗门 ↗','Server hub'),()=>community(x),'');
+  liveButton.append(el('small',tr('24 小时反馈','Last 24 hours')));guildButton.append(el('small',tr('公告 · 投票 · 讨论','News · Polls · Talk')));
+  entries.append(liveButton,guildButton);fragment.append(entries,nav,groups);
   const meta=[hasProfileValue(x.nature)&&x.nature!=='未分类'?t(x.nature):'',hasProfileValue(x.state)?t(x.state):''].filter(Boolean);
   present(x.name,meta.length?meta.join(' · '):tr('服务器档案 · 资料待完善','Server profile · Contributions welcome'),fragment);
   $('wiki-detail-close').before(submit);
@@ -618,7 +621,7 @@ if(root){
  }
  function syncLanguage(next){
   if(!['en','zh'].includes(next)||language===next)return;
-  language=next;reveal.textContent=tr('仙榜','Ranks');syncStatic();render();refreshDialog();
+  language=next;askButton.textContent=tr('悬赏阁','Q&A');reveal.textContent=tr('仙榜','Ranks');syncStatic();render();refreshDialog();
   if(failed&&!loaded)renderError();
  }
  for(const b of langButtons)b.onclick=()=>{setPreferredLanguage(b.dataset.wikiLang);syncLanguage(b.dataset.wikiLang)};
@@ -933,6 +936,33 @@ if(root){
  .ly-shelf .proof-frame{max-height:52dvh;overflow:auto;background:#081422;overscroll-behavior:contain;border-radius:10px}
  .ly-shelf .proof-frame img{display:block;width:100%;height:auto}
  .ly-shelf .proof-frame.expanded img{width:auto;max-width:none;min-width:100%}
+ #emby-wiki .ly-titlebar{flex-wrap:wrap;gap:8px}
+ #emby-wiki .hall-links{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+ #emby-wiki .hall-links button{font-size:13px;padding:0 10px;min-height:36px}
+ #emby-wiki .hall-links .hall-ask{background:#122f37;color:#a9e5dc;border-color:#41716f}
+ #emby-wiki .hall-links .hall-ask:before{display:none}
+ @media(max-width:390px){#emby-wiki .hall-links button{padding:0 7px;font-size:12px}#emby-wiki .hall-links button:before{display:none}}
+ .hall-entries{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:12px 0}
+ .hall-entries button{font:600 15px/1.6 system-ui;color:#b4f0e0;background:linear-gradient(125deg,#153940,#112534);border:1px solid #345b60;border-radius:14px;cursor:pointer;text-align:left;padding:11px 14px;overflow-wrap:anywhere}
+ .hall-entries button+button{color:#ffda9e;border-color:#635439;background:linear-gradient(125deg,#302d2a,#192438)}
+ .hall-entries button small{display:block;font:12px/1.6 system-ui;color:#c2cfde}
+ .hall-entries button:hover{border-color:currentColor}
+ .ly-shelf .hall,.ly-shelf .hall-fields,.ly-shelf .pulse-results{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+ .ly-shelf .hall .hall-card,.ly-shelf .hall-editor{border-radius:15px;background:#16273b;border:1px solid #30445f;padding:14px}
+ .ly-shelf .hall-editor summary{color:#f1d29c;cursor:pointer;font-weight:600}
+ .ly-shelf .hall-fields{padding-top:12px}
+ .ly-shelf .hall-fields textarea{display:block;width:100%;padding:12px;font:16px/1.6 system-ui;color:#edf4fe;background:#0c1b2d;border:1px solid #445975;border-radius:10px;resize:vertical}
+ .ly-shelf .hall-fields input[hidden],.ly-shelf .hall [hidden]{display:none!important}
+ .ly-shelf .hall .hall-card p{white-space:pre-wrap;font-size:16px;color:#f1f5fd;line-height:1.65}
+ .ly-shelf .hall small{font-size:13px;line-height:1.65}
+ .ly-shelf .hall .featured,.ly-shelf .pulse-card{background:linear-gradient(120deg,#16383f,#14273b);border:1px solid #37615e}
+ .ly-shelf .hall .featured strong,.ly-shelf .pulse-card strong{color:#a6e8d3}
+ .ly-shelf .hall .hall-link{flex:none;background:transparent;color:#acd8df;border:0;font-size:14px;padding:7px}
+ .ly-shelf .hall-chips{display:flex;flex-wrap:wrap;gap:6px}
+ .ly-shelf .hall-chips button{padding:8px 11px}
+ .ly-shelf .hall-chips button[aria-pressed=true]{background:#9ce5d4;color:#0a2930;border-color:#9ce5d4}
+ .ly-shelf .pulse-bar{display:grid;grid-template-columns:4.5em minmax(0,1fr) auto;align-items:center;gap:10px}
+ .ly-shelf .pulse-bar progress{accent-color:#95dfcc;height:9px;width:100%}
  `;controls.className='ly-account';document.head.append(css);
  hint.setAttribute('role','status');mine.setAttribute('aria-label','个人中心');
  top.append(heading,action('关闭 ×',()=>mine.close()));mine.append(top,hint,pane);document.body.append(mine);
@@ -1015,14 +1045,14 @@ if(root){
   try{
    const data=await journey('annual',previous?'previous':'current');if(viewId!==id)return;
    const months=Array.from({length:12},(_,i)=>data.months.find(v=>v.mo===i+1)||{mo:i+1,points:0,reviews:0,threads:0});
-   const total=key=>months.reduce((n,m)=>n+m[key],0),peak=months.reduce((a,b)=>a.points>=b.points?a:b);
-   content.replaceChildren(note(data.year+' 年 · 仅自己可见'),el('div',total('points')+' 修为','report-total'),note('公开评价 '+total('reviews')+' 份 · 有效讨论 '+total('threads')+' 条'));
+   const total=key=>months.reduce((n,m)=>n+(m[key]||0),0),peak=months.reduce((a,b)=>a.points>=b.points?a:b);
+   content.replaceChildren(note(data.year+' 年 · 仅自己可见'),el('div',total('points')+' 修为','report-total'),note('公开评价 '+total('reviews')+' 份 · 有效讨论 '+total('threads')+' 条 · 采纳 '+total('answers')+' 次'));
    if(peak.points){
     const chart=el('div',undefined,'report-chart'),caption=note('');
     caption.setAttribute('aria-live','polite');
     function focus(m){
      for(const b of chart.children)b.setAttribute('aria-pressed',String(Number(b.dataset.mo)===m.mo));
-     caption.textContent=m.mo+' 月 · '+m.points+' 修为 · '+m.reviews+' 份评价 · '+m.threads+' 条讨论';
+     caption.textContent=m.mo+' 月 · '+m.points+' 修为 · '+m.reviews+' 份评价 · '+m.threads+' 条讨论 · '+(m.answers||0)+' 次采纳';
     }
     for(const m of months){
      const bar=el('i'),b=action('',()=>focus(m),'');b.dataset.mo=m.mo;
@@ -1032,7 +1062,7 @@ if(root){
     focus(peak);
     content.append(el('strong','活跃 '+data.months.length+' 个月 · '+peak.mo+' 月贡献最高'),chart,caption);
    }else content.append(note('这一年还没有计分记录。'));
-   content.append(note('按北京时间统计当前公开贡献。每个服的评价记 3 分，每条原评的首次有效讨论记 1 分，按首次发表时间归档。'));
+   content.append(note('按北京时间统计当前公开贡献。每个服的评价记 3 分，每条原评的首次有效讨论记 1 分，按首次发表时间归档。悬赏回答按采纳时间记 2 分。'));
   }catch{if(id===viewId)content.replaceChildren(action('读取失败，重试',()=>annual(previous)))}
  }
  function refreshName(){
@@ -1170,7 +1200,8 @@ if(root){
  }
  const roll=el('dialog',undefined,'ly-roll'),titleBar=el('div',undefined,'ly-titlebar'),titleEl=$('wiki-title');
  const reveal=action(tr('仙榜','Ranks'),()=>openBoard(),'ly-rank-open');
- reveal.setAttribute('aria-haspopup','dialog');titleEl.before(titleBar);titleBar.append(titleEl,reveal);
+ reveal.setAttribute('aria-haspopup','dialog');titleEl.before(titleBar);const hallLinks=el('div',undefined,'hall-links'),askButton=action(tr('悬赏阁','Q&A'),()=>community(),'ly-rank-open hall-ask');
+ askButton.setAttribute('aria-haspopup','dialog');hallLinks.append(askButton,reveal);titleBar.append(titleEl,hallLinks);
  const sheet=el('div',undefined,'ly-inside'),head=el('header'),headingRank=el('h2','良友仙榜'),listRank=el('div',undefined,'ly-roll-list'),guide=el('details'),foot=el('footer');
  headingRank.id='ly-rank-title';roll.setAttribute('aria-labelledby',headingRank.id);
  const closeRank=action('×',()=>roll.close(),'ly-close');closeRank.setAttribute('aria-label','关闭仙榜');
@@ -1178,7 +1209,7 @@ if(root){
  const colors=['#b3d7e3','#8ddcc3','#ffce74','#c8acff','#ffe4ab'];
  const steps=el('div',undefined,'ly-steps');
  seatNames.forEach((name,i)=>{const step=el('span',name);step.style.color=colors[i];step.append(el('small',[0,3,10,25,60][i]+' 分'));steps.append(step)});
- guide.append(el('summary','境界与修为'),steps,el('p','每份公开评价积 3 分，每参与一条不同的公开讨论积 1 分。回复自己的评价不计分。'));
+ guide.append(el('summary','境界与修为'),steps,el('p','每份公开评价积 3 分，每参与一条不同的公开讨论积 1 分，悬赏回答获采纳积 2 分。回复自己的评价不计分。'));
  guide.append(action('展示设置',()=>{roll.close();tab='全部';resetFilters();showShelf()},'ly-roll-link'));
  function paintRealm(target,name,i){
   target.classList.toggle('ly-ascended',i===4);
@@ -1289,7 +1320,7 @@ if(root){
    const b=action('',fn,'');b.append(value,note(title));summary.append(b);
   }
   explain.hidden=true;
-  explain.append(note('每个服的公开评价 +3，同一原评下的有效讨论 +1。回复自己的评价不计分。'),note('贡献以当前公开记录为准，签到与收藏不改变仙榜排名。'));
+  explain.append(note('每个服的公开评价 +3，同一原评下的有效讨论 +1，悬赏采纳 +2。回复自己的评价不计分。'),note('贡献以当前公开记录为准，签到与收藏不改变仙榜排名。'));
   const extra=el('div',undefined,'journey-extra');let latestMerit,latestDesk;
   const practice=el('div',undefined,'dao-practice'),help=note(''),box=el('div',undefined,'dao-badges');
   help.setAttribute('aria-live','polite');
@@ -1303,7 +1334,7 @@ if(root){
     host.style.setProperty('--hue',colors[r.index]);
     realm.textContent=r.label+(r.phase?' · '+r.phase:'');
     daoName.textContent='道号 · '+r.title;
-    score.textContent=r.points.toLocaleString('zh-CN');count.textContent=m.reviews+m.threads;
+    score.textContent=r.points.toLocaleString('zh-CN');count.textContent=m.reviews+m.threads+(m.answers||0);
     tip.remove();
     const status=el('div',undefined,'dao-line');
     if(r.next){
@@ -1391,6 +1422,9 @@ if(root){
    }));
    if(!items.length)pane.append(note(mail?'还没有收到回复。':'暂无贡献。写下真实体验，审核通过后即可积累修为。'));
    for(const v of items){
+    if(!mail&&v.pts===2){
+     const reward=el('article');reward.append(el('strong','回答获采纳 +2'),note(hallDate(v.ts)),action('查看悬赏 ›',()=>community(null,'thread',{id:v.server})));pane.append(reward);continue;
+    }
     const card=el('article'),name=shelf.get(v.server)?.title||find(v.server)?.x.name||v.server;
     const date=new Date(v.ts).toLocaleDateString('zh-CN',{timeZone:'Asia/Shanghai'});
     card.append(row(el('strong',mail?(v.unread?'● ':'')+v.nickname:v.pts===3?'公开评价 +3':'参与讨论 +1'),note(date)));
@@ -1421,6 +1455,219 @@ if(root){
    }
    throw Error('图片过大，请裁剪到关键区域后重试。');
   }finally{URL.revokeObjectURL(src)}
+ }
+ // Community views reuse the existing login and modal, without loading feeds on the directory.
+ const communityKinds={ask:'提问',answer:'回答',news:'公告',maintenance:'维护',registration:'注册动态',poll:'宗门投票',talk:'讨论'};
+ const pulseGroups=[
+  ['player','播放体验',['秒开','流畅','卡顿','无法播放']],
+  ['service','服务状态',['正常','维护','失联','恢复']],
+  ['signup','注册状态',['开放','关闭','限时开放']],
+  ['update','资源更新',['及时','一般','缓慢']],
+  ['isp','网络运营商',['电信','联通','移动','其他']]
+ ];
+ function hall(title){
+  pageTitle(title);if(!mine.open)mine.showModal();
+  const panel=el('div',undefined,'hall');pane.append(panel);
+  return panel;
+ }
+ function hallLogin(back){
+  pageTitle('邮箱登录');loginUI(pane,()=>{if(mine.open)back()});
+ }
+ async function interact(cmd,s='',p={}){
+  const t=token(),headers={apikey:KEY,'Content-Type':'application/json'};
+  if(t)headers.Authorization='Bearer '+t;
+  const res=await fetch(ROOT+'/rest/v1/rpc/wiki_community',{method:'POST',headers,body:JSON.stringify({cmd,s,p}),cache:'no-store',signal:AbortSignal.timeout(12000)});
+  const data=await res.json();
+  if(token()!==t)throw Error('登录状态已变化，请重新打开。');
+  if(!res.ok)throw Error(data.code==='23505'?'你已经参与过了，请刷新查看。':({quota:'今天的参与次数已达上限。',duplicate:'请勿重复提交相同内容。',closed:'该问题已解决或不能采纳此回答。','invalid vote':'投票已结束或选项无效。','verified owner only':'仅该服认证服主可发布。',disabled:'社区暂时关闭。','login required':'请重新登录。'})[data.message]||'操作未完成，请刷新重试。');
+  return data;
+ }
+ function hallAction(label,fn,cls=''){
+  const b=action(label,async()=>{
+   const id=viewId;b.disabled=true;hint.textContent='';
+   try{await fn(id)}
+   catch(e){if(id===viewId){hint.textContent=e.message||'网络异常，请稍后再试。';mine.scrollTop=0}}
+   finally{b.disabled=false}
+  },cls);return b;
+ }
+ const hallDate=d=>new Date(d).toLocaleString('zh-CN',{timeZone:'Asia/Shanghai',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'});
+ function pulse(x){
+  const host=hall('天机阁 · '+x.name),id=viewId,summary=el('article',undefined,'pulse-card'),results=el('div',undefined,'pulse-results');
+  const form=el('article',undefined,'pulse-form'),stamp=note('读取中…'),total=el('strong','近 24 小时');
+  let draft={},editing=false,seq=0,timer;
+  const valid=()=>id===viewId&&mine.open;
+  const edit=action('反馈体验',()=>{form.hidden=!form.hidden;edit.textContent=form.hidden?'反馈体验':'收起反馈';if(!form.hidden)form.scrollIntoView({block:'nearest'})},'primary');
+  summary.append(row(total,hallAction('刷新',()=>load(),'hall-link')),stamp,note('同一账号仅保留最新一次反馈，不影响正式评分。'));
+  host.append(summary,token()?edit:action('登录后反馈',()=>hallLogin(()=>pulse(x)),'primary'),form,results);
+  form.hidden=true;form.append(el('strong','刚才使用时，体验如何？'),note('只选你能确认的项目。再次提交将替换上一次反馈。'));
+  const buttons=[];
+  for(const [key,label,choices] of pulseGroups){
+   const group=el('div',undefined,'hall-chips');form.append(note(label),group);
+   for(const choice of choices){
+    const b=action(choice,()=>{editing=true;if(draft[key]===choice)delete draft[key];else draft[key]=choice;sync()},'');
+    buttons.push([b,key,choice]);group.append(b);
+   }
+  }
+  function sync(){for(const [b,k,v] of buttons)setPressed(b,draft[k]===v)}
+  const submit=hallAction('提交反馈',async()=>{
+   if(!Object.keys(draft).some(k=>k!=='isp'))throw Error('请至少选择一项体验或状态。');
+   const job=++seq;
+   const data=await interact('report',x.catalogKey,{choices:draft});
+   if(!valid()||job!==seq)return;
+   editing=false;form.hidden=true;edit.textContent='反馈体验';paint(data);hint.textContent='反馈已更新';mine.scrollTop=0;
+  },'primary');
+  form.append(submit);
+  function paint(data){
+   total.textContent='近 24 小时 · '+data.total+' 人反馈';
+   stamp.textContent=(data.total<3?'样本不足，仅供参考 · ':'')+(data.latest?'最近反馈 '+hallDate(data.latest):'暂无反馈')+' · 每分钟刷新';
+   if(!editing){draft={...(data.mine||{})};sync()}
+   results.replaceChildren();
+   for(const [key,title,choices] of pulseGroups){
+    const stats=data.stats.filter(v=>v.key===key).sort((a,b)=>b.n-a.n);
+    if(!stats.length)continue;
+    const card=el('article'),n=stats.reduce((sum,r)=>sum+r.n,0);
+    card.append(el('b',title+(key==='isp'?' · 仅显示满 3 人的网络':'')));
+    for(const v of stats){
+     const line=el('div',undefined,'pulse-bar'),bar=el('progress');
+     bar.max=key==='isp'?data.total:n;bar.value=v.n;bar.setAttribute('aria-label',v.value);
+     line.append(note(v.value),bar,note(v.n+' 人'));card.append(line);
+    }
+    results.append(card);
+   }
+  }
+  async function load(){
+   clearTimeout(timer);
+   if(!valid())return;
+   if(!document.hidden&&!submit.disabled){
+    const job=++seq;
+    try{const data=await interact('pulse',x.catalogKey);if(valid()&&seq===job)paint(data)}
+    catch{if(valid()&&seq===job)stamp.textContent='未能同步最新反馈，请重试。'}
+   }
+   if(valid())timer=setTimeout(load,60000);
+  }
+  load();
+ }
+ function community(x=null,mode='all',thread=null,offset=0,back=null,message=''){
+  const server=x?.catalogKey||'',queue=mode==='queue',following=mode==='following',guild=!!server;
+  const host=hall(queue?'社区审核':following?'宗门动态':guild?'宗门 · '+x.name:'悬赏阁'),id=viewId;
+  const live=()=>id===viewId&&mine.open;
+  const reopen=(msg='')=>community(x,mode,thread,offset,back,msg);
+  const retry=()=>reopen();
+  const change=(next)=>community(x,next);
+  const enter=t=>community(x,'thread',t,0,retry);
+  const previous=back||(()=>change('all'));
+  if(message)hint.textContent=message;
+  if(thread)host.append(action('‹ 返回列表',previous,'hall-link'));
+  else if(!queue&&!following){
+   const nav=el('div',undefined,'periods');
+   for(const [k,title] of guild?[['all','全部动态'],['official','服主发布']]:[['all','全部'],['open','待解答'],['mine','我参与的']]){
+    const b=action(title,()=>k==='mine'&&!token()?hallLogin(()=>change(k)):change(k),'');setPressed(b,mode===k);nav.append(b);
+   }
+   host.append(nav);
+  }
+  const loading=note('正在读取…');host.append(loading);
+  const compose=(kind,caption)=>{
+   if(!token())return action('登录后'+caption,()=>hallLogin(retry),'');
+   const panel=el('details',undefined,'hall-editor'),summary=el('summary',caption),form=el('div',undefined,'hall-fields');
+   panel.append(summary,form);
+   const text=el('textarea'),poll=el('input');
+   text.maxLength=800;text.rows=4;text.setAttribute('aria-label',caption);
+   text.placeholder=kind==='ask'?'说清需求、网络环境和已尝试的方法（至少 6 字）':'写下具体内容（至少 3 字）';
+   const type=el('select');type.setAttribute('aria-label','发布类型');
+   if(kind==='official'){
+    for(const k of ['news','maintenance','registration','poll'])type.add(new Option(communityKinds[k],k));
+    form.append(type);poll.hidden=true;poll.placeholder='2–4 个选项，以逗号分隔';poll.setAttribute('aria-label','投票选项');
+    type.onchange=()=>poll.hidden=type.value!=='poll';
+   }
+   form.append(text);if(kind==='official')form.append(poll,note('投票开放 7 天，每人限投一次。'));
+   else form.append(note('请勿发布密码、令牌等隐私信息。普通用户提交后需审核。'));
+   form.append(hallAction('提交'+caption,async()=>{
+    const body=text.value.trim(),k=kind==='official'?type.value:kind;
+    if(body.length<(k==='ask'?6:3))throw Error('请补充具体内容。');
+    const payload={kind:k,body,id:thread?.id};
+    if(k==='poll'){
+     payload.options=poll.value.split(/[,，]/).map(v=>v.trim()).filter(Boolean);
+     if(payload.options.length<2||payload.options.length>4||payload.options.some(v=>v.length>40)||new Set(payload.options.map(v=>v.toLowerCase())).size!==payload.options.length)throw Error('请填写 2–4 个不同的选项，每项最多 40 字。');
+    }
+    const res=await interact('post',server,payload);
+    if(live())community(x,mode,thread,0,back,res.status==='pending'?'已提交，等待管理员审核。':'已发布');
+   },'primary'));
+   return panel;
+  };
+  function render(data){
+   if(!live())return;
+   loading.remove();
+   const items=data.items,question=thread?(items.find(v=>v.id===thread.id)||thread):null;
+   if(thread&&!offset&&!items.some(v=>v.id===thread.id)){host.append(note('内容已下架或不可见。'));return}
+   const bar=row(hallAction('刷新',retry,'hall-link'));
+   if(!thread&&!queue&&!following){
+    if(guild){
+     const watched=!!shelf.get(server)?.watched;
+     const follow=hallAction(watched?'取消关注':'关注宗门',()=>{
+      if(!token()){hallLogin(retry);return}
+      if(!ready||busy)throw Error('服库正在同步，请稍后再试。');
+      const v={...record(x),watched:watched?null:stamp(x)};
+      write([v],!v.watched&&!v.star&&!v.stage&&v.cost==null&&!v.due,()=>reopen(watched?'已取消关注':'已关注，在洞府「提醒」查看宗门动态'));
+     });
+     bar.prepend(follow);
+     host.append(note(data.certified?'已认证服主 · 关注同步到个人服库':'暂未认证服主，欢迎参与讨论。'));
+     if(data.leader)host.append(compose('official','发布公告或投票'));
+     else if(!data.certified)bar.append(action('服主认证',()=>claimOwner(x),'hall-link'));
+     if(mode==='all')host.append(compose('talk','发起讨论'));
+    }else{
+     host.append(note('每题可采纳一个回答，答主获得 2 修为。被采纳的回答或问题下架后不再计分。'),compose('ask','提问'));
+     if(data.admin)bar.prepend(action('社区审核',()=>change('queue'),'hall-link'));
+     if(token())bar.append(action('宗门动态',()=>change('following'),'hall-link'));
+    }
+   }else if(!thread)bar.prepend(action('‹ 悬赏阁',()=>community(),'hall-link'));
+   host.append(bar);
+   if(!items.length)host.append(note(queue?'暂无待审核内容。':following?'暂无动态。关注服务器后，这里会汇集服主公告和投票。':thread?'暂无更多回复。':guild?'暂无动态。':'暂无相关问题。'));
+   function mutate(label,cmd,v,params={},confirmFirst=false){
+    return hallAction(label,async()=>{
+     if(!token()){hallLogin(retry);return}
+     if(confirmFirst&&!confirm(label+'？'))return;
+     await interact(cmd,v.server,{id:v.id,...params});
+     if(!live())return;
+     if(cmd==='hide'&&thread?.id===v.id)previous();
+     else if(cmd==='accept')community(x,mode,thread,0,back,'已采纳，答主获得 2 修为');
+     else reopen(({approve:'已通过',hide:'已下架',vote:'已投票'})[cmd]);
+    },cmd==='accept'?'primary':'');
+   }
+   for(const v of items){
+    const card=el('article',undefined,'hall-card'),tag=v.best?'已采纳 · +2 修为':v.status==='pending'?'待审核':v.kind==='ask'?(v.solved?'已解决':'待解答'):communityKinds[v.kind];
+    if(v.best||v.owner)card.classList.add('featured');
+    card.append(row(el('strong',tag),note(hallDate(v.created))));
+    if((queue||following)&&v.server)card.append(note(shelf.get(v.server)?.title||find(v.server)?.x.name||v.server));
+    if(queue&&v.question)card.append(note('原帖 · '+v.question));
+    card.append(el('p',v.body),note((v.owner?'认证服主 · ':'')+v.nickname+(v.own?' · 我':'')));
+    if(v.kind==='poll'&&v.options){
+     v.options.forEach((label,i)=>{
+      const b=mutate((v.vote===i?'✓ ':'')+label+' · '+(v.counts?.[i]||0)+' 票','vote',v,{choice:i});
+      b.disabled=v.vote!=null||v.expired||queue;card.append(b);
+     });
+     card.append(note(v.expired?'投票已结束':'截止 '+hallDate(Date.parse(v.created)+604800000)+' · 每人一票'));
+    }
+    const actions=row();
+    if(!thread&&!queue&&v.status==='live'){
+     const openTopic=()=>following?community({name:shelf.get(v.server)?.title||v.server,catalogKey:v.server},'thread',v,0,retry):enter(v);
+     actions.append(action(v.kind==='ask'?'查看回答 · '+v.replies:'参与讨论 · '+v.replies,openTopic,''));
+    }
+    if(v.status==='pending'&&data.admin)actions.append(mutate('通过','approve',v));
+    if(question?.own&&!question.solved&&v.kind==='answer'&&v.status==='live'&&!v.own)actions.append(mutate('采纳回答','accept',v,{},true));
+    if(data.admin||v.own&&!v.best&&!v.solved)actions.append(mutate(v.status==='pending'&&!v.own?'驳回':'下架','hide',v,{},true));
+    if(actions.childElementCount)card.append(actions);
+    host.append(card);
+    if(v.id===question?.id&&!v.solved){
+     if(guild)host.append(compose('talk','回复讨论'));
+     else if(!v.own&&!v.answered)host.append(compose('answer','回答问题'));
+    }
+   }
+   const pages=row();
+   if(offset)pages.append(action('上一页',()=>community(x,mode,thread,offset-15,back),''));
+   if(data.more)pages.append(action('下一页',()=>community(x,mode,thread,offset+15,back),''));
+   if(pages.childElementCount)host.append(pages);
+  }
+  interact('read',server,{mode,id:thread?.id,offset}).then(render).catch(()=>{if(live())host.replaceChildren(note('暂时无法读取，请稍后重试。'),action('重试',retry))});
  }
  function claimOwner(x){
   pageTitle('服主认证 · '+x.name);if(!mine.open)mine.showModal();
@@ -1517,7 +1764,7 @@ if(root){
   if(tab==='账户'){
    settingsForm(id);pane.append(row(action('更换头像',portraits),action('年度修行报告',()=>annual())));
    const tools=row(action('我的传音',()=>journal('desk')),action('贡献记录',()=>journal('ledger')));pane.append(tools);
-   profile().then(d=>{if(id===viewId&&d.admin)tools.append(action('服主认证审核',()=>journal('claims')))}).catch(()=>{});
+   profile().then(d=>{if(id===viewId&&d.admin)tools.append(action('服主认证审核',()=>journal('claims')),action('社区审核',()=>community(null,'queue')))}).catch(()=>{});
    const local=new Map();
    for(const item of readSaved().favorites.filter(i=>i?.category==='emby')){
     try{const k=new URL(item.url,location.href).searchParams.get('emby');if(k&&k.length<=150&&!shelf.get(k)?.star)local.set(k,{...record({catalogKey:k,name:String(item.title||k).slice(0,240)}),star:true})}catch{}
@@ -1552,7 +1799,7 @@ if(root){
   const title=({'全部':'我的服库','收藏':'我的收藏','在用':'正在使用','关注':'我的关注'})[tab]||tab;
   tools.append(query,order,count,stage);
   if(tab==='在用')stage.remove();
-  if(tab==='提醒')pane.append(action('传音 · 查看收到的回复 ›',()=>journal('desk')),note('到期前 14 天开始提醒，按北京时间计算。'));
+  if(tab==='提醒')pane.append(action('宗门动态 · 我关注的服 ›',()=>community(null,'following')),action('传音 · 查看收到的回复 ›',()=>journal('desk')),note('到期前 14 天开始提醒，按北京时间计算。'));
   pane.append(tools,results);
   query.oninput=()=>{shelfQuery=query.value;draw()};
   function draw(){

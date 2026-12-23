@@ -22,6 +22,7 @@ try{
   ];
   let practiced=false,seen=false;
   let pic=0,proof='',reviewed=false;
+  let reported=null,voted=false,accepted=false,asked=false;
   await context.route('**/*',async route=>{
    const url=new URL(route.request().url());
    if(/\/assets\/data\/emby-(atlas|telegram|statistics)\.json$/.test(url.pathname))rawRequests.push(url.pathname);
@@ -51,6 +52,21 @@ try{
     if(op==='portrait')pic=Number(k);
     if(op==='annual')return route.fulfill({json:{year:k==='previous'?2025:2026,months:k==='previous'?[]:[{mo:3,reviews:1,threads:2,points:5}]}});
     return route.fulfill({json:{portrait:pic,ascend:false,level:3}});
+   }
+   if(url.pathname==='/rest/v1/rpc/wiki_community'){
+    const {cmd,s,p}=route.request().postDataJSON();
+    if(cmd==='report'||cmd==='pulse'){
+     if(cmd==='report')reported=p.choices;
+     return route.fulfill({json:{total:reported?1:0,mine:reported,stats:reported?[{key:'player',value:reported.player,n:1}]:[]}});
+    }
+    if(cmd==='post'){asked=p.kind==='ask';return route.fulfill({json:{status:'live'}})}
+    if(cmd==='vote')voted=true;
+    if(cmd==='accept')accepted=true;
+    const base={nickname:'用户',created:'2026-12-22',server:s,status:'live',replies:1};
+    const q={...base,id:'q',kind:'ask',body:'求助测试问题',own:true,solved:accepted};
+    const poll={...base,id:'p',kind:'poll',body:'投票测试',options:['本周','下周'],vote:voted?0:null,owner:true,counts:voted?{'0':1}:{}};
+    const items=s?[poll]:p.mode==='thread'?[q,{...base,id:'a',kind:'answer',body:'测试解答',best:accepted}]:[q];
+    return route.fulfill({json:{admin:true,leader:!!s,certified:!!s,items}});
    }
    if(url.pathname==='/rest/v1/rpc/wiki_dao'){
     const {op}=route.request().postDataJSON();
@@ -305,6 +321,23 @@ try{
   await page.getByText('官方回应',{exact:true}).waitFor();
   await page.getByText('月度评分趋势',{exact:false}).click();
   await page.getByText('4.5 分 · 2 人').waitFor();
+  await page.locator('.hall-entries button').first().click();
+  await modal.getByText('反馈体验',{exact:true}).click();
+  await modal.getByRole('button',{name:'秒开',exact:true}).click();
+  await modal.getByText('提交反馈',{exact:true}).click();
+  await modal.getByText('反馈已更新').waitFor();
+  assert.equal(reported.player,'秒开');
+  assert.ok(await modal.evaluate(e=>e.scrollWidth<=e.clientWidth+1));
+  await modal.locator('header button').click();
+  await page.locator('.hall-entries button').last().click();
+  await modal.getByText('发布公告或投票',{exact:true}).click();
+  await modal.getByLabel('发布类型').selectOption('poll');
+  await modal.getByLabel('投票选项').waitFor();
+  await modal.getByText('本周 · 0 票').click();
+  await modal.getByText('✓ 本周 · 1 票').waitFor();
+  assert.ok(voted);
+  assert.ok(await modal.evaluate(e=>e.scrollWidth<=e.clientWidth+1));
+  await modal.locator('header button').click();
   await page.getByText('服主认证申请与进度').click();
   const upload=modal.getByLabel('服主证明图片'),sendProof=modal.getByText('提交审核',{exact:true});
   await upload.waitFor({state:'attached'});
@@ -339,6 +372,19 @@ try{
   page.once('dialog',dialog=>dialog.accept());
   await approve.click();await modal.getByText('暂无申请。').waitFor();
   assert.ok(reviewed);
+  await modal.locator('header button').click();
+  await page.getByRole('button',{name:'悬赏阁',exact:true}).click();
+  await modal.getByText('提问',{exact:true}).click();
+  await modal.getByLabel('提问',{exact:true}).fill('求助测试问题内容');
+  await modal.getByText('提交提问',{exact:true}).click();
+  await modal.getByText('已发布',{exact:true}).waitFor();
+  assert.ok(asked);
+  await modal.getByText('查看回答 · 1').click();
+  page.once('dialog',dialog=>dialog.accept());
+  await modal.getByText('采纳回答',{exact:true}).click();
+  await modal.getByText('已采纳 · +2 修为').waitFor();
+  assert.ok(accepted);
+  assert.ok(await modal.evaluate(e=>e.scrollWidth<=e.clientWidth+1));
   await context.close();console.log(`PASS ${width}px: full card and detail counts`);
  }
 }finally{await browser.close();await new Promise(r=>server.close(r))}

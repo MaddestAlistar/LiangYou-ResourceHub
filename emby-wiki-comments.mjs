@@ -62,9 +62,9 @@ function starDisplay(score){
 export const seatNames=['炼气','筑基','金丹','元婴','化神'];
 export const honorRoll=()=>req(API+'?honors=1',{headers:{apikey:KEY}});
 export const setVisibility=visible=>call('honorVisibility',{visible});
-export function rankOf({reviews=0,threads=0,grantedRealm=null}={}){
- const points=reviews*3+threads,steps=[0,3,10,25,60],i=grantedRealm===5?4:steps.filter(n=>points>=n).length-1;
- const badges=[reviews>=1&&'首映之印',reviews>=5&&'全景之眼',threads>=3&&'银幕回响',reviews>=10&&threads>=10&&'金幕勋章'].filter(Boolean);
+export function rankOf({reviews=0,threads=0,answers=0,grantedRealm=null}={}){
+ const points=reviews*3+threads+answers*2,steps=[0,3,10,25,60],i=grantedRealm===5?4:steps.filter(n=>points>=n).length-1;
+ const badges=[reviews>=1&&'首映之印',reviews>=5&&'全景之眼',threads>=3&&'银幕回响',reviews>=10&&threads>=10&&'金幕勋章',answers>=1&&'传道使者'].filter(Boolean);
  const floor=steps[i],next=steps[i+1],phase=next?['初境','中境','后境'][Math.floor(3*(points-floor)/(next-floor))]:'';
  const title=['听风散人','云岫道长','玄光真人','紫府真君','太初仙尊'][i];
  return {points,badges,granted:grantedRealm===5,index:i,label:seatNames[i]+'期',next,floor,phase,title};
