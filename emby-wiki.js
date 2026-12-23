@@ -621,7 +621,7 @@ if(root){
  }
  function syncLanguage(next){
   if(!['en','zh'].includes(next)||language===next)return;
-  language=next;forumOpen.textContent=tr('论道台','Forum');askButton.textContent=tr('悬赏阁','Q&A');reveal.textContent=tr('仙榜','Ranks');syncStatic();render();refreshDialog();
+  language=next;forumOpen.textContent=tr('论道台','Forum');askButton.textContent=tr('悬赏阁','Q&A');reveal.textContent=tr('仙榜','Ranks');syncStatic();drawDock();render();refreshDialog();
   if(failed&&!loaded)renderError();
  }
  for(const b of langButtons)b.onclick=()=>{setPreferredLanguage(b.dataset.wikiLang);syncLanguage(b.dataset.wikiLang)};
@@ -1167,6 +1167,7 @@ if(root){
  let shelfQuery='',shelfOrder='到期优先',shelfStage='全部状态';
  function resetFilters(){shelfQuery='';shelfStage='全部状态'}
  function pageTitle(title){
+  mine.classList.remove('reading');
   viewId++;heading.textContent=title;pane.replaceChildren();hint.textContent='';mine.scrollTop=0;pane.dataset.home='';pane.dataset.wait='';
  }
  function showShelf(x=null){
@@ -1577,6 +1578,8 @@ if(root){
  function community(x=null,mode='all',thread=null,offset=0,back=null,message=''){
   const forum=!!x?.forum,category=x?.filter||'',server=x?.catalogKey||'',queue=mode==='queue',following=mode==='following',guild=!!server;
   const host=hall(forum?'论道台':queue?'社区审核':following?'宗门动态':guild?'宗门':'悬赏阁'),id=viewId;
+  mine.classList.toggle('reading',!!thread);
+  host.classList.toggle('sect-stream',guild&&!thread);
   const live=()=>id===viewId&&mine.open;
   const reopen=(msg='')=>community(x,mode,thread,offset,back,msg);
   const retry=()=>reopen();
@@ -1650,6 +1653,10 @@ if(root){
     const names=(data.stewards||[]).join('、');
     banner.append(el('small',forum?'良友仙途　/　全站交流':'良友仙途　/　宗门','eyeline'),
      el('h3',forum?'论道台':x.name),note(forum?'共 '+(data.topics||0)+' 帖 · 分享经验，结识道友':(data.topics||0)+' 条动态 · '+(names?'宗主 '+names:data.certified?'认证服主管理':'虚位以待')));
+    if(guild){
+     const logo=cover(find(server)?.x||x);
+     logo.classList.add('sect-mark');banner.prepend(logo);
+    }
     host.prepend(banner);
    }
    if(!thread&&!queue&&!following){
@@ -1669,7 +1676,13 @@ if(root){
 
      if(mode==='all'||mode==='discuss')host.append(compose('talk','发起讨论'));
     }else if(forum){
-     host.append(compose('talk','发布新帖'));
+     const editor=compose('talk','发布新帖');
+     editor.classList.add('new-topic');host.append(editor);
+     if(editor.tagName==='DETAILS'){
+      const summary=editor.querySelector('summary');
+      summary.prepend(glyph('write'));
+      editor.addEventListener('toggle',()=>{if(editor.open&&live())editor.scrollIntoView({block:'nearest'})});
+     }
      if(data.admin)bar.prepend(action('社区审核',()=>community(null,'queue'),'hall-link'));
     }else{
      host.append(note('每题可采纳一个回答，答主获得 2 修为。被采纳的回答或问题下架后不再计分。'),compose('ask','提问'));
@@ -1698,10 +1711,18 @@ if(root){
     if(v.title)card.append(el('h3',v.title));
     if((queue||following)&&v.server)card.append(note(shelf.get(v.server)?.title||find(v.server)?.x.name||v.server));
     if(queue&&v.question)card.append(note('原帖 · '+v.question));
-    card.append(el('p',v.body,forum&&!thread?'post-snippet':''),note((v.owner?'认证服主 · ':v.steward?'宗主 · ':'')+v.nickname+(v.own?' · 我':'')));
+    const author=el('div',undefined,'hall-author'),initial=el('span',Array.from(v.nickname||'道')[0],'hall-initial');
+    initial.setAttribute('aria-hidden','true');
+    author.append(initial,note((v.owner?'认证服主 · ':v.steward?'宗主 · ':'')+v.nickname+(v.own?' · 我':'')));
+    if(v.own&&myLevel)author.append(el('small',myLevel,'hall-level'));
+    card.prepend(author);card.append(el('p',v.body,forum&&!thread?'post-snippet':''));
+
     if(v.kind==='poll'&&v.options){
+     const total=v.options.reduce((sum,_,i)=>sum+Number(v.counts?.[i]||0),0);
      v.options.forEach((label,i)=>{
       const b=mutate((v.vote===i?'✓ ':'')+label+' · '+(v.counts?.[i]||0)+' 票','vote',v,{choice:i});
+      b.classList.add('vote-share');
+      b.style.setProperty('--share',(total?100*(v.counts?.[i]||0)/total:0)+'%');
       b.disabled=v.vote!=null||v.expired||queue;card.append(b);
      });
      card.append(note(v.expired?'投票已结束':'截止 '+hallDate(Date.parse(v.created)+604800000)+' · 每人一票'));
@@ -1909,6 +1930,34 @@ if(root){
   }
   draw();
  }
+ // Shared outline glyphs for the header and compact navigation.
+ const glyphs={
+  home:'M3 10 12 3l9 7v10H15v-6H9v6H3Z',
+  forum:'M4 5Q12 1 20 5Q24 11 19 17Q15 20 9 18L4 21l1-5Q1 12 4 5ZM8 9h8M8 13h5',
+  ask:'M5 3h13a2 2 0 0 1 2 2v13M5 3a2 2 0 0 1 2 2v13h15q0 3-3 3H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2ZM11 8h5m-5 4h3',
+  ranks:'M2 6l5 4 5-7 5 7 5-4-3 11H5ZM6 21h12',
+  mine:'M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0ZM4 21a8 7 0 0 1 16 0Z',
+  write:'M4 16 16 4q2-2 4 0t0 4L8 20l-5 1ZM14 6l4 4'
+ };
+ function glyph(k){
+  const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg'),path=document.createElementNS(ns,'path');
+  svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');svg.classList.add('ly-glyph');
+  path.setAttribute('d',glyphs[k]);svg.append(path);return svg;
+ }
+ const dock=el('nav',undefined,'ly-dock');
+ function drawDock(){
+  for(const [node,k] of [[forumOpen,'forum'],[askButton,'ask'],[reveal,'ranks']]){
+   if(!node.querySelector('svg'))node.prepend(glyph(k));
+  }
+  dock.replaceChildren();dock.setAttribute('aria-label',tr('快捷导航','Shortcuts'));
+  for(const [k,label,target] of [['home',tr('首页','Home')],['forum',tr('论道','Forum'),forumOpen],['ask',tr('悬赏','Q&A'),askButton],['ranks',tr('仙榜','Ranks'),reveal],['mine',tr('我的','Me'),entry]]){
+   const b=action(label,()=>target?target.click():window.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'}),'ly-shortcut');
+   b.prepend(glyph(k));b.setAttribute('aria-label',tr('前往','Go to ')+label);
+   if(target)b.setAttribute('aria-haspopup','dialog');else b.setAttribute('aria-current','page');
+   dock.append(b);
+  }
+ }
+ drawDock();document.body.append(dock);
  startShelf();
 
  search.value=(new URL(location.href).searchParams.get('q')||'').slice(0,100);

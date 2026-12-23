@@ -129,9 +129,17 @@ try{
   await page.goto(width===320?base+'/index.html#emby-wiki':url,{waitUntil:'commit'});
   await page.waitForURL(url);
   await page.locator('.wk-directory-card').first().waitFor();
+  const dock=page.locator('.ly-dock');
+  assert.equal(await dock.isVisible(),width<=760);
+  if(width<=760){
+   assert.equal(await dock.getByRole('button').count(),5);
+   assert.ok(await dock.evaluate(n=>n.scrollWidth<=n.clientWidth+1&&n.getBoundingClientRect().bottom<=innerHeight));
+  }
   const board=page.locator('.ly-roll');
   assert.equal(await board.isVisible(),false);
-  await page.getByRole('button',{name:'仙榜',exact:true}).click();
+  if(width<=760)await dock.getByRole('button',{name:'前往仙榜'}).click();
+  else await page.getByRole('button',{name:'仙榜',exact:true}).click();
+  assert.equal(await dock.isVisible(),false);
   await board.getByText('光影藏家').waitFor();
   await board.locator('.ly-roll-list').getByText('星河',{exact:true}).waitFor();
   await board.locator('.ly-roll-list').getByText('化神').waitFor();
@@ -164,6 +172,7 @@ try{
   assert.equal(await page.locator('#wiki-advanced-filters').isVisible(),false);
   await page.locator('#wiki-filter-toggle').click();assert.equal(await page.locator('#wiki-advanced-filters').isVisible(),true);assert.ok(await page.locator('#wiki-sort option[value=rating]').count());await page.locator('#wiki-filter-toggle').click();
   await page.locator('#wiki-search').fill('Omega');
+  assert.equal(await dock.isVisible(),false);
   await page.waitForFunction(()=>document.querySelectorAll('.wk-directory-card').length===1&&document.querySelector('.wk-directory-action')?.textContent==='Omega'&&document.getElementById('wiki-list').getAttribute('aria-busy')==='false');
   const honorCard=page.getByRole('button',{name:'查看 Omega 的完整档案',exact:true});
   await honorCard.waitFor();
@@ -173,6 +182,7 @@ try{
   assert.deepEqual(badges.items.map(x=>x.text),['公费服','正常运营','三幻神']);
   assert.ok(badges.items.every(x=>Math.abs(x.y-badges.items[0].y)<2&&x.right<=badges.right+1),`${width}px honor badge wraps or clips: ${JSON.stringify(badges)}`);
   await card.getByRole('button',{name:'加入对比 Omega',exact:true}).click();
+  assert.equal(await dock.isVisible(),false);
   await page.locator('#wiki-search').fill('长数字排版测试');
   await page.waitForFunction(()=>document.querySelectorAll('.wk-directory-card').length===1&&document.querySelector('.wk-directory-action')?.textContent==='长数字排版测试'&&document.getElementById('wiki-list').getAttribute('aria-busy')==='false');
   await page.getByRole('button',{name:'查看 长数字排版测试 的完整档案',exact:true}).waitFor();
@@ -404,6 +414,7 @@ try{
   assert.ok(await modal.evaluate(e=>e.scrollWidth<=e.clientWidth+1));
   await modal.getByText('查看帖子 · 0').click();
   await modal.getByText('回帖',{exact:true}).click();
+  assert.ok(await modal.evaluate(n=>n.classList.contains('reading')&&n.scrollWidth<=n.clientWidth+1));
   await modal.getByLabel('回帖',{exact:true}).fill('感谢分享体验');
   await modal.getByText('提交回帖',{exact:true}).click();
   await modal.getByText('感谢分享体验').waitFor();

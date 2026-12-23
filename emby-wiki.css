@@ -644,3 +644,129 @@ body:has(#wiki-detail[open]){overflow:hidden}
 #emby-wiki .wk-adaptive-contribute a{flex:none;white-space:nowrap;display:inline-flex;align-items:center;min-height:36px;font-size:12px}
 #emby-wiki .wk-profile-tabs{grid-template-columns:repeat(var(--wk-tab-count,4),minmax(0,1fr))}
 @media(max-width:600px){#emby-wiki .wk-profile-compact .wk-profile-actions{flex-basis:200px;justify-content:flex-start}#emby-wiki .wk-profile-compact .wk-profile-actions button{min-height:36px;padding:6px 8px}#emby-wiki .wk-adaptive-metrics .wk-profile-metric strong{font-size:clamp(15px,4.7vw,23px)}}
+
+/* 仙途 · Directory. Keep the scenery lightweight and out of the content flow. */
+body.wk-standalone{background:radial-gradient(ellipse 85% 470px at 76% 0,#14344680,transparent),#080f1c}
+.ly-glyph{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round}
+#emby-wiki .wk-head{
+ position:relative;isolation:isolate;border:none;border-radius:28px;
+ background:linear-gradient(105deg,#102035 3%,#122338be 50%,transparent),
+ url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 560 200' preserveAspectRatio='none'%3E%3Ccircle cx='454' cy='56' r='31' fill='%23ffe4aa' opacity='.75'/%3E%3Cpath fill='%23437983' d='M0 190L160 123 193 128 322 60 343 74 360 65 414 96 488 40 517 58 560 31V200H0Z'/%3E%3Cpath fill='%23245366' d='M0 190L200 160 283 97 309 112 335 103 381 118 464 83 497 94 560 62V200H0Z'/%3E%3Cpath fill='%23163449' d='M0 180L243 117 343 158 431 123 460 133 560 90V200H0Z'/%3E%3Cpath fill='%23102338' d='M0 200L200 147 420 190 560 131V200Z'/%3E%3C/svg%3E") right top/auto 100% no-repeat,
+ radial-gradient(ellipse at 93% 55%,#43878a,#152a41 62%);
+ box-shadow:inset 0 1px #ffffff12,0 12px 30px #02091229
+}
+#emby-wiki .wk-head h1{letter-spacing:-.035em}
+#emby-wiki .wk-head h1 span{letter-spacing:.12em}
+#emby-wiki .wk-head .ly-account .wk-button{border-radius:40px;min-height:50px}
+#emby-wiki .wk-head .ly-account button.ly-member{border-radius:40px;border-color:#ffffff20;background:linear-gradient(115deg,color-mix(in srgb,var(--tone) 12%,#102033),#0a172acc)}
+#emby-wiki .wk-head .ly-account .forum-open{background:linear-gradient(115deg,#ffe6b6,#e4bc7e);box-shadow:0 5px 16px #04152244;color:#29221a}
+#emby-wiki .wk-head .forum-open:before,#emby-wiki .hall-links button:before{display:none}
+#emby-wiki .ly-titlebar .hall-links :is(button,.mini-submit){border:0;border-radius:40px;gap:5px;background:#071626a8;white-space:nowrap;min-height:38px}
+#emby-wiki .ly-titlebar .hall-links .mini-submit{background:none;color:#d2e2ef}
+#emby-wiki .ly-titlebar .hall-links :is(button,.mini-submit):hover{background:#123448}
+#emby-wiki .wk-search-box input{border-radius:36px;border-color:#bbd8ee24;background:#17283be3;box-shadow:inset 0 2px 6px #07142236}
+#emby-wiki .wk-search-box input:focus{border-color:#77c8c1}
+#emby-wiki .wk-overview{gap:0;padding:5px 0;margin-block:4px 20px;border-radius:24px;background:linear-gradient(115deg,#16294094,#17314252)}
+#emby-wiki .wk-overview .wk-overview-tile{background:none;border:0;position:relative;text-align:center;justify-items:center;padding-inline:2px;border-radius:18px}
+#emby-wiki .wk-overview-tile+button:before{content:"";position:absolute;left:0;top:25%;height:50%;width:1px;background:#aec7e022}
+#emby-wiki .wk-overview .wk-overview-tile[aria-pressed=true] :is(strong,span){color:#92e6d6}
+#emby-wiki .wk-overview-tile[aria-pressed=true]:after{content:"";position:absolute;bottom:0;width:19px;height:2px;border-radius:4px;background:#94e1cd}
+#emby-wiki .wk-toolbar .wk-unified-actions button,#emby-wiki .wk-category-chip{border-radius:24px;background:#b2d7ff0a;border-color:transparent}
+#emby-wiki .wk-category-chip[aria-pressed=true]{background:#284955;color:#bdf7ed;border-color:transparent}
+#emby-wiki .wk-directory-card{background:linear-gradient(142deg,#192d44,#101d30 80%);border-color:transparent;border-radius:23px;box-shadow:inset 0 1px #c0eaff10,0 7px 17px #02071033}
+#emby-wiki .wk-directory-card:has(.wk-honor-tag){background:linear-gradient(132deg,#3b3840,#192637 60%,#222d39);border-color:#ebc58233}
+#emby-wiki .wk-directory-card .wk-directory-cover{border-radius:32%;box-shadow:0 4px 13px #020b193d}
+#emby-wiki .wk-directory-card .wk-star{border-radius:50%;background:#050e1c47}
+#emby-wiki .wk-directory-card .wk-star[aria-pressed=true]{background:#ffdca419}
+#emby-wiki .wk-directory-card .wk-directory-counts{background:linear-gradient(105deg,#07142255,#09152425);border-radius:15px}
+#emby-wiki .wk-directory-count:not(.wk-directory-rating) strong{color:#e3edf8}
+#emby-wiki .wk-directory-card :is(.wk-directory-status,.wk-directory-nature,.wk-honor-tag){border-radius:30px}
+#emby-wiki .wk-directory-status{background:transparent}
+#emby-wiki .wk-directory-status:before{content:'';display:inline-block;width:5px;height:5px;border-radius:50%;background:currentColor;margin-right:4px;vertical-align:.16em}
+@media(max-width:480px){
+ #emby-wiki .wk-head{padding:16px 12px 12px;gap:10px;background-position:center,right -28px top,center}
+ #emby-wiki .ly-titlebar .hall-links{margin:0;gap:4px}
+ #emby-wiki .ly-titlebar .hall-links :is(button,.mini-submit){padding-inline:4px}
+ #emby-wiki .ly-titlebar .hall-links .ly-glyph{width:15px}
+ #emby-wiki .wk-directory-card{border-radius:19px}
+}
+@media(max-width:600px){#emby-wiki .wk-directory-badges:has(.wk-honor-tag) .wk-directory-status:before{display:none}}
+@media(prefers-reduced-motion:no-preference){
+ #emby-wiki .wk-directory-status.is-active:before{animation:lySignal 3s ease-in-out infinite}
+ @keyframes lySignal{50%{box-shadow:0 0 0 3px #80f6d324}}
+ #emby-wiki .wk-directory-card{transition:box-shadow .2s,border-color .2s}
+}
+@media(hover:hover){
+ #emby-wiki .wk-directory-card:hover{box-shadow:0 10px 28px #01081163;border-color:#87dfd053}
+ #emby-wiki .wk-overview .wk-overview-tile:hover{background:#abdfed0c}
+}
+.ly-dock{display:none}
+@media(max-width:760px){
+ html:has(.ly-dock){scroll-padding-bottom:calc(90px + env(safe-area-inset-bottom))}
+ #emby-wiki .wk-shell{padding-bottom:calc(100px + env(safe-area-inset-bottom))}
+ body:not(:has(dialog[open],#wiki-tray:not([hidden]),input:focus,textarea:focus,select:focus)) .ly-dock{
+  position:fixed;z-index:25;bottom:calc(10px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);
+  display:grid;grid-template-columns:repeat(5,1fr);width:min(420px,92vw);box-sizing:border-box;padding:5px;
+  border-radius:38px;border:1px solid #b6e4ec36;background:#101f32f2;
+  box-shadow:inset 0 1px #ffffff12,0 9px 26px #01081577
+ }
+ @supports ((backdrop-filter:blur(10px)) or (-webkit-backdrop-filter:blur(10px))){
+  body .ly-dock.ly-dock{background-color:#102236df!important;-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
+ }
+ .ly-dock button{border:0;border-radius:32px;display:grid;place-items:center;align-content:center;gap:3px;min-height:51px;background:none;color:#c5d6e8;font:500 11px/1.25 system-ui;padding:0;cursor:pointer}
+ .ly-dock .ly-glyph{width:21px;height:21px}
+ .ly-dock button:is([aria-current],:active){background:#79d5d419;color:#a3eee0}
+}
+
+/* Personal space and community sheets */
+dialog.ly-shelf{border-radius:28px;background:linear-gradient(#112137,#0d192b 320px);border-color:#a4c6ef26}
+dialog.ly-shelf header{background:#112137fa}
+dialog.ly-shelf .ly-id{border-radius:24px;border:0;box-shadow:inset 0 1px #ffffff14;
+ background:radial-gradient(ellipse 100% 180px at 0 0,color-mix(in srgb,var(--hue) 18%,transparent),transparent),linear-gradient(150deg,#102434c9,#101f32fa 60%),url('./assets/wiki/immortal-mist.webp') right top/cover}
+.ly-shelf .ly-id .ly-user .ly-avatar{box-shadow:0 0 0 1px var(--hue),0 0 24px color-mix(in srgb,var(--hue) 26%,transparent)}
+.ly-shelf .ly-id .dao-meter progress{appearance:none;height:7px;border:0;background:#ffffff1f;border-radius:12px;overflow:hidden}
+.dao-meter progress::-webkit-progress-bar{background:transparent}
+.dao-meter progress::-webkit-progress-value{background:linear-gradient(90deg,#71beaf,var(--hue));border-radius:12px}
+.dao-meter progress::-moz-progress-bar{background:linear-gradient(90deg,#71beaf,var(--hue));border-radius:12px}
+.ly-shelf .ly-id .dao-medals button{background:none;border:0;border-radius:16px;padding:6px 0;font-size:clamp(10px,3vw,12px)}
+.ly-shelf .ly-id .dao-medals svg{width:40px;height:40px;padding:9px;border-radius:50%;background:#ffffff0a;box-shadow:inset 0 0 0 1px #c4e4ff1c}
+.ly-shelf .ly-id .dao-medals .earned svg{background:linear-gradient(135deg,#fbc87433,#e1c78c09);box-shadow:inset 0 0 0 1px #ffd68c40}
+.ly-shelf .ly-id .dao-medals button:is(:hover,[aria-pressed=true]) svg{box-shadow:0 0 0 1px var(--hue)}
+dialog.ly-shelf .ly-tabs{border:0;border-radius:24px;padding:4px;background:#091322;gap:0}
+dialog.ly-shelf .ly-tabs button{border:0;border-radius:20px;padding:10px 0;font-size:clamp(11px,3.35vw,14px)}
+dialog.ly-shelf .ly-tabs button[aria-pressed=true]{background:#21384a;color:#ffe0ac}
+dialog.ly-shelf .ly-item,dialog.ly-shelf .hall .hall-editor,dialog.ly-shelf .pulse-card{border-radius:20px;border-color:transparent}
+dialog.ly-shelf .periods,dialog.ly-roll .periods,dialog.ly-shelf .periods button,dialog.ly-roll .periods button{border-radius:24px;border:0}
+.ly-roll .ly-roll-list .ly-seat:nth-child(-n+3){--award:#ffcf84;border:0;margin:4px 0 6px;border-radius:21px;background:linear-gradient(110deg,color-mix(in srgb,var(--award) 14%,transparent),#ffffff03)}
+.ly-roll .ly-roll-list .ly-seat:nth-child(2){--award:#c6dff8}
+.ly-roll .ly-roll-list .ly-seat:nth-child(3){--award:#e99a72}
+.ly-roll .ly-roll-list .ly-seat:nth-child(-n+3) small{color:var(--award);font-size:15px;line-height:28px;border-radius:50%;box-shadow:0 0 0 1px color-mix(in srgb,var(--award) 55%,transparent)}
+.ly-roll .ly-seat .ly-identity .ly-origin{border-radius:20px}
+dialog.ly-shelf .hall .sect-hero{border-radius:23px;border:0;box-shadow:inset 0 1px #aeead12e}
+.ly-shelf .hall .sect-hero .sect-mark{position:absolute;top:20px;right:20px;width:55px;border-radius:50%;box-shadow:0 0 0 4px #0717207a,0 0 0 5px #f4d59770}
+.ly-shelf .sect-stream .sect-hero :is(h3,small){padding-right:70px}
+.ly-shelf .hall>.hall-chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding:3px 0}
+.ly-shelf .hall>.hall-chips button{flex:none;white-space:nowrap;border-radius:25px;border:0}
+.ly-shelf .hall .hall-editor.new-topic:not([open]){background:none;border:0;padding:0;position:sticky;top:74px;z-index:1;justify-self:end}
+.ly-shelf .hall .new-topic summary{display:flex;align-items:center;gap:7px;list-style:none}
+.ly-shelf .new-topic summary::-webkit-details-marker{display:none}
+.ly-shelf .new-topic:not([open]) summary{border-radius:28px;background:linear-gradient(110deg,#ffe6b6,#e0ba7c);color:#28221b;box-shadow:0 6px 18px #0004;padding:11px 17px}
+.ly-shelf .hall .hall-editor{scroll-margin-top:80px}
+dialog.ly-shelf .hall .hall-card{display:grid;gap:8px;grid-template-columns:minmax(0,1fr);padding:16px 3px;background:none;border-radius:0;border:0;border-top:1px solid #c4eaff1a;scroll-margin-top:130px}
+dialog.ly-shelf .hall .top-post{background:linear-gradient(125deg,#eccf9014,transparent);border-radius:20px;padding:14px}
+dialog.ly-shelf .hall .top-post strong{color:#ffdc99}
+.ly-shelf .hall-author{display:flex;align-items:center;gap:9px}
+.ly-shelf .hall-author small{color:#e1ecfa;font-weight:600}
+.ly-shelf .hall-author .hall-level{font-size:11px;color:#efca87;flex:none}
+.ly-shelf .hall-initial{display:grid;place-items:center;width:33px;height:33px;flex:none;border-radius:50%;background:linear-gradient(130deg,#355f72,#253448);color:#c2f1ed}
+dialog.ly-shelf .hall .hall-card .srow:last-child{border:0;padding-top:3px}
+dialog.ly-shelf .hall .hall-card .srow button{border:0;border-radius:20px}
+dialog.ly-shelf .hall .hall-card .vote-share{border-radius:20px;border:0;text-align:left;opacity:1;color:#effafa;background:linear-gradient(90deg,#246060 var(--share),#1b3147 var(--share))}
+.ly-shelf .sect-stream .hall-card:not(.top-post){margin-left:10px;border-left:1px solid #6bc5c244;padding-left:19px;position:relative}
+.ly-shelf .sect-stream .hall-card:not(.top-post):before{content:'';position:absolute;top:29px;left:-4px;width:7px;height:7px;border-radius:50%;background:#9fdcd1;box-shadow:0 0 9px #91ecda66}
+dialog.ly-shelf.reading{width:min(720px,96vw)}
+dialog.ly-shelf.reading .hall-card p{line-height:1.85}
+@media(max-width:600px){
+ dialog.ly-shelf.reading{width:100%;max-width:100%;height:100dvh;max-height:100dvh;margin:0;border:0;border-radius:0;padding-bottom:env(safe-area-inset-bottom)}
+ dialog.ly-shelf.reading header{padding-top:calc(14px + env(safe-area-inset-top))}
+}
