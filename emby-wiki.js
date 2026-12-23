@@ -535,7 +535,7 @@ if(root){
    const link=el('a',tr('补充资料 ›','Contribute ›'),'wk-quiet');link.href=editURL.href;contribute.append(copy,link);
   }
   const reviews=el('div',undefined,'wk-profile-review-panel');reviews.append(mountComments(x.catalogKey,{onRating:rating=>{const previous=ratingMap.get(keyOf(r));if(rating)ratingMap.set(keyOf(r),rating);else ratingMap.delete(keyOf(r));paintScore(rating);if(previous?.score!==rating?.score||previous?.count!==rating?.count)render()}}));
-  reviews.append(action(tr('服主认证申请与进度','Owner verification'),()=>claimOwner(x),'wk-quiet'));
+  reviews.append(action(tr('宗主申请与进度','Apply to moderate'),()=>claimOwner(x),'wk-quiet'));
   const nav=el('div',undefined,'wk-profile-tabs');nav.setAttribute('role','group');nav.setAttribute('aria-label',tr('档案分区','Profile sections'));
   const tabs=[...(hasProfile?[['profile',tr('基础资料','Profile'),profile]]:[]),...(hasRules?[['rules',tr('使用规则','Rules'),rules]]:[]),['reviews',tr('社区评价','Reviews'),reviews],...(hasStats?[['stats',tr('统计资料','Statistics'),statsPanel]]:[])];
   nav.style.setProperty('--wk-tab-count',String(tabs.length));
@@ -621,7 +621,7 @@ if(root){
  }
  function syncLanguage(next){
   if(!['en','zh'].includes(next)||language===next)return;
-  language=next;askButton.textContent=tr('悬赏阁','Q&A');reveal.textContent=tr('仙榜','Ranks');syncStatic();render();refreshDialog();
+  language=next;forumOpen.textContent=tr('论道台','Forum');askButton.textContent=tr('悬赏阁','Q&A');reveal.textContent=tr('仙榜','Ranks');syncStatic();render();refreshDialog();
   if(failed&&!loaded)renderError();
  }
  for(const b of langButtons)b.onclick=()=>{setPreferredLanguage(b.dataset.wikiLang);syncLanguage(b.dataset.wikiLang)};
@@ -669,7 +669,8 @@ if(root){
  const mine=el('dialog',undefined,'ly-shelf'),pane=el('div'),hint=el('div'),heading=el('h2'),top=el('header');
  const entry=action('个人中心',()=>{tab='全部';resetFilters();showShelf()},'wk-button wk-secondary');
  const controls=el('div');controls.style.cssText='display:flex;flex-wrap:wrap;gap:8px';
- const submitLink=root.querySelector('.wk-head a');submitLink.before(controls);controls.append(entry,submitLink);
+ const submitLink=root.querySelector('.wk-head a');submitLink.before(controls);const forumOpen=action(tr('论道台','Forum'),()=>community({forum:true},'forum'),'wk-button forum-open');
+ forumOpen.setAttribute('aria-haspopup','dialog');controls.append(entry,forumOpen);
  const css=el('style');css.textContent=`
  .ly-shelf{box-sizing:border-box;background:#101d31;color:#edf3ff;border:1px solid #354965;border-radius:22px;padding:0;width:min(540px,94vw);max-height:88dvh;overflow:auto;overscroll-behavior:contain;box-shadow:0 24px 80px #0006;font:15px/1.55 system-ui}
  .ly-shelf::backdrop{background:#020913a8;backdrop-filter:blur(5px)}
@@ -963,6 +964,30 @@ if(root){
  .ly-shelf .hall-chips button[aria-pressed=true]{background:#9ce5d4;color:#0a2930;border-color:#9ce5d4}
  .ly-shelf .pulse-bar{display:grid;grid-template-columns:4.5em minmax(0,1fr) auto;align-items:center;gap:10px}
  .ly-shelf .pulse-bar progress{accent-color:#95dfcc;height:9px;width:100%}
+ #emby-wiki .hall-links .mini-submit{display:inline-flex;align-items:center;justify-content:center;min-height:36px;font:600 13px system-ui;padding:0 10px;color:#d6e5f5;text-decoration:none;border-radius:22px;border:1px solid #47617a;background:#17283b;white-space:nowrap}
+ #emby-wiki .hall-links .mini-submit:hover{color:#ffe5ad;border-color:#cfa85b}
+ #emby-wiki .ly-account .forum-open{display:flex;align-items:center;gap:9px;justify-content:center;cursor:pointer}
+ #emby-wiki .forum-open:before{content:'';width:16px;height:16px;background:currentColor;clip-path:polygon(5% 10%,95% 10%,95% 73%,54% 73%,27% 95%,27% 73%,5% 73%,5% 10%,16% 20%,16% 62%,38% 62%,38% 74%,51% 62%,84% 62%,84% 20%,16% 20%)}
+ @media(max-width:630px){#emby-wiki .ly-titlebar .hall-links{width:100%;margin:3px 0 5px;gap:7px}#emby-wiki .hall-links>*{flex:1 1 auto}#emby-wiki .hall-links .mini-submit{font-size:12px;padding:0 5px}#emby-wiki .wk-head #wiki-tagline{display:none}}
+ .ly-shelf .hall .sect-hero{display:grid;gap:8px;position:relative;isolation:isolate;overflow:hidden;background:linear-gradient(90deg,#081922f5 0%,#0c2029cc 56%,#0b212953),url('./assets/wiki/immortal-mist.webp') center 42%/cover,#102934;border:1px solid #53716b75;border-radius:19px;padding:20px 17px}
+ .ly-shelf .sect-hero:after{content:'';position:absolute;right:-24px;top:-42px;z-index:-1;width:146px;height:146px;border-radius:50%;box-shadow:inset 0 0 0 1px #ffeab540,inset 0 0 0 7px #ffe7a610,inset 0 0 0 8px #ffdd9840}
+ .ly-shelf .sect-hero h3{font:600 24px/1.3 'Songti SC',serif;color:#ffe2ad;letter-spacing:.04em;margin:0}
+ .ly-shelf .sect-hero small{color:#d2e0e3}
+ .ly-shelf .sect-hero .eyeline{color:#a6e3cc;font-size:12px;letter-spacing:.15em}
+ .ly-shelf .sect-hero .srow{margin-top:5px;justify-content:flex-start}
+ .ly-shelf .sect-hero .srow button{flex:none;background:#102730e0;border:1px solid #8ebbae70;color:#d9eee9;border-radius:22px;padding:7px 14px;font-size:13px}
+ .ly-shelf .sect-hero .srow button:first-child{color:#15272b;background:#eed4a0}
+ .ly-shelf .hall .hall-card h3{margin:0;color:#eff6ff;font-size:18px;line-height:1.55}
+ .ly-shelf .hall .hall-card .post-snippet{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;color:#bdcede;font-size:14px}
+ .ly-shelf .hall .hall-card .srow button{padding:8px;font-size:13px}
+ .ly-shelf .hall .hall-card .srow:last-child{padding-top:9px;border-top:1px solid #ffffff12}
+ .ly-shelf .hall .top-post{border-color:#d0b47180;background:linear-gradient(130deg,#303036,#172337)}
+ .ly-shelf .hall .hall-chips button{font-size:13px;padding:7px 10px}
+ .ly-shelf .hall .hall-chips button[aria-pressed=true]{background:#9de3d2;color:#102633}
+ .ly-shelf .hall .periods button{padding-inline:3px;font-size:13px}
+ .ly-shelf .hall .hall-editor{background:linear-gradient(100deg,#213646,#142b39);border-color:#44636b}
+ .ly-shelf .proof-form textarea{width:100%;background:#0f2034;border:1px solid #425972;color:#f0f6ff;padding:12px;font:16px/1.5 system-ui;border-radius:12px;resize:vertical}
+ .ly-shelf .proof-form .reason{white-space:pre-wrap}
  `;controls.className='ly-account';document.head.append(css);
  hint.setAttribute('role','status');mine.setAttribute('aria-label','个人中心');
  top.append(heading,action('关闭 ×',()=>mine.close()));mine.append(top,hint,pane);document.body.append(mine);
@@ -1201,7 +1226,7 @@ if(root){
  const roll=el('dialog',undefined,'ly-roll'),titleBar=el('div',undefined,'ly-titlebar'),titleEl=$('wiki-title');
  const reveal=action(tr('仙榜','Ranks'),()=>openBoard(),'ly-rank-open');
  reveal.setAttribute('aria-haspopup','dialog');titleEl.before(titleBar);const hallLinks=el('div',undefined,'hall-links'),askButton=action(tr('悬赏阁','Q&A'),()=>community(),'hall-ask');
- askButton.setAttribute('aria-haspopup','dialog');hallLinks.append(askButton,reveal);titleBar.append(titleEl,hallLinks);
+ askButton.setAttribute('aria-haspopup','dialog');submitLink.className='mini-submit';hallLinks.append(submitLink,askButton,reveal);titleBar.append(titleEl,hallLinks);
  const sheet=el('div',undefined,'ly-inside'),head=el('header'),headingRank=el('h2','良友仙榜'),listRank=el('div',undefined,'ly-roll-list'),guide=el('details'),foot=el('footer');
  headingRank.id='ly-rank-title';roll.setAttribute('aria-labelledby',headingRank.id);
  const closeRank=action('×',()=>roll.close(),'ly-close');closeRank.setAttribute('aria-label','关闭仙榜');
@@ -1375,30 +1400,32 @@ if(root){
   loadDesk();
  }
  async function journal(op){
-  pageTitle(({desk:'传音 · 站内消息',ledger:'修炼明细',claims:'服主认证审核'})[op]);
+  pageTitle(({desk:'传音 · 站内消息',ledger:'修炼明细',claims:'服主认证审核',stewards:'宗主审核'})[op]);
   const id=viewId,loading=note('正在读取…');
   pane.append(action('‹ 返回洞府',home,'ly-settings'),loading);
   try{
    const d=await dao(op);if(id!==viewId)return;loading.remove();
-   if(op==='claims'){
-    pane.append(note('核对服务器名称和申请人的管理权限。截图存疑时请独立核实。审核完成后图片自动删除。'));
+   if(op==='claims'||op==='stewards'){
+    const steward=op==='stewards';
+    pane.append(note(steward?'宗主仅管理本服社区。请核对申请理由或截图，审核后清除材料。':'核对服务器名称和申请人的管理权限。截图存疑时请独立核实。审核完成后图片自动删除。'));
     for(const v of d){
      const card=el('article',undefined,'proof-form');
      card.append(el('strong',v.server),note((v.nickname||'未设置昵称')+' · '+new Date(v.changed).toLocaleDateString('zh-CN',{timeZone:'Asia/Shanghai'})));
+     if(v.reason)card.append(el('p',v.reason,'reason'));
      const decide=(label,mode)=>guardButton(label,async()=>{
       if(!confirm(label+'「'+v.server+'」？'))return;
-      await dao(mode,v.id);if(id===viewId)journal('claims');
+      await dao(steward?'steward_'+mode:mode,v.id);if(id===viewId)journal(op);
      });
-     if(v.status==='approved')card.append(decide('撤销认证','revoke'));
+     if(v.status==='approved')card.append(decide(steward?'撤销宗主':'撤销认证','revoke'));
      else if(v.own)card.append(note('请另一位管理员审核'));
      else{
-      const accept=decide('通过认证','approve');
+      const accept=decide(steward?'任命宗主':'通过认证','approve');
       accept.disabled=true;
       if(v.has_image){
        const view=guardButton('查看证明图片',async()=>{
-        const {jpg}=await dao('proof_image',v.id);
+        const {jpg}=await dao(steward?'steward_proof':'proof_image',v.id);
         if(id!==viewId)return;
-        const image=el('img');image.alt='服主证明截图';image.src='data:image/jpeg;base64,'+jpg;
+        const image=el('img');image.alt='申请证明截图';image.src='data:image/jpeg;base64,'+jpg;
         await image.decode();if(id!==viewId)return;
         const zoom=action('放大查看',()=>{
          const expanded=frame.classList.toggle('expanded');zoom.textContent=expanded?'适应宽度':'放大查看';
@@ -1407,7 +1434,7 @@ if(root){
         view.replaceWith(frame,zoom);accept.disabled=false;
        });
        card.append(view);
-      }else if(v.proof){card.append(note('旧版公告 · '+v.proof),note('LY-'+v.id));accept.disabled=false}
+      }else if(steward&&v.reason){accept.disabled=false}else if(v.proof){card.append(note('旧版公告 · '+v.proof),note('LY-'+v.id));accept.disabled=false}
       else card.append(note('没有可查看的证明图片。'));
       card.append(row(accept,decide('驳回','reject')));
      }
@@ -1548,22 +1575,29 @@ if(root){
   load();
  }
  function community(x=null,mode='all',thread=null,offset=0,back=null,message=''){
-  const server=x?.catalogKey||'',queue=mode==='queue',following=mode==='following',guild=!!server;
-  const host=hall(queue?'社区审核':following?'宗门动态':guild?'宗门 · '+x.name:'悬赏阁'),id=viewId;
+  const forum=!!x?.forum,category=x?.filter||'',server=x?.catalogKey||'',queue=mode==='queue',following=mode==='following',guild=!!server;
+  const host=hall(forum?'论道台':queue?'社区审核':following?'宗门动态':guild?'宗门':'悬赏阁'),id=viewId;
   const live=()=>id===viewId&&mine.open;
   const reopen=(msg='')=>community(x,mode,thread,offset,back,msg);
   const retry=()=>reopen();
   const change=(next)=>community(x,next);
   const enter=t=>community(x,'thread',t,0,retry);
-  const previous=back||(()=>change('all'));
+  const previous=back||(()=>change(forum?'forum':'all'));
   if(message)hint.textContent=message;
   if(thread)host.append(action('‹ 返回列表',previous,'hall-link'));
   else if(!queue&&!following){
    const nav=el('div',undefined,'periods');
-   for(const [k,title] of guild?[['all','全部动态'],['official','服主发布']]:[['all','全部'],['open','待解答'],['mine','我参与的']]){
-    const b=action(title,()=>k==='mine'&&!token()?hallLogin(()=>change(k)):change(k),'');setPressed(b,mode===k);nav.append(b);
+   for(const [k,title] of forum?[['forum','全部帖子'],['myforum','我参与的']]:guild?[['all','最新'],['official','公告投票'],['discuss','讨论']]:[['all','全部'],['open','待解答'],['mine','我参与的']]){
+    const b=action(title,()=>['mine','myforum'].includes(k)&&!token()?hallLogin(()=>change(k)):change(k),'');setPressed(b,mode===k);nav.append(b);
    }
    host.append(nav);
+   if(forum){
+    const chips=el('div',undefined,'hall-chips');
+    for(const key of ['','闲聊','经验','求助','分享']){
+     const b=action(key||'全部',()=>community({forum:true,filter:key},mode),'');setPressed(b,key===category);chips.append(b);
+    }
+    host.append(chips);
+   }
   }
   const loading=note('正在读取…');host.append(loading);
   const compose=(kind,caption)=>{
@@ -1574,6 +1608,12 @@ if(root){
    text.maxLength=800;text.rows=4;text.setAttribute('aria-label',caption);
    text.placeholder=kind==='ask'?'说清需求、网络环境和已尝试的方法（至少 6 字）':'写下具体内容（至少 3 字）';
    const type=el('select');type.setAttribute('aria-label','发布类型');
+   const headline=el('input');
+   if(forum&&!thread){
+    headline.maxLength=60;headline.placeholder='标题（2–60 字）';headline.setAttribute('aria-label','帖子标题');
+    type.setAttribute('aria-label','帖子分类');for(const tag of ['闲聊','经验','求助','分享'])type.add(new Option(tag,tag));type.value=category||'闲聊';
+    text.placeholder='分享你的发现、经验或想讨论的话题…';form.append(type,headline);
+   }
    if(kind==='official'){
     for(const k of ['news','maintenance','registration','poll'])type.add(new Option(communityKinds[k],k));
     form.append(type);poll.hidden=true;poll.placeholder='2–4 个选项，以逗号分隔';poll.setAttribute('aria-label','投票选项');
@@ -1581,16 +1621,20 @@ if(root){
    }
    form.append(text);if(kind==='official')form.append(poll,note('投票开放 7 天，每人限投一次。'));
    else form.append(note('请勿发布密码、令牌等隐私信息。普通用户提交后需审核。'));
-   form.append(hallAction('提交'+caption,async()=>{
+   form.append(hallAction(forum&&!thread?'发布帖子':'提交'+caption,async()=>{
     const body=text.value.trim(),k=kind==='official'?type.value:kind;
     if(body.length<(k==='ask'?6:3))throw Error('请补充具体内容。');
     const payload={kind:k,body,id:thread?.id};
+    if(forum&&!thread){
+     payload.title=headline.value.trim();payload.category=type.value;
+     if(payload.title.length<2)throw Error('请填写至少两个字的帖子标题。');
+    }
     if(k==='poll'){
      payload.options=poll.value.split(/[,，]/).map(v=>v.trim()).filter(Boolean);
      if(payload.options.length<2||payload.options.length>4||payload.options.some(v=>v.length>40)||new Set(payload.options.map(v=>v.toLowerCase())).size!==payload.options.length)throw Error('请填写 2–4 个不同的选项，每项最多 40 字。');
     }
     const res=await interact('post',server,payload);
-    if(live())community(x,mode,thread,0,back,res.status==='pending'?'已提交，等待管理员审核。':'已发布');
+    if(live())community(forum&&!thread?{forum:true}:x,forum&&!thread?'forum':mode,thread,0,back,res.status==='pending'?'已提交，等待管理员审核。':'已发布');
    },'primary'));
    return panel;
   };
@@ -1600,6 +1644,14 @@ if(root){
    const items=data.items,question=thread?(items.find(v=>v.id===thread.id)||thread):null;
    if(thread&&!offset&&!items.some(v=>v.id===thread.id)){host.append(note('内容已下架或不可见。'));return}
    const bar=row(hallAction('刷新',retry,'hall-link'));
+   const manager=guild&&(data.leader||data.admin);
+   const banner=el('section',undefined,'sect-hero');
+   if(!thread&&(guild||forum)){
+    const names=(data.stewards||[]).join('、');
+    banner.append(el('small',forum?'良友仙途　/　全站交流':'良友仙途　/　宗门','eyeline'),
+     el('h3',forum?'论道台':x.name),note(forum?'共 '+(data.topics||0)+' 帖 · 分享经验，结识道友':(data.topics||0)+' 条动态 · '+(names?'宗主 '+names:data.certified?'认证服主管理':'虚位以待')));
+    host.prepend(banner);
+   }
    if(!thread&&!queue&&!following){
     if(guild){
      const watched=!!shelf.get(server)?.watched;
@@ -1609,11 +1661,16 @@ if(root){
       const v={...record(x),watched:watched?null:stamp(x)};
       write([v],!v.watched&&!v.star&&!v.stage&&v.cost==null&&!v.due,()=>reopen(watched?'已取消关注':'已关注，在洞府「提醒」查看宗门动态'));
      });
-     bar.prepend(follow);
-     host.append(note(data.certified?'已认证服主 · 关注同步到个人服库':'暂未认证服主，欢迎参与讨论。'));
+     const heroActions=row(follow);
+     if(!data.leader)heroActions.append(action('申请宗主',()=>claimOwner(x),''));
+     if(manager)heroActions.append(action(mode==='manage'?'返回宗门':'管理讨论',()=>change(mode==='manage'?'all':'manage'),''));
+     banner.append(heroActions);
      if(data.leader)host.append(compose('official','发布公告或投票'));
-     else if(!data.certified)bar.append(action('服主认证',()=>claimOwner(x),'hall-link'));
-     if(mode==='all')host.append(compose('talk','发起讨论'));
+
+     if(mode==='all'||mode==='discuss')host.append(compose('talk','发起讨论'));
+    }else if(forum){
+     host.append(compose('talk','发布新帖'));
+     if(data.admin)bar.prepend(action('社区审核',()=>community(null,'queue'),'hall-link'));
     }else{
      host.append(note('每题可采纳一个回答，答主获得 2 修为。被采纳的回答或问题下架后不再计分。'),compose('ask','提问'));
      if(data.admin)bar.prepend(action('社区审核',()=>change('queue'),'hall-link'));
@@ -1621,7 +1678,7 @@ if(root){
     }
    }else if(!thread)bar.prepend(action('‹ 悬赏阁',()=>community(),'hall-link'));
    host.append(bar);
-   if(!items.length)host.append(note(queue?'暂无待审核内容。':following?'暂无动态。关注服务器后，这里会汇集服主公告和投票。':thread?'暂无更多回复。':guild?'暂无动态。':'暂无相关问题。'));
+   if(!items.length)host.append(note(queue?'暂无待审核内容。':following?'暂无动态。关注服务器后，这里会汇集服主公告和投票。':thread?'暂无更多回复。':forum?'这里还没有帖子，来分享第一个话题吧。':guild?mode==='manage'?'暂无待审核讨论。':'暂时没有动态。':'暂无相关问题。'));
    function mutate(label,cmd,v,params={},confirmFirst=false){
     return hallAction(label,async()=>{
      if(!token()){hallLogin(retry);return}
@@ -1630,16 +1687,18 @@ if(root){
      if(!live())return;
      if(cmd==='hide'&&thread?.id===v.id)previous();
      else if(cmd==='accept')community(x,mode,thread,0,back,'已采纳，答主获得 2 修为');
-     else reopen(({approve:'已通过',hide:'已下架',vote:'已投票'})[cmd]);
+     else reopen(({pin:'已置顶',unpin:'已取消置顶',approve:'已通过',hide:'已下架',vote:'已投票'})[cmd]);
     },cmd==='accept'?'primary':'');
    }
    for(const v of items){
-    const card=el('article',undefined,'hall-card'),tag=v.best?'已采纳 · +2 修为':v.status==='pending'?'待审核':v.kind==='ask'?(v.solved?'已解决':'待解答'):communityKinds[v.kind];
-    if(v.best||v.owner)card.classList.add('featured');
-    card.append(row(el('strong',tag),note(hallDate(v.created))));
+    const card=el('article',undefined,'hall-card'),tag=v.best?'已采纳 · +2 修为':v.status==='pending'?'待审核':v.kind==='ask'?(v.solved?'已解决':'待解答'):v.category||communityKinds[v.kind];
+    if(v.best||v.owner||v.steward)card.classList.add('featured');
+    if(v.pinned)card.classList.add('top-post');
+    card.append(row(el('strong',(v.pinned?'置顶 · ':'')+tag),note(hallDate(v.created))));
+    if(v.title)card.append(el('h3',v.title));
     if((queue||following)&&v.server)card.append(note(shelf.get(v.server)?.title||find(v.server)?.x.name||v.server));
     if(queue&&v.question)card.append(note('原帖 · '+v.question));
-    card.append(el('p',v.body),note((v.owner?'认证服主 · ':'')+v.nickname+(v.own?' · 我':'')));
+    card.append(el('p',v.body,forum&&!thread?'post-snippet':''),note((v.owner?'认证服主 · ':v.steward?'宗主 · ':'')+v.nickname+(v.own?' · 我':'')));
     if(v.kind==='poll'&&v.options){
      v.options.forEach((label,i)=>{
       const b=mutate((v.vote===i?'✓ ':'')+label+' · '+(v.counts?.[i]||0)+' 票','vote',v,{choice:i});
@@ -1650,15 +1709,17 @@ if(root){
     const actions=row();
     if(!thread&&!queue&&v.status==='live'){
      const openTopic=()=>following?community({name:shelf.get(v.server)?.title||v.server,catalogKey:v.server},'thread',v,0,retry):enter(v);
-     actions.append(action(v.kind==='ask'?'查看回答 · '+v.replies:'参与讨论 · '+v.replies,openTopic,''));
+     actions.append(action(v.kind==='ask'?'查看回答 · '+v.replies:forum?'查看帖子 · '+v.replies:'参与讨论 · '+v.replies,openTopic,''));
     }
-    if(v.status==='pending'&&data.admin)actions.append(mutate('通过','approve',v));
+    if(!v.parent&&v.status==='live'&&(manager||forum&&data.admin))actions.append(mutate(v.pinned?'取消置顶':'置顶',v.pinned?'unpin':'pin',v));
+    const moderate=data.admin||manager&&v.kind==='talk'&&!v.owner&&!v.steward;
+    if(v.status==='pending'&&moderate)actions.append(mutate('通过','approve',v));
     if(question?.own&&!question.solved&&v.kind==='answer'&&v.status==='live'&&!v.own)actions.append(mutate('采纳回答','accept',v,{},true));
-    if(data.admin||v.own&&!v.best&&!v.solved)actions.append(mutate(v.status==='pending'&&!v.own?'驳回':'下架','hide',v,{},true));
+    if(moderate||v.own&&!v.best&&!v.solved)actions.append(mutate(v.status==='pending'&&!v.own?'驳回':'下架','hide',v,{},true));
     if(actions.childElementCount)card.append(actions);
     host.append(card);
     if(v.id===question?.id&&!v.solved){
-     if(guild)host.append(compose('talk','回复讨论'));
+     if(guild||forum)host.append(compose('talk',forum?'回帖':'回复讨论'));
      else if(!v.own&&!v.answered)host.append(compose('answer','回答问题'));
     }
    }
@@ -1667,45 +1728,51 @@ if(root){
    if(data.more)pages.append(action('下一页',()=>community(x,mode,thread,offset+15,back),''));
    if(pages.childElementCount)host.append(pages);
   }
-  interact('read',server,{mode,id:thread?.id,offset}).then(render).catch(()=>{if(live())host.replaceChildren(note('暂时无法读取，请稍后重试。'),action('重试',retry))});
+  interact('read',server,{mode,id:thread?.id,offset,category}).then(render).catch(()=>{if(live())host.replaceChildren(note('暂时无法读取，请稍后重试。'),action('重试',retry))});
  }
  function claimOwner(x){
-  pageTitle('服主认证 · '+x.name);if(!mine.open)mine.showModal();
+  pageTitle('申请宗主 · '+x.name);if(!mine.open)mine.showModal();
   const id=viewId;
   if(!token()){loginUI(pane,()=>{if(mine.open)claimOwner(x)});return}
   const target=el('article',undefined,'proof-form');target.append(note('正在读取申请进度…'));pane.append(target);
   function paint(d){
    if(id!==viewId)return;
-   const status={pending:'申请已提交，等待管理员审核。',approved:'已通过认证。你在该服发布的回复审核公开后将标注「官方回应」。',rejected:'上次申请未通过，请更换清晰的证明截图。',revoked:'认证已撤销，24 小时后可重新提交。',limit:'申请已达上限，请等待审核或稍后再试。'};
+   const status={pending:'申请已提交，等待管理员审核。',owner:'你是该服认证服主，已拥有宗门管理权限。',approved:'你已是本服宗主，可发布公告、管理讨论和置顶帖子。',rejected:'上次申请未通过，可以补充材料再提交。',revoked:'宗主权限已撤销。可重新申请。',limit:'申请已达上限，请等待审核或稍后再试。'};
    target.replaceChildren();
    if(status[d.status])target.append(el('strong',status[d.status]));
    if(!['draft','rejected'].includes(d.status))return;
    const file=el('input'),preview=el('img'),msg=note(''),pick=action('＋ 选择图片或截图',()=>file.click(),'proof-pick');
-   file.type='file';file.accept='image/jpeg,image/png,image/webp,image/heic,image/heif';file.hidden=true;file.setAttribute('aria-label','服主证明图片');
+   file.type='file';file.accept='image/jpeg,image/png,image/webp,image/heic,image/heif';file.hidden=true;file.setAttribute('aria-label','宗主申请截图');
    preview.alt='待提交的证明截图';preview.hidden=true;
    msg.setAttribute('role','status');
-   let jpg='';
+   let jpg='',working=false;
+   const reason=el('textarea');reason.rows=3;reason.maxLength=600;reason.placeholder='例如，我长期使用这个服，愿意整理公告和维护讨论秩序。';reason.setAttribute('aria-label','申请理由');
+   function canSend(){send.disabled=working||(!jpg&&!reason.value.trim())}
+   reason.oninput=canSend;
    const send=action('提交审核',async()=>{
-    if(!jpg||send.disabled||id!==viewId)return;
+    if(send.disabled||id!==viewId)return;working=true;reason.disabled=true;
     pick.disabled=send.disabled=true;msg.textContent='正在提交…';
-    try{paint(await dao('submit',x.catalogKey,jpg))}
-    catch{msg.textContent='提交未确认，请重试或重新打开查看进度。';pick.disabled=send.disabled=false}
+    try{paint(await dao('apply_steward',x.catalogKey,JSON.stringify({jpg,reason:reason.value.trim()})))}
+    catch{msg.textContent='提交未确认，请重试或重新打开查看进度。';working=reason.disabled=pick.disabled=false;canSend()}
    },'primary');
    send.disabled=true;
    file.onchange=async()=>{
     const chosen=file.files[0];if(!chosen)return;
-    file.value='';pick.disabled=send.disabled=true;msg.textContent='正在处理图片…';
+    file.value='';working=pick.disabled=send.disabled=true;msg.textContent='正在处理图片…';
     try{
      const data=await encodeProof(chosen);if(id!==viewId)return;
      jpg=data.split(',')[1];preview.src=data;preview.hidden=false;
      pick.textContent='重新选择';msg.textContent='请确认图片清晰，敏感信息已遮挡。';
     }catch(e){msg.textContent=e.message+(jpg?' 仍保留上一张图片。':'')}
-    finally{pick.disabled=false;send.disabled=!jpg}
+    finally{working=pick.disabled=false;canSend()}
    };
-   target.append(note('上传一张能看清服务器名称和管理权限的截图，例如管理后台或频道所有者页面。'),
-    note('请先遮挡密码、令牌、二维码和其他用户信息。'),file,preview,pick,msg,send,note('仅供管理员审核，审核结束后删除图片。'));
+   const remove=action('移除截图',()=>{jpg='';preview.removeAttribute('src');preview.hidden=true;pick.textContent='＋ 选择图片或截图';msg.textContent='';canSend()});
+   remove.hidden=true;const changeFile=file.onchange;
+   file.onchange=async()=>{remove.hidden=true;await changeFile();remove.hidden=!jpg};
+   target.append(el('strong','文字说明或截图，任选一种'),note('服主、管理员和热心用户均可申请。宗主可管理本服帖子、发布公告和投票，任命后昵称会在宗门展示。'),reason,
+    note('请先遮挡密码、令牌、二维码和其他用户信息。'),file,preview,pick,remove,msg,send,note('仅供管理员审核，审核结束后清除说明和截图。'));
   }
-  dao('claim',x.catalogKey).then(paint).catch(()=>target.replaceChildren(action('重新读取',()=>claimOwner(x))));
+  dao('steward',x.catalogKey).then(paint).catch(()=>target.replaceChildren(action('重新读取',()=>claimOwner(x))));
  }
  function switchTo(next){resetFilters();tab=next;home()}
  function userHeader(list,id){
@@ -1764,7 +1831,7 @@ if(root){
   if(tab==='账户'){
    settingsForm(id);pane.append(row(action('更换头像',portraits),action('年度修行报告',()=>annual())));
    const tools=row(action('我的传音',()=>journal('desk')),action('贡献记录',()=>journal('ledger')));pane.append(tools);
-   profile().then(d=>{if(id===viewId&&d.admin)tools.append(action('服主认证审核',()=>journal('claims')),action('社区审核',()=>community(null,'queue')))}).catch(()=>{});
+   profile().then(d=>{if(id===viewId&&d.admin)tools.append(action('宗主审核',()=>journal('stewards')),action('服主认证审核',()=>journal('claims')),action('社区审核',()=>community(null,'queue')))}).catch(()=>{});
    const local=new Map();
    for(const item of readSaved().favorites.filter(i=>i?.category==='emby')){
     try{const k=new URL(item.url,location.href).searchParams.get('emby');if(k&&k.length<=150&&!shelf.get(k)?.star)local.set(k,{...record({catalogKey:k,name:String(item.title||k).slice(0,240)}),star:true})}catch{}

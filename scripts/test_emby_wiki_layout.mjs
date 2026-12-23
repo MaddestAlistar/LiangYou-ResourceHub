@@ -23,6 +23,7 @@ try{
   let practiced=false,seen=false;
   let pic=0,proof='',reviewed=false;
   let reported=null,voted=false,accepted=false,asked=false;
+  let forumPost,forumReply,reason='';
   await context.route('**/*',async route=>{
    const url=new URL(route.request().url());
    if(/\/assets\/data\/emby-(atlas|telegram|statistics)\.json$/.test(url.pathname))rawRequests.push(url.pathname);
@@ -59,10 +60,17 @@ try{
      if(cmd==='report')reported=p.choices;
      return route.fulfill({json:{total:reported?1:0,mine:reported,stats:reported?[{key:'player',value:reported.player,n:1}]:[]}});
     }
-    if(cmd==='post'){asked=p.kind==='ask';return route.fulfill({json:{status:'live'}})}
+    if(cmd==='post'){
+     if(p.kind==='talk'&&!s){if(p.id)forumReply=p;else forumPost=p}
+     asked=p.kind==='ask';return route.fulfill({json:{status:'live'}})}
     if(cmd==='vote')voted=true;
     if(cmd==='accept')accepted=true;
     const base={nickname:'用户',created:'2026-12-22',server:s,status:'live',replies:1};
+    if(['forum','myforum'].includes(p.mode)||p.id==='forum1'){
+     const items=forumPost?[{...base,...forumPost,id:'forum1',replies:+!!forumReply,own:true}]:[];
+     if(forumReply&&p.id)items.push({...base,...forumReply,parent:'forum1',id:'reply1'});
+     return route.fulfill({json:{items,admin:true,topics:items.length}});
+    }
     const q={...base,id:'q',kind:'ask',body:'求助测试问题',own:true,solved:accepted};
     const poll={...base,id:'p',kind:'poll',body:'投票测试',options:['本周','下周'],vote:voted?0:null,owner:true,counts:voted?{'0':1}:{}};
     const items=s?[poll]:p.mode==='thread'?[q,{...base,id:'a',kind:'answer',body:'测试解答',best:accepted}]:[q];
@@ -70,14 +78,15 @@ try{
    }
    if(url.pathname==='/rest/v1/rpc/wiki_dao'){
     const {op}=route.request().postDataJSON();
-    if(op==='claim')return route.fulfill({json:{status:'draft',code:'test-key'}});
-    if(op==='submit'){
-     proof=route.request().postDataJSON().val;
+    if(op==='steward')return route.fulfill({json:{status:'draft',code:'test-key'}});
+    if(op==='apply_steward'){
+     const evidence=JSON.parse(route.request().postDataJSON().val);
+     reason=evidence.reason;proof=evidence.jpg;
      return route.fulfill({json:{status:'pending'}});
     }
-    if(op==='claims')return route.fulfill({json:reviewed?[]:[{id:'test',server:'omega',changed:'2026-01-01',status:'pending',has_image:true}]});
-    if(op==='proof_image')return route.fulfill({json:{jpg:proof}});
-    if(op==='approve'){reviewed=true;return route.fulfill({json:{ok:true}})}
+    if(op==='stewards')return route.fulfill({json:reviewed?[]:[{id:'test',server:'omega',changed:'2026-01-01',status:'pending',has_image:true}]});
+    if(op==='steward_proof')return route.fulfill({json:{jpg:proof}});
+    if(op==='steward_approve'){reviewed=true;return route.fulfill({json:{ok:true}})}
     if(op==='ledger')return route.fulfill({json:[{server:'omega',pts:3,ts:'2026-11-11'}]});
     if(op==='practice')practiced=true;
     if(op==='seen')seen=true;
@@ -338,11 +347,20 @@ try{
   assert.ok(voted);
   assert.ok(await modal.evaluate(e=>e.scrollWidth<=e.clientWidth+1));
   await modal.locator('header button').click();
-  await page.getByText('服主认证申请与进度').click();
-  const upload=modal.getByLabel('服主证明图片'),sendProof=modal.getByText('提交审核',{exact:true});
+  await page.getByText('宗主申请与进度').click();
+  const upload=modal.getByLabel('宗主申请截图'),sendProof=modal.getByText('提交审核',{exact:true});
   await upload.waitFor({state:'attached'});
   assert.equal(await modal.locator('input[type=url]').count(),0);
   assert.ok(await sendProof.isDisabled());
+  if(width===390){
+   await modal.getByLabel('申请理由').fill('长期使用，希望帮助整理更新');
+   await sendProof.click();
+   await modal.getByText('申请已提交，等待管理员审核。').waitFor();
+   assert.ok(reason&&!proof);
+   await modal.locator('header button').click();
+   await page.getByText('宗主申请与进度').click();
+   await upload.waitFor({state:'attached'});
+  }
   await upload.setInputFiles({name:'invalid.png',mimeType:'image/png',buffer:Buffer.from('invalid')});
   await modal.getByText('无法读取这张图片',{exact:false}).waitFor();
   assert.ok(await sendProof.isDisabled());
@@ -363,8 +381,8 @@ try{
   await page.getByRole('button',{name:'关闭档案',exact:true}).click();
   await page.getByRole('button',{name:'个人中心'}).click();
   await modal.getByRole('button',{name:'设置',exact:true}).click();
-  await modal.getByRole('button',{name:'服主认证审核'}).click();
-  const approve=modal.getByRole('button',{name:'通过认证'});
+  await modal.getByRole('button',{name:'宗主审核'}).click();
+  const approve=modal.getByRole('button',{name:'任命宗主'});
   assert.ok(await approve.isDisabled());
   await modal.getByText('查看证明图片').click();
   await modal.getByText('放大查看').click();
@@ -372,6 +390,23 @@ try{
   page.once('dialog',dialog=>dialog.accept());
   await approve.click();await modal.getByText('暂无申请。').waitFor();
   assert.ok(reviewed);
+  await modal.locator('header button').click();
+  assert.equal(await page.locator('.mini-submit + .hall-ask').count(),1);
+  assert.equal(await page.locator('.ly-account .forum-open').count(),1);
+  await page.getByRole('button',{name:'论道台',exact:true}).click();
+  await modal.getByText('发布新帖',{exact:true}).click();
+  await modal.getByLabel('帖子分类').selectOption('经验');
+  await modal.getByLabel('帖子标题').fill('我的观看体验');
+  await modal.getByLabel('发布新帖',{exact:true}).fill('这是我的测试观看经验');
+  await modal.getByText('发布帖子',{exact:true}).click();
+  await modal.getByText('我的观看体验').waitFor();
+  assert.equal(forumPost.category,'经验');
+  assert.ok(await modal.evaluate(e=>e.scrollWidth<=e.clientWidth+1));
+  await modal.getByText('查看帖子 · 0').click();
+  await modal.getByText('回帖',{exact:true}).click();
+  await modal.getByLabel('回帖',{exact:true}).fill('感谢分享体验');
+  await modal.getByText('提交回帖',{exact:true}).click();
+  await modal.getByText('感谢分享体验').waitFor();
   await modal.locator('header button').click();
   await page.getByRole('button',{name:'悬赏阁',exact:true}).click();
   await modal.getByText('提问',{exact:true}).click();
