@@ -60,14 +60,15 @@ try{
      if(cmd==='report')reported=p.choices;
      return route.fulfill({json:{total:reported?1:0,mine:reported,stats:reported?[{key:'player',value:reported.player,n:1}]:[]}});
     }
-    if(cmd==='post'){
+    if(cmd==='photo')return route.fulfill({json:{image:forumPost.image}});
+    if(cmd==='post'||cmd==='forum_publish'){
      if(p.kind==='talk'&&!s){if(p.id)forumReply=p;else forumPost=p}
      asked=p.kind==='ask';return route.fulfill({json:{status:'live'}})}
     if(cmd==='vote')voted=true;
     if(cmd==='accept')accepted=true;
     const base={nickname:'用户',created:'2026-12-22',server:s,status:'live',replies:1};
     if(['forum','myforum'].includes(p.mode)||p.id==='forum1'){
-     const items=forumPost?[{...base,...forumPost,id:'forum1',replies:+!!forumReply,own:true}]:[];
+     const items=forumPost?[{...base,...forumPost,has_image:!!forumPost.image,nickname:forumPost.anonymous?'匿名道友':'用户',id:'forum1',replies:+!!forumReply,own:true}]:[];
      if(forumReply&&p.id)items.push({...base,...forumReply,parent:'forum1',id:'reply1'});
      return route.fulfill({json:{items,admin:true,topics:items.length}});
     }
@@ -322,6 +323,9 @@ try{
   await modal.getByText('这一年还没有计分记录。').waitFor();
   await modal.getByText('‹ 返回洞府').click();
   await modal.getByRole('button',{name:'更换头像'}).click();
+  const portraits=modal.locator('.portrait-grid .ly-avatar:not([data-pic="0"])');
+  assert.equal(await portraits.count(),4);
+  assert.ok(await portraits.evaluateAll(nodes=>nodes.every(n=>['::before','::after'].every(part=>getComputedStyle(n,part).content==='none'))));
   await modal.getByText('青霄',{exact:true}).click();
   await modal.getByText('头像已更新').waitFor();
   assert.equal(await modal.locator('.ly-user .ly-avatar').getAttribute('data-pic'),'1');
@@ -408,13 +412,27 @@ try{
   await modal.getByLabel('帖子分类').selectOption('经验');
   await modal.getByLabel('帖子标题').fill('我的观看体验');
   await modal.getByLabel('发布新帖',{exact:true}).fill('这是我的测试观看经验');
+  if(width===390){
+   await modal.getByLabel('发布身份').selectOption('anonymous');
+   await modal.getByLabel('帖子配图').setInputFiles({name:'upload.png',mimeType:'image/png',buffer:png});
+   await modal.getByAltText('帖子配图预览').waitFor();
+  }
   await modal.getByText('发布帖子',{exact:true}).click();
   await modal.getByText('我的观看体验').waitFor();
   assert.equal(forumPost.category,'经验');
+  assert.equal(forumPost.anonymous,width===390);
+  if(width===390){
+   assert.ok(forumPost.image.startsWith('/9j/')&&forumPost.image.length<=218456);
+   await modal.locator('.hall-author').getByText('匿名道友 · 我').waitFor();
+  }
   assert.ok(await modal.evaluate(e=>e.scrollWidth<=e.clientWidth+1));
   await modal.getByText('查看帖子 · 0').click();
   await modal.getByText('回帖',{exact:true}).click();
   assert.ok(await modal.evaluate(n=>n.classList.contains('reading')&&n.scrollWidth<=n.clientWidth+1));
+  if(width===390){
+   await modal.getByAltText('帖子配图',{exact:true}).waitFor();
+   assert.ok(await modal.getByLabel('发布身份').isDisabled());
+  }
   await modal.getByLabel('回帖',{exact:true}).fill('感谢分享体验');
   await modal.getByText('提交回帖',{exact:true}).click();
   await modal.getByText('感谢分享体验').waitFor();
