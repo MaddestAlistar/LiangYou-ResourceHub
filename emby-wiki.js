@@ -735,8 +735,8 @@ if(root){
 
  #emby-wiki .ly-titlebar{display:flex;align-items:center;gap:14px;justify-content:space-between}
  #emby-wiki .wk-head>div:first-child{min-width:0}
- #emby-wiki .ly-rank-open{background:linear-gradient(120deg,#f7d28b12,#e3bc6806);color:#f3d398;border:1px solid #b99a625c;border-radius:24px;display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:0 13px;min-height:36px;font:600 14px/1.3 system-ui;letter-spacing:.08em;cursor:pointer;flex:none}
- #emby-wiki .ly-rank-open:hover{background:#f7d28b24}
+ #emby-wiki :is(.ly-rank-open,.hall-ask){background:linear-gradient(120deg,#f7d28b12,#e3bc6806);color:#f3d398;border:1px solid #b99a625c;border-radius:24px;display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:0 13px;min-height:36px;font:600 14px/1.3 system-ui;letter-spacing:.08em;cursor:pointer;flex:none}
+ #emby-wiki :is(.ly-rank-open,.hall-ask):hover{background:#f7d28b24}
  #emby-wiki .ly-rank-open:before{content:'';width:14px;height:14px;background:currentColor;clip-path:polygon(0 85%,31% 29%,42% 47%,66% 5%,100% 85%,85% 85%,65% 32%,50% 60%,64% 85%,49% 85%,31% 53%,15% 85%)}
  .ly-roll{padding:0;width:min(480px,94vw);max-width:100%;max-height:86dvh;border:1px solid #3a4c66;box-sizing:border-box;border-radius:24px;background:radial-gradient(ellipse at 85% -20%,#334b66,transparent 60%),#101d30;color:#ecf3fd;box-shadow:0 24px 80px #0007;overflow:auto;overscroll-behavior:contain;font:15px/1.5 system-ui}
  .ly-roll::backdrop{background:#020917b8;backdrop-filter:blur(6px)}
@@ -1200,7 +1200,7 @@ if(root){
  }
  const roll=el('dialog',undefined,'ly-roll'),titleBar=el('div',undefined,'ly-titlebar'),titleEl=$('wiki-title');
  const reveal=action(tr('仙榜','Ranks'),()=>openBoard(),'ly-rank-open');
- reveal.setAttribute('aria-haspopup','dialog');titleEl.before(titleBar);const hallLinks=el('div',undefined,'hall-links'),askButton=action(tr('悬赏阁','Q&A'),()=>community(),'ly-rank-open hall-ask');
+ reveal.setAttribute('aria-haspopup','dialog');titleEl.before(titleBar);const hallLinks=el('div',undefined,'hall-links'),askButton=action(tr('悬赏阁','Q&A'),()=>community(),'hall-ask');
  askButton.setAttribute('aria-haspopup','dialog');hallLinks.append(askButton,reveal);titleBar.append(titleEl,hallLinks);
  const sheet=el('div',undefined,'ly-inside'),head=el('header'),headingRank=el('h2','良友仙榜'),listRank=el('div',undefined,'ly-roll-list'),guide=el('details'),foot=el('footer');
  headingRank.id='ly-rank-title';roll.setAttribute('aria-labelledby',headingRank.id);
