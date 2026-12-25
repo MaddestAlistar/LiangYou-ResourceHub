@@ -2,7 +2,7 @@
   "schema": 1,
   "fixture_schema_version": 11,
   "source_type": "official_fixtures",
-  "generated_at": "2026-12-25T01:39:22Z",
+  "generated_at": "2026-12-25T08:09:01Z",
   "interval_hours": 6,
   "sources": [
     {
@@ -14,12 +14,32 @@
     {
       "tag": "pandascore",
       "status": "ok",
-      "count": 26,
+      "count": 24,
       "failed_groups": 0
     }
   ],
   "status": "partial",
   "events": [
+    {
+      "id": "panda-1865906",
+      "provider": "pandascore",
+      "sport": "esports",
+      "league": "VOID Masters",
+      "stage": "Group A",
+      "tournament_id": 22630,
+      "tournament_name": "Group A",
+      "start_time": "2026-12-25T08:00:00Z",
+      "status": "live",
+      "status_detail": "",
+      "home": "Kaleido Gaming",
+      "away": "Morningstar",
+      "score_home": 0,
+      "score_away": 0,
+      "best_of": 3,
+      "winner_id": null,
+      "prominence": 325,
+      "source_url": "https://www.pandascore.co/"
+    },
     {
       "id": "basketball-519955",
       "provider": "api-sports",
@@ -163,66 +183,6 @@
       "score_away": null,
       "prominence": 410,
       "source_url": "https://www.api-basketball.com/"
-    },
-    {
-      "id": "panda-1865905",
-      "provider": "pandascore",
-      "sport": "esports",
-      "league": "VOID Masters",
-      "stage": "Group A",
-      "tournament_id": 22630,
-      "tournament_name": "Group A",
-      "start_time": "2026-12-25T03:00:00Z",
-      "status": "scheduled",
-      "status_detail": "",
-      "home": "Lynn Vision",
-      "away": "DQZS",
-      "score_home": null,
-      "score_away": null,
-      "best_of": 3,
-      "winner_id": null,
-      "prominence": 325,
-      "source_url": "https://www.pandascore.co/"
-    },
-    {
-      "id": "panda-1865913",
-      "provider": "pandascore",
-      "sport": "esports",
-      "league": "VOID Masters",
-      "stage": "Group B",
-      "tournament_id": 22631,
-      "tournament_name": "Group B",
-      "start_time": "2026-12-25T05:00:00Z",
-      "status": "scheduled",
-      "status_detail": "",
-      "home": "5star",
-      "away": "Beast Gaming",
-      "score_home": null,
-      "score_away": null,
-      "best_of": 3,
-      "winner_id": null,
-      "prominence": 325,
-      "source_url": "https://www.pandascore.co/"
-    },
-    {
-      "id": "panda-1865906",
-      "provider": "pandascore",
-      "sport": "esports",
-      "league": "VOID Masters",
-      "stage": "Group A",
-      "tournament_id": 22630,
-      "tournament_name": "Group A",
-      "start_time": "2026-12-25T07:00:00Z",
-      "status": "scheduled",
-      "status_detail": "",
-      "home": "Kaleido Gaming",
-      "away": "Morningstar",
-      "score_home": null,
-      "score_away": null,
-      "best_of": 3,
-      "winner_id": null,
-      "prominence": 325,
-      "source_url": "https://www.pandascore.co/"
     },
     {
       "id": "panda-1865914",
@@ -2340,6 +2300,33 @@
       "prominence": 385
     },
     {
+      "id": "panda-22631",
+      "title": "VOID Masters · Group B",
+      "kind": "esports",
+      "provider": "pandascore",
+      "league": "VOID Masters",
+      "stage": "Group B",
+      "phase_group": "",
+      "groups": [
+        {
+          "rank": 1,
+          "team": "5star",
+          "wins": null,
+          "losses": null,
+          "group": ""
+        },
+        {
+          "rank": 1,
+          "team": "Beast Gaming",
+          "wins": null,
+          "losses": null,
+          "group": ""
+        }
+      ],
+      "sport": "esports",
+      "prominence": 325
+    },
+    {
       "id": "panda-22703",
       "title": "Esports Pro Circuit · Seed Stage Group A",
       "kind": "esports",
@@ -2450,70 +2437,6 @@
       "prominence": 325,
       "status": "stale",
       "verified_at": "2026-12-23T09:58:00Z"
-    },
-    {
-      "id": "panda-22676",
-      "title": "EPL Masters · Group A",
-      "kind": "esports",
-      "provider": "pandascore",
-      "league": "EPL Masters",
-      "stage": "Group A",
-      "phase_group": "",
-      "groups": [
-        {
-          "rank": 1,
-          "team": "Team Lynx",
-          "wins": 3,
-          "losses": 2,
-          "group": ""
-        },
-        {
-          "rank": 2,
-          "team": "CyberHero",
-          "wins": 3,
-          "losses": 2,
-          "group": ""
-        },
-        {
-          "rank": 3,
-          "team": "Zero Tenacity",
-          "wins": 2,
-          "losses": 2,
-          "group": ""
-        },
-        {
-          "rank": 4,
-          "team": "HULIGANI",
-          "wins": 2,
-          "losses": 2,
-          "group": ""
-        },
-        {
-          "rank": 5,
-          "team": "V",
-          "wins": 2,
-          "losses": 2,
-          "group": ""
-        },
-        {
-          "rank": 6,
-          "team": "CasinOK",
-          "wins": 0,
-          "losses": 0,
-          "group": ""
-        },
-        {
-          "rank": 7,
-          "team": "Team Synapse",
-          "wins": 0,
-          "losses": 2,
-          "group": ""
-        }
-      ],
-      "sport": "esports",
-      "prominence": 325,
-      "status": "stale",
-      "verified_at": "2026-12-23T03:21:42Z"
     }
   ],
   "phase_coverage": {
