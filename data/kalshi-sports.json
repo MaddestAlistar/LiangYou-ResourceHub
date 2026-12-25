@@ -3,7 +3,7 @@
   "coverage_schema_version": 2,
   "source": "Kalshi public market API",
   "source_type": "prediction_market",
-  "generated_at": "2026-12-25T15:46:04Z",
+  "generated_at": "2026-12-25T19:00:32Z",
   "interval_hours": 2,
   "status": "partial",
   "link_schema_version": 2,
@@ -45,13 +45,13 @@
     },
     {
       "tag": "KXLALIGAGAME",
-      "status": "ok",
-      "received": 11
+      "status": "unavailable",
+      "received": 0
     },
     {
       "tag": "KXSERIEAGAME",
-      "status": "ok",
-      "received": 20
+      "status": "unavailable",
+      "received": 0
     },
     {
       "tag": "KXBUNDESLIGAGAME",
@@ -66,12 +66,12 @@
     {
       "tag": "KXCS2GAME",
       "status": "ok",
-      "received": 5
+      "received": 8
     },
     {
       "tag": "KXDOTA2GAME",
-      "status": "unavailable",
-      "received": 0
+      "status": "ok",
+      "received": 9
     },
     {
       "tag": "KXVALORANTGAME",
@@ -100,7 +100,7 @@
     },
     {
       "tag": "KXWTAMATCH",
-      "status": "ok",
+      "status": "unavailable",
       "received": 0
     },
     {
@@ -132,33 +132,33 @@
       "outcomes": [
         {
           "name": "San Antonio",
-          "probability": 0.635,
+          "probability": 0.785,
           "market_id": "KXNBAGAME-26DEC25SASNYK-SAS",
-          "best_bid": 0.63,
-          "best_ask": 0.64,
-          "best_bid_size": 5363.63,
-          "best_ask_size": 766127.62,
-          "last_price": 0.64,
-          "previous_price": 0.66
+          "best_bid": 0.78,
+          "best_ask": 0.79,
+          "best_bid_size": 20680.9,
+          "best_ask_size": 55753.45,
+          "last_price": 0.79,
+          "previous_price": 0.65
         },
         {
           "name": "New York",
-          "probability": 0.365,
+          "probability": 0.215,
           "market_id": "KXNBAGAME-26DEC25SASNYK-NYK",
-          "best_bid": 0.36,
-          "best_ask": 0.37,
-          "best_bid_size": 112326.54,
-          "best_ask_size": 302329.72,
-          "last_price": 0.37,
-          "previous_price": 0.36
+          "best_bid": 0.21,
+          "best_ask": 0.22,
+          "best_bid_size": 25131.15,
+          "best_ask_size": 91776.78,
+          "last_price": 0.22,
+          "previous_price": 0.37
         }
       ],
       "stats": {
-        "volume_24h_contracts": 838505.95,
-        "volume_total_contracts": 991665.49,
-        "open_interest_contracts": 855885.7
+        "volume_24h_contracts": 8118811.52,
+        "volume_total_contracts": 9323705.24,
+        "open_interest_contracts": 5872564.97
       },
-      "checked_at": "2026-12-25T15:46:04Z",
+      "checked_at": "2026-12-25T19:00:32Z",
       "verification": "open_match_winner_market",
       "provider": "kalshi",
       "source_url": "https://kalshi.com/markets/kxnbagame/nba-game/kxnbagame-26dec25sasnyk"
@@ -179,20 +179,20 @@
           "market_id": "KXEPLGAME-26DEC26AVLLEE-AVL",
           "best_bid": 0.44,
           "best_ask": 0.45,
-          "best_bid_size": 17904.0,
-          "best_ask_size": 99270.66,
+          "best_bid_size": 44384.91,
+          "best_ask_size": 34779.29,
           "last_price": 0.45,
-          "previous_price": 0.44
+          "previous_price": 0.45
         },
         {
           "name": "平局",
-          "probability": 0.285,
+          "probability": 0.275,
           "market_id": "KXEPLGAME-26DEC26AVLLEE-TIE",
-          "best_bid": 0.28,
-          "best_ask": 0.29,
-          "best_bid_size": 470.12,
-          "best_ask_size": 173132.43,
-          "last_price": 0.29,
+          "best_bid": 0.27,
+          "best_ask": 0.28,
+          "best_bid_size": 25321.49,
+          "best_ask_size": 132874.42,
+          "last_price": 0.27,
           "previous_price": 0.29
         },
         {
@@ -201,64 +201,60 @@
           "market_id": "KXEPLGAME-26DEC26AVLLEE-LEE",
           "best_bid": 0.28,
           "best_ask": 0.29,
-          "best_bid_size": 5081.96,
-          "best_ask_size": 86016.83,
+          "best_bid_size": 10909.31,
+          "best_ask_size": 90173.35,
           "last_price": 0.29,
-          "previous_price": 0.28
+          "previous_price": 0.29
         }
       ],
       "stats": {
-        "volume_24h_contracts": 30217.78,
-        "volume_total_contracts": 102155.05,
-        "open_interest_contracts": 88823.75
+        "volume_24h_contracts": 64736.74,
+        "volume_total_contracts": 140164.37,
+        "open_interest_contracts": 100489.45
       },
-      "checked_at": "2026-12-25T15:46:04Z",
+      "checked_at": "2026-12-25T19:00:32Z",
       "verification": "open_match_winner_market",
       "provider": "kalshi",
       "source_url": "https://kalshi.com/markets/kxeplgame/english-premier-league-game/kxeplgame-26dec26avllee"
     },
     {
-      "id": "kalshi-kxcs2game-26dec251000younem",
-      "title": "Young27 vs. Team Nemesis",
+      "id": "kalshi-kxdota2game-26dec251400staros",
+      "title": "Stariy Bog Club vs. Rostikfacekid Club",
       "category": "esports",
-      "league": "CS2",
-      "start_time": "2026-12-25T19:00:00Z",
+      "league": "Dota 2",
+      "start_time": "2026-12-25T23:00:00Z",
       "time_kind": "kickoff",
       "best_of": null,
       "competition": null,
       "outcomes": [
         {
-          "name": "Young27",
-          "probability": 0.19,
-          "market_id": "KXCS2GAME-26DEC251000YOUNEM-YOU",
-          "best_bid": 0.18,
-          "best_ask": 0.2,
-          "best_bid_size": 113.0,
-          "best_ask_size": 257.92,
-          "last_price": 0.2,
-          "previous_price": 0.19
+          "name": "Stariy Bog Club",
+          "probability": 0.53,
+          "market_id": "KXDOTA2GAME-26DEC251400STAROS-STA",
+          "best_bid": 0.49,
+          "best_ask": 0.57,
+          "best_bid_size": 141.0,
+          "best_ask_size": 71.0
         },
         {
-          "name": "Team Nemesis",
-          "probability": 0.805,
-          "market_id": "KXCS2GAME-26DEC251000YOUNEM-NEM",
-          "best_bid": 0.8,
-          "best_ask": 0.81,
-          "best_bid_size": 705.0,
-          "best_ask_size": 376.7,
-          "last_price": 0.81,
-          "previous_price": 0.8
+          "name": "Rostikfacekid Club",
+          "probability": 0.45,
+          "market_id": "KXDOTA2GAME-26DEC251400STAROS-ROS",
+          "best_bid": 0.41,
+          "best_ask": 0.49,
+          "best_bid_size": 161.0,
+          "best_ask_size": 1.0
         }
       ],
       "stats": {
-        "volume_24h_contracts": 8619.68,
-        "volume_total_contracts": 15723.08,
-        "open_interest_contracts": 11894.49
+        "volume_24h_contracts": 0.0,
+        "volume_total_contracts": 0.0,
+        "open_interest_contracts": 0.0
       },
-      "checked_at": "2026-12-25T15:46:04Z",
+      "checked_at": "2026-12-25T19:00:32Z",
       "verification": "open_match_winner_market",
       "provider": "kalshi",
-      "source_url": "https://kalshi.com/markets/kxcs2game/counter-strike-2-game/kxcs2game-26dec251000younem"
+      "source_url": "https://kalshi.com/markets/kxdota2game/dota-2-game/kxdota2game-26dec251400staros"
     },
     {
       "id": "kalshi-kxnflgame-26dec25gbchi",
@@ -272,33 +268,33 @@
       "outcomes": [
         {
           "name": "Chicago",
-          "probability": 0.625,
+          "probability": 0.795,
           "market_id": "KXNFLGAME-26DEC25GBCHI-CHI",
-          "best_bid": 0.62,
-          "best_ask": 0.63,
-          "best_bid_size": 210565.24,
-          "best_ask_size": 6987562.33,
-          "last_price": 0.63,
+          "best_bid": 0.79,
+          "best_ask": 0.8,
+          "best_bid_size": 207964.28,
+          "best_ask_size": 351994.9,
+          "last_price": 0.8,
           "previous_price": 0.63
         },
         {
           "name": "Green Bay",
-          "probability": 0.375,
+          "probability": 0.205,
           "market_id": "KXNFLGAME-26DEC25GBCHI-GB",
-          "best_bid": 0.37,
-          "best_ask": 0.38,
-          "best_bid_size": 523679.54,
-          "best_ask_size": 5138311.88,
-          "last_price": 0.38,
+          "best_bid": 0.2,
+          "best_ask": 0.21,
+          "best_bid_size": 220168.76,
+          "best_ask_size": 415003.51,
+          "last_price": 0.2,
           "previous_price": 0.38
         }
       ],
       "stats": {
-        "volume_24h_contracts": 2379754.98,
-        "volume_total_contracts": 3396682.1,
-        "open_interest_contracts": 3046815.75
+        "volume_24h_contracts": 12955126.3,
+        "volume_total_contracts": 15024434.89,
+        "open_interest_contracts": 13145682.29
       },
-      "checked_at": "2026-12-25T15:46:04Z",
+      "checked_at": "2026-12-25T19:00:32Z",
       "verification": "open_match_winner_market",
       "provider": "kalshi",
       "source_url": "https://kalshi.com/markets/kxnflgame/nfl-game/kxnflgame-26dec25gbchi"
@@ -319,8 +315,8 @@
           "market_id": "KXNBAGAME-26DEC25MIABOS-MIA",
           "best_bid": 0.32,
           "best_ask": 0.33,
-          "best_bid_size": 19472.55,
-          "best_ask_size": 381282.93,
+          "best_bid_size": 8932.42,
+          "best_ask_size": 551076.2,
           "last_price": 0.33,
           "previous_price": 0.34
         },
@@ -330,18 +326,18 @@
           "market_id": "KXNBAGAME-26DEC25MIABOS-BOS",
           "best_bid": 0.67,
           "best_ask": 0.68,
-          "best_bid_size": 185.24,
-          "best_ask_size": 344773.43,
+          "best_bid_size": 83998.32,
+          "best_ask_size": 462958.86,
           "last_price": 0.68,
           "previous_price": 0.68
         }
       ],
       "stats": {
-        "volume_24h_contracts": 260194.4,
-        "volume_total_contracts": 337129.95,
-        "open_interest_contracts": 311207.7
+        "volume_24h_contracts": 517666.4,
+        "volume_total_contracts": 644766.39,
+        "open_interest_contracts": 612079.14
       },
-      "checked_at": "2026-12-25T15:46:04Z",
+      "checked_at": "2026-12-25T19:00:32Z",
       "verification": "open_match_winner_market",
       "provider": "kalshi",
       "source_url": "https://kalshi.com/markets/kxnbagame/nba-game/kxnbagame-26dec25miabos"
@@ -358,13 +354,13 @@
       "outcomes": [
         {
           "name": "Everton",
-          "probability": 0.515,
+          "probability": 0.505,
           "market_id": "KXEPLGAME-26DEC26EVESUN-EVE",
-          "best_bid": 0.51,
-          "best_ask": 0.52,
-          "best_bid_size": 4432.53,
-          "best_ask_size": 85419.53,
-          "last_price": 0.52,
+          "best_bid": 0.5,
+          "best_ask": 0.51,
+          "best_bid_size": 14057.51,
+          "best_ask_size": 75256.04,
+          "last_price": 0.51,
           "previous_price": 0.52
         },
         {
@@ -374,28 +370,28 @@
           "best_bid": 0.28,
           "best_ask": 0.29,
           "best_bid_size": 38.0,
-          "best_ask_size": 108565.08,
+          "best_ask_size": 84328.7,
           "last_price": 0.29,
           "previous_price": 0.29
         },
         {
           "name": "Sunderland",
-          "probability": 0.205,
+          "probability": 0.215,
           "market_id": "KXEPLGAME-26DEC26EVESUN-SUN",
-          "best_bid": 0.2,
-          "best_ask": 0.21,
-          "best_bid_size": 71795.44,
-          "best_ask_size": 300.0,
-          "last_price": 0.2,
+          "best_bid": 0.21,
+          "best_ask": 0.22,
+          "best_bid_size": 28372.33,
+          "best_ask_size": 72254.94,
+          "last_price": 0.22,
           "previous_price": 0.21
         }
       ],
       "stats": {
-        "volume_24h_contracts": 3038.26,
-        "volume_total_contracts": 13863.48,
-        "open_interest_contracts": 12539.14
+        "volume_24h_contracts": 4840.08,
+        "volume_total_contracts": 16303.26,
+        "open_interest_contracts": 14236.24
       },
-      "checked_at": "2026-12-25T15:46:04Z",
+      "checked_at": "2026-12-25T19:00:32Z",
       "verification": "open_match_winner_market",
       "provider": "kalshi",
       "source_url": "https://kalshi.com/markets/kxeplgame/english-premier-league-game/kxeplgame-26dec26evesun"
@@ -412,31 +408,31 @@
       "outcomes": [
         {
           "name": "Morningstar",
-          "probability": 0.145,
+          "probability": 0.155,
           "market_id": "KXCS2GAME-26DEC252200MORLVG-MOR",
-          "best_bid": 0.14,
-          "best_ask": 0.15,
-          "best_bid_size": 783.0,
-          "best_ask_size": 6.0,
-          "last_price": 0.13
+          "best_bid": 0.15,
+          "best_ask": 0.16,
+          "best_bid_size": 418.0,
+          "best_ask_size": 915.73,
+          "last_price": 0.16
         },
         {
           "name": "Lynn Vision",
-          "probability": 0.865,
+          "probability": 0.845,
           "market_id": "KXCS2GAME-26DEC252200MORLVG-LVG",
-          "best_bid": 0.86,
-          "best_ask": 0.87,
-          "best_bid_size": 1.0,
-          "best_ask_size": 1718.38,
-          "last_price": 0.87
+          "best_bid": 0.84,
+          "best_ask": 0.85,
+          "best_bid_size": 375.0,
+          "best_ask_size": 781.97,
+          "last_price": 0.85
         }
       ],
       "stats": {
-        "volume_24h_contracts": 185.46,
-        "volume_total_contracts": 185.46,
-        "open_interest_contracts": 154.38
+        "volume_24h_contracts": 1627.07,
+        "volume_total_contracts": 1628.1,
+        "open_interest_contracts": 1544.26
       },
-      "checked_at": "2026-12-25T15:46:04Z",
+      "checked_at": "2026-12-25T19:00:32Z",
       "verification": "open_match_winner_market",
       "provider": "kalshi",
       "source_url": "https://kalshi.com/markets/kxcs2game/counter-strike-2-game/kxcs2game-26dec252200morlvg"
@@ -457,8 +453,8 @@
           "market_id": "KXNFLGAME-26DEC25BUFDEN-DEN",
           "best_bid": 0.37,
           "best_ask": 0.38,
-          "best_bid_size": 208458.07,
-          "best_ask_size": 2640434.59,
+          "best_bid_size": 251800.58,
+          "best_ask_size": 8559463.27,
           "last_price": 0.38,
           "previous_price": 0.38
         },
@@ -468,18 +464,18 @@
           "market_id": "KXNFLGAME-26DEC25BUFDEN-BUF",
           "best_bid": 0.62,
           "best_ask": 0.63,
-          "best_bid_size": 75076.55,
-          "best_ask_size": 3966331.94,
+          "best_bid_size": 51171.37,
+          "best_ask_size": 6123872.31,
           "last_price": 0.63,
           "previous_price": 0.63
         }
       ],
       "stats": {
-        "volume_24h_contracts": 955398.84,
-        "volume_total_contracts": 1724364.63,
-        "open_interest_contracts": 1569517.44
+        "volume_24h_contracts": 1779165.15,
+        "volume_total_contracts": 2657891.37,
+        "open_interest_contracts": 2474220.86
       },
-      "checked_at": "2026-12-25T15:46:04Z",
+      "checked_at": "2026-12-25T19:00:32Z",
       "verification": "open_match_winner_market",
       "provider": "kalshi",
       "source_url": "https://kalshi.com/markets/kxnflgame/nfl-game/kxnflgame-26dec25bufden"
@@ -496,33 +492,33 @@
       "outcomes": [
         {
           "name": "Philadelphia",
-          "probability": 0.495,
+          "probability": 0.485,
           "market_id": "KXNBAGAME-26DEC25PHILAL-PHI",
-          "best_bid": 0.49,
-          "best_ask": 0.5,
-          "best_bid_size": 38037.09,
-          "best_ask_size": 308717.53,
-          "last_price": 0.5,
-          "previous_price": 0.4
+          "best_bid": 0.48,
+          "best_ask": 0.49,
+          "best_bid_size": 10039.54,
+          "best_ask_size": 601229.39,
+          "last_price": 0.49,
+          "previous_price": 0.41
         },
         {
           "name": "Los Angeles L",
-          "probability": 0.505,
+          "probability": 0.525,
           "market_id": "KXNBAGAME-26DEC25PHILAL-LAL",
-          "best_bid": 0.5,
-          "best_ask": 0.51,
-          "best_bid_size": 525.12,
-          "best_ask_size": 179903.85,
-          "last_price": 0.51,
-          "previous_price": 0.61
+          "best_bid": 0.52,
+          "best_ask": 0.53,
+          "best_bid_size": 322.38,
+          "best_ask_size": 193859.92,
+          "last_price": 0.53,
+          "previous_price": 0.6
         }
       ],
       "stats": {
-        "volume_24h_contracts": 499875.57,
-        "volume_total_contracts": 682990.79,
-        "open_interest_contracts": 555759.6
+        "volume_24h_contracts": 694244.06,
+        "volume_total_contracts": 891915.89,
+        "open_interest_contracts": 749560.25
       },
-      "checked_at": "2026-12-25T15:46:04Z",
+      "checked_at": "2026-12-25T19:00:32Z",
       "verification": "open_match_winner_market",
       "provider": "kalshi",
       "source_url": "https://kalshi.com/markets/kxnbagame/nba-game/kxnbagame-26dec25philal"
@@ -543,10 +539,10 @@
           "market_id": "KXEPLGAME-26DEC26FULBRI-FUL",
           "best_bid": 0.22,
           "best_ask": 0.23,
-          "best_bid_size": 29747.57,
-          "best_ask_size": 30103.62,
+          "best_bid_size": 89.66,
+          "best_ask_size": 90379.37,
           "last_price": 0.23,
-          "previous_price": 0.24
+          "previous_price": 0.23
         },
         {
           "name": "平局",
@@ -554,73 +550,73 @@
           "market_id": "KXEPLGAME-26DEC26FULBRI-TIE",
           "best_bid": 0.25,
           "best_ask": 0.26,
-          "best_bid_size": 24884.91,
-          "best_ask_size": 32165.42,
+          "best_bid_size": 12852.5,
+          "best_ask_size": 89998.73,
           "last_price": 0.26,
           "previous_price": 0.26
         },
         {
           "name": "Brighton",
-          "probability": 0.515,
+          "probability": 0.525,
           "market_id": "KXEPLGAME-26DEC26FULBRI-BRI",
-          "best_bid": 0.51,
-          "best_ask": 0.52,
-          "best_bid_size": 16800.06,
-          "best_ask_size": 73818.63,
-          "last_price": 0.52,
+          "best_bid": 0.52,
+          "best_ask": 0.53,
+          "best_bid_size": 27013.68,
+          "best_ask_size": 72934.83,
+          "last_price": 0.53,
           "previous_price": 0.52
         }
       ],
       "stats": {
-        "volume_24h_contracts": 12622.27,
-        "volume_total_contracts": 33425.85,
-        "open_interest_contracts": 30179.39
+        "volume_24h_contracts": 9854.16,
+        "volume_total_contracts": 35185.18,
+        "open_interest_contracts": 31909.2
       },
-      "checked_at": "2026-12-25T15:46:04Z",
+      "checked_at": "2026-12-25T19:00:32Z",
       "verification": "open_match_winner_market",
       "provider": "kalshi",
       "source_url": "https://kalshi.com/markets/kxeplgame/english-premier-league-game/kxeplgame-26dec26fulbri"
     },
     {
-      "id": "kalshi-kxcs2game-26dec260400komeac",
-      "title": "KOMANDA vs. Esport Academy Copenhagen",
+      "id": "kalshi-kxdota2game-26dec260000resclo",
+      "title": "Team Resilience vs. Cloud Rising",
       "category": "esports",
-      "league": "CS2",
-      "start_time": "2026-12-26T13:00:00Z",
+      "league": "Dota 2",
+      "start_time": "2026-12-26T09:00:00Z",
       "time_kind": "kickoff",
       "best_of": null,
       "competition": null,
       "outcomes": [
         {
-          "name": "KOMANDA",
-          "probability": 0.535,
-          "market_id": "KXCS2GAME-26DEC260400KOMEAC-KOM",
-          "best_bid": 0.51,
-          "best_ask": 0.56,
-          "best_bid_size": 69.0,
-          "best_ask_size": 111.0,
-          "last_price": 0.56
+          "name": "Team Resilience",
+          "probability": 0.705,
+          "market_id": "KXDOTA2GAME-26DEC260000RESCLO-RES",
+          "best_bid": 0.69,
+          "best_ask": 0.72,
+          "best_bid_size": 71.0,
+          "best_ask_size": 333.0,
+          "last_price": 0.7,
+          "previous_price": 0.7
         },
         {
-          "name": "Esport Academy Copenhagen",
-          "probability": 0.45,
-          "market_id": "KXCS2GAME-26DEC260400KOMEAC-EAC",
-          "best_bid": 0.43,
-          "best_ask": 0.47,
-          "best_bid_size": 94.0,
-          "best_ask_size": 40.0,
-          "last_price": 0.45
+          "name": "Cloud Rising",
+          "probability": 0.295,
+          "market_id": "KXDOTA2GAME-26DEC260000RESCLO-CLO",
+          "best_bid": 0.28,
+          "best_ask": 0.31,
+          "best_bid_size": 206.0,
+          "best_ask_size": 86.0
         }
       ],
       "stats": {
-        "volume_24h_contracts": 484.79,
-        "volume_total_contracts": 493.45,
-        "open_interest_contracts": 491.45
+        "volume_24h_contracts": 4.13,
+        "volume_total_contracts": 5.51,
+        "open_interest_contracts": 5.51
       },
-      "checked_at": "2026-12-25T15:46:04Z",
+      "checked_at": "2026-12-25T19:00:32Z",
       "verification": "open_match_winner_market",
       "provider": "kalshi",
-      "source_url": "https://kalshi.com/markets/kxcs2game/counter-strike-2-game/kxcs2game-26dec260400komeac"
+      "source_url": "https://kalshi.com/markets/kxdota2game/dota-2-game/kxdota2game-26dec260000resclo"
     },
     {
       "id": "kalshi-kxnflgame-26dec25larsea",
@@ -638,10 +634,10 @@
           "market_id": "KXNFLGAME-26DEC25LARSEA-SEA",
           "best_bid": 0.64,
           "best_ask": 0.65,
-          "best_bid_size": 349197.45,
-          "best_ask_size": 3899540.2,
+          "best_bid_size": 321245.94,
+          "best_ask_size": 4102984.27,
           "last_price": 0.65,
-          "previous_price": 0.65
+          "previous_price": 0.64
         },
         {
           "name": "Los Angeles R",
@@ -649,18 +645,18 @@
           "market_id": "KXNFLGAME-26DEC25LARSEA-LAR",
           "best_bid": 0.35,
           "best_ask": 0.36,
-          "best_bid_size": 124597.45,
-          "best_ask_size": 3813878.61,
+          "best_bid_size": 136034.36,
+          "best_ask_size": 4211506.48,
           "last_price": 0.36,
           "previous_price": 0.36
         }
       ],
       "stats": {
-        "volume_24h_contracts": 292245.24,
-        "volume_total_contracts": 553123.88,
-        "open_interest_contracts": 507168.46
+        "volume_24h_contracts": 482125.95,
+        "volume_total_contracts": 762704.28,
+        "open_interest_contracts": 711555.28
       },
-      "checked_at": "2026-12-25T15:46:04Z",
+      "checked_at": "2026-12-25T19:00:32Z",
       "verification": "open_match_winner_market",
       "provider": "kalshi",
       "source_url": "https://kalshi.com/markets/kxnflgame/nfl-game/kxnflgame-26dec25larsea"
@@ -681,10 +677,10 @@
           "market_id": "KXNBAGAME-26DEC25OKCMIN-OKC",
           "best_bid": 0.37,
           "best_ask": 0.38,
-          "best_bid_size": 352.0,
-          "best_ask_size": 43114.36,
+          "best_bid_size": 3074.74,
+          "best_ask_size": 254197.64,
           "last_price": 0.38,
-          "previous_price": 0.35
+          "previous_price": 0.34
         },
         {
           "name": "Minnesota",
@@ -692,18 +688,18 @@
           "market_id": "KXNBAGAME-26DEC25OKCMIN-MIN",
           "best_bid": 0.62,
           "best_ask": 0.63,
-          "best_bid_size": 11895.29,
-          "best_ask_size": 45593.42,
+          "best_bid_size": 6175.46,
+          "best_ask_size": 107606.0,
           "last_price": 0.63,
           "previous_price": 0.67
         }
       ],
       "stats": {
-        "volume_24h_contracts": 54113.55,
-        "volume_total_contracts": 83908.88,
-        "open_interest_contracts": 60324.41
+        "volume_24h_contracts": 72871.79,
+        "volume_total_contracts": 107044.43,
+        "open_interest_contracts": 82628.5
       },
-      "checked_at": "2026-12-25T15:46:04Z",
+      "checked_at": "2026-12-25T19:00:32Z",
       "verification": "open_match_winner_market",
       "provider": "kalshi",
       "source_url": "https://kalshi.com/markets/kxnbagame/nba-game/kxnbagame-26dec25okcmin"
@@ -724,10 +720,10 @@
           "market_id": "KXEPLGAME-26DEC26IPSBRE-IPS",
           "best_bid": 0.19,
           "best_ask": 0.2,
-          "best_bid_size": 48568.34,
-          "best_ask_size": 15250.13,
-          "last_price": 0.2,
-          "previous_price": 0.2
+          "best_bid_size": 11620.29,
+          "best_ask_size": 89971.96,
+          "last_price": 0.19,
+          "previous_price": 0.19
         },
         {
           "name": "平局",
@@ -735,9 +731,9 @@
           "market_id": "KXEPLGAME-26DEC26IPSBRE-TIE",
           "best_bid": 0.22,
           "best_ask": 0.23,
-          "best_bid_size": 13959.27,
-          "best_ask_size": 76262.55,
-          "last_price": 0.23,
+          "best_bid_size": 9644.81,
+          "best_ask_size": 98225.09,
+          "last_price": 0.22,
           "previous_price": 0.23
         },
         {
@@ -746,63 +742,64 @@
           "market_id": "KXEPLGAME-26DEC26IPSBRE-BRE",
           "best_bid": 0.58,
           "best_ask": 0.59,
-          "best_bid_size": 537.93,
-          "best_ask_size": 104559.18,
+          "best_bid_size": 9476.28,
+          "best_ask_size": 64211.18,
           "last_price": 0.59,
           "previous_price": 0.58
         }
       ],
       "stats": {
-        "volume_24h_contracts": 4374.81,
-        "volume_total_contracts": 25717.31,
-        "open_interest_contracts": 23075.71
+        "volume_24h_contracts": 4650.49,
+        "volume_total_contracts": 26263.63,
+        "open_interest_contracts": 23616.2
       },
-      "checked_at": "2026-12-25T15:46:04Z",
+      "checked_at": "2026-12-25T19:00:32Z",
       "verification": "open_match_winner_market",
       "provider": "kalshi",
       "source_url": "https://kalshi.com/markets/kxeplgame/english-premier-league-game/kxeplgame-26dec26ipsbre"
     },
     {
-      "id": "kalshi-kxvalorantgame-26dec261100ttpcfic",
-      "title": "Trigon Titans vs. Pcific Esports",
+      "id": "kalshi-kxdota2game-26dec260300ttxtreme",
+      "title": "Team Tidebound vs. Xtreme Gaming",
       "category": "esports",
-      "league": "Valorant",
-      "start_time": "2026-12-26T20:00:00Z",
+      "league": "Dota 2",
+      "start_time": "2026-12-26T12:00:00Z",
       "time_kind": "kickoff",
       "best_of": null,
       "competition": null,
       "outcomes": [
         {
-          "name": "Trigon Titans",
-          "probability": 0.385,
-          "market_id": "KXVALORANTGAME-26DEC261100TTPCFIC-TT",
-          "best_bid": 0.38,
-          "best_ask": 0.39,
-          "best_bid_size": 125.0,
-          "best_ask_size": 32.0,
-          "last_price": 0.41
+          "name": "Team Tidebound",
+          "probability": 0.265,
+          "market_id": "KXDOTA2GAME-26DEC260300TTXTREME-TT",
+          "best_bid": 0.26,
+          "best_ask": 0.27,
+          "best_bid_size": 64.0,
+          "best_ask_size": 266.0,
+          "last_price": 0.33,
+          "previous_price": 0.33
         },
         {
-          "name": "Pcific Esports",
-          "probability": 0.62,
-          "market_id": "KXVALORANTGAME-26DEC261100TTPCFIC-PCFIC",
-          "best_bid": 0.61,
-          "best_ask": 0.63,
-          "best_bid_size": 32.0,
-          "best_ask_size": 2239.27,
-          "last_price": 0.63,
-          "previous_price": 0.62
+          "name": "Xtreme Gaming",
+          "probability": 0.725,
+          "market_id": "KXDOTA2GAME-26DEC260300TTXTREME-XTREME",
+          "best_bid": 0.71,
+          "best_ask": 0.74,
+          "best_bid_size": 550.0,
+          "best_ask_size": 374.0,
+          "last_price": 0.7,
+          "previous_price": 0.7
         }
       ],
       "stats": {
-        "volume_24h_contracts": 211.48,
-        "volume_total_contracts": 420.65,
-        "open_interest_contracts": 378.9
+        "volume_24h_contracts": 0.0,
+        "volume_total_contracts": 12.56,
+        "open_interest_contracts": 12.56
       },
-      "checked_at": "2026-12-25T15:46:04Z",
+      "checked_at": "2026-12-25T19:00:32Z",
       "verification": "open_match_winner_market",
       "provider": "kalshi",
-      "source_url": "https://kalshi.com/markets/kxvalorantgame/valorant-game-winner/kxvalorantgame-26dec261100ttpcfic"
+      "source_url": "https://kalshi.com/markets/kxdota2game/dota-2-game/kxdota2game-26dec260300ttxtreme"
     },
     {
       "id": "kalshi-kxnflgame-26dec26cinind",
@@ -820,29 +817,29 @@
           "market_id": "KXNFLGAME-26DEC26CININD-IND",
           "best_bid": 0.22,
           "best_ask": 0.23,
-          "best_bid_size": 99001.71,
-          "best_ask_size": 1169100.09,
+          "best_bid_size": 18290.02,
+          "best_ask_size": 1018477.39,
           "last_price": 0.23,
           "previous_price": 0.23
         },
         {
           "name": "Cincinnati",
-          "probability": 0.775,
+          "probability": 0.785,
           "market_id": "KXNFLGAME-26DEC26CININD-CIN",
-          "best_bid": 0.77,
-          "best_ask": 0.78,
-          "best_bid_size": 122683.54,
-          "best_ask_size": 1190998.02,
-          "last_price": 0.78,
+          "best_bid": 0.78,
+          "best_ask": 0.79,
+          "best_bid_size": 524.17,
+          "best_ask_size": 595006.67,
+          "last_price": 0.79,
           "previous_price": 0.78
         }
       ],
       "stats": {
-        "volume_24h_contracts": 44316.86,
-        "volume_total_contracts": 113071.1,
-        "open_interest_contracts": 99627.26
+        "volume_24h_contracts": 83241.67,
+        "volume_total_contracts": 1268015.03,
+        "open_interest_contracts": 1250668.21
       },
-      "checked_at": "2026-12-25T15:46:04Z",
+      "checked_at": "2026-12-25T19:00:32Z",
       "verification": "open_match_winner_market",
       "provider": "kalshi",
       "source_url": "https://kalshi.com/markets/kxnflgame/nfl-game/kxnflgame-26dec26cinind"
@@ -863,29 +860,29 @@
           "market_id": "KXNBAGAME-26DEC25DENGSW-DEN",
           "best_bid": 0.63,
           "best_ask": 0.64,
-          "best_bid_size": 4431.23,
-          "best_ask_size": 63471.82,
-          "last_price": 0.64,
-          "previous_price": 0.59
+          "best_bid_size": 3372.02,
+          "best_ask_size": 11256.75,
+          "last_price": 0.63,
+          "previous_price": 0.6
         },
         {
           "name": "Golden State",
-          "probability": 0.365,
+          "probability": 0.375,
           "market_id": "KXNBAGAME-26DEC25DENGSW-GSW",
-          "best_bid": 0.36,
-          "best_ask": 0.37,
-          "best_bid_size": 63703.03,
-          "best_ask_size": 5241.85,
-          "last_price": 0.37,
+          "best_bid": 0.37,
+          "best_ask": 0.38,
+          "best_bid_size": 14.74,
+          "best_ask_size": 68228.11,
+          "last_price": 0.38,
           "previous_price": 0.42
         }
       ],
       "stats": {
-        "volume_24h_contracts": 99858.28,
-        "volume_total_contracts": 212108.69,
-        "open_interest_contracts": 131604.99
+        "volume_24h_contracts": 118580.41,
+        "volume_total_contracts": 238985.73,
+        "open_interest_contracts": 156521.32
       },
-      "checked_at": "2026-12-25T15:46:04Z",
+      "checked_at": "2026-12-25T19:00:32Z",
       "verification": "open_match_winner_market",
       "provider": "kalshi",
       "source_url": "https://kalshi.com/markets/kxnbagame/nba-game/kxnbagame-26dec25dengsw"
@@ -906,8 +903,8 @@
           "market_id": "KXEPLGAME-26DEC26TOTBOU-TOT",
           "best_bid": 0.42,
           "best_ask": 0.43,
-          "best_bid_size": 60400.37,
-          "best_ask_size": 25021.15,
+          "best_bid_size": 66247.07,
+          "best_ask_size": 24412.14,
           "last_price": 0.43,
           "previous_price": 0.43
         },
@@ -917,74 +914,73 @@
           "market_id": "KXEPLGAME-26DEC26TOTBOU-TIE",
           "best_bid": 0.27,
           "best_ask": 0.28,
-          "best_bid_size": 9786.18,
-          "best_ask_size": 129991.92,
+          "best_bid_size": 9782.18,
+          "best_ask_size": 136049.12,
           "last_price": 0.28,
           "previous_price": 0.28
         },
         {
           "name": "Bournemouth",
-          "probability": 0.295,
+          "probability": 0.3,
           "market_id": "KXEPLGAME-26DEC26TOTBOU-BOU",
           "best_bid": 0.29,
-          "best_ask": 0.3,
-          "best_bid_size": 39224.46,
-          "best_ask_size": 43201.67,
-          "last_price": 0.3,
+          "best_ask": 0.31,
+          "best_bid_size": 40595.02,
+          "best_ask_size": 132774.02,
+          "last_price": 0.31,
           "previous_price": 0.31
         }
       ],
       "stats": {
-        "volume_24h_contracts": 5432.79,
-        "volume_total_contracts": 22929.81,
-        "open_interest_contracts": 20189.61
+        "volume_24h_contracts": 6653.0,
+        "volume_total_contracts": 24865.91,
+        "open_interest_contracts": 21732.71
       },
-      "checked_at": "2026-12-25T15:46:04Z",
+      "checked_at": "2026-12-25T19:00:32Z",
       "verification": "open_match_winner_market",
       "provider": "kalshi",
       "source_url": "https://kalshi.com/markets/kxeplgame/english-premier-league-game/kxeplgame-26dec26totbou"
     },
     {
-      "id": "kalshi-kxvalorantgame-26dec270630effut",
-      "title": "Eternal Fire vs. FUT Esports",
+      "id": "kalshi-kxcs2game-26dec260400komeac",
+      "title": "KOMANDA vs. Esport Academy Copenhagen",
       "category": "esports",
-      "league": "Valorant",
-      "start_time": "2026-12-27T15:30:00Z",
+      "league": "CS2",
+      "start_time": "2026-12-26T13:00:00Z",
       "time_kind": "kickoff",
       "best_of": null,
       "competition": null,
       "outcomes": [
         {
-          "name": "Eternal Fire",
-          "probability": 0.265,
-          "market_id": "KXVALORANTGAME-26DEC270630EFFUT-EF",
-          "best_bid": 0.25,
-          "best_ask": 0.28,
-          "best_bid_size": 57.0,
-          "best_ask_size": 177.95,
-          "last_price": 0.29
+          "name": "KOMANDA",
+          "probability": 0.54,
+          "market_id": "KXCS2GAME-26DEC260400KOMEAC-KOM",
+          "best_bid": 0.52,
+          "best_ask": 0.56,
+          "best_bid_size": 140.0,
+          "best_ask_size": 2.0,
+          "last_price": 0.53
         },
         {
-          "name": "FUT Esports",
-          "probability": 0.73,
-          "market_id": "KXVALORANTGAME-26DEC270630EFFUT-FUT",
-          "best_bid": 0.71,
-          "best_ask": 0.75,
-          "best_bid_size": 205.0,
-          "best_ask_size": 2.0,
-          "last_price": 0.73,
-          "previous_price": 0.72
+          "name": "Esport Academy Copenhagen",
+          "probability": 0.455,
+          "market_id": "KXCS2GAME-26DEC260400KOMEAC-EAC",
+          "best_bid": 0.44,
+          "best_ask": 0.47,
+          "best_bid_size": 9.0,
+          "best_ask_size": 39.0,
+          "last_price": 0.48
         }
       ],
       "stats": {
-        "volume_24h_contracts": 1073.51,
-        "volume_total_contracts": 1493.27,
-        "open_interest_contracts": 1493.27
+        "volume_24h_contracts": 586.33,
+        "volume_total_contracts": 586.33,
+        "open_interest_contracts": 542.33
       },
-      "checked_at": "2026-12-25T15:46:04Z",
+      "checked_at": "2026-12-25T19:00:32Z",
       "verification": "open_match_winner_market",
       "provider": "kalshi",
-      "source_url": "https://kalshi.com/markets/kxvalorantgame/valorant-game-winner/kxvalorantgame-26dec270630effut"
+      "source_url": "https://kalshi.com/markets/kxcs2game/counter-strike-2-game/kxcs2game-26dec260400komeac"
     },
     {
       "id": "kalshi-kxnhlgame-26dec26tbfla",
@@ -1002,29 +998,29 @@
           "market_id": "KXNHLGAME-26DEC26TBFLA-FLA",
           "best_bid": 0.53,
           "best_ask": 0.54,
-          "best_bid_size": 575.8,
-          "best_ask_size": 10737.79,
+          "best_bid_size": 709.8,
+          "best_ask_size": 10716.16,
           "last_price": 0.54,
-          "previous_price": 0.54
+          "previous_price": 0.53
         },
         {
           "name": "Tampa Bay",
-          "probability": 0.47,
+          "probability": 0.465,
           "market_id": "KXNHLGAME-26DEC26TBFLA-TB",
           "best_bid": 0.46,
-          "best_ask": 0.48,
-          "best_bid_size": 3924.16,
-          "best_ask_size": 13863.59,
+          "best_ask": 0.47,
+          "best_bid_size": 3987.25,
+          "best_ask_size": 788.0,
           "last_price": 0.48,
           "previous_price": 0.47
         }
       ],
       "stats": {
-        "volume_24h_contracts": 14295.5,
-        "volume_total_contracts": 29140.79,
-        "open_interest_contracts": 16240.17
+        "volume_24h_contracts": 12063.76,
+        "volume_total_contracts": 29388.25,
+        "open_interest_contracts": 16475.81
       },
-      "checked_at": "2026-12-25T15:46:04Z",
+      "checked_at": "2026-12-25T19:00:32Z",
       "verification": "open_match_winner_market",
       "provider": "kalshi",
       "source_url": "https://kalshi.com/markets/kxnhlgame/nhl-game/kxnhlgame-26dec26tbfla"
@@ -1041,33 +1037,33 @@
       "outcomes": [
         {
           "name": "Portland",
-          "probability": 0.62,
+          "probability": 0.65,
           "market_id": "KXNBAGAME-26DEC26PORWAS-POR",
-          "best_bid": 0.61,
-          "best_ask": 0.63,
-          "best_bid_size": 152.0,
-          "best_ask_size": 326.0,
-          "last_price": 0.63,
-          "previous_price": 0.66
+          "best_bid": 0.64,
+          "best_ask": 0.66,
+          "best_bid_size": 82.53,
+          "best_ask_size": 1359.83,
+          "last_price": 0.66,
+          "previous_price": 0.63
         },
         {
           "name": "Washington",
-          "probability": 0.385,
+          "probability": 0.375,
           "market_id": "KXNBAGAME-26DEC26PORWAS-WAS",
-          "best_bid": 0.38,
-          "best_ask": 0.39,
-          "best_bid_size": 43.01,
-          "best_ask_size": 161.61,
-          "last_price": 0.39,
+          "best_bid": 0.37,
+          "best_ask": 0.38,
+          "best_bid_size": 1.0,
+          "best_ask_size": 3474.7,
+          "last_price": 0.38,
           "previous_price": 0.38
         }
       ],
       "stats": {
-        "volume_24h_contracts": 4095.42,
-        "volume_total_contracts": 7369.41,
-        "open_interest_contracts": 6256.58
+        "volume_24h_contracts": 4047.41,
+        "volume_total_contracts": 7960.61,
+        "open_interest_contracts": 6768.75
       },
-      "checked_at": "2026-12-25T15:46:04Z",
+      "checked_at": "2026-12-25T19:00:32Z",
       "verification": "open_match_winner_market",
       "provider": "kalshi",
       "source_url": "https://kalshi.com/markets/kxnbagame/nba-game/kxnbagame-26dec26porwas"
@@ -1084,47 +1080,90 @@
       "outcomes": [
         {
           "name": "Hull City",
-          "probability": 0.155,
+          "probability": 0.145,
           "market_id": "KXEPLGAME-26DEC26HULLFC-HUL",
-          "best_bid": 0.15,
-          "best_ask": 0.16,
-          "best_bid_size": 25894.94,
-          "best_ask_size": 96188.99,
-          "last_price": 0.16,
+          "best_bid": 0.14,
+          "best_ask": 0.15,
+          "best_bid_size": 52163.93,
+          "best_ask_size": 77091.75,
+          "last_price": 0.15,
           "previous_price": 0.16
         },
         {
           "name": "平局",
-          "probability": 0.205,
+          "probability": 0.195,
           "market_id": "KXEPLGAME-26DEC26HULLFC-TIE",
-          "best_bid": 0.2,
-          "best_ask": 0.21,
-          "best_bid_size": 2980.02,
-          "best_ask_size": 93652.1,
-          "last_price": 0.21,
-          "previous_price": 0.21
+          "best_bid": 0.19,
+          "best_ask": 0.2,
+          "best_bid_size": 34760.28,
+          "best_ask_size": 35102.56,
+          "last_price": 0.19,
+          "previous_price": 0.22
         },
         {
           "name": "Liverpool",
-          "probability": 0.645,
+          "probability": 0.655,
           "market_id": "KXEPLGAME-26DEC26HULLFC-LFC",
-          "best_bid": 0.64,
-          "best_ask": 0.65,
-          "best_bid_size": 36681.53,
-          "best_ask_size": 60885.17,
-          "last_price": 0.65,
+          "best_bid": 0.65,
+          "best_ask": 0.66,
+          "best_bid_size": 31029.59,
+          "best_ask_size": 76682.4,
+          "last_price": 0.66,
           "previous_price": 0.63
         }
       ],
       "stats": {
-        "volume_24h_contracts": 23708.98,
-        "volume_total_contracts": 57608.96,
-        "open_interest_contracts": 52175.55
+        "volume_24h_contracts": 51194.88,
+        "volume_total_contracts": 89907.16,
+        "open_interest_contracts": 79712.29
       },
-      "checked_at": "2026-12-25T15:46:04Z",
+      "checked_at": "2026-12-25T19:00:32Z",
       "verification": "open_match_winner_market",
       "provider": "kalshi",
       "source_url": "https://kalshi.com/markets/kxeplgame/english-premier-league-game/kxeplgame-26dec26hullfc"
+    },
+    {
+      "id": "kalshi-kxdota2game-26dec2409004pyes",
+      "title": "4Pirates vs. Yellow Submarine",
+      "category": "esports",
+      "league": "Dota 2",
+      "start_time": "2026-12-26T14:00:00Z",
+      "time_kind": "market_close",
+      "best_of": null,
+      "competition": null,
+      "outcomes": [
+        {
+          "name": "4Pirates",
+          "probability": 0.125,
+          "market_id": "KXDOTA2GAME-26DEC2409004PYES-4P",
+          "best_bid": 0.11,
+          "best_ask": 0.14,
+          "best_bid_size": 156.55,
+          "best_ask_size": 9.47,
+          "last_price": 0.1,
+          "previous_price": 0.05
+        },
+        {
+          "name": "Yellow Submarine",
+          "probability": 0.865,
+          "market_id": "KXDOTA2GAME-26DEC2409004PYES-YES",
+          "best_bid": 0.85,
+          "best_ask": 0.88,
+          "best_bid_size": 47.48,
+          "best_ask_size": 118.05,
+          "last_price": 0.88,
+          "previous_price": 0.95
+        }
+      ],
+      "stats": {
+        "volume_24h_contracts": 16655.23,
+        "volume_total_contracts": 27425.23,
+        "open_interest_contracts": 17111.85
+      },
+      "checked_at": "2026-12-25T19:00:32Z",
+      "verification": "open_match_winner_market",
+      "provider": "kalshi",
+      "source_url": "https://kalshi.com/markets/kxdota2game/dota-2-game/kxdota2game-26dec2409004pyes"
     },
     {
       "id": "kalshi-kxnhlgame-26dec26detnsh",
@@ -1142,10 +1181,10 @@
           "market_id": "KXNHLGAME-26DEC26DETNSH-NSH",
           "best_bid": 0.57,
           "best_ask": 0.58,
-          "best_bid_size": 2439.21,
-          "best_ask_size": 1557.61,
+          "best_bid_size": 2176.05,
+          "best_ask_size": 1532.5,
           "last_price": 0.58,
-          "previous_price": 0.6
+          "previous_price": 0.59
         },
         {
           "name": "Detroit",
@@ -1153,18 +1192,18 @@
           "market_id": "KXNHLGAME-26DEC26DETNSH-DET",
           "best_bid": 0.41,
           "best_ask": 0.43,
-          "best_bid_size": 8581.6,
-          "best_ask_size": 6217.16,
+          "best_bid_size": 8098.24,
+          "best_ask_size": 6863.85,
           "last_price": 0.43,
           "previous_price": 0.42
         }
       ],
       "stats": {
-        "volume_24h_contracts": 961.49,
-        "volume_total_contracts": 3973.64,
-        "open_interest_contracts": 3257.81
+        "volume_24h_contracts": 953.44,
+        "volume_total_contracts": 4003.22,
+        "open_interest_contracts": 3262.28
       },
-      "checked_at": "2026-12-25T15:46:04Z",
+      "checked_at": "2026-12-25T19:00:32Z",
       "verification": "open_match_winner_market",
       "provider": "kalshi",
       "source_url": "https://kalshi.com/markets/kxnhlgame/nhl-game/kxnhlgame-26dec26detnsh"
@@ -1185,29 +1224,29 @@
           "market_id": "KXNBAGAME-26DEC26CHAATL-CHA",
           "best_bid": 0.35,
           "best_ask": 0.36,
-          "best_bid_size": 251.0,
-          "best_ask_size": 2.35,
+          "best_bid_size": 1.0,
+          "best_ask_size": 797.98,
           "last_price": 0.36,
-          "previous_price": 0.35
+          "previous_price": 0.34
         },
         {
           "name": "Atlanta",
-          "probability": 0.655,
+          "probability": 0.66,
           "market_id": "KXNBAGAME-26DEC26CHAATL-ATL",
           "best_bid": 0.65,
-          "best_ask": 0.66,
-          "best_bid_size": 9.2,
-          "best_ask_size": 790.14,
-          "last_price": 0.66,
-          "previous_price": 0.66
+          "best_ask": 0.67,
+          "best_bid_size": 10.2,
+          "best_ask_size": 793.42,
+          "last_price": 0.67,
+          "previous_price": 0.68
         }
       ],
       "stats": {
-        "volume_24h_contracts": 6303.32,
-        "volume_total_contracts": 9920.11,
-        "open_interest_contracts": 8208.88
+        "volume_24h_contracts": 6617.61,
+        "volume_total_contracts": 10387.91,
+        "open_interest_contracts": 8676.68
       },
-      "checked_at": "2026-12-25T15:46:04Z",
+      "checked_at": "2026-12-25T19:00:32Z",
       "verification": "open_match_winner_market",
       "provider": "kalshi",
       "source_url": "https://kalshi.com/markets/kxnbagame/nba-game/kxnbagame-26dec26chaatl"
@@ -1228,8 +1267,8 @@
           "market_id": "KXEPLGAME-26DEC26NEWMCI-NEW",
           "best_bid": 0.24,
           "best_ask": 0.25,
-          "best_bid_size": 26275.49,
-          "best_ask_size": 19263.37,
+          "best_bid_size": 33192.82,
+          "best_ask_size": 25131.43,
           "last_price": 0.25,
           "previous_price": 0.25
         },
@@ -1239,8 +1278,8 @@
           "market_id": "KXEPLGAME-26DEC26NEWMCI-TIE",
           "best_bid": 0.23,
           "best_ask": 0.24,
-          "best_bid_size": 11467.81,
-          "best_ask_size": 95651.74,
+          "best_bid_size": 10250.81,
+          "best_ask_size": 97870.44,
           "last_price": 0.24,
           "previous_price": 0.24
         },
@@ -1250,21 +1289,63 @@
           "market_id": "KXEPLGAME-26DEC26NEWMCI-MCI",
           "best_bid": 0.52,
           "best_ask": 0.53,
-          "best_bid_size": 1225.07,
-          "best_ask_size": 67140.66,
+          "best_bid_size": 25153.7,
+          "best_ask_size": 79213.56,
           "last_price": 0.53,
           "previous_price": 0.53
         }
       ],
       "stats": {
-        "volume_24h_contracts": 13978.4,
-        "volume_total_contracts": 82633.72,
-        "open_interest_contracts": 64995.03
+        "volume_24h_contracts": 13626.43,
+        "volume_total_contracts": 84572.01,
+        "open_interest_contracts": 66930.79
       },
-      "checked_at": "2026-12-25T15:46:04Z",
+      "checked_at": "2026-12-25T19:00:32Z",
       "verification": "open_match_winner_market",
       "provider": "kalshi",
       "source_url": "https://kalshi.com/markets/kxeplgame/english-premier-league-game/kxeplgame-26dec26newmci"
+    },
+    {
+      "id": "kalshi-kxvalorantgame-26dec261100ttpcfic",
+      "title": "Trigon Titans vs. Pcific Esports",
+      "category": "esports",
+      "league": "Valorant",
+      "start_time": "2026-12-26T20:00:00Z",
+      "time_kind": "kickoff",
+      "best_of": null,
+      "competition": null,
+      "outcomes": [
+        {
+          "name": "Trigon Titans",
+          "probability": 0.385,
+          "market_id": "KXVALORANTGAME-26DEC261100TTPCFIC-TT",
+          "best_bid": 0.38,
+          "best_ask": 0.39,
+          "best_bid_size": 10.0,
+          "best_ask_size": 84.0,
+          "last_price": 0.41
+        },
+        {
+          "name": "Pcific Esports",
+          "probability": 0.62,
+          "market_id": "KXVALORANTGAME-26DEC261100TTPCFIC-PCFIC",
+          "best_bid": 0.61,
+          "best_ask": 0.63,
+          "best_bid_size": 32.0,
+          "best_ask_size": 2354.0,
+          "last_price": 0.63,
+          "previous_price": 0.62
+        }
+      ],
+      "stats": {
+        "volume_24h_contracts": 199.09,
+        "volume_total_contracts": 424.4,
+        "open_interest_contracts": 382.65
+      },
+      "checked_at": "2026-12-25T19:00:32Z",
+      "verification": "open_match_winner_market",
+      "provider": "kalshi",
+      "source_url": "https://kalshi.com/markets/kxvalorantgame/valorant-game-winner/kxvalorantgame-26dec261100ttpcfic"
     },
     {
       "id": "kalshi-kxnhlgame-26dec26njbuf",
@@ -1282,8 +1363,8 @@
           "market_id": "KXNHLGAME-26DEC26NJBUF-BUF",
           "best_bid": 0.43,
           "best_ask": 0.44,
-          "best_bid_size": 495.0,
-          "best_ask_size": 8487.72,
+          "best_bid_size": 416.0,
+          "best_ask_size": 8144.85,
           "last_price": 0.44,
           "previous_price": 0.44
         },
@@ -1293,18 +1374,18 @@
           "market_id": "KXNHLGAME-26DEC26NJBUF-NJ",
           "best_bid": 0.56,
           "best_ask": 0.57,
-          "best_bid_size": 4186.04,
-          "best_ask_size": 7015.21,
+          "best_bid_size": 4250.13,
+          "best_ask_size": 4011.1,
           "last_price": 0.57,
-          "previous_price": 0.58
+          "previous_price": 0.57
         }
       ],
       "stats": {
-        "volume_24h_contracts": 6496.71,
-        "volume_total_contracts": 22322.63,
-        "open_interest_contracts": 19684.11
+        "volume_24h_contracts": 6125.44,
+        "volume_total_contracts": 22756.31,
+        "open_interest_contracts": 20023.97
       },
-      "checked_at": "2026-12-25T15:46:04Z",
+      "checked_at": "2026-12-25T19:00:32Z",
       "verification": "open_match_winner_market",
       "provider": "kalshi",
       "source_url": "https://kalshi.com/markets/kxnhlgame/nhl-game/kxnhlgame-26dec26njbuf"
@@ -1321,33 +1402,33 @@
       "outcomes": [
         {
           "name": "Indiana",
-          "probability": 0.605,
+          "probability": 0.585,
           "market_id": "KXNBAGAME-26DEC26INDUTA-IND",
-          "best_bid": 0.6,
-          "best_ask": 0.61,
-          "best_bid_size": 1072.0,
-          "best_ask_size": 1094.81,
-          "last_price": 0.61,
-          "previous_price": 0.61
+          "best_bid": 0.58,
+          "best_ask": 0.59,
+          "best_bid_size": 849.81,
+          "best_ask_size": 1125.19,
+          "last_price": 0.59,
+          "previous_price": 0.64
         },
         {
           "name": "Utah",
-          "probability": 0.405,
+          "probability": 0.415,
           "market_id": "KXNBAGAME-26DEC26INDUTA-UTA",
-          "best_bid": 0.4,
-          "best_ask": 0.41,
-          "best_bid_size": 387.53,
-          "best_ask_size": 1479.47,
-          "last_price": 0.41,
-          "previous_price": 0.4
+          "best_bid": 0.41,
+          "best_ask": 0.42,
+          "best_bid_size": 212.4,
+          "best_ask_size": 866.12,
+          "last_price": 0.42,
+          "previous_price": 0.38
         }
       ],
       "stats": {
-        "volume_24h_contracts": 5152.24,
-        "volume_total_contracts": 29452.09,
-        "open_interest_contracts": 22516.63
+        "volume_24h_contracts": 6405.85,
+        "volume_total_contracts": 31395.57,
+        "open_interest_contracts": 22881.73
       },
-      "checked_at": "2026-12-25T15:46:04Z",
+      "checked_at": "2026-12-25T19:00:32Z",
       "verification": "open_match_winner_market",
       "provider": "kalshi",
       "source_url": "https://kalshi.com/markets/kxnbagame/nba-game/kxnbagame-26dec26induta"
@@ -1368,19 +1449,19 @@
           "market_id": "KXEPLGAME-26DEC27COVCFC-COV",
           "best_bid": 0.19,
           "best_ask": 0.2,
-          "best_bid_size": 13626.24,
-          "best_ask_size": 5143.93,
-          "last_price": 0.19,
-          "previous_price": 0.19
+          "best_bid_size": 12916.53,
+          "best_ask_size": 3768.55,
+          "last_price": 0.2,
+          "previous_price": 0.2
         },
         {
           "name": "平局",
-          "probability": 0.22,
+          "probability": 0.215,
           "market_id": "KXEPLGAME-26DEC27COVCFC-TIE",
           "best_bid": 0.21,
-          "best_ask": 0.23,
-          "best_bid_size": 21668.74,
-          "best_ask_size": 44469.25,
+          "best_ask": 0.22,
+          "best_bid_size": 19623.65,
+          "best_ask_size": 2020.0,
           "last_price": 0.22,
           "previous_price": 0.22
         },
@@ -1390,21 +1471,62 @@
           "market_id": "KXEPLGAME-26DEC27COVCFC-CFC",
           "best_bid": 0.58,
           "best_ask": 0.59,
-          "best_bid_size": 17299.79,
-          "best_ask_size": 80483.19,
+          "best_bid_size": 21885.9,
+          "best_ask_size": 88619.73,
           "last_price": 0.59,
           "previous_price": 0.59
         }
       ],
       "stats": {
-        "volume_24h_contracts": 4201.75,
-        "volume_total_contracts": 28795.15,
-        "open_interest_contracts": 27717.73
+        "volume_24h_contracts": 3069.61,
+        "volume_total_contracts": 28824.78,
+        "open_interest_contracts": 27747.36
       },
-      "checked_at": "2026-12-25T15:46:04Z",
+      "checked_at": "2026-12-25T19:00:32Z",
       "verification": "open_match_winner_market",
       "provider": "kalshi",
       "source_url": "https://kalshi.com/markets/kxeplgame/english-premier-league-game/kxeplgame-26dec27covcfc"
+    },
+    {
+      "id": "kalshi-kxdota2game-26dec250800chfro",
+      "title": "CyberHero vs. Froglings",
+      "category": "esports",
+      "league": "Dota 2",
+      "start_time": "2026-12-27T13:00:00Z",
+      "time_kind": "market_close",
+      "best_of": null,
+      "competition": null,
+      "outcomes": [
+        {
+          "name": "CyberHero",
+          "probability": 0.65,
+          "market_id": "KXDOTA2GAME-26DEC250800CHFRO-CH",
+          "best_bid": 0.62,
+          "best_ask": 0.68,
+          "best_bid_size": 121.0,
+          "best_ask_size": 111.0,
+          "last_price": 0.65
+        },
+        {
+          "name": "Froglings",
+          "probability": 0.34,
+          "market_id": "KXDOTA2GAME-26DEC250800CHFRO-FRO",
+          "best_bid": 0.3,
+          "best_ask": 0.38,
+          "best_bid_size": 153.0,
+          "best_ask_size": 121.0,
+          "last_price": 0.35
+        }
+      ],
+      "stats": {
+        "volume_24h_contracts": 1129.43,
+        "volume_total_contracts": 1129.43,
+        "open_interest_contracts": 1126.43
+      },
+      "checked_at": "2026-12-25T19:00:32Z",
+      "verification": "open_match_winner_market",
+      "provider": "kalshi",
+      "source_url": "https://kalshi.com/markets/kxdota2game/dota-2-game/kxdota2game-26dec250800chfro"
     },
     {
       "id": "kalshi-kxnhlgame-26dec26nyibos",
@@ -1423,9 +1545,9 @@
           "best_bid": 0.54,
           "best_ask": 0.55,
           "best_bid_size": 9.89,
-          "best_ask_size": 8655.8,
+          "best_ask_size": 8720.89,
           "last_price": 0.55,
-          "previous_price": 0.53
+          "previous_price": 0.54
         },
         {
           "name": "New York I",
@@ -1433,18 +1555,18 @@
           "market_id": "KXNHLGAME-26DEC26NYIBOS-NYI",
           "best_bid": 0.45,
           "best_ask": 0.47,
-          "best_bid_size": 4417.52,
-          "best_ask_size": 11796.7,
+          "best_bid_size": 3965.52,
+          "best_ask_size": 10255.44,
           "last_price": 0.47,
-          "previous_price": 0.47
+          "previous_price": 0.45
         }
       ],
       "stats": {
-        "volume_24h_contracts": 1557.93,
-        "volume_total_contracts": 5042.07,
-        "open_interest_contracts": 3684.44
+        "volume_24h_contracts": 1532.22,
+        "volume_total_contracts": 5188.24,
+        "open_interest_contracts": 3830.61
       },
-      "checked_at": "2026-12-25T15:46:04Z",
+      "checked_at": "2026-12-25T19:00:32Z",
       "verification": "open_match_winner_market",
       "provider": "kalshi",
       "source_url": "https://kalshi.com/markets/kxnhlgame/nhl-game/kxnhlgame-26dec26nyibos"
@@ -1465,10 +1587,10 @@
           "market_id": "KXNBAGAME-26DEC26NOPBKN-NOP",
           "best_bid": 0.42,
           "best_ask": 0.44,
-          "best_bid_size": 303.0,
-          "best_ask_size": 252.0,
-          "last_price": 0.44,
-          "previous_price": 0.43
+          "best_bid_size": 387.0,
+          "best_ask_size": 251.0,
+          "last_price": 0.45,
+          "previous_price": 0.4
         },
         {
           "name": "Brooklyn",
@@ -1476,18 +1598,18 @@
           "market_id": "KXNBAGAME-26DEC26NOPBKN-BKN",
           "best_bid": 0.58,
           "best_ask": 0.59,
-          "best_bid_size": 30.0,
-          "best_ask_size": 801.89,
+          "best_bid_size": 31.0,
+          "best_ask_size": 961.71,
           "last_price": 0.59,
-          "previous_price": 0.59
+          "previous_price": 0.6
         }
       ],
       "stats": {
-        "volume_24h_contracts": 1133.89,
-        "volume_total_contracts": 14837.06,
-        "open_interest_contracts": 10672.69
+        "volume_24h_contracts": 1057.38,
+        "volume_total_contracts": 14926.21,
+        "open_interest_contracts": 10743.84
       },
-      "checked_at": "2026-12-25T15:46:04Z",
+      "checked_at": "2026-12-25T19:00:32Z",
       "verification": "open_match_winner_market",
       "provider": "kalshi",
       "source_url": "https://kalshi.com/markets/kxnbagame/nba-game/kxnbagame-26dec26nopbkn"
@@ -1508,10 +1630,10 @@
           "market_id": "KXEPLGAME-26DEC27MUNNFO-MUN",
           "best_bid": 0.47,
           "best_ask": 0.48,
-          "best_bid_size": 17222.05,
-          "best_ask_size": 66845.65,
+          "best_bid_size": 3407.16,
+          "best_ask_size": 89270.34,
           "last_price": 0.48,
-          "previous_price": 0.48
+          "previous_price": 0.47
         },
         {
           "name": "平局",
@@ -1519,9 +1641,9 @@
           "market_id": "KXEPLGAME-26DEC27MUNNFO-TIE",
           "best_bid": 0.25,
           "best_ask": 0.26,
-          "best_bid_size": 14529.81,
-          "best_ask_size": 56974.5,
-          "last_price": 0.26,
+          "best_bid_size": 20779.26,
+          "best_ask_size": 56067.43,
+          "last_price": 0.25,
           "previous_price": 0.26
         },
         {
@@ -1530,21 +1652,64 @@
           "market_id": "KXEPLGAME-26DEC27MUNNFO-NFO",
           "best_bid": 0.27,
           "best_ask": 0.28,
-          "best_bid_size": 12411.32,
-          "best_ask_size": 41404.97,
+          "best_bid_size": 23506.07,
+          "best_ask_size": 45341.11,
           "last_price": 0.28,
-          "previous_price": 0.27
+          "previous_price": 0.28
         }
       ],
       "stats": {
-        "volume_24h_contracts": 22949.17,
-        "volume_total_contracts": 69245.81,
-        "open_interest_contracts": 61683.52
+        "volume_24h_contracts": 40623.09,
+        "volume_total_contracts": 88180.12,
+        "open_interest_contracts": 65106.0
       },
-      "checked_at": "2026-12-25T15:46:04Z",
+      "checked_at": "2026-12-25T19:00:32Z",
       "verification": "open_match_winner_market",
       "provider": "kalshi",
       "source_url": "https://kalshi.com/markets/kxeplgame/english-premier-league-game/kxeplgame-26dec27munnfo"
+    },
+    {
+      "id": "kalshi-kxcs2game-26dec251000younem",
+      "title": "Young27 vs. Team Nemesis",
+      "category": "esports",
+      "league": "CS2",
+      "start_time": "2026-12-27T15:00:00Z",
+      "time_kind": "market_close",
+      "best_of": null,
+      "competition": null,
+      "outcomes": [
+        {
+          "name": "Young27",
+          "probability": 0.71,
+          "market_id": "KXCS2GAME-26DEC251000YOUNEM-YOU",
+          "best_bid": 0.69,
+          "best_ask": 0.73,
+          "best_bid_size": 73.39,
+          "best_ask_size": 66.97,
+          "last_price": 0.69,
+          "previous_price": 0.19
+        },
+        {
+          "name": "Team Nemesis",
+          "probability": 0.28,
+          "market_id": "KXCS2GAME-26DEC251000YOUNEM-NEM",
+          "best_bid": 0.27,
+          "best_ask": 0.29,
+          "best_bid_size": 14.0,
+          "best_ask_size": 84.26,
+          "last_price": 0.3,
+          "previous_price": 0.83
+        }
+      ],
+      "stats": {
+        "volume_24h_contracts": 127277.82,
+        "volume_total_contracts": 153516.43,
+        "open_interest_contracts": 100040.76
+      },
+      "checked_at": "2026-12-25T19:00:32Z",
+      "verification": "open_match_winner_market",
+      "provider": "kalshi",
+      "source_url": "https://kalshi.com/markets/kxcs2game/counter-strike-2-game/kxcs2game-26dec251000younem"
     },
     {
       "id": "kalshi-kxnhlgame-26dec26pitcar",
@@ -1562,10 +1727,10 @@
           "market_id": "KXNHLGAME-26DEC26PITCAR-CAR",
           "best_bid": 0.75,
           "best_ask": 0.76,
-          "best_bid_size": 3187.0,
-          "best_ask_size": 12215.45,
+          "best_bid_size": 4052.55,
+          "best_ask_size": 11705.24,
           "last_price": 0.76,
-          "previous_price": 0.76
+          "previous_price": 0.75
         },
         {
           "name": "Pittsburgh",
@@ -1573,18 +1738,18 @@
           "market_id": "KXNHLGAME-26DEC26PITCAR-PIT",
           "best_bid": 0.24,
           "best_ask": 0.25,
-          "best_bid_size": 5698.85,
-          "best_ask_size": 7754.19,
-          "last_price": 0.24,
+          "best_bid_size": 4826.85,
+          "best_ask_size": 8963.0,
+          "last_price": 0.25,
           "previous_price": 0.25
         }
       ],
       "stats": {
-        "volume_24h_contracts": 7558.52,
-        "volume_total_contracts": 18321.98,
-        "open_interest_contracts": 13352.13
+        "volume_24h_contracts": 8087.71,
+        "volume_total_contracts": 19744.53,
+        "open_interest_contracts": 14694.53
       },
-      "checked_at": "2026-12-25T15:46:04Z",
+      "checked_at": "2026-12-25T19:00:32Z",
       "verification": "open_match_winner_market",
       "provider": "kalshi",
       "source_url": "https://kalshi.com/markets/kxnhlgame/nhl-game/kxnhlgame-26dec26pitcar"
@@ -1601,33 +1766,33 @@
       "outcomes": [
         {
           "name": "Toronto",
-          "probability": 0.435,
+          "probability": 0.42,
           "market_id": "KXNBAGAME-26DEC26TORORL-TOR",
-          "best_bid": 0.43,
-          "best_ask": 0.44,
-          "best_bid_size": 182.0,
-          "best_ask_size": 1064.0,
-          "last_price": 0.44,
-          "previous_price": 0.45
+          "best_bid": 0.41,
+          "best_ask": 0.43,
+          "best_bid_size": 253.0,
+          "best_ask_size": 1820.0,
+          "last_price": 0.43,
+          "previous_price": 0.44
         },
         {
           "name": "Orlando",
-          "probability": 0.575,
+          "probability": 0.585,
           "market_id": "KXNBAGAME-26DEC26TORORL-ORL",
-          "best_bid": 0.57,
-          "best_ask": 0.58,
-          "best_bid_size": 97.17,
-          "best_ask_size": 379.09,
-          "last_price": 0.58,
-          "previous_price": 0.6
+          "best_bid": 0.58,
+          "best_ask": 0.59,
+          "best_bid_size": 99.27,
+          "best_ask_size": 407.77,
+          "last_price": 0.59,
+          "previous_price": 0.57
         }
       ],
       "stats": {
-        "volume_24h_contracts": 4692.71,
-        "volume_total_contracts": 8919.57,
-        "open_interest_contracts": 7857.53
+        "volume_24h_contracts": 4883.12,
+        "volume_total_contracts": 9133.35,
+        "open_interest_contracts": 7889.31
       },
-      "checked_at": "2026-12-25T15:46:04Z",
+      "checked_at": "2026-12-25T19:00:32Z",
       "verification": "open_match_winner_market",
       "provider": "kalshi",
       "source_url": "https://kalshi.com/markets/kxnbagame/nba-game/kxnbagame-26dec26tororl"
@@ -1644,14 +1809,14 @@
       "outcomes": [
         {
           "name": "Crystal Palace",
-          "probability": 0.12,
+          "probability": 0.115,
           "market_id": "KXEPLGAME-26DEC27CRYARS-CRY",
           "best_bid": 0.11,
-          "best_ask": 0.13,
-          "best_bid_size": 32347.23,
-          "best_ask_size": 54756.26,
-          "last_price": 0.13,
-          "previous_price": 0.12
+          "best_ask": 0.12,
+          "best_bid_size": 21442.72,
+          "best_ask_size": 50002.97,
+          "last_price": 0.12,
+          "previous_price": 0.13
         },
         {
           "name": "平局",
@@ -1659,8 +1824,8 @@
           "market_id": "KXEPLGAME-26DEC27CRYARS-TIE",
           "best_bid": 0.18,
           "best_ask": 0.19,
-          "best_bid_size": 22766.28,
-          "best_ask_size": 22642.94,
+          "best_bid_size": 12890.84,
+          "best_ask_size": 46174.66,
           "last_price": 0.19,
           "previous_price": 0.19
         },
@@ -1670,21 +1835,64 @@
           "market_id": "KXEPLGAME-26DEC27CRYARS-ARS",
           "best_bid": 0.69,
           "best_ask": 0.7,
-          "best_bid_size": 3037.38,
-          "best_ask_size": 41394.13,
+          "best_bid_size": 31494.57,
+          "best_ask_size": 14944.38,
           "last_price": 0.7,
-          "previous_price": 0.69
+          "previous_price": 0.7
         }
       ],
       "stats": {
-        "volume_24h_contracts": 10192.92,
-        "volume_total_contracts": 53247.57,
-        "open_interest_contracts": 41430.01
+        "volume_24h_contracts": 11357.22,
+        "volume_total_contracts": 55226.61,
+        "open_interest_contracts": 43402.9
       },
-      "checked_at": "2026-12-25T15:46:04Z",
+      "checked_at": "2026-12-25T19:00:32Z",
       "verification": "open_match_winner_market",
       "provider": "kalshi",
       "source_url": "https://kalshi.com/markets/kxeplgame/english-premier-league-game/kxeplgame-26dec27cryars"
+    },
+    {
+      "id": "kalshi-kxvalorantgame-26dec270630effut",
+      "title": "Eternal Fire vs. FUT Esports",
+      "category": "esports",
+      "league": "Valorant",
+      "start_time": "2026-12-27T15:30:00Z",
+      "time_kind": "kickoff",
+      "best_of": null,
+      "competition": null,
+      "outcomes": [
+        {
+          "name": "Eternal Fire",
+          "probability": 0.265,
+          "market_id": "KXVALORANTGAME-26DEC270630EFFUT-EF",
+          "best_bid": 0.25,
+          "best_ask": 0.28,
+          "best_bid_size": 57.0,
+          "best_ask_size": 177.95,
+          "last_price": 0.29,
+          "previous_price": 0.38
+        },
+        {
+          "name": "FUT Esports",
+          "probability": 0.735,
+          "market_id": "KXVALORANTGAME-26DEC270630EFFUT-FUT",
+          "best_bid": 0.72,
+          "best_ask": 0.75,
+          "best_bid_size": 2.0,
+          "best_ask_size": 79.0,
+          "last_price": 0.75,
+          "previous_price": 0.72
+        }
+      ],
+      "stats": {
+        "volume_24h_contracts": 1034.49,
+        "volume_total_contracts": 1525.23,
+        "open_interest_contracts": 1518.27
+      },
+      "checked_at": "2026-12-25T19:00:32Z",
+      "verification": "open_match_winner_market",
+      "provider": "kalshi",
+      "source_url": "https://kalshi.com/markets/kxvalorantgame/valorant-game-winner/kxvalorantgame-26dec270630effut"
     },
     {
       "id": "kalshi-kxnhlgame-26dec26tormtl",
@@ -1702,10 +1910,10 @@
           "market_id": "KXNHLGAME-26DEC26TORMTL-MTL",
           "best_bid": 0.62,
           "best_ask": 0.63,
-          "best_bid_size": 5942.37,
-          "best_ask_size": 2925.37,
+          "best_bid_size": 5934.63,
+          "best_ask_size": 2612.03,
           "last_price": 0.63,
-          "previous_price": 0.64
+          "previous_price": 0.63
         },
         {
           "name": "Toronto",
@@ -1713,18 +1921,18 @@
           "market_id": "KXNHLGAME-26DEC26TORMTL-TOR",
           "best_bid": 0.37,
           "best_ask": 0.38,
-          "best_bid_size": 248.46,
-          "best_ask_size": 9757.82,
+          "best_bid_size": 4.0,
+          "best_ask_size": 9565.0,
           "last_price": 0.38,
           "previous_price": 0.37
         }
       ],
       "stats": {
-        "volume_24h_contracts": 549.93,
-        "volume_total_contracts": 4656.22,
-        "open_interest_contracts": 3790.62
+        "volume_24h_contracts": 789.94,
+        "volume_total_contracts": 5113.02,
+        "open_interest_contracts": 4236.68
       },
-      "checked_at": "2026-12-25T15:46:04Z",
+      "checked_at": "2026-12-25T19:00:32Z",
       "verification": "open_match_winner_market",
       "provider": "kalshi",
       "source_url": "https://kalshi.com/markets/kxnhlgame/nhl-game/kxnhlgame-26dec26tormtl"
@@ -1745,10 +1953,10 @@
           "market_id": "KXNBAGAME-26DEC26DETCHI-DET",
           "best_bid": 0.56,
           "best_ask": 0.58,
-          "best_bid_size": 23.78,
-          "best_ask_size": 622.33,
+          "best_bid_size": 42.0,
+          "best_ask_size": 606.01,
           "last_price": 0.58,
-          "previous_price": 0.58
+          "previous_price": 0.57
         },
         {
           "name": "Chicago",
@@ -1756,18 +1964,18 @@
           "market_id": "KXNBAGAME-26DEC26DETCHI-CHI",
           "best_bid": 0.43,
           "best_ask": 0.44,
-          "best_bid_size": 1251.0,
-          "best_ask_size": 260.0,
+          "best_bid_size": 1252.0,
+          "best_ask_size": 470.07,
           "last_price": 0.44,
-          "previous_price": 0.45
+          "previous_price": 0.44
         }
       ],
       "stats": {
-        "volume_24h_contracts": 2215.34,
-        "volume_total_contracts": 3627.86,
-        "open_interest_contracts": 3252.15
+        "volume_24h_contracts": 2173.37,
+        "volume_total_contracts": 3741.8,
+        "open_interest_contracts": 3366.09
       },
-      "checked_at": "2026-12-25T15:46:04Z",
+      "checked_at": "2026-12-25T19:00:32Z",
       "verification": "open_match_winner_market",
       "provider": "kalshi",
       "source_url": "https://kalshi.com/markets/kxnbagame/nba-game/kxnbagame-26dec26detchi"
@@ -1788,8 +1996,8 @@
           "market_id": "KXEPLGAME-26DEC29HULLEE-HUL",
           "best_bid": 0.18,
           "best_ask": 0.19,
-          "best_bid_size": 4040.59,
-          "best_ask_size": 5886.0,
+          "best_bid_size": 3923.59,
+          "best_ask_size": 5398.0,
           "last_price": 0.18,
           "previous_price": 0.2
         },
@@ -1811,17 +2019,17 @@
           "best_bid": 0.55,
           "best_ask": 0.56,
           "best_bid_size": 3889.0,
-          "best_ask_size": 3779.75,
+          "best_ask_size": 3808.75,
           "last_price": 0.56,
-          "previous_price": 0.56
+          "previous_price": 0.55
         }
       ],
       "stats": {
-        "volume_24h_contracts": 594.79,
+        "volume_24h_contracts": 594.28,
         "volume_total_contracts": 1759.66,
         "open_interest_contracts": 1754.33
       },
-      "checked_at": "2026-12-25T15:46:04Z",
+      "checked_at": "2026-12-25T19:00:32Z",
       "verification": "open_match_winner_market",
       "provider": "kalshi",
       "source_url": "https://kalshi.com/markets/kxeplgame/english-premier-league-game/kxeplgame-26dec29hullee"
@@ -1842,8 +2050,8 @@
           "market_id": "KXNHLGAME-26DEC26WPGMIN-MIN",
           "best_bid": 0.65,
           "best_ask": 0.66,
-          "best_bid_size": 509.49,
-          "best_ask_size": 10225.46,
+          "best_bid_size": 579.49,
+          "best_ask_size": 10712.48,
           "last_price": 0.66,
           "previous_price": 0.66
         },
@@ -1853,18 +2061,18 @@
           "market_id": "KXNHLGAME-26DEC26WPGMIN-WPG",
           "best_bid": 0.34,
           "best_ask": 0.35,
-          "best_bid_size": 5146.18,
-          "best_ask_size": 4203.49,
+          "best_bid_size": 5242.18,
+          "best_ask_size": 3901.12,
           "last_price": 0.35,
-          "previous_price": 0.36
+          "previous_price": 0.35
         }
       ],
       "stats": {
-        "volume_24h_contracts": 1641.93,
-        "volume_total_contracts": 4772.38,
-        "open_interest_contracts": 4235.73
+        "volume_24h_contracts": 1445.55,
+        "volume_total_contracts": 4994.64,
+        "open_interest_contracts": 4440.48
       },
-      "checked_at": "2026-12-25T15:46:04Z",
+      "checked_at": "2026-12-25T19:00:32Z",
       "verification": "open_match_winner_market",
       "provider": "kalshi",
       "source_url": "https://kalshi.com/markets/kxnhlgame/nhl-game/kxnhlgame-26dec26wpgmin"
@@ -1881,33 +2089,33 @@
       "outcomes": [
         {
           "name": "Phoenix",
-          "probability": 0.405,
+          "probability": 0.41,
           "market_id": "KXNBAGAME-26DEC26PHXDAL-PHX",
-          "best_bid": 0.39,
+          "best_bid": 0.4,
           "best_ask": 0.42,
-          "best_bid_size": 71.0,
-          "best_ask_size": 316.0,
-          "last_price": 0.39,
-          "previous_price": 0.38
+          "best_bid_size": 15.66,
+          "best_ask_size": 185.52,
+          "last_price": 0.42,
+          "previous_price": 0.37
         },
         {
           "name": "Dallas",
-          "probability": 0.6,
+          "probability": 0.605,
           "market_id": "KXNBAGAME-26DEC26PHXDAL-DAL",
-          "best_bid": 0.59,
+          "best_bid": 0.6,
           "best_ask": 0.61,
-          "best_bid_size": 100.25,
-          "best_ask_size": 85.96,
-          "last_price": 0.59,
-          "previous_price": 0.64
+          "best_bid_size": 10.26,
+          "best_ask_size": 256.17,
+          "last_price": 0.61,
+          "previous_price": 0.65
         }
       ],
       "stats": {
-        "volume_24h_contracts": 6443.39,
-        "volume_total_contracts": 11175.87,
-        "open_interest_contracts": 6811.06
+        "volume_24h_contracts": 5857.34,
+        "volume_total_contracts": 11716.63,
+        "open_interest_contracts": 7196.65
       },
-      "checked_at": "2026-12-25T15:46:04Z",
+      "checked_at": "2026-12-25T19:00:32Z",
       "verification": "open_match_winner_market",
       "provider": "kalshi",
       "source_url": "https://kalshi.com/markets/kxnbagame/nba-game/kxnbagame-26dec26phxdal"
@@ -1929,7 +2137,7 @@
           "best_bid": 0.38,
           "best_ask": 0.39,
           "best_bid_size": 171.86,
-          "best_ask_size": 16317.73,
+          "best_ask_size": 16140.73,
           "last_price": 0.39,
           "previous_price": 0.39
         },
@@ -1951,17 +2159,17 @@
           "best_bid": 0.34,
           "best_ask": 0.36,
           "best_bid_size": 9377.59,
-          "best_ask_size": 14468.65,
+          "best_ask_size": 13948.46,
           "last_price": 0.36,
           "previous_price": 0.36
         }
       ],
       "stats": {
-        "volume_24h_contracts": 409.22,
-        "volume_total_contracts": 1720.57,
-        "open_interest_contracts": 1635.44
+        "volume_24h_contracts": 454.41,
+        "volume_total_contracts": 1765.76,
+        "open_interest_contracts": 1680.63
       },
-      "checked_at": "2026-12-25T15:46:04Z",
+      "checked_at": "2026-12-25T19:00:32Z",
       "verification": "open_match_winner_market",
       "provider": "kalshi",
       "source_url": "https://kalshi.com/markets/kxeplgame/english-premier-league-game/kxeplgame-26dec29totbri"
@@ -1982,8 +2190,8 @@
           "market_id": "KXNFLGAME-26DEC26WASMIN-MIN",
           "best_bid": 0.75,
           "best_ask": 0.76,
-          "best_bid_size": 21685.64,
-          "best_ask_size": 1028883.41,
+          "best_bid_size": 14846.27,
+          "best_ask_size": 1035265.8,
           "last_price": 0.76,
           "previous_price": 0.76
         },
@@ -1993,18 +2201,18 @@
           "market_id": "KXNFLGAME-26DEC26WASMIN-WAS",
           "best_bid": 0.24,
           "best_ask": 0.25,
-          "best_bid_size": 138806.21,
-          "best_ask_size": 87088.57,
+          "best_bid_size": 139647.62,
+          "best_ask_size": 80091.85,
           "last_price": 0.25,
           "previous_price": 0.25
         }
       ],
       "stats": {
-        "volume_24h_contracts": 31648.63,
-        "volume_total_contracts": 130150.36,
-        "open_interest_contracts": 112751.36
+        "volume_24h_contracts": 34280.33,
+        "volume_total_contracts": 138579.32,
+        "open_interest_contracts": 120865.65
       },
-      "checked_at": "2026-12-25T15:46:04Z",
+      "checked_at": "2026-12-25T19:00:32Z",
       "verification": "open_match_winner_market",
       "provider": "kalshi",
       "source_url": "https://kalshi.com/markets/kxnflgame/nfl-game/kxnflgame-26dec26wasmin"
@@ -2025,10 +2233,10 @@
           "market_id": "KXNBAGAME-26DEC26MEMLAC-MEM",
           "best_bid": 0.69,
           "best_ask": 0.71,
-          "best_bid_size": 460.0,
-          "best_ask_size": 1179.09,
+          "best_bid_size": 276.0,
+          "best_ask_size": 1604.18,
           "last_price": 0.71,
-          "previous_price": 0.72
+          "previous_price": 0.69
         },
         {
           "name": "Los Angeles C",
@@ -2036,18 +2244,18 @@
           "market_id": "KXNBAGAME-26DEC26MEMLAC-LAC",
           "best_bid": 0.32,
           "best_ask": 0.33,
-          "best_bid_size": 377.72,
-          "best_ask_size": 1851.34,
-          "last_price": 0.32,
+          "best_bid_size": 206.17,
+          "best_ask_size": 1281.36,
+          "last_price": 0.33,
           "previous_price": 0.31
         }
       ],
       "stats": {
-        "volume_24h_contracts": 7351.13,
-        "volume_total_contracts": 9338.82,
-        "open_interest_contracts": 7792.56
+        "volume_24h_contracts": 7792.01,
+        "volume_total_contracts": 9938.46,
+        "open_interest_contracts": 7934.96
       },
-      "checked_at": "2026-12-25T15:46:04Z",
+      "checked_at": "2026-12-25T19:00:32Z",
       "verification": "open_match_winner_market",
       "provider": "kalshi",
       "source_url": "https://kalshi.com/markets/kxnbagame/nba-game/kxnbagame-26dec26memlac"
@@ -2068,10 +2276,10 @@
           "market_id": "KXEPLGAME-26DEC29EVEMCI-EVE",
           "best_bid": 0.19,
           "best_ask": 0.2,
-          "best_bid_size": 6626.3,
-          "best_ask_size": 3885.02,
+          "best_bid_size": 6629.3,
+          "best_ask_size": 3708.02,
           "last_price": 0.2,
-          "previous_price": 0.2
+          "previous_price": 0.19
         },
         {
           "name": "平局",
@@ -2080,7 +2288,7 @@
           "best_bid": 0.22,
           "best_ask": 0.23,
           "best_bid_size": 8637.21,
-          "best_ask_size": 15010.55,
+          "best_ask_size": 14020.0,
           "last_price": 0.23,
           "previous_price": 0.23
         },
@@ -2090,18 +2298,18 @@
           "market_id": "KXEPLGAME-26DEC29EVEMCI-MCI",
           "best_bid": 0.57,
           "best_ask": 0.59,
-          "best_bid_size": 9416.36,
-          "best_ask_size": 14562.97,
+          "best_bid_size": 9414.39,
+          "best_ask_size": 14551.45,
           "last_price": 0.59,
           "previous_price": 0.59
         }
       ],
       "stats": {
-        "volume_24h_contracts": 278.33,
-        "volume_total_contracts": 2611.31,
-        "open_interest_contracts": 2414.78
+        "volume_24h_contracts": 284.17,
+        "volume_total_contracts": 2622.83,
+        "open_interest_contracts": 2426.3
       },
-      "checked_at": "2026-12-25T15:46:04Z",
+      "checked_at": "2026-12-25T19:00:32Z",
       "verification": "open_match_winner_market",
       "provider": "kalshi",
       "source_url": "https://kalshi.com/markets/kxeplgame/english-premier-league-game/kxeplgame-26dec29evemci"
@@ -2123,9 +2331,9 @@
           "best_bid": 0.64,
           "best_ask": 0.65,
           "best_bid_size": 4.0,
-          "best_ask_size": 9749.27,
+          "best_ask_size": 10646.26,
           "last_price": 0.65,
-          "previous_price": 0.64
+          "previous_price": 0.65
         },
         {
           "name": "Columbus",
@@ -2133,18 +2341,18 @@
           "market_id": "KXNHLGAME-26DEC26CBJWSH-CBJ",
           "best_bid": 0.35,
           "best_ask": 0.36,
-          "best_bid_size": 5309.96,
-          "best_ask_size": 2770.0,
+          "best_bid_size": 6413.96,
+          "best_ask_size": 2293.0,
           "last_price": 0.36,
-          "previous_price": 0.38
+          "previous_price": 0.36
         }
       ],
       "stats": {
-        "volume_24h_contracts": 522.9,
-        "volume_total_contracts": 2547.93,
-        "open_interest_contracts": 2062.16
+        "volume_24h_contracts": 449.72,
+        "volume_total_contracts": 2562.94,
+        "open_interest_contracts": 2077.17
       },
-      "checked_at": "2026-12-25T15:46:04Z",
+      "checked_at": "2026-12-25T19:00:32Z",
       "verification": "open_match_winner_market",
       "provider": "kalshi",
       "source_url": "https://kalshi.com/markets/kxnhlgame/nhl-game/kxnhlgame-26dec26cbjwsh"
@@ -2161,33 +2369,33 @@
       "outcomes": [
         {
           "name": "Oklahoma City",
-          "probability": 0.275,
+          "probability": 0.285,
           "market_id": "KXNBAGAME-26DEC27OKCHOU-OKC",
-          "best_bid": 0.26,
-          "best_ask": 0.29,
-          "best_bid_size": 305.0,
-          "best_ask_size": 330.0,
-          "last_price": 0.29,
-          "previous_price": 0.3
+          "best_bid": 0.27,
+          "best_ask": 0.3,
+          "best_bid_size": 396.26,
+          "best_ask_size": 258.68,
+          "last_price": 0.3,
+          "previous_price": 0.31
         },
         {
           "name": "Houston",
-          "probability": 0.73,
+          "probability": 0.715,
           "market_id": "KXNBAGAME-26DEC27OKCHOU-HOU",
-          "best_bid": 0.72,
-          "best_ask": 0.74,
-          "best_bid_size": 4.0,
-          "best_ask_size": 289.98,
-          "last_price": 0.74,
-          "previous_price": 0.7
+          "best_bid": 0.71,
+          "best_ask": 0.72,
+          "best_bid_size": 25.55,
+          "best_ask_size": 5.0,
+          "last_price": 0.71,
+          "previous_price": 0.72
         }
       ],
       "stats": {
-        "volume_24h_contracts": 4040.63,
-        "volume_total_contracts": 6600.63,
-        "open_interest_contracts": 3936.66
+        "volume_24h_contracts": 4788.05,
+        "volume_total_contracts": 7713.96,
+        "open_interest_contracts": 4261.3
       },
-      "checked_at": "2026-12-25T15:46:04Z",
+      "checked_at": "2026-12-25T19:00:32Z",
       "verification": "open_match_winner_market",
       "provider": "kalshi",
       "source_url": "https://kalshi.com/markets/kxnbagame/nba-game/kxnbagame-26dec27okchou"
@@ -2208,8 +2416,8 @@
           "market_id": "KXEPLGAME-26DEC30COVBRE-COV",
           "best_bid": 0.23,
           "best_ask": 0.25,
-          "best_bid_size": 5041.63,
-          "best_ask_size": 7330.81,
+          "best_bid_size": 5040.63,
+          "best_ask_size": 7281.81,
           "last_price": 0.25,
           "previous_price": 0.24
         },
@@ -2231,7 +2439,7 @@
           "best_bid": 0.52,
           "best_ask": 0.54,
           "best_bid_size": 5128.62,
-          "best_ask_size": 7253.63,
+          "best_ask_size": 7221.63,
           "last_price": 0.54,
           "previous_price": 0.54
         }
@@ -2241,7 +2449,7 @@
         "volume_total_contracts": 228.79,
         "open_interest_contracts": 228.79
       },
-      "checked_at": "2026-12-25T15:46:04Z",
+      "checked_at": "2026-12-25T19:00:32Z",
       "verification": "open_match_winner_market",
       "provider": "kalshi",
       "source_url": "https://kalshi.com/markets/kxeplgame/english-premier-league-game/kxeplgame-26dec30covbre"
@@ -2262,8 +2470,8 @@
           "market_id": "KXNHLGAME-26DEC26UTALA-LA",
           "best_bid": 0.47,
           "best_ask": 0.48,
-          "best_bid_size": 1743.77,
-          "best_ask_size": 8157.93,
+          "best_bid_size": 2906.62,
+          "best_ask_size": 6937.78,
           "last_price": 0.48,
           "previous_price": 0.47
         },
@@ -2273,18 +2481,18 @@
           "market_id": "KXNHLGAME-26DEC26UTALA-UTA",
           "best_bid": 0.52,
           "best_ask": 0.53,
-          "best_bid_size": 4557.0,
-          "best_ask_size": 3900.95,
+          "best_bid_size": 3947.0,
+          "best_ask_size": 6017.67,
           "last_price": 0.53,
-          "previous_price": 0.52
+          "previous_price": 0.53
         }
       ],
       "stats": {
-        "volume_24h_contracts": 3814.63,
-        "volume_total_contracts": 6047.47,
-        "open_interest_contracts": 5725.76
+        "volume_24h_contracts": 4992.77,
+        "volume_total_contracts": 7285.88,
+        "open_interest_contracts": 6890.93
       },
-      "checked_at": "2026-12-25T15:46:04Z",
+      "checked_at": "2026-12-25T19:00:32Z",
       "verification": "open_match_winner_market",
       "provider": "kalshi",
       "source_url": "https://kalshi.com/markets/kxnhlgame/nhl-game/kxnhlgame-26dec26utala"
@@ -2301,33 +2509,33 @@
       "outcomes": [
         {
           "name": "Brooklyn",
-          "probability": 0.245,
+          "probability": 0.255,
           "market_id": "KXNBAGAME-26DEC27BKNNYK-BKN",
-          "best_bid": 0.24,
-          "best_ask": 0.25,
-          "best_bid_size": 1.0,
-          "best_ask_size": 240.2,
-          "last_price": 0.25,
-          "previous_price": 0.31
+          "best_bid": 0.25,
+          "best_ask": 0.26,
+          "best_bid_size": 7.31,
+          "best_ask_size": 10.42,
+          "last_price": 0.26,
+          "previous_price": 0.29
         },
         {
           "name": "New York",
-          "probability": 0.755,
+          "probability": 0.765,
           "market_id": "KXNBAGAME-26DEC27BKNNYK-NYK",
-          "best_bid": 0.75,
-          "best_ask": 0.76,
-          "best_bid_size": 260.45,
-          "best_ask_size": 58.34,
-          "last_price": 0.76,
+          "best_bid": 0.76,
+          "best_ask": 0.77,
+          "best_bid_size": 1.0,
+          "best_ask_size": 313.3,
+          "last_price": 0.77,
           "previous_price": 0.72
         }
       ],
       "stats": {
-        "volume_24h_contracts": 568.73,
-        "volume_total_contracts": 1300.15,
-        "open_interest_contracts": 1034.25
+        "volume_24h_contracts": 775.81,
+        "volume_total_contracts": 1504.04,
+        "open_interest_contracts": 1233.42
       },
-      "checked_at": "2026-12-25T15:46:04Z",
+      "checked_at": "2026-12-25T19:00:32Z",
       "verification": "open_match_winner_market",
       "provider": "kalshi",
       "source_url": "https://kalshi.com/markets/kxnbagame/nba-game/kxnbagame-26dec27bknnyk"
@@ -2371,17 +2579,17 @@
           "best_bid": 0.49,
           "best_ask": 0.5,
           "best_bid_size": 4350.0,
-          "best_ask_size": 3217.4,
+          "best_ask_size": 3660.89,
           "last_price": 0.5,
           "previous_price": 0.5
         }
       ],
       "stats": {
-        "volume_24h_contracts": 424.53,
-        "volume_total_contracts": 1678.58,
-        "open_interest_contracts": 1671.28
+        "volume_24h_contracts": 460.04,
+        "volume_total_contracts": 1714.09,
+        "open_interest_contracts": 1706.79
       },
-      "checked_at": "2026-12-25T15:46:04Z",
+      "checked_at": "2026-12-25T19:00:32Z",
       "verification": "open_match_winner_market",
       "provider": "kalshi",
       "source_url": "https://kalshi.com/markets/kxeplgame/english-premier-league-game/kxeplgame-26dec30crybou"
@@ -2402,8 +2610,8 @@
           "market_id": "KXNHLGAME-26DEC26VANCGY-CGY",
           "best_bid": 0.61,
           "best_ask": 0.62,
-          "best_bid_size": 6433.06,
-          "best_ask_size": 511.73,
+          "best_bid_size": 6422.91,
+          "best_ask_size": 312.18,
           "last_price": 0.62,
           "previous_price": 0.62
         },
@@ -2414,17 +2622,17 @@
           "best_bid": 0.37,
           "best_ask": 0.39,
           "best_bid_size": 3592.03,
-          "best_ask_size": 14152.25,
+          "best_ask_size": 11201.08,
           "last_price": 0.39,
           "previous_price": 0.38
         }
       ],
       "stats": {
-        "volume_24h_contracts": 371.72,
-        "volume_total_contracts": 1102.39,
-        "open_interest_contracts": 1017.0
+        "volume_24h_contracts": 354.76,
+        "volume_total_contracts": 1193.23,
+        "open_interest_contracts": 1107.84
       },
-      "checked_at": "2026-12-25T15:46:04Z",
+      "checked_at": "2026-12-25T19:00:32Z",
       "verification": "open_match_winner_market",
       "provider": "kalshi",
       "source_url": "https://kalshi.com/markets/kxnhlgame/nhl-game/kxnhlgame-26dec26vancgy"
@@ -2445,29 +2653,29 @@
           "market_id": "KXNBAGAME-26DEC27CHAMIA-CHA",
           "best_bid": 0.27,
           "best_ask": 0.29,
-          "best_bid_size": 267.0,
-          "best_ask_size": 240.58,
-          "last_price": 0.29,
-          "previous_price": 0.43
+          "best_bid_size": 263.0,
+          "best_ask_size": 239.3,
+          "last_price": 0.27,
+          "previous_price": 0.31
         },
         {
           "name": "Miami",
-          "probability": 0.715,
+          "probability": 0.72,
           "market_id": "KXNBAGAME-26DEC27CHAMIA-MIA",
           "best_bid": 0.71,
-          "best_ask": 0.72,
-          "best_bid_size": 284.05,
-          "best_ask_size": 8.15,
-          "last_price": 0.72,
-          "previous_price": 0.71
+          "best_ask": 0.73,
+          "best_bid_size": 283.02,
+          "best_ask_size": 258.34,
+          "last_price": 0.73,
+          "previous_price": 0.72
         }
       ],
       "stats": {
-        "volume_24h_contracts": 7662.37,
-        "volume_total_contracts": 19675.24,
-        "open_interest_contracts": 15572.73
+        "volume_24h_contracts": 7721.73,
+        "volume_total_contracts": 19915.38,
+        "open_interest_contracts": 15797.17
       },
-      "checked_at": "2026-12-25T15:46:04Z",
+      "checked_at": "2026-12-25T19:00:32Z",
       "verification": "open_match_winner_market",
       "provider": "kalshi",
       "source_url": "https://kalshi.com/markets/kxnbagame/nba-game/kxnbagame-26dec27chamia"
@@ -2489,7 +2697,7 @@
           "best_bid": 0.16,
           "best_ask": 0.17,
           "best_bid_size": 1.0,
-          "best_ask_size": 16296.92,
+          "best_ask_size": 16205.92,
           "last_price": 0.17,
           "previous_price": 0.17
         },
@@ -2517,11 +2725,11 @@
         }
       ],
       "stats": {
-        "volume_24h_contracts": 420.04,
+        "volume_24h_contracts": 341.49,
         "volume_total_contracts": 3444.35,
         "open_interest_contracts": 3318.6
       },
-      "checked_at": "2026-12-25T15:46:04Z",
+      "checked_at": "2026-12-25T19:00:32Z",
       "verification": "open_match_winner_market",
       "provider": "kalshi",
       "source_url": "https://kalshi.com/markets/kxeplgame/english-premier-league-game/kxeplgame-26dec30fulars"
@@ -2538,13 +2746,13 @@
       "outcomes": [
         {
           "name": "San Jose",
-          "probability": 0.4,
+          "probability": 0.395,
           "market_id": "KXNHLGAME-26DEC26VGKSJ-SJ",
           "best_bid": 0.39,
-          "best_ask": 0.41,
-          "best_bid_size": 5816.96,
-          "best_ask_size": 15470.32,
-          "last_price": 0.41,
+          "best_ask": 0.4,
+          "best_bid_size": 2032.05,
+          "best_ask_size": 359.82,
+          "last_price": 0.4,
           "previous_price": 0.41
         },
         {
@@ -2553,18 +2761,18 @@
           "market_id": "KXNHLGAME-26DEC26VGKSJ-VGK",
           "best_bid": 0.59,
           "best_ask": 0.6,
-          "best_bid_size": 2538.24,
-          "best_ask_size": 7699.18,
+          "best_bid_size": 5674.24,
+          "best_ask_size": 7340.85,
           "last_price": 0.6,
           "previous_price": 0.61
         }
       ],
       "stats": {
-        "volume_24h_contracts": 6414.32,
-        "volume_total_contracts": 22389.76,
-        "open_interest_contracts": 19351.88
+        "volume_24h_contracts": 14315.54,
+        "volume_total_contracts": 30827.69,
+        "open_interest_contracts": 15528.91
       },
-      "checked_at": "2026-12-25T15:46:04Z",
+      "checked_at": "2026-12-25T19:00:32Z",
       "verification": "open_match_winner_market",
       "provider": "kalshi",
       "source_url": "https://kalshi.com/markets/kxnhlgame/nhl-game/kxnhlgame-26dec26vgksj"
@@ -2583,31 +2791,31 @@
           "name": "Milwaukee",
           "probability": 0.26,
           "market_id": "KXNBAGAME-26DEC27MILORL-MIL",
-          "best_bid": 0.24,
-          "best_ask": 0.28,
-          "best_bid_size": 152.0,
-          "best_ask_size": 256.0,
-          "last_price": 0.27,
-          "previous_price": 0.3
+          "best_bid": 0.25,
+          "best_ask": 0.27,
+          "best_bid_size": 343.0,
+          "best_ask_size": 6.0,
+          "last_price": 0.28,
+          "previous_price": 0.29
         },
         {
           "name": "Orlando",
-          "probability": 0.735,
+          "probability": 0.74,
           "market_id": "KXNBAGAME-26DEC27MILORL-ORL",
-          "best_bid": 0.72,
+          "best_bid": 0.73,
           "best_ask": 0.75,
-          "best_bid_size": 252.0,
-          "best_ask_size": 16.73,
-          "last_price": 0.74,
-          "previous_price": 0.75
+          "best_bid_size": 12.39,
+          "best_ask_size": 341.03,
+          "last_price": 0.75,
+          "previous_price": 0.74
         }
       ],
       "stats": {
-        "volume_24h_contracts": 2465.27,
-        "volume_total_contracts": 3843.12,
-        "open_interest_contracts": 2627.49
+        "volume_24h_contracts": 2664.07,
+        "volume_total_contracts": 4070.15,
+        "open_interest_contracts": 2854.52
       },
-      "checked_at": "2026-12-25T15:46:04Z",
+      "checked_at": "2026-12-25T19:00:32Z",
       "verification": "open_match_winner_market",
       "provider": "kalshi",
       "source_url": "https://kalshi.com/markets/kxnbagame/nba-game/kxnbagame-26dec27milorl"
@@ -2629,7 +2837,7 @@
           "best_bid": 0.59,
           "best_ask": 0.6,
           "best_bid_size": 7913.0,
-          "best_ask_size": 2952.23,
+          "best_ask_size": 2937.23,
           "last_price": 0.6,
           "previous_price": 0.6
         },
@@ -2661,7 +2869,7 @@
         "volume_total_contracts": 2388.1,
         "open_interest_contracts": 2370.54
       },
-      "checked_at": "2026-12-25T15:46:04Z",
+      "checked_at": "2026-12-25T19:00:32Z",
       "verification": "open_match_winner_market",
       "provider": "kalshi",
       "source_url": "https://kalshi.com/markets/kxeplgame/english-premier-league-game/kxeplgame-26dec30munsun"
@@ -2682,29 +2890,29 @@
           "market_id": "KXNFLGAME-26DEC27ARINO-NO",
           "best_bid": 0.72,
           "best_ask": 0.73,
-          "best_bid_size": 9770.93,
-          "best_ask_size": 496477.23,
+          "best_bid_size": 9771.93,
+          "best_ask_size": 800204.51,
           "last_price": 0.73,
           "previous_price": 0.73
         },
         {
           "name": "Arizona",
-          "probability": 0.275,
+          "probability": 0.28,
           "market_id": "KXNFLGAME-26DEC27ARINO-ARI",
           "best_bid": 0.27,
-          "best_ask": 0.28,
-          "best_bid_size": 67985.06,
-          "best_ask_size": 3275.62,
-          "last_price": 0.28,
+          "best_ask": 0.29,
+          "best_bid_size": 70594.04,
+          "best_ask_size": 1023041.62,
+          "last_price": 0.29,
           "previous_price": 0.29
         }
       ],
       "stats": {
-        "volume_24h_contracts": 7588.75,
-        "volume_total_contracts": 40999.89,
-        "open_interest_contracts": 39055.93
+        "volume_24h_contracts": 8608.6,
+        "volume_total_contracts": 43120.97,
+        "open_interest_contracts": 41118.01
       },
-      "checked_at": "2026-12-25T15:46:04Z",
+      "checked_at": "2026-12-25T19:00:32Z",
       "verification": "open_match_winner_market",
       "provider": "kalshi",
       "source_url": "https://kalshi.com/markets/kxnflgame/nfl-game/kxnflgame-26dec27arino"
@@ -2728,7 +2936,7 @@
           "best_bid_size": 6.0,
           "best_ask_size": 2.0,
           "last_price": 0.58,
-          "previous_price": 0.65
+          "previous_price": 0.6
         },
         {
           "name": "Sacramento",
@@ -2737,17 +2945,17 @@
           "best_bid": 0.41,
           "best_ask": 0.43,
           "best_bid_size": 2.0,
-          "best_ask_size": 136.4,
+          "best_ask_size": 2.0,
           "last_price": 0.43,
-          "previous_price": 0.37
+          "previous_price": 0.38
         }
       ],
       "stats": {
-        "volume_24h_contracts": 910.51,
+        "volume_24h_contracts": 250.09,
         "volume_total_contracts": 6104.83,
         "open_interest_contracts": 5526.7
       },
-      "checked_at": "2026-12-25T15:46:04Z",
+      "checked_at": "2026-12-25T19:00:32Z",
       "verification": "open_match_winner_market",
       "provider": "kalshi",
       "source_url": "https://kalshi.com/markets/kxnbagame/nba-game/kxnbagame-26dec27utasac"
@@ -2789,7 +2997,7 @@
           "best_bid": 0.28,
           "best_ask": 0.29,
           "best_bid_size": 5056.39,
-          "best_ask_size": 3198.43,
+          "best_ask_size": 3200.08,
           "last_price": 0.29,
           "previous_price": 0.28
         }
@@ -2799,7 +3007,7 @@
         "volume_total_contracts": 389.45,
         "open_interest_contracts": 389.45
       },
-      "checked_at": "2026-12-25T15:46:04Z",
+      "checked_at": "2026-12-25T19:00:32Z",
       "verification": "open_match_winner_market",
       "provider": "kalshi",
       "source_url": "https://kalshi.com/markets/kxeplgame/english-premier-league-game/kxeplgame-26dec30newnfo"
@@ -2820,8 +3028,8 @@
           "market_id": "KXNFLGAME-26DEC27CARPIT-PIT",
           "best_bid": 0.4,
           "best_ask": 0.41,
-          "best_bid_size": 35473.99,
-          "best_ask_size": 93513.31,
+          "best_bid_size": 5623.73,
+          "best_ask_size": 305357.01,
           "last_price": 0.41,
           "previous_price": 0.4
         },
@@ -2831,18 +3039,18 @@
           "market_id": "KXNFLGAME-26DEC27CARPIT-CAR",
           "best_bid": 0.59,
           "best_ask": 0.6,
-          "best_bid_size": 39008.62,
-          "best_ask_size": 77675.57,
+          "best_bid_size": 34077.81,
+          "best_ask_size": 28699.37,
           "last_price": 0.6,
           "previous_price": 0.6
         }
       ],
       "stats": {
-        "volume_24h_contracts": 42431.47,
-        "volume_total_contracts": 230933.87,
-        "open_interest_contracts": 151095.5
+        "volume_24h_contracts": 45623.41,
+        "volume_total_contracts": 239766.41,
+        "open_interest_contracts": 154508.77
       },
-      "checked_at": "2026-12-25T15:46:04Z",
+      "checked_at": "2026-12-25T19:00:32Z",
       "verification": "open_match_winner_market",
       "provider": "kalshi",
       "source_url": "https://kalshi.com/markets/kxnflgame/nfl-game/kxnflgame-26dec27carpit"
@@ -2864,28 +3072,28 @@
           "best_bid": 0.22,
           "best_ask": 0.24,
           "best_bid_size": 324.16,
-          "best_ask_size": 273.05,
+          "best_ask_size": 679.14,
           "last_price": 0.24,
           "previous_price": 0.25
         },
         {
           "name": "Cleveland",
-          "probability": 0.765,
+          "probability": 0.775,
           "market_id": "KXNBAGAME-26DEC27WASCLE-CLE",
-          "best_bid": 0.76,
-          "best_ask": 0.77,
-          "best_bid_size": 434.96,
-          "best_ask_size": 6.31,
-          "last_price": 0.77,
+          "best_bid": 0.77,
+          "best_ask": 0.78,
+          "best_bid_size": 100.0,
+          "best_ask_size": 296.87,
+          "last_price": 0.78,
           "previous_price": 0.76
         }
       ],
       "stats": {
-        "volume_24h_contracts": 1642.64,
-        "volume_total_contracts": 3218.89,
-        "open_interest_contracts": 2394.77
+        "volume_24h_contracts": 1141.37,
+        "volume_total_contracts": 3328.12,
+        "open_interest_contracts": 2497.69
       },
-      "checked_at": "2026-12-25T15:46:04Z",
+      "checked_at": "2026-12-25T19:00:32Z",
       "verification": "open_match_winner_market",
       "provider": "kalshi",
       "source_url": "https://kalshi.com/markets/kxnbagame/nba-game/kxnbagame-26dec27wascle"
@@ -2907,7 +3115,7 @@
           "best_bid": 0.34,
           "best_ask": 0.36,
           "best_bid_size": 8435.37,
-          "best_ask_size": 15101.04,
+          "best_ask_size": 14999.04,
           "last_price": 0.36,
           "previous_price": 0.36
         },
@@ -2928,18 +3136,18 @@
           "market_id": "KXEPLGAME-26DEC30AVLLFC-LFC",
           "best_bid": 0.4,
           "best_ask": 0.41,
-          "best_bid_size": 9078.93,
-          "best_ask_size": 14871.32,
+          "best_bid_size": 8975.93,
+          "best_ask_size": 14775.32,
           "last_price": 0.4,
           "previous_price": 0.41
         }
       ],
       "stats": {
-        "volume_24h_contracts": 192.94,
+        "volume_24h_contracts": 184.97,
         "volume_total_contracts": 1937.62,
         "open_interest_contracts": 1676.33
       },
-      "checked_at": "2026-12-25T15:46:04Z",
+      "checked_at": "2026-12-25T19:00:32Z",
       "verification": "open_match_winner_market",
       "provider": "kalshi",
       "source_url": "https://kalshi.com/markets/kxeplgame/english-premier-league-game/kxeplgame-26dec30avllfc"
@@ -2960,10 +3168,10 @@
           "market_id": "KXNFLGAME-26DEC27CLEBAL-BAL",
           "best_bid": 0.6,
           "best_ask": 0.61,
-          "best_bid_size": 6682.6,
-          "best_ask_size": 38012.58,
+          "best_bid_size": 17548.44,
+          "best_ask_size": 37406.95,
           "last_price": 0.61,
-          "previous_price": 0.6
+          "previous_price": 0.59
         },
         {
           "name": "Cleveland",
@@ -2971,18 +3179,18 @@
           "market_id": "KXNFLGAME-26DEC27CLEBAL-CLE",
           "best_bid": 0.4,
           "best_ask": 0.41,
-          "best_bid_size": 2523.2,
-          "best_ask_size": 961220.68,
+          "best_bid_size": 2879.18,
+          "best_ask_size": 951253.19,
           "last_price": 0.41,
           "previous_price": 0.42
         }
       ],
       "stats": {
-        "volume_24h_contracts": 48922.02,
-        "volume_total_contracts": 185989.22,
-        "open_interest_contracts": 166826.85
+        "volume_24h_contracts": 53454.78,
+        "volume_total_contracts": 195123.68,
+        "open_interest_contracts": 175585.52
       },
-      "checked_at": "2026-12-25T15:46:04Z",
+      "checked_at": "2026-12-25T19:00:32Z",
       "verification": "open_match_winner_market",
       "provider": "kalshi",
       "source_url": "https://kalshi.com/markets/kxnflgame/nfl-game/kxnflgame-26dec27clebal"
@@ -2999,11 +3207,11 @@
       "outcomes": [
         {
           "name": "Atlanta",
-          "probability": 0.255,
+          "probability": 0.26,
           "market_id": "KXNBAGAME-26DEC27ATLSAS-ATL",
           "best_bid": 0.24,
-          "best_ask": 0.27,
-          "best_bid_size": 370.22,
+          "best_ask": 0.28,
+          "best_bid_size": 918.22,
           "best_ask_size": 2.0,
           "last_price": 0.27,
           "previous_price": 0.24
@@ -3012,20 +3220,20 @@
           "name": "San Antonio",
           "probability": 0.74,
           "market_id": "KXNBAGAME-26DEC27ATLSAS-SAS",
-          "best_bid": 0.72,
-          "best_ask": 0.76,
-          "best_bid_size": 287.59,
-          "best_ask_size": 343.0,
-          "last_price": 0.77,
-          "previous_price": 0.76
+          "best_bid": 0.73,
+          "best_ask": 0.75,
+          "best_bid_size": 0.03,
+          "best_ask_size": 707.42,
+          "last_price": 0.76,
+          "previous_price": 0.72
         }
       ],
       "stats": {
-        "volume_24h_contracts": 1051.74,
-        "volume_total_contracts": 1882.12,
-        "open_interest_contracts": 1839.8
+        "volume_24h_contracts": 1264.76,
+        "volume_total_contracts": 2106.09,
+        "open_interest_contracts": 2063.77
       },
-      "checked_at": "2026-12-25T15:46:04Z",
+      "checked_at": "2026-12-25T19:00:32Z",
       "verification": "open_match_winner_market",
       "provider": "kalshi",
       "source_url": "https://kalshi.com/markets/kxnbagame/nba-game/kxnbagame-26dec27atlsas"
@@ -3069,7 +3277,7 @@
           "best_bid": 0.58,
           "best_ask": 0.59,
           "best_bid_size": 7973.53,
-          "best_ask_size": 15076.71,
+          "best_ask_size": 14946.71,
           "last_price": 0.58,
           "previous_price": 0.58
         }
@@ -3079,7 +3287,7 @@
         "volume_total_contracts": 1044.59,
         "open_interest_contracts": 977.04
       },
-      "checked_at": "2026-12-25T15:46:04Z",
+      "checked_at": "2026-12-25T19:00:32Z",
       "verification": "open_match_winner_market",
       "provider": "kalshi",
       "source_url": "https://kalshi.com/markets/kxeplgame/english-premier-league-game/kxeplgame-26dec30ipscfc"
@@ -3100,8 +3308,8 @@
           "market_id": "KXNFLGAME-26DEC27LACMIA-MIA",
           "best_bid": 0.32,
           "best_ask": 0.33,
-          "best_bid_size": 38738.98,
-          "best_ask_size": 75472.39,
+          "best_bid_size": 45895.51,
+          "best_ask_size": 79062.46,
           "last_price": 0.33,
           "previous_price": 0.33
         },
@@ -3111,18 +3319,18 @@
           "market_id": "KXNFLGAME-26DEC27LACMIA-LAC",
           "best_bid": 0.66,
           "best_ask": 0.67,
-          "best_bid_size": 358820.37,
-          "best_ask_size": 17878.57,
+          "best_bid_size": 359648.37,
+          "best_ask_size": 16623.21,
           "last_price": 0.67,
-          "previous_price": 0.68
+          "previous_price": 0.67
         }
       ],
       "stats": {
-        "volume_24h_contracts": 12641.15,
-        "volume_total_contracts": 64120.87,
-        "open_interest_contracts": 61136.42
+        "volume_24h_contracts": 12714.53,
+        "volume_total_contracts": 67571.07,
+        "open_interest_contracts": 64412.03
       },
-      "checked_at": "2026-12-25T15:46:04Z",
+      "checked_at": "2026-12-25T19:00:32Z",
       "verification": "open_match_winner_market",
       "provider": "kalshi",
       "source_url": "https://kalshi.com/markets/kxnflgame/nfl-game/kxnflgame-26dec27lacmia"
@@ -3139,22 +3347,22 @@
       "outcomes": [
         {
           "name": "Portland",
-          "probability": 0.42,
+          "probability": 0.425,
           "market_id": "KXNBAGAME-26DEC27PORDET-POR",
-          "best_bid": 0.4,
+          "best_bid": 0.41,
           "best_ask": 0.44,
-          "best_bid_size": 95.0,
+          "best_bid_size": 2.0,
           "best_ask_size": 256.82,
           "last_price": 0.44,
           "previous_price": 0.45
         },
         {
           "name": "Detroit",
-          "probability": 0.575,
+          "probability": 0.58,
           "market_id": "KXNBAGAME-26DEC27PORDET-DET",
-          "best_bid": 0.56,
+          "best_bid": 0.57,
           "best_ask": 0.59,
-          "best_bid_size": 261.82,
+          "best_bid_size": 259.03,
           "best_ask_size": 2.0,
           "last_price": 0.6,
           "previous_price": 0.59
@@ -3165,7 +3373,7 @@
         "volume_total_contracts": 632.85,
         "open_interest_contracts": 490.07
       },
-      "checked_at": "2026-12-25T15:46:04Z",
+      "checked_at": "2026-12-25T19:00:32Z",
       "verification": "open_match_winner_market",
       "provider": "kalshi",
       "source_url": "https://kalshi.com/markets/kxnbagame/nba-game/kxnbagame-26dec27pordet"
@@ -3207,7 +3415,7 @@
           "best_bid": 0.22,
           "best_ask": 0.31,
           "best_bid_size": 500.0,
-          "best_ask_size": 696.0,
+          "best_ask_size": 698.0,
           "last_price": 0.27,
           "previous_price": 0.27
         }
@@ -3217,7 +3425,7 @@
         "volume_total_contracts": 10.76,
         "open_interest_contracts": 10.7
       },
-      "checked_at": "2026-12-25T15:46:04Z",
+      "checked_at": "2026-12-25T19:00:32Z",
       "verification": "open_match_winner_market",
       "provider": "kalshi",
       "source_url": "https://kalshi.com/markets/kxeplgame/english-premier-league-game/kxeplgame-27jan01leeeve"
@@ -3238,10 +3446,10 @@
           "market_id": "KXNFLGAME-26DEC27NENYJ-NYJ",
           "best_bid": 0.57,
           "best_ask": 0.58,
-          "best_bid_size": 15261.77,
-          "best_ask_size": 38416.19,
-          "last_price": 0.58,
-          "previous_price": 0.57
+          "best_bid_size": 21190.63,
+          "best_ask_size": 23456.93,
+          "last_price": 0.57,
+          "previous_price": 0.56
         },
         {
           "name": "New England",
@@ -3249,18 +3457,18 @@
           "market_id": "KXNFLGAME-26DEC27NENYJ-NE",
           "best_bid": 0.42,
           "best_ask": 0.43,
-          "best_bid_size": 10047.5,
-          "best_ask_size": 468127.03,
+          "best_bid_size": 9286.23,
+          "best_ask_size": 409501.79,
           "last_price": 0.43,
-          "previous_price": 0.44
+          "previous_price": 0.43
         }
       ],
       "stats": {
-        "volume_24h_contracts": 143901.14,
-        "volume_total_contracts": 583435.63,
-        "open_interest_contracts": 545450.79
+        "volume_24h_contracts": 147496.63,
+        "volume_total_contracts": 608529.07,
+        "open_interest_contracts": 569531.98
       },
-      "checked_at": "2026-12-25T15:46:04Z",
+      "checked_at": "2026-12-25T19:00:32Z",
       "verification": "open_match_winner_market",
       "provider": "kalshi",
       "source_url": "https://kalshi.com/markets/kxnflgame/nfl-game/kxnflgame-26dec27nenyj"
@@ -3282,83 +3490,85 @@
           "best_bid": 0.39,
           "best_ask": 0.4,
           "best_bid_size": 0.02,
-          "best_ask_size": 1187.0,
+          "best_ask_size": 2244.0,
           "last_price": 0.4,
-          "previous_price": 0.41
+          "previous_price": 0.44
         },
         {
           "name": "Denver",
-          "probability": 0.635,
+          "probability": 0.63,
           "market_id": "KXNBAGAME-26DEC27INDDEN-DEN",
-          "best_bid": 0.63,
+          "best_bid": 0.62,
           "best_ask": 0.64,
-          "best_bid_size": 0.38,
-          "best_ask_size": 255.0,
-          "last_price": 0.65,
-          "previous_price": 0.58
+          "best_bid_size": 3.44,
+          "best_ask_size": 264.83,
+          "last_price": 0.62,
+          "previous_price": 0.59
         }
       ],
       "stats": {
-        "volume_24h_contracts": 4067.1,
-        "volume_total_contracts": 15504.58,
+        "volume_24h_contracts": 3952.05,
+        "volume_total_contracts": 15511.38,
         "open_interest_contracts": 14714.39
       },
-      "checked_at": "2026-12-25T15:46:04Z",
+      "checked_at": "2026-12-25T19:00:32Z",
       "verification": "open_match_winner_market",
       "provider": "kalshi",
       "source_url": "https://kalshi.com/markets/kxnbagame/nba-game/kxnbagame-26dec27indden"
     },
     {
-      "id": "kalshi-kxserieagame-27jan02caggen",
-      "title": "Cagliari vs Genoa",
+      "id": "kalshi-kxeplgame-27jan02brimun",
+      "title": "Brighton vs Manchester United",
       "category": "football",
-      "league": "意甲",
-      "start_time": "2027-01-02T14:30:00Z",
+      "league": "英超",
+      "start_time": "2027-01-02T15:30:00Z",
       "time_kind": "kickoff",
       "best_of": null,
       "competition": null,
       "outcomes": [
         {
-          "name": "Cagliari",
-          "probability": 0.34,
-          "market_id": "KXSERIEAGAME-27JAN02CAGGEN-CAG",
-          "best_bid": 0.33,
-          "best_ask": 0.35,
-          "best_bid_size": 7763.4,
-          "best_ask_size": 2926.97,
-          "last_price": 0.35,
-          "previous_price": 0.33
+          "name": "Brighton",
+          "probability": 0.54,
+          "market_id": "KXEPLGAME-27JAN02BRIMUN-BRI",
+          "best_bid": 0.52,
+          "best_ask": 0.56,
+          "best_bid_size": 11.0,
+          "best_ask_size": 52.0,
+          "last_price": 0.54,
+          "previous_price": 0.55
         },
         {
           "name": "平局",
-          "probability": 0.325,
-          "market_id": "KXSERIEAGAME-27JAN02CAGGEN-TIE",
-          "best_bid": 0.32,
-          "best_ask": 0.33,
-          "best_bid_size": 2916.67,
-          "best_ask_size": 1819.0
+          "probability": 0.235,
+          "market_id": "KXEPLGAME-27JAN02BRIMUN-TIE",
+          "best_bid": 0.19,
+          "best_ask": 0.28,
+          "best_bid_size": 500.0,
+          "best_ask_size": 500.0,
+          "last_price": 0.23,
+          "previous_price": 0.23
         },
         {
-          "name": "Genoa",
-          "probability": 0.33,
-          "market_id": "KXSERIEAGAME-27JAN02CAGGEN-GEN",
-          "best_bid": 0.32,
-          "best_ask": 0.34,
-          "best_bid_size": 2915.86,
-          "best_ask_size": 2831.52,
-          "last_price": 0.34,
-          "previous_price": 0.35
+          "name": "Manchester United",
+          "probability": 0.225,
+          "market_id": "KXEPLGAME-27JAN02BRIMUN-MUN",
+          "best_bid": 0.18,
+          "best_ask": 0.27,
+          "best_bid_size": 500.0,
+          "best_ask_size": 1308.0,
+          "last_price": 0.23,
+          "previous_price": 0.23
         }
       ],
       "stats": {
-        "volume_24h_contracts": 97.99,
-        "volume_total_contracts": 472.85,
-        "open_interest_contracts": 303.73
+        "volume_24h_contracts": 67.11,
+        "volume_total_contracts": 725.2,
+        "open_interest_contracts": 718.15
       },
-      "checked_at": "2026-12-25T15:46:04Z",
+      "checked_at": "2026-12-25T19:00:32Z",
       "verification": "open_match_winner_market",
       "provider": "kalshi",
-      "source_url": "https://kalshi.com/markets/kxserieagame/serie-a-game/kxserieagame-27jan02caggen"
+      "source_url": "https://kalshi.com/markets/kxeplgame/english-premier-league-game/kxeplgame-27jan02brimun"
     },
     {
       "id": "kalshi-kxnflgame-26dec27tbatl",
@@ -3376,10 +3586,10 @@
           "market_id": "KXNFLGAME-26DEC27TBATL-ATL",
           "best_bid": 0.4,
           "best_ask": 0.41,
-          "best_bid_size": 14401.59,
-          "best_ask_size": 31267.22,
+          "best_bid_size": 22025.11,
+          "best_ask_size": 23206.35,
           "last_price": 0.41,
-          "previous_price": 0.4
+          "previous_price": 0.41
         },
         {
           "name": "Tampa Bay",
@@ -3387,18 +3597,18 @@
           "market_id": "KXNFLGAME-26DEC27TBATL-TB",
           "best_bid": 0.59,
           "best_ask": 0.6,
-          "best_bid_size": 2636.93,
-          "best_ask_size": 855714.03,
+          "best_bid_size": 3585.51,
+          "best_ask_size": 851972.47,
           "last_price": 0.6,
           "previous_price": 0.6
         }
       ],
       "stats": {
-        "volume_24h_contracts": 17991.61,
-        "volume_total_contracts": 82228.97,
-        "open_interest_contracts": 71137.94
+        "volume_24h_contracts": 26841.81,
+        "volume_total_contracts": 92746.52,
+        "open_interest_contracts": 72782.81
       },
-      "checked_at": "2026-12-25T15:46:04Z",
+      "checked_at": "2026-12-25T19:00:32Z",
       "verification": "open_match_winner_market",
       "provider": "kalshi",
       "source_url": "https://kalshi.com/markets/kxnflgame/nfl-game/kxnflgame-26dec27tbatl"
@@ -3415,13 +3625,13 @@
       "outcomes": [
         {
           "name": "Minnesota",
-          "probability": 0.565,
+          "probability": 0.555,
           "market_id": "KXNBAGAME-26DEC27MINGSW-MIN",
-          "best_bid": 0.56,
-          "best_ask": 0.57,
-          "best_bid_size": 6.93,
-          "best_ask_size": 502.0,
-          "last_price": 0.47,
+          "best_bid": 0.55,
+          "best_ask": 0.56,
+          "best_bid_size": 5.0,
+          "best_ask_size": 451.82,
+          "last_price": 0.56,
           "previous_price": 0.59
         },
         {
@@ -3430,576 +3640,21 @@
           "market_id": "KXNBAGAME-26DEC27MINGSW-GSW",
           "best_bid": 0.43,
           "best_ask": 0.45,
-          "best_bid_size": 2.0,
-          "best_ask_size": 252.0,
+          "best_bid_size": 252.13,
+          "best_ask_size": 6.4,
           "last_price": 0.45,
-          "previous_price": 0.48
+          "previous_price": 0.47
         }
       ],
       "stats": {
-        "volume_24h_contracts": 5400.99,
-        "volume_total_contracts": 5569.6,
-        "open_interest_contracts": 1818.46
+        "volume_24h_contracts": 5418.48,
+        "volume_total_contracts": 5602.91,
+        "open_interest_contracts": 1820.59
       },
-      "checked_at": "2026-12-25T15:46:04Z",
+      "checked_at": "2026-12-25T19:00:32Z",
       "verification": "open_match_winner_market",
       "provider": "kalshi",
       "source_url": "https://kalshi.com/markets/kxnbagame/nba-game/kxnbagame-26dec27mingsw"
-    },
-    {
-      "id": "kalshi-kxeplgame-27jan02brimun",
-      "title": "Brighton vs Manchester United",
-      "category": "football",
-      "league": "英超",
-      "start_time": "2027-01-02T15:30:00Z",
-      "time_kind": "kickoff",
-      "best_of": null,
-      "competition": null,
-      "outcomes": [
-        {
-          "name": "Brighton",
-          "probability": 0.54,
-          "market_id": "KXEPLGAME-27JAN02BRIMUN-BRI",
-          "best_bid": 0.53,
-          "best_ask": 0.55,
-          "best_bid_size": 9.0,
-          "best_ask_size": 547.0,
-          "last_price": 0.54,
-          "previous_price": 0.55
-        },
-        {
-          "name": "平局",
-          "probability": 0.255,
-          "market_id": "KXEPLGAME-27JAN02BRIMUN-TIE",
-          "best_bid": 0.23,
-          "best_ask": 0.28,
-          "best_bid_size": 743.0,
-          "best_ask_size": 500.0,
-          "last_price": 0.23,
-          "previous_price": 0.23
-        },
-        {
-          "name": "Manchester United",
-          "probability": 0.225,
-          "market_id": "KXEPLGAME-27JAN02BRIMUN-MUN",
-          "best_bid": 0.18,
-          "best_ask": 0.27,
-          "best_bid_size": 500.0,
-          "best_ask_size": 1160.0,
-          "last_price": 0.23,
-          "previous_price": 0.23
-        }
-      ],
-      "stats": {
-        "volume_24h_contracts": 67.11,
-        "volume_total_contracts": 725.2,
-        "open_interest_contracts": 718.15
-      },
-      "checked_at": "2026-12-25T15:46:04Z",
-      "verification": "open_match_winner_market",
-      "provider": "kalshi",
-      "source_url": "https://kalshi.com/markets/kxeplgame/english-premier-league-game/kxeplgame-27jan02brimun"
-    },
-    {
-      "id": "kalshi-kxnhlgame-26dec27phichi",
-      "title": "Philadelphia vs Chicago",
-      "category": "other",
-      "league": "NHL",
-      "start_time": "2026-12-27T23:00:00Z",
-      "time_kind": "kickoff",
-      "best_of": null,
-      "competition": null,
-      "outcomes": [
-        {
-          "name": "Chicago",
-          "probability": 0.4,
-          "market_id": "KXNHLGAME-26DEC27PHICHI-CHI",
-          "best_bid": 0.39,
-          "best_ask": 0.41,
-          "best_bid_size": 88.57,
-          "best_ask_size": 529.0,
-          "last_price": 0.42,
-          "previous_price": 0.43
-        },
-        {
-          "name": "Philadelphia",
-          "probability": 0.595,
-          "market_id": "KXNHLGAME-26DEC27PHICHI-PHI",
-          "best_bid": 0.59,
-          "best_ask": 0.6,
-          "best_bid_size": 501.0,
-          "best_ask_size": 100.2,
-          "last_price": 0.6,
-          "previous_price": 0.61
-        }
-      ],
-      "stats": {
-        "volume_24h_contracts": 2205.12,
-        "volume_total_contracts": 3727.98,
-        "open_interest_contracts": 3721.04
-      },
-      "checked_at": "2026-12-25T15:46:04Z",
-      "verification": "open_match_winner_market",
-      "provider": "kalshi",
-      "source_url": "https://kalshi.com/markets/kxnhlgame/nhl-game/kxnhlgame-26dec27phichi"
-    },
-    {
-      "id": "kalshi-kxnbagame-26dec27memlal",
-      "title": "Memphis vs Los Angeles L",
-      "category": "basketball",
-      "league": "NBA",
-      "start_time": "2026-12-28T05:00:00Z",
-      "time_kind": "kickoff",
-      "best_of": null,
-      "competition": null,
-      "outcomes": [
-        {
-          "name": "Memphis",
-          "probability": 0.385,
-          "market_id": "KXNBAGAME-26DEC27MEMLAL-MEM",
-          "best_bid": 0.38,
-          "best_ask": 0.39,
-          "best_bid_size": 9.0,
-          "best_ask_size": 136.0,
-          "last_price": 0.39,
-          "previous_price": 0.42
-        },
-        {
-          "name": "Los Angeles L",
-          "probability": 0.625,
-          "market_id": "KXNBAGAME-26DEC27MEMLAL-LAL",
-          "best_bid": 0.61,
-          "best_ask": 0.64,
-          "best_bid_size": 3.0,
-          "best_ask_size": 249.67,
-          "last_price": 0.6,
-          "previous_price": 0.64
-        }
-      ],
-      "stats": {
-        "volume_24h_contracts": 973.39,
-        "volume_total_contracts": 19909.14,
-        "open_interest_contracts": 5553.91
-      },
-      "checked_at": "2026-12-25T15:46:04Z",
-      "verification": "open_match_winner_market",
-      "provider": "kalshi",
-      "source_url": "https://kalshi.com/markets/kxnbagame/nba-game/kxnbagame-26dec27memlal"
-    },
-    {
-      "id": "kalshi-kxlaligagame-27jan02rvcatm",
-      "title": "Vallecano vs Atletico",
-      "category": "football",
-      "league": "西甲",
-      "start_time": "2027-01-02T16:00:00Z",
-      "time_kind": "kickoff",
-      "best_of": null,
-      "competition": null,
-      "outcomes": [
-        {
-          "name": "Vallecano",
-          "probability": 0.2,
-          "market_id": "KXLALIGAGAME-27JAN02RVCATM-RVC",
-          "best_bid": 0.19,
-          "best_ask": 0.21,
-          "best_bid_size": 2187.12,
-          "best_ask_size": 3317.39,
-          "last_price": 0.21,
-          "previous_price": 0.21
-        },
-        {
-          "name": "平局",
-          "probability": 0.235,
-          "market_id": "KXLALIGAGAME-27JAN02RVCATM-TIE",
-          "best_bid": 0.23,
-          "best_ask": 0.24,
-          "best_bid_size": 2066.46,
-          "best_ask_size": 1282.53,
-          "last_price": 0.24,
-          "previous_price": 0.24
-        },
-        {
-          "name": "Atletico",
-          "probability": 0.565,
-          "market_id": "KXLALIGAGAME-27JAN02RVCATM-ATM",
-          "best_bid": 0.56,
-          "best_ask": 0.57,
-          "best_bid_size": 258.76,
-          "best_ask_size": 2054.51,
-          "last_price": 0.57,
-          "previous_price": 0.57
-        }
-      ],
-      "stats": {
-        "volume_24h_contracts": 2667.86,
-        "volume_total_contracts": 36980.11,
-        "open_interest_contracts": 31835.91
-      },
-      "checked_at": "2026-12-25T15:46:04Z",
-      "verification": "open_match_winner_market",
-      "provider": "kalshi",
-      "source_url": "https://kalshi.com/markets/kxlaligagame/la-liga-game/kxlaligagame-27jan02rvcatm"
-    },
-    {
-      "id": "kalshi-kxnflgame-26dec27tenlv",
-      "title": "Tennessee vs Las Vegas",
-      "category": "other",
-      "league": "NFL",
-      "start_time": "2026-12-28T00:05:00Z",
-      "time_kind": "kickoff",
-      "best_of": null,
-      "competition": null,
-      "outcomes": [
-        {
-          "name": "Las Vegas",
-          "probability": 0.595,
-          "market_id": "KXNFLGAME-26DEC27TENLV-LV",
-          "best_bid": 0.59,
-          "best_ask": 0.6,
-          "best_bid_size": 93787.12,
-          "best_ask_size": 60415.88,
-          "last_price": 0.6,
-          "previous_price": 0.6
-        },
-        {
-          "name": "Tennessee",
-          "probability": 0.415,
-          "market_id": "KXNFLGAME-26DEC27TENLV-TEN",
-          "best_bid": 0.41,
-          "best_ask": 0.42,
-          "best_bid_size": 14672.35,
-          "best_ask_size": 1146632.69,
-          "last_price": 0.42,
-          "previous_price": 0.41
-        }
-      ],
-      "stats": {
-        "volume_24h_contracts": 11115.78,
-        "volume_total_contracts": 75377.74,
-        "open_interest_contracts": 64305.78
-      },
-      "checked_at": "2026-12-25T15:46:04Z",
-      "verification": "open_match_winner_market",
-      "provider": "kalshi",
-      "source_url": "https://kalshi.com/markets/kxnflgame/nfl-game/kxnflgame-26dec27tenlv"
-    },
-    {
-      "id": "kalshi-kxnbagame-26dec27philac",
-      "title": "Philadelphia vs Los Angeles C",
-      "category": "basketball",
-      "league": "NBA",
-      "start_time": "2026-12-28T05:00:00Z",
-      "time_kind": "kickoff",
-      "best_of": null,
-      "competition": null,
-      "outcomes": [
-        {
-          "name": "Philadelphia",
-          "probability": 0.735,
-          "market_id": "KXNBAGAME-26DEC27PHILAC-PHI",
-          "best_bid": 0.71,
-          "best_ask": 0.76,
-          "best_bid_size": 117.0,
-          "best_ask_size": 225.51,
-          "last_price": 0.76,
-          "previous_price": 0.67
-        },
-        {
-          "name": "Los Angeles C",
-          "probability": 0.255,
-          "market_id": "KXNBAGAME-26DEC27PHILAC-LAC",
-          "best_bid": 0.24,
-          "best_ask": 0.27,
-          "best_bid_size": 266.0,
-          "best_ask_size": 6.99,
-          "last_price": 0.28,
-          "previous_price": 0.38
-        }
-      ],
-      "stats": {
-        "volume_24h_contracts": 1026.09,
-        "volume_total_contracts": 2753.33,
-        "open_interest_contracts": 1935.09
-      },
-      "checked_at": "2026-12-25T15:46:04Z",
-      "verification": "open_match_winner_market",
-      "provider": "kalshi",
-      "source_url": "https://kalshi.com/markets/kxnbagame/nba-game/kxnbagame-26dec27philac"
-    },
-    {
-      "id": "kalshi-kxserieagame-27jan02fiolaz",
-      "title": "Fiorentina vs Lazio",
-      "category": "football",
-      "league": "意甲",
-      "start_time": "2027-01-02T17:00:00Z",
-      "time_kind": "kickoff",
-      "best_of": null,
-      "competition": null,
-      "outcomes": [
-        {
-          "name": "Fiorentina",
-          "probability": 0.275,
-          "market_id": "KXSERIEAGAME-27JAN02FIOLAZ-FIO",
-          "best_bid": 0.27,
-          "best_ask": 0.28,
-          "best_bid_size": 22.0,
-          "best_ask_size": 805.81,
-          "last_price": 0.26,
-          "previous_price": 0.26
-        },
-        {
-          "name": "平局",
-          "probability": 0.245,
-          "market_id": "KXSERIEAGAME-27JAN02FIOLAZ-TIE",
-          "best_bid": 0.24,
-          "best_ask": 0.25,
-          "best_bid_size": 9469.82,
-          "best_ask_size": 2075.0,
-          "last_price": 0.26,
-          "previous_price": 0.26
-        },
-        {
-          "name": "Lazio",
-          "probability": 0.475,
-          "market_id": "KXSERIEAGAME-27JAN02FIOLAZ-LAZ",
-          "best_bid": 0.47,
-          "best_ask": 0.48,
-          "best_bid_size": 312.17,
-          "best_ask_size": 2908.31,
-          "last_price": 0.48,
-          "previous_price": 0.49
-        }
-      ],
-      "stats": {
-        "volume_24h_contracts": 1883.08,
-        "volume_total_contracts": 23524.1,
-        "open_interest_contracts": 15978.6
-      },
-      "checked_at": "2026-12-25T15:46:04Z",
-      "verification": "open_match_winner_market",
-      "provider": "kalshi",
-      "source_url": "https://kalshi.com/markets/kxserieagame/serie-a-game/kxserieagame-27jan02fiolaz"
-    },
-    {
-      "id": "kalshi-kxnflgame-26dec27sfkc",
-      "title": "San Francisco vs Kansas City",
-      "category": "other",
-      "league": "NFL",
-      "start_time": "2026-12-28T00:25:00Z",
-      "time_kind": "kickoff",
-      "best_of": null,
-      "competition": null,
-      "outcomes": [
-        {
-          "name": "Kansas City",
-          "probability": 0.385,
-          "market_id": "KXNFLGAME-26DEC27SFKC-KC",
-          "best_bid": 0.38,
-          "best_ask": 0.39,
-          "best_bid_size": 118031.64,
-          "best_ask_size": 50763.02,
-          "last_price": 0.39,
-          "previous_price": 0.39
-        },
-        {
-          "name": "San Francisco",
-          "probability": 0.615,
-          "market_id": "KXNFLGAME-26DEC27SFKC-SF",
-          "best_bid": 0.61,
-          "best_ask": 0.62,
-          "best_bid_size": 64184.59,
-          "best_ask_size": 1337542.86,
-          "last_price": 0.62,
-          "previous_price": 0.63
-        }
-      ],
-      "stats": {
-        "volume_24h_contracts": 137083.63,
-        "volume_total_contracts": 827881.44,
-        "open_interest_contracts": 735031.3
-      },
-      "checked_at": "2026-12-25T15:46:04Z",
-      "verification": "open_match_winner_market",
-      "provider": "kalshi",
-      "source_url": "https://kalshi.com/markets/kxnflgame/nfl-game/kxnflgame-26dec27sfkc"
-    },
-    {
-      "id": "kalshi-kxnbagame-26dec28noptor",
-      "title": "New Orleans vs Toronto",
-      "category": "basketball",
-      "league": "NBA",
-      "start_time": "2026-12-29T03:30:00Z",
-      "time_kind": "kickoff",
-      "best_of": null,
-      "competition": null,
-      "outcomes": [
-        {
-          "name": "New Orleans",
-          "probability": 0.38,
-          "market_id": "KXNBAGAME-26DEC28NOPTOR-NOP",
-          "best_bid": 0.36,
-          "best_ask": 0.4,
-          "best_bid_size": 2.0,
-          "best_ask_size": 15.0
-        },
-        {
-          "name": "Toronto",
-          "probability": 0.62,
-          "market_id": "KXNBAGAME-26DEC28NOPTOR-TOR",
-          "best_bid": 0.6,
-          "best_ask": 0.64,
-          "best_bid_size": 2.0,
-          "best_ask_size": 14.0,
-          "last_price": 0.63
-        }
-      ],
-      "stats": {
-        "volume_24h_contracts": 0.15,
-        "volume_total_contracts": 0.15,
-        "open_interest_contracts": 0.15
-      },
-      "checked_at": "2026-12-25T15:46:04Z",
-      "verification": "open_match_winner_market",
-      "provider": "kalshi",
-      "source_url": "https://kalshi.com/markets/kxnbagame/nba-game/kxnbagame-26dec28noptor"
-    },
-    {
-      "id": "kalshi-kxserieagame-27jan02torven",
-      "title": "Torino vs Venezia",
-      "category": "football",
-      "league": "意甲",
-      "start_time": "2027-01-02T17:00:00Z",
-      "time_kind": "kickoff",
-      "best_of": null,
-      "competition": null,
-      "outcomes": [
-        {
-          "name": "Torino",
-          "probability": 0.42,
-          "market_id": "KXSERIEAGAME-27JAN02TORVEN-TOR",
-          "best_bid": 0.41,
-          "best_ask": 0.43,
-          "best_bid_size": 1510.66,
-          "best_ask_size": 3816.57,
-          "last_price": 0.43,
-          "previous_price": 0.42
-        },
-        {
-          "name": "平局",
-          "probability": 0.295,
-          "market_id": "KXSERIEAGAME-27JAN02TORVEN-TIE",
-          "best_bid": 0.29,
-          "best_ask": 0.3,
-          "best_bid_size": 2899.78,
-          "best_ask_size": 2000.0
-        },
-        {
-          "name": "Venezia",
-          "probability": 0.28,
-          "market_id": "KXSERIEAGAME-27JAN02TORVEN-VEN",
-          "best_bid": 0.27,
-          "best_ask": 0.29,
-          "best_bid_size": 1809.65,
-          "best_ask_size": 2902.33,
-          "last_price": 0.28,
-          "previous_price": 0.28
-        }
-      ],
-      "stats": {
-        "volume_24h_contracts": 22.2,
-        "volume_total_contracts": 1077.48,
-        "open_interest_contracts": 221.25
-      },
-      "checked_at": "2026-12-25T15:46:04Z",
-      "verification": "open_match_winner_market",
-      "provider": "kalshi",
-      "source_url": "https://kalshi.com/markets/kxserieagame/serie-a-game/kxserieagame-27jan02torven"
-    },
-    {
-      "id": "kalshi-kxnhlgame-26dec27nyrstl",
-      "title": "New York R vs St. Louis",
-      "category": "other",
-      "league": "NHL",
-      "start_time": "2026-12-28T01:00:00Z",
-      "time_kind": "kickoff",
-      "best_of": null,
-      "competition": null,
-      "outcomes": [
-        {
-          "name": "St. Louis",
-          "probability": 0.54,
-          "market_id": "KXNHLGAME-26DEC27NYRSTL-STL",
-          "best_bid": 0.53,
-          "best_ask": 0.55,
-          "best_bid_size": 4.0,
-          "best_ask_size": 794.8,
-          "last_price": 0.52,
-          "previous_price": 0.55
-        },
-        {
-          "name": "New York R",
-          "probability": 0.465,
-          "market_id": "KXNHLGAME-26DEC27NYRSTL-NYR",
-          "best_bid": 0.45,
-          "best_ask": 0.48,
-          "best_bid_size": 5.0,
-          "best_ask_size": 4.0,
-          "last_price": 0.49,
-          "previous_price": 0.44
-        }
-      ],
-      "stats": {
-        "volume_24h_contracts": 68.06,
-        "volume_total_contracts": 494.1,
-        "open_interest_contracts": 477.05
-      },
-      "checked_at": "2026-12-25T15:46:04Z",
-      "verification": "open_match_winner_market",
-      "provider": "kalshi",
-      "source_url": "https://kalshi.com/markets/kxnhlgame/nhl-game/kxnhlgame-26dec27nyrstl"
-    },
-    {
-      "id": "kalshi-kxnbagame-26dec28clebos",
-      "title": "Cleveland vs Boston",
-      "category": "basketball",
-      "league": "NBA",
-      "start_time": "2026-12-29T04:00:00Z",
-      "time_kind": "kickoff",
-      "best_of": null,
-      "competition": null,
-      "outcomes": [
-        {
-          "name": "Cleveland",
-          "probability": 0.25,
-          "market_id": "KXNBAGAME-26DEC28CLEBOS-CLE",
-          "best_bid": 0.24,
-          "best_ask": 0.26,
-          "best_bid_size": 55.02,
-          "best_ask_size": 252.0,
-          "last_price": 0.26,
-          "previous_price": 0.47
-        },
-        {
-          "name": "Boston",
-          "probability": 0.755,
-          "market_id": "KXNBAGAME-26DEC28CLEBOS-BOS",
-          "best_bid": 0.75,
-          "best_ask": 0.76,
-          "best_bid_size": 407.63,
-          "best_ask_size": 110.87,
-          "last_price": 0.75,
-          "previous_price": 0.54
-        }
-      ],
-      "stats": {
-        "volume_24h_contracts": 3746.76,
-        "volume_total_contracts": 24284.57,
-        "open_interest_contracts": 20009.15
-      },
-      "checked_at": "2026-12-25T15:46:04Z",
-      "verification": "open_match_winner_market",
-      "provider": "kalshi",
-      "source_url": "https://kalshi.com/markets/kxnbagame/nba-game/kxnbagame-26dec28clebos"
     },
     {
       "id": "kalshi-kxeplgame-27jan02arsips",
@@ -4028,8 +3683,8 @@
           "market_id": "KXEPLGAME-27JAN02ARSIPS-TIE",
           "best_bid": 0.11,
           "best_ask": 0.18,
-          "best_bid_size": 1919.64,
-          "best_ask_size": 504.0,
+          "best_bid_size": 1938.64,
+          "best_ask_size": 523.0,
           "last_price": 0.11,
           "previous_price": 0.18
         },
@@ -4039,8 +3694,8 @@
           "market_id": "KXEPLGAME-27JAN02ARSIPS-IPS",
           "best_bid": 0.05,
           "best_ask": 0.07,
-          "best_bid_size": 42175.64,
-          "best_ask_size": 588.36,
+          "best_bid_size": 42202.64,
+          "best_ask_size": 615.36,
           "last_price": 0.05,
           "previous_price": 0.05
         }
@@ -4050,94 +3705,96 @@
         "volume_total_contracts": 1355.7,
         "open_interest_contracts": 1289.96
       },
-      "checked_at": "2026-12-25T15:46:04Z",
+      "checked_at": "2026-12-25T19:00:32Z",
       "verification": "open_match_winner_market",
       "provider": "kalshi",
       "source_url": "https://kalshi.com/markets/kxeplgame/english-premier-league-game/kxeplgame-27jan02arsips"
     },
     {
-      "id": "kalshi-kxnhlgame-26dec27edmcbj",
-      "title": "Edmonton vs Columbus",
+      "id": "kalshi-kxnhlgame-26dec27phichi",
+      "title": "Philadelphia vs Chicago",
       "category": "other",
       "league": "NHL",
-      "start_time": "2026-12-28T02:00:00Z",
+      "start_time": "2026-12-27T23:00:00Z",
       "time_kind": "kickoff",
       "best_of": null,
       "competition": null,
       "outcomes": [
         {
-          "name": "Columbus",
-          "probability": 0.39,
-          "market_id": "KXNHLGAME-26DEC27EDMCBJ-CBJ",
-          "best_bid": 0.38,
-          "best_ask": 0.4,
-          "best_bid_size": 548.0,
-          "best_ask_size": 2.0,
-          "last_price": 0.37,
-          "previous_price": 0.37
+          "name": "Chicago",
+          "probability": 0.41,
+          "market_id": "KXNHLGAME-26DEC27PHICHI-CHI",
+          "best_bid": 0.4,
+          "best_ask": 0.42,
+          "best_bid_size": 3.0,
+          "best_ask_size": 568.12,
+          "last_price": 0.42,
+          "previous_price": 0.42
         },
         {
-          "name": "Edmonton",
-          "probability": 0.61,
-          "market_id": "KXNHLGAME-26DEC27EDMCBJ-EDM",
-          "best_bid": 0.6,
-          "best_ask": 0.62,
-          "best_bid_size": 2.0,
-          "best_ask_size": 1371.85,
-          "last_price": 0.62,
-          "previous_price": 0.62
+          "name": "Philadelphia",
+          "probability": 0.595,
+          "market_id": "KXNHLGAME-26DEC27PHICHI-PHI",
+          "best_bid": 0.59,
+          "best_ask": 0.6,
+          "best_bid_size": 501.0,
+          "best_ask_size": 92.1,
+          "last_price": 0.6,
+          "previous_price": 0.61
         }
       ],
       "stats": {
-        "volume_24h_contracts": 110.11,
-        "volume_total_contracts": 579.93,
-        "open_interest_contracts": 579.93
+        "volume_24h_contracts": 153.1,
+        "volume_total_contracts": 3782.38,
+        "open_interest_contracts": 3775.44
       },
-      "checked_at": "2026-12-25T15:46:04Z",
+      "checked_at": "2026-12-25T19:00:32Z",
       "verification": "open_match_winner_market",
       "provider": "kalshi",
-      "source_url": "https://kalshi.com/markets/kxnhlgame/nhl-game/kxnhlgame-26dec27edmcbj"
+      "source_url": "https://kalshi.com/markets/kxnhlgame/nhl-game/kxnhlgame-26dec27phichi"
     },
     {
-      "id": "kalshi-kxnbagame-26dec28gswphx",
-      "title": "Golden State vs Phoenix",
+      "id": "kalshi-kxnbagame-26dec27memlal",
+      "title": "Memphis vs Los Angeles L",
       "category": "basketball",
       "league": "NBA",
-      "start_time": "2026-12-29T05:00:00Z",
+      "start_time": "2026-12-28T05:00:00Z",
       "time_kind": "kickoff",
       "best_of": null,
       "competition": null,
       "outcomes": [
         {
-          "name": "Golden State",
-          "probability": 0.39,
-          "market_id": "KXNBAGAME-26DEC28GSWPHX-GSW",
-          "best_bid": 0.38,
+          "name": "Memphis",
+          "probability": 0.395,
+          "market_id": "KXNBAGAME-26DEC27MEMLAL-MEM",
+          "best_bid": 0.39,
           "best_ask": 0.4,
-          "best_bid_size": 166.0,
-          "best_ask_size": 1.0,
-          "last_price": 0.4
+          "best_bid_size": 3.0,
+          "best_ask_size": 664.0,
+          "last_price": 0.4,
+          "previous_price": 0.42
         },
         {
-          "name": "Phoenix",
-          "probability": 0.595,
-          "market_id": "KXNBAGAME-26DEC28GSWPHX-PHX",
-          "best_bid": 0.58,
-          "best_ask": 0.61,
-          "best_bid_size": 64.0,
-          "best_ask_size": 25.0,
-          "last_price": 0.61
+          "name": "Los Angeles L",
+          "probability": 0.62,
+          "market_id": "KXNBAGAME-26DEC27MEMLAL-LAL",
+          "best_bid": 0.61,
+          "best_ask": 0.63,
+          "best_bid_size": 12.41,
+          "best_ask_size": 254.0,
+          "last_price": 0.63,
+          "previous_price": 0.65
         }
       ],
       "stats": {
-        "volume_24h_contracts": 6453.79,
-        "volume_total_contracts": 6453.79,
-        "open_interest_contracts": 6264.93
+        "volume_24h_contracts": 938.57,
+        "volume_total_contracts": 20024.63,
+        "open_interest_contracts": 5584.28
       },
-      "checked_at": "2026-12-25T15:46:04Z",
+      "checked_at": "2026-12-25T19:00:32Z",
       "verification": "open_match_winner_market",
       "provider": "kalshi",
-      "source_url": "https://kalshi.com/markets/kxnbagame/nba-game/kxnbagame-26dec28gswphx"
+      "source_url": "https://kalshi.com/markets/kxnbagame/nba-game/kxnbagame-26dec27memlal"
     },
     {
       "id": "kalshi-kxeplgame-27jan02brecry",
@@ -4184,94 +3841,96 @@
         "volume_total_contracts": 23.73,
         "open_interest_contracts": 23.73
       },
-      "checked_at": "2026-12-25T15:46:04Z",
+      "checked_at": "2026-12-25T19:00:32Z",
       "verification": "open_match_winner_market",
       "provider": "kalshi",
       "source_url": "https://kalshi.com/markets/kxeplgame/english-premier-league-game/kxeplgame-27jan02brecry"
     },
     {
-      "id": "kalshi-kxnhlgame-26dec27bosnj",
-      "title": "Boston vs New Jersey",
+      "id": "kalshi-kxnflgame-26dec27tenlv",
+      "title": "Tennessee vs Las Vegas",
       "category": "other",
-      "league": "NHL",
-      "start_time": "2026-12-28T03:00:00Z",
+      "league": "NFL",
+      "start_time": "2026-12-28T00:05:00Z",
       "time_kind": "kickoff",
       "best_of": null,
       "competition": null,
       "outcomes": [
         {
-          "name": "New Jersey",
-          "probability": 0.635,
-          "market_id": "KXNHLGAME-26DEC27BOSNJ-NJ",
-          "best_bid": 0.62,
-          "best_ask": 0.65,
-          "best_bid_size": 7.0,
-          "best_ask_size": 124.0,
-          "last_price": 0.65,
-          "previous_price": 0.65
+          "name": "Las Vegas",
+          "probability": 0.595,
+          "market_id": "KXNFLGAME-26DEC27TENLV-LV",
+          "best_bid": 0.59,
+          "best_ask": 0.6,
+          "best_bid_size": 93704.74,
+          "best_ask_size": 55597.91,
+          "last_price": 0.6,
+          "previous_price": 0.6
         },
         {
-          "name": "Boston",
-          "probability": 0.36,
-          "market_id": "KXNHLGAME-26DEC27BOSNJ-BOS",
-          "best_bid": 0.34,
-          "best_ask": 0.38,
-          "best_bid_size": 2.0,
-          "best_ask_size": 118.0,
-          "last_price": 0.38,
-          "previous_price": 0.38
+          "name": "Tennessee",
+          "probability": 0.415,
+          "market_id": "KXNFLGAME-26DEC27TENLV-TEN",
+          "best_bid": 0.41,
+          "best_ask": 0.42,
+          "best_bid_size": 14647.35,
+          "best_ask_size": 1160031.38,
+          "last_price": 0.42,
+          "previous_price": 0.42
         }
       ],
       "stats": {
-        "volume_24h_contracts": 86.1,
-        "volume_total_contracts": 617.07,
-        "open_interest_contracts": 617.07
+        "volume_24h_contracts": 11054.05,
+        "volume_total_contracts": 76907.46,
+        "open_interest_contracts": 65752.66
       },
-      "checked_at": "2026-12-25T15:46:04Z",
+      "checked_at": "2026-12-25T19:00:32Z",
       "verification": "open_match_winner_market",
       "provider": "kalshi",
-      "source_url": "https://kalshi.com/markets/kxnhlgame/nhl-game/kxnhlgame-26dec27bosnj"
+      "source_url": "https://kalshi.com/markets/kxnflgame/nfl-game/kxnflgame-26dec27tenlv"
     },
     {
-      "id": "kalshi-kxnbagame-26dec28minden",
-      "title": "Minnesota vs Denver",
+      "id": "kalshi-kxnbagame-26dec27philac",
+      "title": "Philadelphia vs Los Angeles C",
       "category": "basketball",
       "league": "NBA",
-      "start_time": "2026-12-29T06:30:00Z",
+      "start_time": "2026-12-28T05:00:00Z",
       "time_kind": "kickoff",
       "best_of": null,
       "competition": null,
       "outcomes": [
         {
-          "name": "Minnesota",
-          "probability": 0.435,
-          "market_id": "KXNBAGAME-26DEC28MINDEN-MIN",
-          "best_bid": 0.41,
-          "best_ask": 0.46,
-          "best_bid_size": 252.0,
-          "best_ask_size": 3.0,
-          "last_price": 0.4
+          "name": "Philadelphia",
+          "probability": 0.73,
+          "market_id": "KXNBAGAME-26DEC27PHILAC-PHI",
+          "best_bid": 0.72,
+          "best_ask": 0.74,
+          "best_bid_size": 2.0,
+          "best_ask_size": 31.0,
+          "last_price": 0.71,
+          "previous_price": 0.7
         },
         {
-          "name": "Denver",
-          "probability": 0.555,
-          "market_id": "KXNBAGAME-26DEC28MINDEN-DEN",
-          "best_bid": 0.53,
-          "best_ask": 0.58,
-          "best_bid_size": 415.0,
-          "best_ask_size": 2.0,
-          "last_price": 0.59
+          "name": "Los Angeles C",
+          "probability": 0.265,
+          "market_id": "KXNBAGAME-26DEC27PHILAC-LAC",
+          "best_bid": 0.25,
+          "best_ask": 0.28,
+          "best_bid_size": 291.0,
+          "best_ask_size": 7.0,
+          "last_price": 0.28,
+          "previous_price": 0.3
         }
       ],
       "stats": {
-        "volume_24h_contracts": 101.76,
-        "volume_total_contracts": 101.76,
-        "open_interest_contracts": 78.76
+        "volume_24h_contracts": 786.12,
+        "volume_total_contracts": 2770.66,
+        "open_interest_contracts": 1942.08
       },
-      "checked_at": "2026-12-25T15:46:04Z",
+      "checked_at": "2026-12-25T19:00:32Z",
       "verification": "open_match_winner_market",
       "provider": "kalshi",
-      "source_url": "https://kalshi.com/markets/kxnbagame/nba-game/kxnbagame-26dec28minden"
+      "source_url": "https://kalshi.com/markets/kxnbagame/nba-game/kxnbagame-26dec27philac"
     },
     {
       "id": "kalshi-kxeplgame-27jan02lfccov",
@@ -4300,8 +3959,8 @@
           "market_id": "KXEPLGAME-27JAN02LFCCOV-TIE",
           "best_bid": 0.12,
           "best_ask": 0.2,
-          "best_bid_size": 1504.0,
-          "best_ask_size": 500.0
+          "best_bid_size": 1522.0,
+          "best_ask_size": 518.0
         },
         {
           "name": "Coventry",
@@ -4310,7 +3969,7 @@
           "best_bid": 0.08,
           "best_ask": 0.14,
           "best_bid_size": 1.0,
-          "best_ask_size": 433.58,
+          "best_ask_size": 455.58,
           "last_price": 0.14,
           "previous_price": 0.06
         }
@@ -4320,94 +3979,94 @@
         "volume_total_contracts": 232.58,
         "open_interest_contracts": 225.86
       },
-      "checked_at": "2026-12-25T15:46:04Z",
+      "checked_at": "2026-12-25T19:00:32Z",
       "verification": "open_match_winner_market",
       "provider": "kalshi",
       "source_url": "https://kalshi.com/markets/kxeplgame/english-premier-league-game/kxeplgame-27jan02lfccov"
     },
     {
-      "id": "kalshi-kxnhlgame-26dec27dalmtl",
-      "title": "Dallas vs Montreal",
+      "id": "kalshi-kxnflgame-26dec27sfkc",
+      "title": "San Francisco vs Kansas City",
       "category": "other",
-      "league": "NHL",
-      "start_time": "2026-12-28T03:00:00Z",
+      "league": "NFL",
+      "start_time": "2026-12-28T00:25:00Z",
       "time_kind": "kickoff",
       "best_of": null,
       "competition": null,
       "outcomes": [
         {
-          "name": "Montreal",
-          "probability": 0.46,
-          "market_id": "KXNHLGAME-26DEC27DALMTL-MTL",
-          "best_bid": 0.44,
-          "best_ask": 0.48,
-          "best_bid_size": 497.34,
-          "best_ask_size": 292.71,
-          "last_price": 0.44,
-          "previous_price": 0.48
+          "name": "Kansas City",
+          "probability": 0.385,
+          "market_id": "KXNFLGAME-26DEC27SFKC-KC",
+          "best_bid": 0.38,
+          "best_ask": 0.39,
+          "best_bid_size": 113385.35,
+          "best_ask_size": 57908.95,
+          "last_price": 0.39,
+          "previous_price": 0.39
         },
         {
-          "name": "Dallas",
-          "probability": 0.54,
-          "market_id": "KXNHLGAME-26DEC27DALMTL-DAL",
-          "best_bid": 0.52,
-          "best_ask": 0.56,
-          "best_bid_size": 218.6,
-          "best_ask_size": 795.36,
-          "last_price": 0.56,
-          "previous_price": 0.55
+          "name": "San Francisco",
+          "probability": 0.615,
+          "market_id": "KXNFLGAME-26DEC27SFKC-SF",
+          "best_bid": 0.61,
+          "best_ask": 0.62,
+          "best_bid_size": 6200.45,
+          "best_ask_size": 1310317.1,
+          "last_price": 0.62,
+          "previous_price": 0.63
         }
       ],
       "stats": {
-        "volume_24h_contracts": 482.08,
-        "volume_total_contracts": 1814.13,
-        "open_interest_contracts": 1325.03
+        "volume_24h_contracts": 148313.11,
+        "volume_total_contracts": 858952.57,
+        "open_interest_contracts": 763708.29
       },
-      "checked_at": "2026-12-25T15:46:04Z",
+      "checked_at": "2026-12-25T19:00:32Z",
       "verification": "open_match_winner_market",
       "provider": "kalshi",
-      "source_url": "https://kalshi.com/markets/kxnhlgame/nhl-game/kxnhlgame-26dec27dalmtl"
+      "source_url": "https://kalshi.com/markets/kxnflgame/nfl-game/kxnflgame-26dec27sfkc"
     },
     {
-      "id": "kalshi-kxnbagame-26dec29chiatl",
-      "title": "Chicago vs Atlanta",
+      "id": "kalshi-kxnbagame-26dec28noptor",
+      "title": "New Orleans vs Toronto",
       "category": "basketball",
       "league": "NBA",
-      "start_time": "2026-12-30T03:00:00Z",
+      "start_time": "2026-12-29T03:30:00Z",
       "time_kind": "kickoff",
       "best_of": null,
       "competition": null,
       "outcomes": [
         {
-          "name": "Chicago",
-          "probability": 0.35,
-          "market_id": "KXNBAGAME-26DEC29CHIATL-CHI",
-          "best_bid": 0.32,
-          "best_ask": 0.38,
-          "best_bid_size": 10.0,
-          "best_ask_size": 25.0,
-          "last_price": 0.37
+          "name": "New Orleans",
+          "probability": 0.365,
+          "market_id": "KXNBAGAME-26DEC28NOPTOR-NOP",
+          "best_bid": 0.34,
+          "best_ask": 0.39,
+          "best_bid_size": 150.0,
+          "best_ask_size": 2.0,
+          "last_price": 0.33
         },
         {
-          "name": "Atlanta",
-          "probability": 0.645,
-          "market_id": "KXNBAGAME-26DEC29CHIATL-ATL",
-          "best_bid": 0.59,
-          "best_ask": 0.7,
-          "best_bid_size": 252.0,
-          "best_ask_size": 537.0,
-          "last_price": 0.7
+          "name": "Toronto",
+          "probability": 0.64,
+          "market_id": "KXNBAGAME-26DEC28NOPTOR-TOR",
+          "best_bid": 0.62,
+          "best_ask": 0.66,
+          "best_bid_size": 2.0,
+          "best_ask_size": 61.0,
+          "last_price": 0.63
         }
       ],
       "stats": {
-        "volume_24h_contracts": 93.34,
-        "volume_total_contracts": 93.34,
-        "open_interest_contracts": 93.34
+        "volume_24h_contracts": 6.67,
+        "volume_total_contracts": 6.67,
+        "open_interest_contracts": 4.41
       },
-      "checked_at": "2026-12-25T15:46:04Z",
+      "checked_at": "2026-12-25T19:00:32Z",
       "verification": "open_match_winner_market",
       "provider": "kalshi",
-      "source_url": "https://kalshi.com/markets/kxnbagame/nba-game/kxnbagame-26dec29chiatl"
+      "source_url": "https://kalshi.com/markets/kxnbagame/nba-game/kxnbagame-26dec28noptor"
     },
     {
       "id": "kalshi-kxeplgame-27jan02nfoful",
@@ -4454,10 +4113,560 @@
         "volume_total_contracts": 1.95,
         "open_interest_contracts": 1.95
       },
-      "checked_at": "2026-12-25T15:46:04Z",
+      "checked_at": "2026-12-25T19:00:32Z",
       "verification": "open_match_winner_market",
       "provider": "kalshi",
       "source_url": "https://kalshi.com/markets/kxeplgame/english-premier-league-game/kxeplgame-27jan02nfoful"
+    },
+    {
+      "id": "kalshi-kxnhlgame-26dec27nyrstl",
+      "title": "New York R vs St. Louis",
+      "category": "other",
+      "league": "NHL",
+      "start_time": "2026-12-28T01:00:00Z",
+      "time_kind": "kickoff",
+      "best_of": null,
+      "competition": null,
+      "outcomes": [
+        {
+          "name": "St. Louis",
+          "probability": 0.54,
+          "market_id": "KXNHLGAME-26DEC27NYRSTL-STL",
+          "best_bid": 0.53,
+          "best_ask": 0.55,
+          "best_bid_size": 4.0,
+          "best_ask_size": 743.99,
+          "last_price": 0.55,
+          "previous_price": 0.55
+        },
+        {
+          "name": "New York R",
+          "probability": 0.465,
+          "market_id": "KXNHLGAME-26DEC27NYRSTL-NYR",
+          "best_bid": 0.45,
+          "best_ask": 0.48,
+          "best_bid_size": 5.0,
+          "best_ask_size": 4.0,
+          "last_price": 0.49,
+          "previous_price": 0.44
+        }
+      ],
+      "stats": {
+        "volume_24h_contracts": 66.3,
+        "volume_total_contracts": 502.91,
+        "open_interest_contracts": 485.86
+      },
+      "checked_at": "2026-12-25T19:00:32Z",
+      "verification": "open_match_winner_market",
+      "provider": "kalshi",
+      "source_url": "https://kalshi.com/markets/kxnhlgame/nhl-game/kxnhlgame-26dec27nyrstl"
+    },
+    {
+      "id": "kalshi-kxnbagame-26dec28clebos",
+      "title": "Cleveland vs Boston",
+      "category": "basketball",
+      "league": "NBA",
+      "start_time": "2026-12-29T04:00:00Z",
+      "time_kind": "kickoff",
+      "best_of": null,
+      "competition": null,
+      "outcomes": [
+        {
+          "name": "Cleveland",
+          "probability": 0.25,
+          "market_id": "KXNBAGAME-26DEC28CLEBOS-CLE",
+          "best_bid": 0.24,
+          "best_ask": 0.26,
+          "best_bid_size": 26.02,
+          "best_ask_size": 271.19,
+          "last_price": 0.24,
+          "previous_price": 0.48
+        },
+        {
+          "name": "Boston",
+          "probability": 0.755,
+          "market_id": "KXNBAGAME-26DEC28CLEBOS-BOS",
+          "best_bid": 0.75,
+          "best_ask": 0.76,
+          "best_bid_size": 351.54,
+          "best_ask_size": 69.23,
+          "last_price": 0.75,
+          "previous_price": 0.53
+        }
+      ],
+      "stats": {
+        "volume_24h_contracts": 3630.08,
+        "volume_total_contracts": 24500.3,
+        "open_interest_contracts": 19888.7
+      },
+      "checked_at": "2026-12-25T19:00:32Z",
+      "verification": "open_match_winner_market",
+      "provider": "kalshi",
+      "source_url": "https://kalshi.com/markets/kxnbagame/nba-game/kxnbagame-26dec28clebos"
+    },
+    {
+      "id": "kalshi-kxeplgame-27jan02sunhul",
+      "title": "Sunderland vs Hull City",
+      "category": "football",
+      "league": "英超",
+      "start_time": "2027-01-02T18:00:00Z",
+      "time_kind": "kickoff",
+      "best_of": null,
+      "competition": null,
+      "outcomes": [
+        {
+          "name": "Sunderland",
+          "probability": 0.475,
+          "market_id": "KXEPLGAME-27JAN02SUNHUL-SUN",
+          "best_bid": 0.46,
+          "best_ask": 0.49,
+          "best_bid_size": 25.0,
+          "best_ask_size": 22.0,
+          "last_price": 0.49,
+          "previous_price": 0.5
+        },
+        {
+          "name": "平局",
+          "probability": 0.275,
+          "market_id": "KXEPLGAME-27JAN02SUNHUL-TIE",
+          "best_bid": 0.25,
+          "best_ask": 0.3,
+          "best_bid_size": 25.0,
+          "best_ask_size": 50.0
+        },
+        {
+          "name": "Hull City",
+          "probability": 0.23,
+          "market_id": "KXEPLGAME-27JAN02SUNHUL-HUL",
+          "best_bid": 0.21,
+          "best_ask": 0.25,
+          "best_bid_size": 525.0,
+          "best_ask_size": 8.0,
+          "last_price": 0.25,
+          "previous_price": 0.25
+        }
+      ],
+      "stats": {
+        "volume_24h_contracts": 133.7,
+        "volume_total_contracts": 558.37,
+        "open_interest_contracts": 558.37
+      },
+      "checked_at": "2026-12-25T19:00:32Z",
+      "verification": "open_match_winner_market",
+      "provider": "kalshi",
+      "source_url": "https://kalshi.com/markets/kxeplgame/english-premier-league-game/kxeplgame-27jan02sunhul"
+    },
+    {
+      "id": "kalshi-kxnhlgame-26dec27edmcbj",
+      "title": "Edmonton vs Columbus",
+      "category": "other",
+      "league": "NHL",
+      "start_time": "2026-12-28T02:00:00Z",
+      "time_kind": "kickoff",
+      "best_of": null,
+      "competition": null,
+      "outcomes": [
+        {
+          "name": "Columbus",
+          "probability": 0.39,
+          "market_id": "KXNHLGAME-26DEC27EDMCBJ-CBJ",
+          "best_bid": 0.38,
+          "best_ask": 0.4,
+          "best_bid_size": 548.0,
+          "best_ask_size": 2.0,
+          "last_price": 0.37,
+          "previous_price": 0.37
+        },
+        {
+          "name": "Edmonton",
+          "probability": 0.61,
+          "market_id": "KXNHLGAME-26DEC27EDMCBJ-EDM",
+          "best_bid": 0.6,
+          "best_ask": 0.62,
+          "best_bid_size": 2.0,
+          "best_ask_size": 1371.85,
+          "last_price": 0.62,
+          "previous_price": 0.62
+        }
+      ],
+      "stats": {
+        "volume_24h_contracts": 77.12,
+        "volume_total_contracts": 579.93,
+        "open_interest_contracts": 579.93
+      },
+      "checked_at": "2026-12-25T19:00:32Z",
+      "verification": "open_match_winner_market",
+      "provider": "kalshi",
+      "source_url": "https://kalshi.com/markets/kxnhlgame/nhl-game/kxnhlgame-26dec27edmcbj"
+    },
+    {
+      "id": "kalshi-kxnbagame-26dec28gswphx",
+      "title": "Golden State vs Phoenix",
+      "category": "basketball",
+      "league": "NBA",
+      "start_time": "2026-12-29T05:00:00Z",
+      "time_kind": "kickoff",
+      "best_of": null,
+      "competition": null,
+      "outcomes": [
+        {
+          "name": "Golden State",
+          "probability": 0.375,
+          "market_id": "KXNBAGAME-26DEC28GSWPHX-GSW",
+          "best_bid": 0.37,
+          "best_ask": 0.38,
+          "best_bid_size": 133.0,
+          "best_ask_size": 1.0,
+          "last_price": 0.4
+        },
+        {
+          "name": "Phoenix",
+          "probability": 0.59,
+          "market_id": "KXNBAGAME-26DEC28GSWPHX-PHX",
+          "best_bid": 0.57,
+          "best_ask": 0.61,
+          "best_bid_size": 113.0,
+          "best_ask_size": 25.13,
+          "last_price": 0.61
+        }
+      ],
+      "stats": {
+        "volume_24h_contracts": 6513.13,
+        "volume_total_contracts": 6561.87,
+        "open_interest_contracts": 6336.46
+      },
+      "checked_at": "2026-12-25T19:00:32Z",
+      "verification": "open_match_winner_market",
+      "provider": "kalshi",
+      "source_url": "https://kalshi.com/markets/kxnbagame/nba-game/kxnbagame-26dec28gswphx"
+    },
+    {
+      "id": "kalshi-kxeplgame-27jan02bouavl",
+      "title": "Bournemouth vs Aston Villa",
+      "category": "football",
+      "league": "英超",
+      "start_time": "2027-01-02T20:30:00Z",
+      "time_kind": "kickoff",
+      "best_of": null,
+      "competition": null,
+      "outcomes": [
+        {
+          "name": "Bournemouth",
+          "probability": 0.41,
+          "market_id": "KXEPLGAME-27JAN02BOUAVL-BOU",
+          "best_bid": 0.37,
+          "best_ask": 0.45,
+          "best_bid_size": 500.0,
+          "best_ask_size": 502.0,
+          "last_price": 0.43,
+          "previous_price": 0.43
+        },
+        {
+          "name": "平局",
+          "probability": 0.265,
+          "market_id": "KXEPLGAME-27JAN02BOUAVL-TIE",
+          "best_bid": 0.22,
+          "best_ask": 0.31,
+          "best_bid_size": 500.0,
+          "best_ask_size": 502.0
+        },
+        {
+          "name": "Aston Villa",
+          "probability": 0.3,
+          "market_id": "KXEPLGAME-27JAN02BOUAVL-AVL",
+          "best_bid": 0.27,
+          "best_ask": 0.33,
+          "best_bid_size": 500.0,
+          "best_ask_size": 57.0,
+          "last_price": 0.34,
+          "previous_price": 0.33
+        }
+      ],
+      "stats": {
+        "volume_24h_contracts": 8.43,
+        "volume_total_contracts": 71.08,
+        "open_interest_contracts": 71.08
+      },
+      "checked_at": "2026-12-25T19:00:32Z",
+      "verification": "open_match_winner_market",
+      "provider": "kalshi",
+      "source_url": "https://kalshi.com/markets/kxeplgame/english-premier-league-game/kxeplgame-27jan02bouavl"
+    },
+    {
+      "id": "kalshi-kxnhlgame-26dec27bosnj",
+      "title": "Boston vs New Jersey",
+      "category": "other",
+      "league": "NHL",
+      "start_time": "2026-12-28T03:00:00Z",
+      "time_kind": "kickoff",
+      "best_of": null,
+      "competition": null,
+      "outcomes": [
+        {
+          "name": "New Jersey",
+          "probability": 0.635,
+          "market_id": "KXNHLGAME-26DEC27BOSNJ-NJ",
+          "best_bid": 0.62,
+          "best_ask": 0.65,
+          "best_bid_size": 7.0,
+          "best_ask_size": 124.0,
+          "last_price": 0.65,
+          "previous_price": 0.65
+        },
+        {
+          "name": "Boston",
+          "probability": 0.36,
+          "market_id": "KXNHLGAME-26DEC27BOSNJ-BOS",
+          "best_bid": 0.34,
+          "best_ask": 0.38,
+          "best_bid_size": 31.0,
+          "best_ask_size": 238.39,
+          "last_price": 0.38,
+          "previous_price": 0.38
+        }
+      ],
+      "stats": {
+        "volume_24h_contracts": 65.98,
+        "volume_total_contracts": 629.68,
+        "open_interest_contracts": 629.68
+      },
+      "checked_at": "2026-12-25T19:00:32Z",
+      "verification": "open_match_winner_market",
+      "provider": "kalshi",
+      "source_url": "https://kalshi.com/markets/kxnhlgame/nhl-game/kxnhlgame-26dec27bosnj"
+    },
+    {
+      "id": "kalshi-kxnbagame-26dec28minden",
+      "title": "Minnesota vs Denver",
+      "category": "basketball",
+      "league": "NBA",
+      "start_time": "2026-12-29T06:30:00Z",
+      "time_kind": "kickoff",
+      "best_of": null,
+      "competition": null,
+      "outcomes": [
+        {
+          "name": "Minnesota",
+          "probability": 0.445,
+          "market_id": "KXNBAGAME-26DEC28MINDEN-MIN",
+          "best_bid": 0.42,
+          "best_ask": 0.47,
+          "best_bid_size": 108.0,
+          "best_ask_size": 2.0,
+          "last_price": 0.41
+        },
+        {
+          "name": "Denver",
+          "probability": 0.555,
+          "market_id": "KXNBAGAME-26DEC28MINDEN-DEN",
+          "best_bid": 0.53,
+          "best_ask": 0.58,
+          "best_bid_size": 2.0,
+          "best_ask_size": 523.0,
+          "last_price": 0.58
+        }
+      ],
+      "stats": {
+        "volume_24h_contracts": 238.64,
+        "volume_total_contracts": 238.64,
+        "open_interest_contracts": 212.64
+      },
+      "checked_at": "2026-12-25T19:00:32Z",
+      "verification": "open_match_winner_market",
+      "provider": "kalshi",
+      "source_url": "https://kalshi.com/markets/kxnbagame/nba-game/kxnbagame-26dec28minden"
+    },
+    {
+      "id": "kalshi-kxeplgame-27jan03cfcnew",
+      "title": "Chelsea vs Newcastle",
+      "category": "football",
+      "league": "英超",
+      "start_time": "2027-01-03T17:00:00Z",
+      "time_kind": "kickoff",
+      "best_of": null,
+      "competition": null,
+      "outcomes": [
+        {
+          "name": "Chelsea",
+          "probability": 0.5,
+          "market_id": "KXEPLGAME-27JAN03CFCNEW-CFC",
+          "best_bid": 0.48,
+          "best_ask": 0.52,
+          "best_bid_size": 500.0,
+          "best_ask_size": 162.0,
+          "last_price": 0.52,
+          "previous_price": 0.52
+        },
+        {
+          "name": "平局",
+          "probability": 0.235,
+          "market_id": "KXEPLGAME-27JAN03CFCNEW-TIE",
+          "best_bid": 0.19,
+          "best_ask": 0.28,
+          "best_bid_size": 500.0,
+          "best_ask_size": 500.0,
+          "last_price": 0.28,
+          "previous_price": 0.28
+        },
+        {
+          "name": "Newcastle",
+          "probability": 0.25,
+          "market_id": "KXEPLGAME-27JAN03CFCNEW-NEW",
+          "best_bid": 0.21,
+          "best_ask": 0.29,
+          "best_bid_size": 1.0,
+          "best_ask_size": 467.15,
+          "last_price": 0.29,
+          "previous_price": 0.29
+        }
+      ],
+      "stats": {
+        "volume_24h_contracts": 32.85,
+        "volume_total_contracts": 86.97,
+        "open_interest_contracts": 86.97
+      },
+      "checked_at": "2026-12-25T19:00:32Z",
+      "verification": "open_match_winner_market",
+      "provider": "kalshi",
+      "source_url": "https://kalshi.com/markets/kxeplgame/english-premier-league-game/kxeplgame-27jan03cfcnew"
+    },
+    {
+      "id": "kalshi-kxnhlgame-26dec27dalmtl",
+      "title": "Dallas vs Montreal",
+      "category": "other",
+      "league": "NHL",
+      "start_time": "2026-12-28T03:00:00Z",
+      "time_kind": "kickoff",
+      "best_of": null,
+      "competition": null,
+      "outcomes": [
+        {
+          "name": "Montreal",
+          "probability": 0.455,
+          "market_id": "KXNHLGAME-26DEC27DALMTL-MTL",
+          "best_bid": 0.44,
+          "best_ask": 0.47,
+          "best_bid_size": 638.34,
+          "best_ask_size": 2.0,
+          "last_price": 0.44,
+          "previous_price": 0.49
+        },
+        {
+          "name": "Dallas",
+          "probability": 0.54,
+          "market_id": "KXNHLGAME-26DEC27DALMTL-DAL",
+          "best_bid": 0.52,
+          "best_ask": 0.56,
+          "best_bid_size": 113.0,
+          "best_ask_size": 760.93,
+          "last_price": 0.56,
+          "previous_price": 0.55
+        }
+      ],
+      "stats": {
+        "volume_24h_contracts": 488.84,
+        "volume_total_contracts": 1848.56,
+        "open_interest_contracts": 1359.46
+      },
+      "checked_at": "2026-12-25T19:00:32Z",
+      "verification": "open_match_winner_market",
+      "provider": "kalshi",
+      "source_url": "https://kalshi.com/markets/kxnhlgame/nhl-game/kxnhlgame-26dec27dalmtl"
+    },
+    {
+      "id": "kalshi-kxnbagame-26dec29chiatl",
+      "title": "Chicago vs Atlanta",
+      "category": "basketball",
+      "league": "NBA",
+      "start_time": "2026-12-30T03:00:00Z",
+      "time_kind": "kickoff",
+      "best_of": null,
+      "competition": null,
+      "outcomes": [
+        {
+          "name": "Chicago",
+          "probability": 0.35,
+          "market_id": "KXNBAGAME-26DEC29CHIATL-CHI",
+          "best_bid": 0.32,
+          "best_ask": 0.38,
+          "best_bid_size": 2.0,
+          "best_ask_size": 2.0,
+          "last_price": 0.32
+        },
+        {
+          "name": "Atlanta",
+          "probability": 0.65,
+          "market_id": "KXNBAGAME-26DEC29CHIATL-ATL",
+          "best_bid": 0.62,
+          "best_ask": 0.68,
+          "best_bid_size": 2.0,
+          "best_ask_size": 27.0,
+          "last_price": 0.7
+        }
+      ],
+      "stats": {
+        "volume_24h_contracts": 107.59,
+        "volume_total_contracts": 107.59,
+        "open_interest_contracts": 107.33
+      },
+      "checked_at": "2026-12-25T19:00:32Z",
+      "verification": "open_match_winner_market",
+      "provider": "kalshi",
+      "source_url": "https://kalshi.com/markets/kxnbagame/nba-game/kxnbagame-26dec29chiatl"
+    },
+    {
+      "id": "kalshi-kxeplgame-27jan03mcitot",
+      "title": "Manchester City vs Tottenham",
+      "category": "football",
+      "league": "英超",
+      "start_time": "2027-01-03T19:30:00Z",
+      "time_kind": "kickoff",
+      "best_of": null,
+      "competition": null,
+      "outcomes": [
+        {
+          "name": "Manchester City",
+          "probability": 0.645,
+          "market_id": "KXEPLGAME-27JAN03MCITOT-MCI",
+          "best_bid": 0.62,
+          "best_ask": 0.67,
+          "best_bid_size": 3.0,
+          "best_ask_size": 500.0,
+          "last_price": 0.67,
+          "previous_price": 0.67
+        },
+        {
+          "name": "平局",
+          "probability": 0.205,
+          "market_id": "KXEPLGAME-27JAN03MCITOT-TIE",
+          "best_bid": 0.16,
+          "best_ask": 0.25,
+          "best_bid_size": 501.0,
+          "best_ask_size": 500.0,
+          "last_price": 0.25,
+          "previous_price": 0.25
+        },
+        {
+          "name": "Tottenham",
+          "probability": 0.175,
+          "market_id": "KXEPLGAME-27JAN03MCITOT-TOT",
+          "best_bid": 0.15,
+          "best_ask": 0.2,
+          "best_bid_size": 1.0,
+          "best_ask_size": 500.0,
+          "last_price": 0.2,
+          "previous_price": 0.2
+        }
+      ],
+      "stats": {
+        "volume_24h_contracts": 142.03,
+        "volume_total_contracts": 175.63,
+        "open_interest_contracts": 175.63
+      },
+      "checked_at": "2026-12-25T19:00:32Z",
+      "verification": "open_match_winner_market",
+      "provider": "kalshi",
+      "source_url": "https://kalshi.com/markets/kxeplgame/english-premier-league-game/kxeplgame-27jan03mcitot"
     },
     {
       "id": "kalshi-kxnhlgame-26dec27ottnyi",
@@ -4471,32 +4680,33 @@
       "outcomes": [
         {
           "name": "New York I",
-          "probability": 0.41,
+          "probability": 0.425,
           "market_id": "KXNHLGAME-26DEC27OTTNYI-NYI",
-          "best_bid": 0.4,
-          "best_ask": 0.42,
-          "best_bid_size": 9.0,
-          "best_ask_size": 678.0,
-          "last_price": 0.42,
-          "previous_price": 0.41
+          "best_bid": 0.42,
+          "best_ask": 0.43,
+          "best_bid_size": 23.0,
+          "best_ask_size": 939.0,
+          "last_price": 0.43,
+          "previous_price": 0.42
         },
         {
           "name": "Ottawa",
-          "probability": 0.59,
+          "probability": 0.575,
           "market_id": "KXNHLGAME-26DEC27OTTNYI-OTT",
           "best_bid": 0.57,
-          "best_ask": 0.61,
-          "best_bid_size": 680.0,
-          "best_ask_size": 7.0,
-          "last_price": 0.59
+          "best_ask": 0.58,
+          "best_bid_size": 517.0,
+          "best_ask_size": 23.0,
+          "last_price": 0.6,
+          "previous_price": 0.63
         }
       ],
       "stats": {
-        "volume_24h_contracts": 1045.89,
-        "volume_total_contracts": 1347.89,
-        "open_interest_contracts": 1051.25
+        "volume_24h_contracts": 2575.35,
+        "volume_total_contracts": 2885.75,
+        "open_interest_contracts": 2589.11
       },
-      "checked_at": "2026-12-25T15:46:04Z",
+      "checked_at": "2026-12-25T19:00:32Z",
       "verification": "open_match_winner_market",
       "provider": "kalshi",
       "source_url": "https://kalshi.com/markets/kxnhlgame/nhl-game/kxnhlgame-26dec27ottnyi"
