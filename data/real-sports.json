@@ -2,7 +2,7 @@
   "schema": 1,
   "fixture_schema_version": 11,
   "source_type": "official_fixtures",
-  "generated_at": "2026-12-27T05:40:43Z",
+  "generated_at": "2026-12-27T11:56:33Z",
   "interval_hours": 6,
   "sources": [
     {
@@ -14,27 +14,71 @@
     {
       "tag": "pandascore",
       "status": "ok",
-      "count": 21,
+      "count": 20,
       "failed_groups": 0
     }
   ],
   "status": "partial",
   "events": [
     {
-      "id": "basketball-519967",
-      "provider": "api-sports",
-      "sport": "basketball",
-      "league": "NBA",
-      "stage": "2026-2027",
-      "start_time": "2026-12-27T03:30:00Z",
+      "id": "panda-1872193",
+      "provider": "pandascore",
+      "sport": "esports",
+      "league": "ESL Challenger China",
+      "stage": "Playoffs",
+      "tournament_id": 22648,
+      "tournament_name": "Playoffs",
+      "start_time": "2026-12-27T09:00:00Z",
       "status": "live",
-      "status_detail": "Quarter 4",
-      "home": "Los Angeles Clippers",
-      "away": "Memphis Grizzlies",
-      "score_home": 85,
-      "score_away": 106,
-      "prominence": 410,
-      "source_url": "https://www.api-basketball.com/"
+      "status_detail": "",
+      "home": "Xtreme Gaming",
+      "away": "Team Tidebound",
+      "score_home": 2,
+      "score_away": 0,
+      "best_of": 5,
+      "winner_id": null,
+      "prominence": 90,
+      "source_url": "https://www.pandascore.co/"
+    },
+    {
+      "id": "panda-1882384",
+      "provider": "pandascore",
+      "sport": "esports",
+      "league": "BetBoom Streamers Battle",
+      "stage": "Playoffs",
+      "tournament_id": 22692,
+      "tournament_name": "Playoffs",
+      "start_time": "2026-12-27T09:30:00Z",
+      "status": "live",
+      "status_detail": "",
+      "home": "Team Shadowkek",
+      "away": "Team chopper",
+      "score_home": 1,
+      "score_away": 1,
+      "best_of": 3,
+      "winner_id": null,
+      "prominence": 90,
+      "source_url": "https://www.pandascore.co/"
+    },
+    {
+      "id": "panda-1872374",
+      "provider": "pandascore",
+      "sport": "esports",
+      "league": "CIS Battle",
+      "stage": "Playoffs",
+      "tournament_id": 22651,
+      "tournament_name": "Playoffs",
+      "start_time": "2026-12-27T11:00:00Z",
+      "status": "live",
+      "status_detail": "",
+      "home": "Zero Tenacity",
+      "away": "MODUS",
+      "score_home": 0,
+      "score_away": 0,
+      "best_of": 3,
+      "winner_id": null,
+      "prominence": 90,
+      "source_url": "https://www.pandascore.co/"
     },
     {
       "id": "basketball-517121",
@@ -405,26 +449,6 @@
       "source_url": "https://www.api-basketball.com/"
     },
     {
-      "id": "panda-1865917",
-      "provider": "pandascore",
-      "sport": "esports",
-      "league": "VOID Masters",
-      "stage": "Group B",
-      "tournament_id": 22631,
-      "tournament_name": "Group B",
-      "start_time": "2026-12-27T05:40:00Z",
-      "status": "scheduled",
-      "status_detail": "",
-      "home": "Wept Xyloid Melancholy",
-      "away": "Beast Gaming",
-      "score_home": null,
-      "score_away": null,
-      "best_of": 3,
-      "winner_id": null,
-      "prominence": 325,
-      "source_url": "https://www.pandascore.co/"
-    },
-    {
       "id": "panda-1876613",
       "provider": "pandascore",
       "sport": "esports",
@@ -437,6 +461,46 @@
       "status_detail": "",
       "home": "Yellow Submarine",
       "away": "RISE",
+      "score_home": null,
+      "score_away": null,
+      "best_of": 3,
+      "winner_id": null,
+      "prominence": 325,
+      "source_url": "https://www.pandascore.co/"
+    },
+    {
+      "id": "panda-1865898",
+      "provider": "pandascore",
+      "sport": "esports",
+      "league": "VOID Masters",
+      "stage": "Playoffs",
+      "tournament_id": 22629,
+      "tournament_name": "Playoffs",
+      "start_time": "2026-12-28T03:00:00Z",
+      "status": "scheduled",
+      "status_detail": "",
+      "home": "Lynn Vision",
+      "away": "Wept Xyloid Melancholy",
+      "score_home": null,
+      "score_away": null,
+      "best_of": 3,
+      "winner_id": null,
+      "prominence": 325,
+      "source_url": "https://www.pandascore.co/"
+    },
+    {
+      "id": "panda-1865899",
+      "provider": "pandascore",
+      "sport": "esports",
+      "league": "VOID Masters",
+      "stage": "Playoffs",
+      "tournament_id": 22629,
+      "tournament_name": "Playoffs",
+      "start_time": "2026-12-28T05:00:00Z",
+      "status": "scheduled",
+      "status_detail": "",
+      "home": "5star",
+      "away": "Morningstar",
       "score_home": null,
       "score_away": null,
       "best_of": 3,
@@ -493,126 +557,6 @@
       "source_url": "https://www.api-basketball.com/"
     },
     {
-      "id": "panda-1872373",
-      "provider": "pandascore",
-      "sport": "esports",
-      "league": "CIS Battle",
-      "stage": "Playoffs",
-      "tournament_id": 22651,
-      "tournament_name": "Playoffs",
-      "start_time": "2026-12-27T08:00:00Z",
-      "status": "scheduled",
-      "status_detail": "",
-      "home": "Legends Gaming",
-      "away": "Yellow Submarine",
-      "score_home": null,
-      "score_away": null,
-      "best_of": 3,
-      "winner_id": null,
-      "prominence": 90,
-      "source_url": "https://www.pandascore.co/"
-    },
-    {
-      "id": "panda-1872193",
-      "provider": "pandascore",
-      "sport": "esports",
-      "league": "ESL Challenger China",
-      "stage": "Playoffs",
-      "tournament_id": 22648,
-      "tournament_name": "Playoffs",
-      "start_time": "2026-12-27T09:00:00Z",
-      "status": "scheduled",
-      "status_detail": "",
-      "home": "Xtreme Gaming",
-      "away": "Team Tidebound",
-      "score_home": null,
-      "score_away": null,
-      "best_of": 5,
-      "winner_id": null,
-      "prominence": 90,
-      "source_url": "https://www.pandascore.co/"
-    },
-    {
-      "id": "panda-1882384",
-      "provider": "pandascore",
-      "sport": "esports",
-      "league": "BetBoom Streamers Battle",
-      "stage": "Playoffs",
-      "tournament_id": 22692,
-      "tournament_name": "Playoffs",
-      "start_time": "2026-12-27T09:00:00Z",
-      "status": "scheduled",
-      "status_detail": "",
-      "home": "Team Shadowkek",
-      "away": "Team chopper",
-      "score_home": null,
-      "score_away": null,
-      "best_of": 3,
-      "winner_id": null,
-      "prominence": 90,
-      "source_url": "https://www.pandascore.co/"
-    },
-    {
-      "id": "panda-1885236",
-      "provider": "pandascore",
-      "sport": "esports",
-      "league": "United21",
-      "stage": "Playoffs",
-      "tournament_id": 22709,
-      "tournament_name": "Playoffs",
-      "start_time": "2026-12-27T09:00:00Z",
-      "status": "scheduled",
-      "status_detail": "",
-      "home": "Esport Academy Copenhagen",
-      "away": "Invicta",
-      "score_home": null,
-      "score_away": null,
-      "best_of": 3,
-      "winner_id": null,
-      "prominence": 90,
-      "source_url": "https://www.pandascore.co/"
-    },
-    {
-      "id": "panda-1896205",
-      "provider": "pandascore",
-      "sport": "esports",
-      "league": "Esports Pro Circuit",
-      "stage": "Decider stage A",
-      "tournament_id": 22721,
-      "tournament_name": "Decider stage A",
-      "start_time": "2026-12-27T09:00:00Z",
-      "status": "scheduled",
-      "status_detail": "",
-      "home": "potn9ki",
-      "away": "Spirit Academy",
-      "score_home": null,
-      "score_away": null,
-      "best_of": 3,
-      "winner_id": null,
-      "prominence": 90,
-      "source_url": "https://www.pandascore.co/"
-    },
-    {
-      "id": "panda-1872374",
-      "provider": "pandascore",
-      "sport": "esports",
-      "league": "CIS Battle",
-      "stage": "Playoffs",
-      "tournament_id": 22651,
-      "tournament_name": "Playoffs",
-      "start_time": "2026-12-27T11:00:00Z",
-      "status": "scheduled",
-      "status_detail": "",
-      "home": "Zero Tenacity",
-      "away": "MODUS",
-      "score_home": null,
-      "score_away": null,
-      "best_of": 3,
-      "winner_id": null,
-      "prominence": 90,
-      "source_url": "https://www.pandascore.co/"
-    },
-    {
       "id": "panda-1874464",
       "provider": "pandascore",
       "sport": "esports",
@@ -620,7 +564,7 @@
       "stage": "Playoffs",
       "tournament_id": 22656,
       "tournament_name": "Playoffs",
-      "start_time": "2026-12-27T11:30:00Z",
+      "start_time": "2026-12-27T12:00:00Z",
       "status": "scheduled",
       "status_detail": "",
       "home": "FUT Esports",
@@ -628,26 +572,6 @@
       "score_home": null,
       "score_away": null,
       "best_of": 5,
-      "winner_id": null,
-      "prominence": 90,
-      "source_url": "https://www.pandascore.co/"
-    },
-    {
-      "id": "panda-1884279",
-      "provider": "pandascore",
-      "sport": "esports",
-      "league": "CyberClash",
-      "stage": "Playoffs",
-      "tournament_id": 22701,
-      "tournament_name": "Playoffs",
-      "start_time": "2026-12-27T12:00:00Z",
-      "status": "scheduled",
-      "status_detail": "",
-      "home": "LUNTIKI",
-      "away": "Team Nemesis",
-      "score_home": null,
-      "score_away": null,
-      "best_of": 3,
       "winner_id": null,
       "prominence": 90,
       "source_url": "https://www.pandascore.co/"
@@ -665,6 +589,26 @@
       "status_detail": "",
       "home": "potn9ki",
       "away": "Team Synapse",
+      "score_home": null,
+      "score_away": null,
+      "best_of": 3,
+      "winner_id": null,
+      "prominence": 90,
+      "source_url": "https://www.pandascore.co/"
+    },
+    {
+      "id": "panda-1884279",
+      "provider": "pandascore",
+      "sport": "esports",
+      "league": "CyberClash",
+      "stage": "Playoffs",
+      "tournament_id": 22701,
+      "tournament_name": "Playoffs",
+      "start_time": "2026-12-27T13:00:00Z",
+      "status": "scheduled",
+      "status_detail": "",
+      "home": "LUNTIKI",
+      "away": "Team Nemesis",
       "score_home": null,
       "score_away": null,
       "best_of": 3,
@@ -773,6 +717,26 @@
       "source_url": "https://www.pandascore.co/"
     },
     {
+      "id": "panda-1885235",
+      "provider": "pandascore",
+      "sport": "esports",
+      "league": "United21",
+      "stage": "Playoffs",
+      "tournament_id": 22709,
+      "tournament_name": "Playoffs",
+      "start_time": "2026-12-28T09:00:00Z",
+      "status": "scheduled",
+      "status_detail": "",
+      "home": "KOMANDA",
+      "away": "Esport Academy Copenhagen",
+      "score_home": null,
+      "score_away": null,
+      "best_of": 3,
+      "winner_id": null,
+      "prominence": 90,
+      "source_url": "https://www.pandascore.co/"
+    },
+    {
       "id": "panda-1896210",
       "provider": "pandascore",
       "sport": "esports",
@@ -871,6 +835,22 @@
       "winner_id": null,
       "prominence": 90,
       "source_url": "https://www.pandascore.co/"
+    },
+    {
+      "id": "basketball-519967",
+      "provider": "api-sports",
+      "sport": "basketball",
+      "league": "NBA",
+      "stage": "2026-2027",
+      "start_time": "2026-12-27T03:30:00Z",
+      "status": "finished",
+      "status_detail": "Game Finished",
+      "home": "Los Angeles Clippers",
+      "away": "Memphis Grizzlies",
+      "score_home": 100,
+      "score_away": 122,
+      "prominence": 410,
+      "source_url": "https://www.api-basketball.com/"
     },
     {
       "id": "basketball-519965",
@@ -1656,247 +1636,31 @@
       "prominence": 385
     },
     {
-      "tournament_id": 22678,
-      "title": "EPL Masters · Playoffs",
+      "tournament_id": 22629,
+      "title": "VOID Masters · Playoffs",
       "rounds": [
-        {
-          "round": "Lower Bracket / Quarterfinals",
-          "matches": [
-            {
-              "home": "RISE",
-              "away": "Froglings",
-              "score_home": 2,
-              "score_away": 1,
-              "match_id": "1876612",
-              "previous_matches": [
-                {
-                  "match_id": "1876607",
-                  "type": "loser"
-                },
-                {
-                  "match_id": "1876610",
-                  "type": "winner"
-                }
-              ],
-              "bracket_side": "lower",
-              "best_of": 3,
-              "start_time": "2026-12-26T10:00:00Z",
-              "winner": "RISE"
-            },
-            {
-              "home": "Kalmychata",
-              "away": "Yellow Submarine",
-              "score_home": 1,
-              "score_away": 2,
-              "match_id": "1876611",
-              "previous_matches": [
-                {
-                  "match_id": "1876608",
-                  "type": "loser"
-                },
-                {
-                  "match_id": "1876609",
-                  "type": "winner"
-                }
-              ],
-              "bracket_side": "lower",
-              "best_of": 3,
-              "start_time": "2026-12-26T16:10:00Z",
-              "winner": "Yellow Submarine"
-            }
-          ]
-        },
-        {
-          "round": "Lower Bracket / Round 1",
-          "matches": [
-            {
-              "home": "Froglings",
-              "away": "CyberHero",
-              "score_home": 2,
-              "score_away": 1,
-              "match_id": "1876610",
-              "previous_matches": [
-                {
-                  "match_id": "1876605",
-                  "type": "loser"
-                },
-                {
-                  "match_id": "1876606",
-                  "type": "loser"
-                }
-              ],
-              "bracket_side": "lower",
-              "best_of": 3,
-              "start_time": "2026-12-25T19:00:00Z",
-              "winner": "Froglings"
-            },
-            {
-              "home": "V",
-              "away": "Yellow Submarine",
-              "score_home": 0,
-              "score_away": 2,
-              "match_id": "1876609",
-              "previous_matches": [
-                {
-                  "match_id": "1876603",
-                  "type": "loser"
-                },
-                {
-                  "match_id": "1876604",
-                  "type": "loser"
-                }
-              ],
-              "bracket_side": "lower",
-              "best_of": 3,
-              "start_time": "2026-12-25T13:00:00Z",
-              "winner": "Yellow Submarine"
-            }
-          ]
-        },
-        {
-          "round": "Lower Bracket / Semifinals",
-          "matches": [
-            {
-              "home": "Yellow Submarine",
-              "away": "RISE",
-              "score_home": null,
-              "score_away": null,
-              "match_id": "1876613",
-              "previous_matches": [
-                {
-                  "match_id": "1876611",
-                  "type": "winner"
-                },
-                {
-                  "match_id": "1876612",
-                  "type": "winner"
-                }
-              ],
-              "bracket_side": "lower",
-              "best_of": 3,
-              "start_time": "2026-12-27T13:00:00Z"
-            }
-          ]
-        },
-        {
-          "round": "Upper Bracket / Final",
-          "matches": [
-            {
-              "home": "LEGION",
-              "away": "Natus Vincere",
-              "score_home": 0,
-              "score_away": 2,
-              "match_id": "1876614",
-              "previous_matches": [
-                {
-                  "match_id": "1876607",
-                  "type": "winner"
-                },
-                {
-                  "match_id": "1876608",
-                  "type": "winner"
-                }
-              ],
-              "bracket_side": "upper",
-              "best_of": 3,
-              "start_time": "2026-12-26T14:00:00Z",
-              "winner": "Natus Vincere"
-            }
-          ]
-        },
-        {
-          "round": "Upper Bracket / Quarterfinals",
-          "matches": [
-            {
-              "home": "Natus Vincere",
-              "away": "CyberHero",
-              "score_home": 2,
-              "score_away": 0,
-              "match_id": "1876606",
-              "bracket_side": "upper",
-              "best_of": 3,
-              "start_time": "2026-12-24T19:00:00Z",
-              "winner": "Natus Vincere"
-            },
-            {
-              "home": "Froglings",
-              "away": "Kalmychata",
-              "score_home": 0,
-              "score_away": 2,
-              "match_id": "1876605",
-              "bracket_side": "upper",
-              "best_of": 3,
-              "start_time": "2026-12-24T16:40:00Z",
-              "winner": "Kalmychata"
-            },
-            {
-              "home": "LEGION",
-              "away": "Yellow Submarine",
-              "score_home": 2,
-              "score_away": 1,
-              "match_id": "1876604",
-              "bracket_side": "upper",
-              "best_of": 3,
-              "start_time": "2026-12-24T13:00:00Z",
-              "winner": "LEGION"
-            },
-            {
-              "home": "RISE",
-              "away": "V",
-              "score_home": 2,
-              "score_away": 0,
-              "match_id": "1876603",
-              "bracket_side": "upper",
-              "best_of": 3,
-              "start_time": "2026-12-24T10:00:00Z",
-              "winner": "RISE"
-            }
-          ]
-        },
         {
           "round": "Upper Bracket / Semifinals",
           "matches": [
             {
-              "home": "Kalmychata",
-              "away": "Natus Vincere",
-              "score_home": 0,
-              "score_away": 2,
-              "match_id": "1876608",
-              "previous_matches": [
-                {
-                  "match_id": "1876605",
-                  "type": "winner"
-                },
-                {
-                  "match_id": "1876606",
-                  "type": "winner"
-                }
-              ],
+              "home": "5star",
+              "away": "Morningstar",
+              "score_home": null,
+              "score_away": null,
+              "match_id": "1865899",
               "bracket_side": "upper",
               "best_of": 3,
-              "start_time": "2026-12-25T16:00:00Z",
-              "winner": "Natus Vincere"
+              "start_time": "2026-12-28T05:00:00Z"
             },
             {
-              "home": "RISE",
-              "away": "LEGION",
-              "score_home": 0,
-              "score_away": 2,
-              "match_id": "1876607",
-              "previous_matches": [
-                {
-                  "match_id": "1876603",
-                  "type": "winner"
-                },
-                {
-                  "match_id": "1876604",
-                  "type": "winner"
-                }
-              ],
+              "home": "Lynn Vision",
+              "away": "Wept Xyloid Melancholy",
+              "score_home": null,
+              "score_away": null,
+              "match_id": "1865898",
               "bracket_side": "upper",
               "best_of": 3,
-              "start_time": "2026-12-25T10:00:00Z",
-              "winner": "LEGION"
+              "start_time": "2026-12-28T03:00:00Z"
             }
           ]
         }
@@ -2678,47 +2442,6 @@
       "prominence": 385
     },
     {
-      "id": "panda-22631",
-      "title": "VOID Masters · Group B",
-      "kind": "esports",
-      "provider": "pandascore",
-      "league": "VOID Masters",
-      "stage": "Group B",
-      "phase_group": "",
-      "groups": [
-        {
-          "rank": 1,
-          "team": "5star",
-          "wins": null,
-          "losses": null,
-          "group": ""
-        },
-        {
-          "rank": 2,
-          "team": "The Huns Esports",
-          "wins": null,
-          "losses": null,
-          "group": ""
-        },
-        {
-          "rank": 3,
-          "team": "Wept Xyloid Melancholy",
-          "wins": null,
-          "losses": null,
-          "group": ""
-        },
-        {
-          "rank": 4,
-          "team": "Beast Gaming",
-          "wins": null,
-          "losses": null,
-          "group": ""
-        }
-      ],
-      "sport": "esports",
-      "prominence": 325
-    },
-    {
       "id": "panda-22452",
       "title": "Red Bull League of Its Own · Group Stage",
       "kind": "esports",
@@ -2767,6 +2490,103 @@
           "team": "G2 Esports",
           "wins": 0,
           "losses": 2,
+          "group": ""
+        }
+      ],
+      "sport": "lol",
+      "prominence": 290
+    },
+    {
+      "id": "panda-21965",
+      "title": "Demacia Cup Global Invitational · Group Stage",
+      "kind": "esports",
+      "provider": "pandascore",
+      "league": "Demacia Cup Global Invitational",
+      "stage": "Group Stage",
+      "phase_group": "",
+      "groups": [
+        {
+          "rank": 1,
+          "team": "FlyQuest",
+          "wins": 3,
+          "losses": 2,
+          "group": ""
+        },
+        {
+          "rank": 2,
+          "team": "KT Rolster",
+          "wins": 2,
+          "losses": 0,
+          "group": ""
+        },
+        {
+          "rank": 2,
+          "team": "Team WE",
+          "wins": 2,
+          "losses": 0,
+          "group": ""
+        },
+        {
+          "rank": 2,
+          "team": "BNK FEARX",
+          "wins": 2,
+          "losses": 0,
+          "group": ""
+        },
+        {
+          "rank": 5,
+          "team": "Team Vitality",
+          "wins": 2,
+          "losses": 1,
+          "group": ""
+        },
+        {
+          "rank": 5,
+          "team": "LGD Gaming",
+          "wins": 2,
+          "losses": 1,
+          "group": ""
+        },
+        {
+          "rank": 5,
+          "team": "HANJIN BRION",
+          "wins": 2,
+          "losses": 1,
+          "group": ""
+        },
+        {
+          "rank": 8,
+          "team": "JD Gaming",
+          "wins": 2,
+          "losses": 2,
+          "group": ""
+        },
+        {
+          "rank": 9,
+          "team": "Shopify Rebellion",
+          "wins": 1,
+          "losses": 3,
+          "group": ""
+        },
+        {
+          "rank": 9,
+          "team": "RED Canids",
+          "wins": 1,
+          "losses": 3,
+          "group": ""
+        },
+        {
+          "rank": 9,
+          "team": "Natus Vincere",
+          "wins": 1,
+          "losses": 3,
+          "group": ""
+        },
+        {
+          "rank": 12,
+          "team": "GAM Esports",
+          "wins": 0,
+          "losses": 4,
           "group": ""
         }
       ],
@@ -2872,7 +2692,7 @@
     "lpl_ascend": true,
     "lpl_nirvana": true
   },
-  "verified_bracket_edges": 67,
+  "verified_bracket_edges": 51,
   "stage_matches": [
     {
       "id": "stage-1710932",
