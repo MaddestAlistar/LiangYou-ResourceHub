@@ -34,7 +34,7 @@ try{
     if(feature==='history')return route.fulfill({json:{ok:true,feature,events:[{t:'2026-11-28',labels:['开始记录']}]}});
     if(feature==='feed')return route.fulfill({json:{ok:true,feature,rows:[{key:'omega',date:'2026-11-28',label:'档案更新',name:'Omega'}]}});
     if(feature==='ranks'||feature==='match'){
-     const row={key:'omega',name:'Omega',value:4.2,weight:4.16,count:2,nature:'公费服',reg:'开放注册',verified:true,why:['正常运营'],cautions:[]};
+     const row={key:'omega',name:'Omega',score:4.2,value:4.2,weight:4.16,count:2,nature:'公费服',reg:'开放注册',verified:true,why:['正常运营'],cautions:[]};
      const rows=url.searchParams.get('kind')==='network'?[]:[row];
      return route.fulfill({json:{ok:true,feature,rows,total:rows.length}});
     }
@@ -138,6 +138,7 @@ try{
    return route.abort();
   });
   const page=await context.newPage();
+  page.on('pageerror',error=>console.error('Wiki page error at '+width+'px',error.message));
   const base=`http://127.0.0.1:${server.address().port}`;
   const url=base+'/emby-wiki.html';
   await page.goto(width===320?base+'/index.html#emby-wiki':url,{waitUntil:'commit'});
