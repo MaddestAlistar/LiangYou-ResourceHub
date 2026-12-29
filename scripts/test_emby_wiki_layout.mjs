@@ -162,6 +162,9 @@ try{
   await tools.getByLabel('使用地区').selectOption('江西');
   await tools.getByRole('button',{name:'开始匹配'}).click();
   await tools.locator('.lx-rank-row').getByText('Omega',{exact:true}).waitFor();
+  const matchName=tools.locator('.lx-rank-row').getByText('Omega',{exact:true});
+  await matchName.hover();
+  await page.waitForFunction(()=>getComputedStyle(document.querySelector('.lx-rank-row .lx-title b')).color==='rgb(255, 255, 255)',null,{timeout:3000});
   assert.ok(await tools.evaluate(e=>e.scrollWidth<=e.clientWidth+1));
   await tools.locator('header button').click();
   await page.locator('#lx-network').click();
