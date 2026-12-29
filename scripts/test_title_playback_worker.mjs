@@ -50,3 +50,35 @@ openFilmTest("open-film registry requires exact film identity and year",()=>{
  openFilmAssert.equal(openFilm({title:"Sintel",year:"2010"},"tv"),null);
  openFilmAssert.equal(openFilm({title:"Sintel trailer",year:"2010"},"movie"),null);
 });
+
+test("paired playback returns at most one distinct verified backup, respects skips and leaves old clients unchanged",async t=>{
+ const oldCache=globalThis.caches,oldFetch=globalThis.fetch;
+ t.after(()=>{globalThis.caches=oldCache;globalThis.fetch=oldFetch;});
+ const lines=["broken","one","alias","two","three"].map(channel=>({number:1,provider:"aggregate",channel,
+  url:"https://cdn.example.test/"+(channel==="alias"?"one":channel)+".m3u8"}));
+ lines.push({number:2,provider:"aggregate",channel:"future",url:"https://cdn.example.test/future.m3u8"});
+ const base={ok:true,status:"matched",workId:"tmdb-tv-123",kind:"tv",tmdbId:123,season:1,episodes:[1,2],
+  complete:true,matchedTitle:"Fixture",_extraLines:lines,_lines:[]};
+ const requests=[];
+ globalThis.caches={default:{match:async()=>Response.json(base)}};
+ globalThis.fetch=async(url,options)=>{
+  requests.push([url,options.headers.range]);
+  return new Response(url.includes("broken")?"<html>invalid":"#EXTM3U\n#EXTINF:5,\nvideo.ts",{status:206,
+   headers:{"access-control-allow-origin":"*"}});
+ };
+ const query=async extra=>(await worker.fetch(new Request("https://example.test/api/play/tv/123?season=1&episode=1"+extra),{},{})).json();
+ const legacy=await query("");
+ assert.equal(legacy.status,"ready");assert.equal(legacy.alternate,undefined);
+ requests.length=0;
+ const pair=await query("&choices=2");
+ assert.equal(pair.status,"ready");assert.equal(pair.videoProxied,false);
+ assert.deepEqual([pair.media.sourceKey,pair.alternate.sourceKey],["aggregate:one","aggregate:two"]);
+ assert.notEqual(pair.media.url,pair.alternate.url);
+ assert.equal(requests.length,4,"a duplicate URL needs only one verification");
+ assert.ok(requests.every(([url,range])=>!url.includes("future")&&range==="bytes=0-1023"));
+ assert.equal(pair._extraLines,undefined);
+ const skip=await query("&choices=2&skip=aggregate:one,aggregate:alias,aggregate:two");
+ assert.equal(skip.media.sourceKey,"aggregate:three");assert.equal(skip.alternate,undefined);
+ const none=await query("&choices=2&skip=aggregate");
+ assert.equal(none.status,"no_verified_stream");
+});

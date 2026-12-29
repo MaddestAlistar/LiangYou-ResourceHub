@@ -23,7 +23,7 @@
       ],
       extraUrls: [
         './media-toolkit.js?v=20261029.newsroom1',
-        './media-title-playback.js?v=20261202-playback2',
+        './media-title-playback.js?v=20261229-playback3',
         './media-title-danmaku.js?v=20261031-danmaku-repair2',
         './media-title-news.js?v=20261029-multiplatform9',
         './media-insights.js?v=20261031.auditfix1',

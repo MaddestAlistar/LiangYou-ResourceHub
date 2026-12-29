@@ -1,6 +1,6 @@
 // Independent per-title playback metadata adapter. Never proxies video bytes.
 // Uses an upstream user-provided Rex source for discovery; verifies TMDB title identity.
-// Browser obtains direct HTTPS media only after explicit selection.
+// Only verified HTTPS media URLs may be prepared for the selected episode.
 import {createHash,createCipheriv,randomBytes} from "node:crypto";
 import {discoverExtra} from "./playback-extra-sources.mjs";
 import {handleDanmaku} from "./title-playback-danmaku.mjs";
@@ -213,7 +213,7 @@ async function validMedia(url,kind,minimumBytes=null,signal){
  if(!sig)return null;
  return {url:parsed.href,format:type,mime:type==="hls"?"application/vnd.apple.mpegurl":"video/mp4",cors:allowCors};
 }
-async function resolveExtras(extraLines,kind,episode,skipped=new Set(),signal){
+async function resolveExtras(extraLines,kind,episode,skipped=new Set(),signal,report){
  const candidates=extraLines.filter(x=>x.number===episode&&!skipped.has(x.provider)&&
    !(x.provider==="aggregate"&&skipped.has("aggregate:"+x.channel)));
  if(!candidates.length)return {media:null,latencyMs:null,considered:0};
@@ -221,7 +221,8 @@ async function resolveExtras(extraLines,kind,episode,skipped=new Set(),signal){
  for(const line of candidates){
   if(selected.length>=12)break;
   const key=line.provider+"|"+line.channel;
-  if(distinct.has(key))continue;distinct.add(key);selected.push(line);
+  if(distinct.has(key)||selected.some(x=>x.url===line.url))continue;
+  distinct.add(key);selected.push(line);
  }
  // Rank based on real response time to a tiny Range request.
  // This is server-side latency, not a guarantee of the viewer's throughput.
@@ -232,25 +233,47 @@ async function resolveExtras(extraLines,kind,episode,skipped=new Set(),signal){
    const t=Date.now();
    const media=await validMedia(entry.url,kind,null,signal);
    if(!media)throw Error("invalid_media");
-   return {...media,sourceKey:entry.provider==="aggregate"?
+   const verified={...media,sourceKey:entry.provider==="aggregate"?
       "aggregate:"+entry.channel:entry.provider,latencyMs:Date.now()-t};
+   report(verified);
+   return verified;
   }));
   return {media:fast,latencyMs:fast.latencyMs,considered:selected.length};
  }catch{return {media:null,latencyMs:null,considered:selected.length};}
 }
-async function chooseVerifiedStream(primaryLines,extraLines,kind,episode,skip=[],budgetMs=24000){
+async function chooseVerifiedStream(primaryLines,extraLines,kind,episode,skip=[],budgetMs=24000,pair=false){
  const skipped=new Set(skip),controller=new AbortController();
  const timer=setTimeout(()=>controller.abort(),Math.max(1,budgetMs)),signal=controller.signal;
- const races=[];
+ // Reuse the existing verification race. No extra catalogue pass, no raw candidates.
+ const races=[],results=[];
+ let release,grace;
+ const second=new Promise(resolve=>{release=resolve;});
+ function report(media){
+  if(!media||signal.aborted||results.length>=2||
+     results.some(x=>x.sourceKey===media.sourceKey||x.url===media.url))return;
+  results.push(media);
+  if(results.length===2)release();
+ }
  if(!skipped.has("primary")&&primaryLines.length)
-  races.push(resolve(primaryLines,kind,episode,signal).then(x=>x.media?{...x.media,sourceKey:"primary"}:null));
+  races.push(resolve(primaryLines,kind,episode,signal).then(x=>{
+   const media=x.media?{...x.media,sourceKey:"primary"}:null;
+   report(media);return media;
+  }));
  if(extraLines?.length)
-  races.push(resolveExtras(extraLines,kind,episode,skipped,signal).then(x=>x.media||null));
+  races.push(resolveExtras(extraLines,kind,episode,skipped,signal,report).then(x=>x.media||null));
  try{
   if(!races.length)return null;
-  return await Promise.any(races.map(p=>p.then(x=>{if(!x)throw Error("no_media");return x;})));
+  await Promise.any(races.map(p=>p.then(x=>{if(!x)throw Error("no_media");return x;})));
+  if(pair&&results.length===1&&!signal.aborted&&
+      (races.length>1||extraLines?.some(x=>x.number===episode&&x.url!==results[0].url))){
+   grace=setTimeout(release,150);
+   signal.addEventListener("abort",release,{once:true});
+   await second;
+  }
+  if(!results.length)return null;
+  return {media:results[0],...(pair&&results[1]?{alternate:results[1]}:{})};
  }catch{return null;}
- finally{clearTimeout(timer);controller.abort();}
+ finally{clearTimeout(timer);clearTimeout(grace);controller.abort();}
 }
 
 async function resolve(lines,kind,episode,signal){
@@ -344,7 +367,7 @@ export default {
    "access-control-allow-origin":ORIGIN,"access-control-allow-methods":"GET,OPTIONS",
    "access-control-allow-headers":"content-type","access-control-max-age":"86400"}});
   if(req.method!=="GET")return response({ok:false,error:"method"},405);
-  if(u.pathname==="/health")return response({ok:true,service:"title-playback-metadata",version:"2.0",videoProxy:false});
+  if(u.pathname==="/health")return response({ok:true,service:"title-playback-metadata",version:"2.1",videoProxy:false});
   if(u.pathname.startsWith("/api/danmaku/work/"))return handleDanmaku(req,env,ctx);
   if(u.pathname.startsWith("/api/skip/work/"))return handleSkip(req,env,ctx);
   const m=u.pathname.match(/^\/api\/(title|play)\/(movie|tv)\/([1-9]\d{0,9})$/);
@@ -373,6 +396,7 @@ export default {
   try{
    let cached=await caches.default.match(metadataKey),base=null;
    if(cached)base=await cached.json();
+   if(mode==="title"&&u.searchParams.get("retry")==="1"&&base?.status==="no_match")base=null;
    const existing=discoveries.get(metadataKey.url);
    if(existing?.latest?.status==="matched")base=existing.latest;
    if(!base){
@@ -406,14 +430,16 @@ export default {
    const skip=String(u.searchParams.get("skip")||"").split(",")
      .filter(x=>["primary","jianpian","aggregate"].includes(x)||
        /^aggregate:[a-z0-9-]{1,28}$/.test(x)).slice(0,3);
-   let media=await chooseVerifiedStream(base._lines||[],base._extraLines||[],kind,episode,skip,Math.min(24000,deadline-Date.now()));
-   if(!media&&!base.complete&&running&&Date.now()<deadline){
+   const select=()=>chooseVerifiedStream(base._lines||[],base._extraLines||[],kind,episode,skip,
+     Math.min(24000,deadline-Date.now()),u.searchParams.get("choices")==="2");
+   let selection=await select();
+   if(!selection&&!base.complete&&running&&Date.now()<deadline){
     base=await running.done;
-    if(Date.now()<deadline)media=await chooseVerifiedStream(base._lines||[],base._extraLines||[],kind,episode,skip,Math.min(24000,deadline-Date.now()));
+     if(Date.now()<deadline)selection=await select();
    }
-   if(!media)return response({ok:false,status:"no_verified_stream",kind,tmdbId:id,workId,season,episode});
+   if(!selection)return response({ok:false,status:"no_verified_stream",kind,tmdbId:id,workId,season,episode});
    return response({ok:true,status:"ready",kind,tmdbId:id,workId,season,episode,
-     media,videoProxied:false,verifiedTitle:base.matchedTitle},200);
+     ...selection,videoProxied:false,verifiedTitle:base.matchedTitle},200);
   }catch(e){
    return response({ok:false,status:"unavailable",error:"source_not_ready",kind,tmdbId:id},502);
   }

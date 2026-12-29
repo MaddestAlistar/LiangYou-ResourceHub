@@ -21,7 +21,7 @@ function harness(body){
   active:{title:"Example Series",kind:"tv",id:"bangumi-899",season:1,episode:1,episodes:[1]},
   card:()=>target,serial:0,controller:null,video:null,hls:null,
   pendingSwitch:null,stallTimer:null,lastProgress:0,URL,clearTimeout,setTimeout,
-  resolving:false,currentPlan:null,currentSource:null,videoIdentity:null,videoEvents:null,
+  navigator:{},prefetched:null,spare:null,resolving:false,currentPlan:null,currentSource:null,videoIdentity:null,videoEvents:null,
   prefs:{rate:1},resumeRecord:()=>null,takePrefetch:()=>null,saveWatchProgress(){},
   prefetchNext(){},nextEpisode(){},lastSaved:0,savePrefs(){},
   clearPlayback(){context.serial++;},
@@ -40,8 +40,9 @@ function harness(body){
   loadHls:async()=>{throw Error("unexpected hls")},
  };
  vm.createContext(context);
- const call=vm.runInContext('"use strict";('+section+')',context);
- return {run:async()=>{await call();clearTimeout(context.stallTimer);},history,button,getPlayed:()=>called,getSrc:()=>src};
+ const helpers=script.slice(script.indexOf("function networkPolicy()"),script.indexOf("function stopMetadata()"));
+ const call=vm.runInContext('"use strict";'+helpers+'\n('+section+')',context);
+ return {run:async()=>{await call();clearTimeout(context.stallTimer);context.videoEvents?.abort();},history,button,getPlayed:()=>called,getSrc:()=>src};
 }
 test("clicking Play issues a request, reports unavailable streams instead of throwing ReferenceError",async()=>{
  const app=harness({ok:false,status:"no_verified_stream"});
@@ -98,6 +99,7 @@ test("automatic recovery hides source choices and restores playback position",()
  const end=script.indexOf("function validSkip(",start);
  assert.ok(start>=0&&end>start,"Auto failover handler missing");
  const context={
+  validSourceKey:vm.runInNewContext("("+script.slice(script.indexOf("function validSourceKey("),script.indexOf("function routeHistory(")).trim()+")"),
   serial:7,active:{id:"bangumi-899"},lastProgress:13,pendingSwitch:null,
   showStatus(){},t:value=>value,called:0,startPlayback(){context.called++;}
  };
