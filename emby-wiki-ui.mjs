@@ -119,11 +119,11 @@ export function archiveProfileFields(item){
  const p=item.archiveProfile;if(!p)return [];
  const count=n=>Number.isSafeInteger(n)&&n>=0?Number(n).toLocaleString('zh-CN'):'';
  return [
-  ['档案记录性质',p.nature],['注册状态（参考）',p.registration],
+  ['档案记录性质',p.nature],['注册状态（参考）',item.state==='已停服'?'':p.registration===item.registration?'':p.registration],
   ['存储架构',p.storage],['同时播放（路）',count(p.streams)],['资源特色',(p.tags||[]).join('、')],
   ['补充介绍',p.summary],['参考电影（部）',count(p.movies)],['参考总集数（集）',count(p.episodes)],
   ['历史剧集（部）',p.previousSeriesDate&&count(p.previousSeries)?count(p.previousSeries)+' · '+p.previousSeriesDate:''],
-  ['资料核实日期',p.date],['参考说明','本次统计未提供剧集部数及多版本口径，数据非实时。']
+  ['资料核实日期',p.date],['参考说明',p.movies!=null||p.episodes!=null?'本组参考数据的多版本口径未注明，不能与主统计直接比较。':'']
  ].filter(([,v])=>v!==''&&v!=null);
 }
 
@@ -148,7 +148,7 @@ export function details(item,{compact=false}={}){item=libraryView(item);const bo
   box.append(el('p','历史统计 · '+(item.publicStats.date||'统计日期未提供')+' · 非实时片库数量。','wk-hint'));
  }
  const dl=el('dl');
- const fields=[[item.ownerStatsActive?'录入日期':'统计日期',item.statsDate],['统计口径',publicWikiStatsNote(item)],['资源内容',[...(item.contents||[]),item.extraContent].filter(Boolean).join('、')],['画质与规格',[...(item.qualities||[]),item.extraQuality].filter(Boolean).join('、')||'未提供'],['开号条件',item.registration],['保号规则',item.retention||'未提供'],['费用说明',item.pricing||'未提供'],['线路与访问',item.network||'未提供'],...(item.devicePolicy?[['设备上限',item.devicePolicy]]:[]),...(item.clientPolicy?[['客户端限制',item.clientPolicy]]:[]),['简介',item.summary||'未提供'],['投稿人',(item.nickname||'')+(item.role?' · '+item.role:'')],['投稿日期',item.submissionDate]];
+ const fields=[[item.ownerStatsActive?'录入日期':'统计日期',item.statsDate],['统计口径',publicWikiStatsNote(item)],['资源内容',[...(item.contents||[]),item.extraContent].filter(Boolean).join('、')],['画质与规格',[...(item.qualities||[]),item.extraQuality].filter(Boolean).join('、')||'未提供'],[item.state==='已停服'?'历史开号条件':'开号条件',item.registration],['保号规则',item.retention||'未提供'],['费用说明',item.pricing||'未提供'],['线路与访问',item.network||'未提供'],...(item.devicePolicy?[['设备上限',item.devicePolicy]]:[]),...(item.clientPolicy?[['客户端限制',item.clientPolicy]]:[]),['简介',item.summary||'未提供'],['投稿人',(item.nickname||'')+(item.role?' · '+item.role:'')],['投稿日期',item.submissionDate]];
  fields.push(...archiveProfileFields(item));
  for(const [k,v] of fields){
   if(compact&&(k==='简介'||!v||v==='未提供'))continue;

@@ -29,6 +29,15 @@ try{
    if(/\/assets\/data\/emby-(atlas|telegram|statistics)\.json$/.test(url.pathname))rawRequests.push(url.pathname);
    if(url.pathname.endsWith('/functions/v1/wiki-catalog')){
     const mode=url.searchParams.get('mode');
+    const feature=url.searchParams.get('feature');
+    if(feature==='compare')return route.fulfill({json:{ok:true,feature,data:{omega:{verified:[4,4,4,5,4],good:3,n:4}}}});
+    if(feature==='history')return route.fulfill({json:{ok:true,feature,events:[{t:'2026-11-28',labels:['开始记录']}]}});
+    if(feature==='feed')return route.fulfill({json:{ok:true,feature,rows:[{key:'omega',date:'2026-11-28',label:'档案更新',name:'Omega'}]}});
+    if(feature==='ranks'||feature==='match'){
+     const row={key:'omega',name:'Omega',value:4.2,weight:4.16,count:2,nature:'公费服',reg:'开放注册',verified:true,why:['正常运营'],cautions:[]};
+     const rows=url.searchParams.get('kind')==='network'?[]:[row];
+     return route.fulfill({json:{ok:true,feature,rows,total:rows.length}});
+    }
     if(mode==='page'){
      const query=(url.searchParams.get('q')||'').toLowerCase();
      let rows=fixture.filter(x=>(x.name+' '+(x.summary||'')).toLowerCase().includes(query));
@@ -47,6 +56,10 @@ try{
    if(url.pathname==='/emby-wiki-catalog-feed')return route.fulfill({json:{ok:true,items:[]}});
    if(url.pathname==='/auth/v1/otp')return route.fulfill({json:{}});
    if(url.pathname==='/auth/v1/verify')return route.fulfill({json:{access_token:'local-fixture',expires_in:3600,user:{email_confirmed_at:'verified'}}});
+   if(url.pathname==='/rest/v1/rpc/wiki_fellow'){
+    const {op}=route.request().postDataJSON();
+    return route.fulfill({json:op==='medals'?{won:['初入仙途'],worn:[],stats:{}}:{items:[],total:0}});
+   }
    if(url.pathname==='/rest/v1/rpc/wiki_monthly_roll')return route.fulfill({json:{period:'2026-12',items:[{nickname:'月榜测试',level:2}]}});
    if(url.pathname==='/rest/v1/rpc/wiki_journey'){
     const {op,k}=route.request().postDataJSON();
@@ -138,8 +151,21 @@ try{
   }
   const board=page.locator('.ly-roll');
   assert.equal(await board.isVisible(),false);
-  if(width<=760)await dock.getByRole('button',{name:'前往仙榜'}).click();
-  else await page.getByRole('button',{name:'仙榜',exact:true}).click();
+  const shortcut=(desktop,mobile)=>width<=760?dock.getByRole('button',{name:'前往'+mobile,exact:true}):page.getByRole('button',{name:desktop,exact:true});
+  const tools=page.locator('.ly-shelf');
+  await page.locator('#lx-find').click();
+  await tools.getByLabel('使用地区').selectOption('江西');
+  await tools.getByRole('button',{name:'开始匹配'}).click();
+  await tools.locator('.lx-rank-row').getByText('Omega',{exact:true}).waitFor();
+  assert.ok(await tools.evaluate(e=>e.scrollWidth<=e.clientWidth+1));
+  await tools.locator('header button').click();
+  await page.locator('#lx-network').click();
+  await tools.getByText('还没有满 3 人的反馈').waitFor();
+  await tools.locator('header button').click();
+  await shortcut('天机榜','天机榜').click();
+  await tools.getByText(/加权 4.16/).waitFor();
+  assert.ok(await tools.evaluate(e=>e.scrollWidth<=e.clientWidth+1));
+  await tools.getByRole('button',{name:'良友仙榜 ›'}).click();
   assert.equal(await dock.isVisible(),false);
   await board.getByText('光影藏家').waitFor();
   await board.locator('.ly-roll-list').getByText('星河',{exact:true}).waitFor();
@@ -175,6 +201,12 @@ try{
   await page.locator('#wiki-search').fill('Omega');
   assert.equal(await dock.isVisible(),false);
   await page.waitForFunction(()=>document.querySelectorAll('.wk-directory-card').length===1&&document.querySelector('.wk-directory-action')?.textContent==='Omega'&&document.getElementById('wiki-list').getAttribute('aria-busy')==='false');
+  await page.locator('#wiki-overview button').nth(1).click();
+  await page.waitForFunction(()=>new URL(location.href).searchParams.get('state')==='正常运营');
+  assert.equal(await page.locator('#wiki-search').inputValue(),'Omega');
+  assert.equal(await page.locator('#wiki-state').inputValue(),'正常运营');
+  await page.locator('#wiki-overview button').nth(1).click();
+  await page.waitForFunction(()=>!new URL(location.href).searchParams.has('state'));
   const honorCard=page.getByRole('button',{name:'查看 Omega 的完整档案',exact:true});
   await honorCard.waitFor();
   // The profile action and star/compare controls are independent sibling buttons.
@@ -193,6 +225,11 @@ try{
   await comparison.locator('thead th').first().waitFor();
   assert.deepEqual(await comparison.locator('thead th').allTextContents(),['项目','Omega','长数字排版测试']);
   assert.ok((await comparison.innerText()).includes('100,000,000'));
+  await comparison.locator('.lx-radar').waitFor();
+  await comparison.getByRole('button',{name:'只看差异'}).click();
+  await comparison.getByRole('button',{name:'查看全部'}).click();
+  await comparison.getByRole('button',{name:'生成对比海报'}).click();
+  await comparison.getByAltText('服务器对比海报').waitFor();
   await comparison.getByRole('button',{name:'关闭档案'}).click();
   await page.locator('#wiki-clear').click();
   const metrics=await page.locator('.wk-directory-count>strong').evaluateAll(nodes=>nodes.map(n=>({text:n.textContent,width:n.clientWidth,scroll:n.scrollWidth,overflow:getComputedStyle(n).overflow,whiteSpace:getComputedStyle(n).whiteSpace})));
@@ -205,6 +242,8 @@ try{
   await page.locator('.ly-shelf input[type=email]').waitFor();
   await page.locator('.ly-shelf header button').click();
   await page.locator('.wk-profile-tab[data-tab=stats]').click();
+  await page.getByText('档案时间轴',{exact:true}).click();
+  await page.getByText('开始记录',{exact:true}).waitFor();
   const detail=await page.locator('.wk-version-row strong').evaluateAll(nodes=>nodes.map(n=>({text:n.textContent,width:n.clientWidth,scroll:n.scrollWidth,wrap:getComputedStyle(n).whiteSpace})));
   for(const n of detail){assert.ok(n.scroll<=n.width+1,`${width}px detail clipped`);assert.equal(n.wrap,'nowrap')}
   await page.getByRole('button',{name:'关闭档案',exact:true}).click();
@@ -251,10 +290,10 @@ try{
   assert.ok(profileRequests.includes('omega')&&profileRequests.includes('历史统计展示测试'),'Details are fetched individually');
   assert.equal(rawRequests.length,0,'Public raw catalog files are not fetched');
   await page.goto(base+'/emby-wiki.html#realms=Preview');
-  await page.locator('.ly-rank-open').waitFor();
+  await shortcut('天机榜','天机榜').waitFor();
   assert.equal(await board.isVisible(),false);
   const modal=page.locator('.ly-shelf');
-  await page.getByRole('button',{name:'个人中心'}).click();
+  await shortcut('个人中心','我的').click();
   await modal.locator('input[type=email]').fill('ab@example.invalid');
   await modal.getByRole('button',{name:'发送验证码'}).click();
   await modal.getByText('验证码发送请求已受理',{exact:false}).waitFor();
@@ -347,9 +386,12 @@ try{
   await page.locator('.hall-entries button').first().click();
   await modal.getByText('反馈体验',{exact:true}).click();
   await modal.getByRole('button',{name:'秒开',exact:true}).click();
+  await modal.getByText('地区与播放数据 · 自愿填写',{exact:true}).click();
+  await modal.getByLabel('所在地区').selectOption('江西');
   await modal.getByText('提交反馈',{exact:true}).click();
+
   await modal.getByText('反馈已更新').waitFor();
-  assert.equal(reported.player,'秒开');
+  assert.equal(reported.player,'秒开');assert.equal(reported.region,'江西');
   assert.ok(await modal.evaluate(e=>e.scrollWidth<=e.clientWidth+1));
   await modal.locator('header button').click();
   await page.locator('.hall-entries button').last().click();
@@ -407,7 +449,9 @@ try{
   await modal.locator('header button').click();
   assert.equal(await page.locator('.mini-submit + .hall-ask').count(),1);
   assert.equal(await page.locator('.ly-account .forum-open').count(),1);
-  await page.getByRole('button',{name:'论道台',exact:true}).click();
+  await shortcut('论道台','论道').click();
+  await modal.getByText('全站动态 · 系统汇总',{exact:true}).click();
+  await modal.getByText('Omega · 档案更新',{exact:true}).waitFor();
   await modal.getByText('发布新帖',{exact:true}).click();
   await modal.getByLabel('帖子分类').selectOption('经验');
   await modal.getByLabel('帖子标题').fill('我的观看体验');
@@ -437,7 +481,7 @@ try{
   await modal.getByText('提交回帖',{exact:true}).click();
   await modal.getByText('感谢分享体验').waitFor();
   await modal.locator('header button').click();
-  await page.getByRole('button',{name:'悬赏阁',exact:true}).click();
+  await shortcut('悬赏阁','悬赏').click();
   await modal.getByText('提问',{exact:true}).click();
   await modal.getByLabel('提问',{exact:true}).fill('求助测试问题内容');
   await modal.getByText('提交提问',{exact:true}).click();

@@ -770,3 +770,90 @@ dialog.ly-shelf.reading .hall-card p{line-height:1.85}
  dialog.ly-shelf.reading{width:100%;max-width:100%;height:100dvh;max-height:100dvh;margin:0;border:0;border-radius:0;padding-bottom:env(safe-area-inset-bottom)}
  dialog.ly-shelf.reading header{padding-top:calc(14px + env(safe-area-inset-top))}
 }
+
+/* Server discovery and community tools. */
+#emby-wiki .lx-launch{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:8px 0}
+#emby-wiki .lx-launch button{display:flex;align-items:center;justify-content:center;gap:9px;min-height:46px;border:1px solid #91ded829;color:#9fe6da;background:linear-gradient(115deg,#123843,#112536);font:650 15px system-ui;border-radius:16px;cursor:pointer;min-width:0}
+#emby-wiki .lx-launch button+button{background:linear-gradient(115deg,#1b2e51,#172339);color:#bad3ff;border-color:#acc9ff28}
+#emby-wiki .lx-launch button:hover{border-color:currentColor}
+.lx-launch svg{width:21px;flex:none;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.7}
+#emby-wiki .lx-launch small{color:#c1d1de;font-weight:450;font-size:12px}
+#emby-wiki .wk-advanced-filters{grid-template-columns:repeat(4,minmax(0,1fr))}
+#emby-wiki #lx-filters:not([hidden]){display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin:3px 0 9px}
+#emby-wiki .lx-chip{background:#142c3d;color:#ace5dd;border:1px solid #88c9bb33;border-radius:20px;padding:6px 10px;cursor:pointer;font-size:12px;min-height:32px}
+#lx-filters small{font-size:12px;color:#b2c6d9}
+#emby-wiki .lx-reg{color:#9bd9ce}
+#emby-wiki .wk-directory-rating span{white-space:normal;line-height:1.35;overflow-wrap:anywhere}
+#emby-wiki .wk-profile-hero .lx-state{font-size:13px;line-height:1.6;color:#f6d8a4;margin:0}
+#emby-wiki .wk-profile-tabs{scroll-margin-top:84px}
+#emby-wiki .wk-dialog table tr[hidden],.lx [hidden],.lx-tabs:empty,.lx-grid:empty{display:none!important}
+#emby-wiki .wk-review-role.lx-worn{color:#ffdf9a;background:#51422b66}
+.ly-dock button.lx-unread{position:relative}
+.ly-dock button.lx-unread:after{content:"";position:absolute;right:20%;top:5px;background:#ffd39a;width:8px;height:8px;border-radius:50%}
+.lx,.lx *{box-sizing:border-box;min-width:0;overflow-wrap:anywhere}
+.lx{display:grid;gap:12px;color:#eaf4fe;font:14px/1.5 system-ui}
+.lx select,.lx button,.lx-feed summary{cursor:pointer}
+.lx button,.lx select,.lx-feed{background:#172b40;border:1px solid #405468;border-radius:14px;color:#dfedf8;min-height:41px;font:500 14px/1.4 system-ui;padding:9px 12px}
+.lx button:not([disabled]):hover{border-color:#89d8cc}
+.lx button:disabled{opacity:.54;cursor:default}
+.lx .lx-top,.lx .lx-intro{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.lx .lx-intro{background:radial-gradient(ellipse at 95% 0,#3f665844,transparent 62%),linear-gradient(120deg,#17384a,#16273e);border-radius:18px;padding:15px}
+.lx .lx-intro b{font-size:17px;color:#fcf3d7}
+.lx .lx-intro button{flex:none;border-radius:24px;background:#101e2aaa;font-size:13px;padding:8px 12px;color:#f7d799;border-color:#f3d39a4f}
+.lx .lx-detail,.ly-shelf .lx .lx-detail,#emby-wiki .lx .lx-detail{display:block;color:#acbfd2;line-height:1.55;font-weight:400;font-size:12px}
+.lx .lx-tabs{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+.lx .lx-tabs button,.ly-shelf .hall.lx .lx-tabs button{font-size:13px;min-height:36px;border-radius:20px;padding:6px 12px}
+.lx .lx-tabs button[aria-pressed=true],.ly-shelf .lx .lx-medal[aria-pressed=true],.lx .lx-top button[aria-pressed=true]{background:#9ee6d9;color:#102937;border-color:#a0eee0}
+.ly-shelf .lx .lx-medal[aria-pressed=true] small{color:#1f514e}
+.lx form,.lx .lx-results,.ly-shelf .lx form{display:grid;gap:10px}
+.lx .lx-grid,.lx.lx-grid,.ly-shelf .lx .lx-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:end}
+.lx .lx-field,.ly-shelf .lx .lx-field{display:grid;gap:4px;color:#b6cbe0;font-size:13px;text-align:left}
+.lx .lx-field select,.ly-shelf .lx .lx-field select{width:100%;min-height:44px;padding:6px 9px;font-size:16px;border-radius:12px;background:#0d1d2f;color:#e3edf7}
+.lx .lx-check,.ly-shelf .lx .lx-check{display:flex;align-items:center;gap:8px;font-size:14px;color:#e6eff7;min-height:36px}
+.lx .lx-check input,.ly-shelf .lx .lx-check input{width:18px;height:18px;min-height:18px;accent-color:#a0e7d9}
+.lx .lx-top .primary{flex:1}
+.lx .lx-link,.ly-shelf .lx button.lx-link{color:#98dcd8;border-color:#88c4d62b;min-height:44px;background:#1b404c66}
+.lx .lx-rank-row,.ly-shelf .hall.lx .lx-rank-row{width:100%;display:grid;text-align:left;align-items:center;grid-template-columns:28px 1fr minmax(86px,43%);gap:7px;background:linear-gradient(110deg,#1c3247,#162638);border:1px solid #ffffff13;border-radius:14px;padding:12px}
+.lx-rank-row em{font:italic 600 16px ui-serif,Georgia,serif;color:#94c3df}
+.lx-rank-row:nth-child(-n+3) em{color:#edcc92}
+.lx .lx-title b{font-size:15px}
+.lx .lx-num{text-align:right;color:#f6d697;font-variant-numeric:tabular-nums}
+.lx .lx-why{grid-column:1/-1;border-top:1px solid #ffffff14;padding-top:8px;font-size:13px;color:#9de2cf}
+.lx .lx-empty{display:grid;justify-items:center;gap:10px;padding:24px 12px;text-align:center;border:1px dashed #587188;border-radius:16px}
+.lx-feed{margin:8px 0;padding:0 12px;background:#122338;border:1px solid #325367}
+.lx-feed summary{background:none;color:#b1e8de;padding:12px 0;border:0;font-size:14px;font-weight:600}
+.lx-feed[open]>.lx{padding-bottom:12px}
+.lx .lx-event,.ly-shelf .lx .lx-event{display:grid;align-items:baseline;text-align:left;grid-template-columns:79px 1fr;gap:6px;border-radius:0;border:0;border-bottom:1px solid #ffffff15;padding:8px 1px;margin:0;min-height:38px;font-size:13px;background:none}
+.lx-timeline .lx-event span{color:#ffdf9f}
+.lx-notices{margin:0 0 10px}
+.lx-compare{margin:12px 0}
+.lx-compare a{color:#afefe4}
+.lx-compare img{display:block;width:100%;max-width:460px;margin:12px auto}
+.lx .lx-radar{display:block;width:min(100%,480px);height:auto;margin:0 auto}
+.lx .lx-legend{display:flex;gap:8px 18px;justify-content:center;flex-wrap:wrap;font-size:14px}
+@media(max-width:760px){
+ #emby-wiki .wk-head .ly-titlebar .hall-links .hall-ask,#emby-wiki .wk-head .ly-titlebar .hall-links .ly-rank-open,#emby-wiki .wk-head .ly-account .forum-open{display:none!important}
+ #emby-wiki .wk-head:has(.ly-titlebar) .ly-titlebar{align-items:center;flex-wrap:nowrap}
+ #emby-wiki .wk-head:has(.ly-titlebar) .ly-titlebar .hall-links{width:auto;margin:0;flex:none}
+ #emby-wiki .wk-head:has(.ly-titlebar) .ly-titlebar .mini-submit{background:#10223e99;border:1px solid #d8e8ed40;padding:6px 11px;font-size:12px}
+ #emby-wiki .wk-head:has(.ly-titlebar) .ly-account{grid-template-columns:minmax(0,1fr)!important}
+ #emby-wiki .wk-head:has(.ly-titlebar) .ly-account:not(:has(.ly-member)){display:none!important}
+ #emby-wiki .wk-head:has(.ly-titlebar) .ly-account .ly-member{min-height:46px}
+ #emby-wiki .wk-head:has(.ly-titlebar){padding:14px 15px;gap:8px}
+ #emby-wiki .wk-head:has(.ly-titlebar) h1{margin:0}
+ #emby-wiki .wk-advanced-filters{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #emby-wiki .lx-launch{gap:6px}
+ #emby-wiki .lx-launch button{padding:8px 3px;gap:6px;font-size:14px;min-height:44px;border-radius:14px}
+ #emby-wiki .lx-launch small{font-size:11px}
+ #emby-wiki .wk-overview{margin-bottom:11px}
+ #emby-wiki .wk-directory-card .wk-directory-method{font-size:11px;line-height:1.5}
+ #emby-wiki .wk-list-view .wk-directory-card .wk-directory-method{justify-content:flex-start;column-gap:12px}
+}
+@media(max-width:365px){
+ #emby-wiki .lx-launch svg{display:none}
+ .ly-shelf .hall.lx .lx-rank-row{grid-template-columns:20px 1fr minmax(71px,41%);padding:9px;gap:5px}
+ .lx .lx-intro{padding:10px}
+ .lx .lx-intro b{font-size:15px}
+ .lx .lx-intro button{padding:6px 8px}
+}
+

@@ -74,6 +74,7 @@ function showRank(host,m){
  if(!m)return;
  const r=rankOf(m),tag=node('span',r.label+(r.badges.length?'　◆ '+r.badges.at(-1):''),'wk-review-role');
  tag.style.cssText='white-space:normal;overflow-wrap:anywhere;color:inherit';host.append(tag);
+ for(const title of (m.medals||[]).slice(0,3))host.append(node('span',title,'wk-review-role lx-worn'));
 }
 function discussion(article,r,server,refresh){
  if(server===PREVIEW||!(r.thread||r.id))return;

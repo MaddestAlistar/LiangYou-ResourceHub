@@ -1,17 +1,19 @@
-import {getPage,getProfile,cachedProfile,indexRecord,wikiEntry} from './emby-wiki-gateway.mjs?v=20261221.home1';
+import {createExplore,extraChoices,fellow,medalsPanel,mailbox} from './emby-wiki-explore.mjs?v=ly46';
+import {improveCompare} from './emby-wiki-compare.mjs?v=ly46';
+import {getPage,getProfile,cachedProfile,indexRecord,wikiEntry} from './emby-wiki-gateway.mjs?v=ly46';
 import {preferredLanguage,setPreferredLanguage} from './emby-wiki-lang.mjs?v=20261112.square1';
 import {catalogKey} from './emby-wiki-overrides.mjs?v=20261130.cms1';
 import {avatarSources,attachWikiAvatar} from './emby-wiki-icons.mjs?v=20261220.avatarEdit1';
 import {NATURES,STATES} from './emby-wiki-schema.mjs';
-import {el,details,safeCover,archiveProfileFields,publicWikiText} from './emby-wiki-ui.mjs?v=20261221.private1';
+import {el,details,safeCover,archiveProfileFields,publicWikiText} from './emby-wiki-ui.mjs?v=ly46';
 
-import {seatNames,honorRoll,setVisibility,profile,rename,getMerit,rankOf,ROOT,KEY,token,loginUI,sessionExpiry,mountComments,fetchRatingDirectory} from './emby-wiki-comments.mjs?v=community1';
+import {seatNames,honorRoll,setVisibility,profile,rename,getMerit,rankOf,ROOT,KEY,token,loginUI,sessionExpiry,mountComments,fetchRatingDirectory} from './emby-wiki-comments.mjs?v=ly46';
 
 const $=id=>document.getElementById(id),root=$('emby-wiki');
 if(root){
  const list=$('wiki-list'),search=$('wiki-search'),nature=$('wiki-nature'),state=$('wiki-state'),sort=$('wiki-sort');
  const dialog=$('wiki-detail'),body=$('wiki-detail-content'),pageSelect=$('wiki-page');
- const saved=$('wiki-saved'),stats=$('wiki-stats'),reset=$('wiki-reset');
+ const access=$('wiki-access'),saved=$('wiki-saved'),stats=$('wiki-stats'),reset=$('wiki-reset');
  const pageSize=12, picks=new Set(),numberFormat=new Intl.NumberFormat('zh-CN');
  const overview=$('wiki-overview'),view=$('wiki-view'),refresh=$('wiki-refresh');
  let listMode=matchMedia('(max-width:600px)').matches;
@@ -108,8 +110,13 @@ if(root){
   search.setAttribute('aria-label',tr('搜索 Emby 服务器','Search Emby servers'));
   options(nature,tr('服务器性质','Category'),[['',tr('全部分类','Category')],...NATURES.map(n=>[n,t(n)]),['unknown',t('未分类')]]);
   options(state,t('运营状态'),[['',tr('全部状态','Status')],...[...STATES,'待核实'].map(s=>[s,t(s)])]);
+  options(access,tr('注册状态','Registration'),[['',tr('全部注册状态','Any access')],...['开放注册','限时开放','邀请制','关闭注册','待核实'].map(k=>[k,t(k)])]);
+  $('lx-find').querySelector('span').textContent=tr('寻仙阁','Match');
+  $('lx-find').querySelector('small').textContent=tr('智能选服','Servers');
+  $('lx-network').querySelector('span').textContent=tr('灵网图谱','Network');
+  $('lx-network').querySelector('small').textContent=tr('地区实测','Reports');
   options(sort,tr('档案排序','Sort by'),[['name',tr('名称 A–Z','Name A–Z')],['movies',tr('电影最多','Most movies')],
-   ['series',tr('剧集最多','Most series')],['rating',tr('综合评分','Highest rating')],['reviewCount',tr('评价最多','Most reviewed')],['statsDate',tr('最新统计','Latest stats')],['updatedAt',tr('最近更新','Updated')]]);
+   ['series',tr('剧集最多','Most series')],['rating',tr('加权口碑','Weighted rating')],['reviewCount',tr('评价最多','Most reviewed')],['statsDate',tr('最新统计','Latest stats')],['updatedAt',tr('最近更新','Updated')]]);
   sort.title=tr('名称按 A–Z 及拼音排列，同系列相邻，数字在后','A–Z and pinyin, grouped by family, numbers last');
   stats.textContent=tr('已统计','With stats');reset.textContent=tr('重置','Reset');
   saved.title=tr('查看收藏的服务器','View saved servers');
@@ -266,12 +273,13 @@ if(root){
    cell.append(el('span',t(label)),el('strong',value(m)));numbers.append(cell);
   }
   const rating=ratingMap.get(keyOf(r)),score=el('div',undefined,'wk-directory-count wk-directory-rating');
-  for(const [label,value] of ratingParts(rating))score.append(el('span',label),el('strong','★ '+value.score.toFixed(1)));
+  for(const [label,value] of ratingParts(rating))score.append(el('span',label+' · '+value.count+tr('条','')),el('strong','★ '+value.score.toFixed(1)));
   if(!rating)score.append(el('span',tr('评分','Rating')),el('strong','—'));
   score.title=rating?ratingParts(rating).map(([label,v])=>label+' '+v.score.toFixed(1)+' ('+v.count+')').join(' · '):tr(ratingsReady?'暂无评分':'评分暂未加载',ratingsReady?'Not rated':'Rating unavailable');numbers.append(score);
   const meta=el('div',undefined,'wk-directory-method');
   if(dateLabel(x))meta.append(el('span',dateLabel(x)));
   if(method(r))meta.append(el('span',method(r)));
+  if(x.signup&&x.state==='正常运营'&&x.signup!=='待核实')meta.append(el('span',t(x.signup),'lx-reg'));
   const footer=el('div',undefined,'wk-directory-footer');
   const detail=action(tr('详情 →','Details →'),()=>open(r),'wk-directory-link');
   detail.setAttribute('aria-haspopup','dialog');
@@ -288,16 +296,16 @@ if(root){
  function renderOverview(){
   if(!overview)return;overview.hidden=!loaded;if(!loaded)return;
   const data=[
-   [tr('收录档案','All profiles'),pageInfo.overview.all,()=>{clearFilters();changed()},!search.value&&!nature.value&&!state.value&&![stats,saved].some(pressed)],
-   [tr('正常运营','Operating'),pageInfo.overview.operating,()=>{clearFilters();state.value='正常运营';changed()},state.value==='正常运营'],
-   [tr('公益服','Community'),pageInfo.overview.community,()=>{clearFilters();nature.value='公益服';changed()},nature.value==='公益服'],
-   [t('公费服'),pageInfo.overview.sponsored,()=>{clearFilters();nature.value='公费服';changed()},nature.value==='公费服']
+   [tr('收录档案','All profiles'),pageInfo.overview.all,()=>{clearFilters();changed()},!search.value&&!nature.value&&!state.value&&!access.value&&![stats,saved].some(pressed)],
+   [tr('正常运营','Operating'),pageInfo.overview.operating,()=>{state.value=state.value==='正常运营'?'':'正常运营';changed()},state.value==='正常运营'],
+   [tr('公益服','Community'),pageInfo.overview.community,()=>{nature.value=nature.value==='公益服'?'':'公益服';changed()},nature.value==='公益服'],
+   [t('公费服'),pageInfo.overview.sponsored,()=>{nature.value=nature.value==='公费服'?'':'公费服';changed()},nature.value==='公费服']
   ];
   overview.replaceChildren(...data.map(([label,count,fn,selected])=>{
    const b=action('',fn,'wk-overview-tile');b.append(el('span',label),el('strong',numberFormat.format(count)));
    setPressed(b,selected);return b;
   }));
-  const quick=$('wiki-quick-categories'),quickScroll=quick.scrollLeft;const choices=[['',tr('全部','All')],...['公费服','付费服','公益服','半公益服','机场服','私服'].filter(k=>NATURES.includes(k)).map(k=>[k,t(k)])];quick.replaceChildren(...choices.map(([k,label])=>{const b=action(label,()=>{nature.value=k;changed()},'wk-category-chip');setPressed(b,nature.value===k);return b}));quick.scrollLeft=quickScroll;
+  const quick=$('wiki-quick-categories'),quickScroll=quick.scrollLeft;const choices=[['',tr('全部','All')],...['公费服','付费服','公益服','半公益服','机场服','私服'].filter(k=>NATURES.includes(k)).map(k=>[k,t(k)])];quick.replaceChildren(...choices.map(([k,label])=>{const b=action(label,()=>{nature.value=nature.value===k?'':k;changed()},'wk-category-chip');setPressed(b,nature.value===k);return b}));quick.scrollLeft=quickScroll;
  }
  function showPage(){
   const total=pageInfo.total,pages=Math.max(1,Math.ceil(total/pageSize));
@@ -331,25 +339,42 @@ if(root){
   }
   syncActions();
  }
+ function filterSummary(){
+  const box=$('lx-filters');box.replaceChildren();
+  for(const c of [nature,state,access,sort]){
+   if(!c.value||c===sort&&sort.value==='name')continue;
+   const b=action(c.selectedOptions[0].textContent+' ×',()=>{c.value=c===sort?'name':'';changed()},'lx-chip');box.append(b);
+  }
+  if(access.value||/开放注册|可注册|开注/.test(search.value))box.append(el('small',tr('注册状态取自档案，开放时间以公告为准。','Registration is based on records. Check announcements.')));
+  if(sort.value==='rating')box.append(el('small',tr('站内评价优先，历史估分单列其后。排名按同类均分加权 5 条，星级保留原分。','Member reviews first, then archive estimates. Ranking uses five prior votes.')));
+  box.hidden=!box.childElementCount;
+ }
+ function urlFilters(){
+  const url=new URL(location.href);
+  for(const [key,v] of Object.entries({q:search.value,nature:nature.value,state:state.value,access:access.value,sort:sort.value==='name'?'':sort.value,stats:pressed(stats)?'1':'',page:page>1&&!pressed(saved)?String(page):''})){
+   if(v)url.searchParams.set(key,v);else url.searchParams.delete(key);
+  }
+  if(url.href!==location.href)history.replaceState(history.state,'',url);
+ }
  function render(){
-  reset.hidden=!search.value&&!nature.value&&!state.value&&sort.value==='name'&&![stats,saved].some(pressed);
-  syncSaved();feedback();renderOverview();
+  reset.hidden=!search.value&&!nature.value&&!state.value&&!access.value&&sort.value==='name'&&![stats,saved].some(pressed);
+  syncSaved();feedback();renderOverview();filterSummary();
   if(!loaded)return;
   showPage();
  }
  function changed(){
   notice='';clearTimeout(searchTimer);++loadSeq;loading=false;
   searchTimer=setTimeout(()=>load(false,1),250);
-  reset.hidden=!search.value&&!nature.value&&!state.value&&sort.value==='name'&&![stats,saved].some(pressed);
+  reset.hidden=!search.value&&!nature.value&&!state.value&&!access.value&&sort.value==='name'&&![stats,saved].some(pressed);
  }
  function clearFilters(){
-  search.value=nature.value=state.value='';sort.value='name';
+  search.value=nature.value=state.value=access.value='';sort.value='name';
   for(const b of [saved,stats])setPressed(b,false);
  }
  function clearAll(){clearFilters();changed();search.focus({preventScroll:true})}
  search.oninput=e=>{if(!e.isComposing)changed()};
  search.addEventListener('compositionend',changed);
- nature.onchange=state.onchange=sort.onchange=changed;
+ nature.onchange=state.onchange=access.onchange=sort.onchange=changed;
  const filterToggle=$('wiki-filter-toggle'),advanced=$('wiki-advanced-filters');filterToggle.onclick=()=>{advanced.hidden=!advanced.hidden;setPressed(filterToggle,!advanced.hidden);filterToggle.setAttribute('aria-expanded',String(!advanced.hidden))};
  for(const b of [saved,stats])b.onclick=()=>{setPressed(b,!pressed(b));changed()};
  reset.onclick=clearAll;
@@ -388,7 +413,7 @@ if(root){
   const {x,counts}=r;
   const fields=[[t('分类'),t(x.nature||'未分类')],[t('运营状态'),t(x.state||'待核实')],
    ...[['movies','电影'],['series','剧集'],['episodes','集数']].map(([k,label])=>[t(label),counts[k].value===null?'':value(counts[k])+' ('+t(counts[k].method)+')']),
-   [t('统计日期'),x.statsDate],[t('开号条件'),x.registration],[t('保号规则'),x.retention],[t('线路与访问'),x.network],[t('费用说明'),x.pricing],[t('设备上限'),x.devicePolicy],[t('客户端限制'),x.clientPolicy],
+   [t('统计日期'),x.statsDate],[t(x.state==='已停服'?'历史开号条件':'开号条件'),x.registration],[t('保号规则'),x.retention],[t('线路与访问'),x.network],[t('费用说明'),x.pricing],[t('设备上限'),x.devicePolicy],[t('客户端限制'),x.clientPolicy],
    [t('资源内容'),[...(x.contents||[]),x.extraContent].filter(Boolean).map(t).join(' · ')],[t('画质与规格'),[...(x.qualities||[]),x.extraQuality].filter(Boolean).map(t).join(' · ')],[t('简介'),x.summary],...archiveProfileFields(x).map(([k,v])=>[t(k),v])];
   const text=[x.name,...fields.filter(([,v])=>v).map(([k,v])=>k+'：'+publicWikiText(v)),wikiEntry(x).url].join('\n');
   try{await navigator.clipboard.writeText(text);output.textContent=tr('已复制档案资料','Profile data copied')}
@@ -495,9 +520,12 @@ if(root){
   if(hero?.childElementCount)head.append(hero);else{hero?.remove();head.append(cover(x))}
   if(!hero?.querySelector('p'))head.classList.add('wk-profile-compact');
   if(honorRow)head.append(honorRow);
+  if(x.state==='已停服')head.append(el('p',tr('已停服 · 下列规则和入口仅作历史留档。','Closed. Rules and links are historical.'),'lx-state'));
+  else if(x.signup)head.append(el('p',tr('注册参考 · ','Access · ')+t(x.signup),'lx-state'));
   if(links?.childElementCount)head.append(links);
   head.append(bar,output);
   const {metrics,scoreCell,paintScore,sharedMethod}=profileMetrics(r);
+  if(token())fellow('explore',{k:x.catalogKey}).catch(()=>{});
   const network=String(publicWikiText(x.network||'')||'');const streams=x.archiveProfile?.streams;
   if(hasProfileValue(network)){
    const cell=el('div',undefined,'wk-profile-metric');
@@ -512,7 +540,7 @@ if(root){
   if(sharedMethod)metrics.append(el('p',tr('片库统计 · ','Library counts · ')+t(sharedMethod),'wk-profile-method'));
   const groups=el('div',undefined,'wk-profile-sections'),dl=content.querySelector('dl');const profile=el('div',undefined,'wk-profile-sections'),rules=el('div',undefined,'wk-profile-sections'),statsPanel=el('div',undefined,'wk-profile-sections');
   if(dl){
-   const children=Array.from(dl.children),ruleKeys=new Set(['开号条件','保号规则','费用说明','线路与访问','注册状态（参考）','同时播放（路）','设备上限','客户端限制'].map(t)),statKeys=new Set(['统计日期','录入日期','统计口径','投稿人','投稿日期','参考电影（部）','参考总集数（集）','历史剧集（部）','资料核实日期','参考说明'].map(t));
+   const children=Array.from(dl.children),ruleKeys=new Set(['历史开号条件','开号条件','保号规则','费用说明','线路与访问','注册状态（参考）','同时播放（路）','设备上限','客户端限制'].map(t)),statKeys=new Set(['统计日期','录入日期','统计口径','投稿人','投稿日期','参考电影（部）','参考总集数（集）','历史剧集（部）','资料核实日期','参考说明'].map(t));
    const categories=[{title:tr('基础资料','Profile'),items:[]},{title:tr('使用规则','Usage rules'),items:[]},{title:tr('统计资料','Statistics'),items:[]}];
    for(let i=0;i+1<children.length;i+=2){const label=children[i].textContent;if(!hasProfileValue(children[i+1].textContent))continue;categories[ruleKeys.has(label)?1:statKeys.has(label)?2:0].items.push([children[i],children[i+1]])}
    for(const [i,group] of categories.entries()){if(!group.items.length)continue;const section=el('section',undefined,'wk-profile-section'),fields=el('dl');section.append(el('h3',group.title));for(const pair of group.items)fields.append(...pair);section.append(fields);[profile,rules,statsPanel][i].append(section)}
@@ -527,6 +555,9 @@ if(root){
   // Empty links and empty statistics containers must not create a visible tab.
   for(const node of content.querySelectorAll('.wk-links,.wk-stats'))if(!node.childElementCount)node.remove();
   if(content.childElementCount)statsPanel.append(content);
+  if(statsPanel.childElementCount)statsPanel.prepend(explore.timeline(x));
+  else if(profile.childElementCount)profile.append(explore.timeline(x));
+  else rules.append(explore.timeline(x));
   const hasProfile=profile.childElementCount>0,hasRules=rules.childElementCount>0,hasStats=statsPanel.childElementCount>0;
   const needsContribution=!hasProfile||!hasRules;
   const contribute=el('section',undefined,'wk-profile-contribute wk-adaptive-contribute');
@@ -539,7 +570,7 @@ if(root){
   const nav=el('div',undefined,'wk-profile-tabs');nav.setAttribute('role','group');nav.setAttribute('aria-label',tr('档案分区','Profile sections'));
   const tabs=[...(hasProfile?[['profile',tr('基础资料','Profile'),profile]]:[]),...(hasRules?[['rules',tr('使用规则','Rules'),rules]]:[]),['reviews',tr('社区评价','Reviews'),reviews],...(hasStats?[['stats',tr('统计资料','Statistics'),statsPanel]]:[])];
   nav.style.setProperty('--wk-tab-count',String(tabs.length));
-  function selectTab(k,scroll=false){detailTab=k;for(const [id,,panel] of tabs){panel.hidden=id!==k;setPressed(nav.querySelector('[data-tab='+id+']'),id===k)}if(scroll)nav.scrollIntoView({block:'nearest',behavior:'smooth'})}
+  function selectTab(k,scroll=false){detailTab=k;for(const [id,,panel] of tabs){panel.hidden=id!==k;setPressed(nav.querySelector('[data-tab='+id+']'),id===k)}if(scroll)nav.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth'})}
   for(const [id,label,panel] of tabs){const b=action(label,()=>selectTab(id),'wk-profile-tab');b.dataset.tab=id;nav.append(b);groups.append(panel)}
   selectTab(tabs.some(([id])=>id===detailTab)?detailTab:hasProfile?'profile':hasRules?'rules':'reviews');
   scoreCell.onclick=()=>selectTab('reviews',true);
@@ -586,16 +617,19 @@ if(root){
    });
   }
   field(t('统计时间'),({x})=>dateLabel(x));
+  field(tr('同时播放','Streams'),({x})=>Number.isSafeInteger(x.archiveProfile?.streams)?String(x.archiveProfile.streams)+tr(' 路',' streams'):'');
+  field(tr('注册参考','Registration'),({x})=>t(x.signup||'待核实'));
   for(const [key,label] of [['qualities','画质与规格'],['contents','资源内容']]){
    field(t(label),({x})=>[...(x[key]||[]).map(t),key==='qualities'?x.extraQuality:x.extraContent].filter(Boolean).join(' · '));
   }
-  for(const [key,label] of [['registration','开号条件'],['retention','保号规则'],['pricing','费用说明'],['network','线路与访问'],['devicePolicy','设备上限'],['clientPolicy','客户端限制']])field(t(label),({x})=>x[key]);
+  for(const [key,label] of [['registration','开号条件'],['retention','保号规则'],['pricing','费用说明'],['network','线路与访问'],['devicePolicy','设备上限'],['clientPolicy','客户端限制']])field(t(label),({x})=>key==='registration'&&x.state==='已停服'?tr('已停服','Closed'):x[key]);
   const wrap=el('div',undefined,'wk-table-wrap');wrap.tabIndex=0;
   if(chosen.length===3)wrap.classList.add('wk-three');
   wrap.append(table);
   const content=document.createDocumentFragment();
   content.append(el('p',tr('优先展示不含多版本的数量。横线表示缺少资料，日期和统计口径可能不同。','Counts exclude alternate versions when available. A dash means missing data. Dates and methods may differ.'),'wk-hint'),wrap);
   if(chosen.length===3)content.prepend(el('p',tr('左右滑动查看全部 3 台 →','Swipe sideways to see all three →'),'wk-swipe-hint'));
+  improveCompare({rows:chosen,table,wrap,ratings:ratingMap});
   present(tr('服务器对比','Compare servers'),'EMBY WIKI  /  '+chosen.length,content,true);
  }
  $('wiki-compare').onclick=compare;
@@ -621,7 +655,7 @@ if(root){
  }
  function syncLanguage(next){
   if(!['en','zh'].includes(next)||language===next)return;
-  language=next;forumOpen.textContent=tr('论道台','Forum');askButton.textContent=tr('悬赏阁','Q&A');reveal.textContent=tr('仙榜','Ranks');syncStatic();drawDock();render();refreshDialog();
+  language=next;forumOpen.textContent=tr('论道台','Forum');askButton.textContent=tr('悬赏阁','Q&A');reveal.textContent=tr('天机榜','Ranks');syncStatic();drawDock();render();refreshDialog();
   if(failed&&!loaded)renderError();
  }
  for(const b of langButtons)b.onclick=()=>{setPreferredLanguage(b.dataset.wikiLang);syncLanguage(b.dataset.wikiLang)};
@@ -640,7 +674,7 @@ if(root){
   rows=data.items.map(x=>indexRecord(x,v=>labels[v]||v));matches=rows;
   for(const row of rows)known.set(keyOf(row),row);
   pageInfo={total:data.total,overview:data.overview,hidden:data.hidden||[]};page=data.page;
-  loaded=true;partial=data.partial;render();
+  loaded=true;partial=data.partial;render();urlFilters();
  }
  let ratingsAt=0;
  async function refreshRatings(force=false){if(ratingsLoading||(!force&&ratingsReady&&Date.now()-ratingsAt<45000))return;ratingsLoading=true;try{const values=await fetchRatingDirectory();ratingMap.clear();for(const [key,v] of Object.entries(values)){if(Number.isFinite(v.score)&&v.score>=1&&v.score<=5&&Number.isSafeInteger(v.count)&&v.count>0)ratingMap.set(key,v)}ratingsAt=Date.now();ratingsReady=true;if(loaded)render()}catch{ratingsReady=false}finally{ratingsLoading=false}}
@@ -650,7 +684,7 @@ if(root){
   if(refresh)refresh.disabled=true;loading=true;failed=false;notice='';feedback();
   list.setAttribute('aria-busy','true');if(!loaded)syncStatic();syncSaved();
   try{
-   const result=await getPage({force,page:nextPage,query:search.value,nature:nature.value,state:state.value,stats:pressed(stats),saved:pressed(saved)?favorites:null,sort:sort.value});
+   const result=await getPage({force,page:nextPage,query:search.value,nature:nature.value,state:state.value,access:access.value,stats:pressed(stats),saved:pressed(saved)?favorites:null,sort:sort.value});
    if(seq!==loadSeq)return false;
    receive(result);
    if(force)refreshDialog();
@@ -1002,7 +1036,7 @@ if(root){
  const days=d=>d?Math.round((Date.parse(d)-Date.parse(new Date(Date.now()+28800000).toISOString().slice(0,10)))/86400000):Infinity;
  const dueText=d=>days(d)<0?'已到期':days(d)===0?'今天到期':days(d)+' 天后到期';
  let shelf=new Map(),account='',ready=false,epoch=0,viewId=0,busy=false,tab='全部',updates=new Map(),timer,authDirty=false;
- let identityName='',myLevel='';
+ let identityName='',myLevel='',mailTotal=0;
  let portrait=0,portraitSeq=0,pendingRise=0;
  const portraitNames=['山月','青霄','霜华','松鹤','红枫'];
  function decorate(node,value){
@@ -1101,7 +1135,8 @@ if(root){
  }
  window.addEventListener('wiki-renamed',()=>{refreshName();displayRoll();authDirty=true});
  function badge(){
-  const count=[...shelf.values()].filter(v=>days(v.due)<=14||updates.has(v.k)).length;
+  const count=mailTotal+[...shelf.values()].filter(v=>days(v.due)<=14||updates.has(v.k)).length;
+  const shortcut=document.querySelector('.ly-shortcut[data-home=mine]');if(shortcut)shortcut.classList.toggle('lx-unread',!!account&&count>0);
   entry.textContent=(account&&identityName?identityName:tr('个人中心','My Wiki'))+(account&&count?' · '+count:'');
   const signed=Boolean(account&&identityName&&myLevel);
   entry.classList.toggle('ly-member',signed);
@@ -1120,7 +1155,7 @@ if(root){
   return method==='GET'?res.json():null;
  }
  function startShelf(){
-  const id=++epoch;account=token();portrait=0;pendingRise=0;portraitSeq++;identityName='';myLevel='';refreshName();ready=false;shelf.clear();updates.clear();clearTimeout(timer);tab='全部';resetFilters();shelfOrder='到期优先';badge();refreshSaved();
+  const id=++epoch;account=token();mailTotal=0;portrait=0;pendingRise=0;portraitSeq++;identityName='';myLevel='';refreshName();ready=false;shelf.clear();updates.clear();clearTimeout(timer);tab='全部';resetFilters();shelfOrder='到期优先';badge();refreshSaved();
   if(!account)return;
   syncJourney();
   timer=setTimeout(()=>{token();if(!token()&&account)startShelf()},Math.max(1,sessionExpiry()-Date.now()+30));
@@ -1129,6 +1164,7 @@ if(root){
    shelf=new Map(data.map(v=>[v.k,v]));ready=true;refreshSaved();badge();
    if(mine.open&&pane.dataset.wait==='1')showShelf(pendingX);
    checkWatches(id);
+   if(data.some(v=>v.watched))fellow('mail').then(r=>{if(id===epoch){mailTotal=r.total;badge()}}).catch(()=>{});
   }).catch(()=>{if(id!==epoch)return;entry.textContent='个人中心 · 重试';if(mine.open){pane.replaceChildren(note('同步暂时失败，请稍后重试。'),action('重试',()=>startShelf()))}});
  }
  async function checkWatches(id){
@@ -1151,7 +1187,7 @@ if(root){
   const buttons=[...mine.querySelectorAll('button:not(:disabled)')];buttons.forEach(b=>b.disabled=true);
   try{
    if(remove)await rest('wiki_shelf?k=eq.'+encodeURIComponent(items[0].k),'DELETE');
-   else await rest('wiki_shelf?on_conflict=owner_id,k','POST',items.map(({owner_id,...v})=>v));
+   else await rest('wiki_shelf?on_conflict=owner_id,k','POST',items.map(({owner_id,ly_starred_at,ly_watched_at,...v})=>v));
    if(id!==epoch)return;
    for(const v of items){if(remove)shelf.delete(v.k);else shelf.set(v.k,v);if(remove||!v.watched||stamp(updates.get(v.k)||{})===v.watched)updates.delete(v.k)}
    badge();refreshSaved();if(view===viewId)done();
@@ -1229,7 +1265,7 @@ if(root){
   }catch{if(viewId===id)target.replaceChildren(note('推荐暂时无法读取'),action('重试',home))}
  }
  const roll=el('dialog',undefined,'ly-roll'),titleBar=el('div',undefined,'ly-titlebar'),titleEl=$('wiki-title');
- const reveal=action(tr('仙榜','Ranks'),()=>openBoard(),'ly-rank-open');
+ const reveal=action(tr('天机榜','Ranks'),()=>explore.board(),'ly-rank-open');
  reveal.setAttribute('aria-haspopup','dialog');titleEl.before(titleBar);const hallLinks=el('div',undefined,'hall-links'),askButton=action(tr('悬赏阁','Q&A'),()=>community(),'hall-ask');
  askButton.setAttribute('aria-haspopup','dialog');submitLink.className='mini-submit';hallLinks.append(submitLink,askButton,reveal);titleBar.append(titleEl,hallLinks);
  const sheet=el('div',undefined,'ly-inside'),head=el('header'),headingRank=el('h2','良友仙榜'),listRank=el('div',undefined,'ly-roll-list'),guide=el('details'),foot=el('footer');
@@ -1356,7 +1392,7 @@ if(root){
   const practice=el('div',undefined,'dao-practice'),help=note(''),box=el('div',undefined,'dao-badges');
   help.setAttribute('aria-live','polite');
   box.append(row(el('b','仙途成就'),action('修炼明细 ›',()=>journal('ledger'),'dao-link')),grid,help);
-  body.append(summary,explain,tip,meterBox,box,practice,extra);host.append(body);showRise();
+  body.append(summary,explain,tip,meterBox,box,practice,extra);medalsPanel(body);host.append(body);showRise();
   function loadMerit(){
    tip.textContent='读取修为…';
    getMerit().then(m=>{
@@ -1548,7 +1584,7 @@ if(root){
   summary.append(row(total,hallAction('刷新',()=>load(),'hall-link')),stamp,note('同一账号仅保留最新一次反馈，不影响正式评分。'));
   host.append(summary,token()?edit:action('登录后反馈',()=>hallLogin(()=>pulse(x)),'primary'),form,results);
   form.hidden=true;form.append(el('strong','刚才使用时，体验如何？'),note('只选你能确认的项目。再次提交将替换上一次反馈。'));
-  const buttons=[];
+  const buttons=[],menus=[];
   for(const [key,label,choices] of pulseGroups){
    const group=el('div',undefined,'hall-chips');form.append(note(label),group);
    for(const choice of choices){
@@ -1556,9 +1592,18 @@ if(root){
     buttons.push([b,key,choice]);group.append(b);
    }
   }
-  function sync(){for(const [b,k,v] of buttons)setPressed(b,draft[k]===v)}
+  const extra=el('details',undefined,'lx-feed'),grid=el('div',undefined,'lx lx-grid');
+  extra.append(el('summary','地区与播放数据 · 自愿填写'),note('不自动定位。反馈会进入线路统计，地区等细项至少 3 人才显示。每个账号每服每天保留一次有效记录。'),grid);
+  for(const [k,title,opts] of extraChoices){
+   const label=el('label',undefined,'lx-field'),menu=el('select');menu.add(new Option('跳过',''));
+   for(const choice of opts)menu.add(new Option(choice,choice));menu.setAttribute('aria-label',title);
+   menu.onchange=()=>{editing=true;if(menu.value)draft[k]=menu.value;else delete draft[k]};
+   label.append(el('span',title),menu);grid.append(label);menus.push([menu,k]);
+  }
+  form.append(extra);
+  function sync(){for(const [b,k,v] of buttons)setPressed(b,draft[k]===v);for(const [m,k] of menus)m.value=draft[k]||''}
   const submit=hallAction('提交反馈',async()=>{
-   if(!Object.keys(draft).some(k=>k!=='isp'))throw Error('请至少选择一项体验或状态。');
+   if(!['player','service','signup','update'].some(k=>draft[k]))throw Error('请至少选择一项体验或状态。');
    const job=++seq;
    const data=await interact('report',x.catalogKey,{choices:draft});
    if(!valid()||job!==seq)return;
@@ -1570,14 +1615,14 @@ if(root){
    stamp.textContent=(data.total<3?'样本不足，仅供参考 · ':'')+(data.latest?'最近反馈 '+hallDate(data.latest):'暂无反馈')+' · 每分钟刷新';
    if(!editing){draft={...(data.mine||{})};sync()}
    results.replaceChildren();
-   for(const [key,title,choices] of pulseGroups){
+   for(const [key,title,choices] of [...pulseGroups,...extraChoices]){
     const stats=data.stats.filter(v=>v.key===key).sort((a,b)=>b.n-a.n);
     if(!stats.length)continue;
     const card=el('article'),n=stats.reduce((sum,r)=>sum+r.n,0);
-    card.append(el('b',title+(key==='isp'?' · 仅显示满 3 人的网络':'')));
+    card.append(el('b',title+(key==='isp'||extraChoices.some(([k])=>key===k)?' · 至少 3 人':'')));
     for(const v of stats){
      const line=el('div',undefined,'pulse-bar'),bar=el('progress');
-     bar.max=key==='isp'?data.total:n;bar.value=v.n;bar.setAttribute('aria-label',v.value);
+     bar.max=key==='isp'||extraChoices.some(([k])=>key===k)?data.total:n;bar.value=v.n;bar.setAttribute('aria-label',v.value);
      line.append(note(v.value),bar,note(v.n+' 人'));card.append(line);
     }
     results.append(card);
@@ -1713,6 +1758,7 @@ if(root){
      logo.classList.add('sect-mark');banner.prepend(logo);
     }
     host.prepend(banner);
+    if(forum&&mode==='forum'&&!category&&!offset){const box=el('div');banner.after(box);explore.feed(box)}
    }
    if(!thread&&!queue&&!following){
     if(guild){
@@ -1924,6 +1970,7 @@ if(root){
   const list=[...shelf.values()].sort((a,b)=>days(a.due)-days(b.due));
   const id=viewId;
   if(tab!=='账户')userHeader(list,id);
+  if(tab==='全部'&&mailTotal)pane.append(action('仙缘提醒 · '+mailTotal+' 条未读 ›',()=>switchTo('提醒')));
   if(tab==='推荐'){recommendations(id,list);return}
   if(tab==='账户'){
    settingsForm(id);pane.append(row(action('更换头像',portraits),action('年度修行报告',()=>annual())));
@@ -1963,6 +2010,7 @@ if(root){
   const title=({'全部':'我的服库','收藏':'我的收藏','在用':'正在使用','关注':'我的关注'})[tab]||tab;
   tools.append(query,order,count,stage);
   if(tab==='在用')stage.remove();
+  if(tab==='提醒')mailbox(pane,visit,v=>{mailTotal=v.total;badge()});
   if(tab==='提醒')pane.append(action('宗门动态 · 我关注的服 ›',()=>community(null,'following')),action('传音 · 查看收到的回复 ›',()=>journal('desk')),note('到期前 14 天开始提醒，按北京时间计算。'));
   pane.append(tools,results);
   query.oninput=()=>{shelfQuery=query.value;draw()};
@@ -2020,15 +2068,18 @@ if(root){
   svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');svg.classList.add('ly-glyph');
   path.setAttribute('d',glyphs[k]);svg.append(path);return svg;
  }
+ const explore=createExplore({hall,visit,roll:()=>{mine.close();openBoard()},ask:()=>community(),home});
+ $('lx-find').onclick=explore.finder;
+ $('lx-network').onclick=()=>explore.board(true);
  const dock=el('nav',undefined,'ly-dock');
  function drawDock(){
   for(const [node,k] of [[forumOpen,'forum'],[askButton,'ask'],[reveal,'ranks']]){
    if(!node.querySelector('svg'))node.prepend(glyph(k));
   }
   dock.replaceChildren();dock.setAttribute('aria-label',tr('快捷导航','Shortcuts'));
-  for(const [k,label,target] of [['home',tr('首页','Home')],['forum',tr('论道','Forum'),forumOpen],['ask',tr('悬赏','Q&A'),askButton],['ranks',tr('仙榜','Ranks'),reveal],['mine',tr('我的','Me'),entry]]){
+  for(const [k,label,target] of [['home',tr('首页','Home')],['ranks',tr('天机榜','Ranks'),reveal],['forum',tr('论道','Forum'),forumOpen],['ask',tr('悬赏','Q&A'),askButton],['mine',tr('我的','Me'),entry]]){
    const b=action(label,()=>target?target.click():window.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'}),'ly-shortcut');
-   b.prepend(glyph(k));b.setAttribute('aria-label',tr('前往','Go to ')+label);
+   b.dataset.home=k;b.prepend(glyph(k));b.setAttribute('aria-label',tr('前往','Go to ')+label);
    if(target)b.setAttribute('aria-haspopup','dialog');else b.setAttribute('aria-current','page');
    dock.append(b);
   }
@@ -2036,9 +2087,16 @@ if(root){
  drawDock();document.body.append(dock);
  startShelf();
 
- search.value=(new URL(location.href).searchParams.get('q')||'').slice(0,100);
+ const init=new URL(location.href).searchParams;
+ search.value=(init.get('q')||'').slice(0,100);
+ syncStatic();
+ for(const [k,c] of [['nature',nature],['state',state],['sort',sort],['access',access]]){
+  if(init.has(k)&&[...c.options].some(o=>o.value===init.get(k)))c.value=init.get(k);
+ }
+ if(init.get('stats')==='1')setPressed(stats,true);
+ page=Math.max(1,Math.min(Number.parseInt(init.get('page'),10)||1,10000));
  syncSaved();
- load();
+ load();window.wikiReady?.();
  if(requested){
   const key=catalogKey(requested);
   if(key&&key.length<=150)open({x:{catalogKey:key,name:''}});

@@ -58,29 +58,30 @@
       };
       window.wikiReady=()=>{ready=true;reveal()};
       const css=document.createElement('link');
-      css.rel='stylesheet';css.media='print';css.href='./emby-wiki.css?v=xiantu4';
+      css.rel='stylesheet';css.media='print';css.href='./emby-wiki.css?v=ly46';
       css.onload=()=>{css.media='all';styled=true;reveal()};
       css.onerror=retry;
       document.head.append(css);
       const url=new URL('https://edojyfbjjicrvexnmqyt.supabase.co/functions/v1/wiki-catalog');
-      const q=(new URL(location.href).searchParams.get('q')||'').slice(0,100);
+      const opts=new URL(location.href).searchParams,q=(opts.get('q')||'').slice(0,100);
       url.search=new URLSearchParams({mode:'page',page:'1',q,nature:'',state:'',stats:'0',sort:'name'});
-      if(window.fetch&&window.AbortSignal?.timeout){
+      if(!['state','nature','stats','sort','access','page'].some(k=>opts.has(k))&&window.fetch&&window.AbortSignal?.timeout){
         const response=fetch(url,{cache:'no-store',signal:AbortSignal.timeout(25000)});
         response.catch(()=>{});
         window.wikiFirstPage={url:url.href,response};
       }
     })();
   </script>
-  <noscript><link rel="stylesheet" href="./emby-wiki.css?v=xiantu4"></noscript>
-  <link rel="modulepreload" href="./emby-wiki-gateway.mjs?v=20261221.home1">
+  <noscript><link rel="stylesheet" href="./emby-wiki.css?v=ly46"></noscript>
+  <link rel="modulepreload" href="./emby-wiki-gateway.mjs?v=ly46">
   <link rel="modulepreload" href="./emby-wiki-lang.mjs?v=20261112.square1">
   <link rel="modulepreload" href="./emby-wiki-overrides.mjs?v=20261130.cms1">
   <link rel="modulepreload" href="./emby-wiki-icons.mjs?v=20261220.avatarEdit1">
   <link rel="modulepreload" href="./emby-wiki-schema.mjs">
-  <link rel="modulepreload" href="./emby-wiki-ui.mjs?v=20261221.private1">
-  <link rel="modulepreload" href="./emby-wiki-comments.mjs?v=20261222.archive4">
-  <script type="module" src="./emby-wiki.js?v=xiantu41"></script>
+  <link rel="modulepreload" href="./emby-wiki-ui.mjs?v=ly46">
+  <link rel="modulepreload" href="./emby-wiki-comments.mjs?v=ly46">
+  <link rel="modulepreload" href="./emby-wiki-explore.mjs?v=ly46">
+  <script type="module" src="./emby-wiki.js?v=ly46"></script>
 </head>
 <body class="wk-standalone">
   <div id="wiki-intro" role="status" aria-label="正在打开良友 Emby Wiki">
@@ -131,14 +132,20 @@
           <input id="wiki-search" type="search" maxlength="100" autocomplete="off" enterkeyhint="search" placeholder="搜名称、别名、线路、开号" aria-label="搜索 Emby 服务器">
         </label>
       </div>
+      <div class="lx-launch" aria-label="探索服务器">
+        <button id="lx-find" type="button" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m16 8-2.4 5.6L8 16l2.4-5.6Z"/></svg><span>寻仙阁</span><small>智能选服</small></button>
+        <button id="lx-network" type="button" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h5l3-8 4 16 3-8h5"/></svg><span>灵网图谱</span><small>地区实测</small></button>
+      </div>
       <section id="wiki-overview" class="wk-overview" aria-label="档案总览" hidden></section>
       <div class="wk-directory-heading"><h2 id="wiki-directory-title">服务器目录</h2><button id="wiki-filter-toggle" type="button" class="wk-quiet" aria-expanded="false" aria-controls="wiki-advanced-filters">筛选与排序</button></div>
       <div id="wiki-quick-categories" class="wk-quick-categories" aria-label="服务器分类"></div>
       <div id="wiki-advanced-filters" class="wk-tools wk-advanced-filters" hidden>
         <select id="wiki-nature" aria-label="服务器性质"></select>
         <select id="wiki-state" aria-label="运营状态"></select>
+        <select id="wiki-access" aria-label="注册状态"></select>
         <select id="wiki-sort" aria-label="档案排序"></select>
       </div>
+      <div id="lx-filters" hidden></div>
       <div class="wk-toolbar">
         <div class="wk-filters wk-unified-actions">
           <button type="button" id="wiki-saved" aria-pressed="false">收藏</button>

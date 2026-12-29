@@ -1,12 +1,12 @@
 // Public, limited projections from the private catalog gateway; never request the raw archive.
-import {publicWikiText} from './emby-wiki-ui.mjs?v=20261221.private1';
+import {publicWikiText} from './emby-wiki-ui.mjs?v=ly46';
 import {nameKey} from './emby-wiki-sort.mjs?v=20261220.meowsearch1';
 const API='https://edojyfbjjicrvexnmqyt.supabase.co/functions/v1/wiki-catalog';
 let snapshot=null,pending=null;const profiles=new Map(),searches=new Map();
 async function request(mode,params={}){
  const url=new URL(API);url.searchParams.set('mode',mode);for(const [k,v] of Object.entries(params))url.searchParams.set(k,String(v));
  const useBody=mode==='page'&&url.href.length>6000;
- const first=mode==='page'?globalThis.wikiFirstPage:null;
+ const first=mode==='page'&&!params.feature?globalThis.wikiFirstPage:null;
  if(first)delete globalThis.wikiFirstPage;
  const r=first?.url===url.href?await first.response:await fetch(useBody?API+'?mode=page':url,{signal:AbortSignal.timeout(25000),cache:'no-store',...(useBody?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(params)}:{})});
  let data;try{data=await r.json()}catch{}
@@ -19,8 +19,9 @@ export async function getDirectory({force=false}={}){
  pending=request('directory').then(data=>{if(!Array.isArray(data.items))throw Error('档案格式无效');profiles.clear();inFlightProfiles.clear();searches.clear();return snapshot={...data,cachedAt:Date.now()}}).finally(()=>{pending=null});return pending;
 }
 const pageCache=new Map(),pagePending=new Map();
-export async function getPage({page=1,query='',nature='',state='',stats=false,sort='name',saved=null,force=false}={}){
+export async function getPage({page=1,query='',nature='',state='',stats=false,sort='name',saved=null,access='',force=false}={}){
  const params={page,q:String(query).slice(0,100),nature,state,stats:stats?'1':'0',sort};
+ if(access)params.access=access;
  if(saved!==null){params.saved='1';params.ids=JSON.stringify([...saved].slice(0,500).sort())}
  const key=JSON.stringify(params);
  if(force){pageCache.clear();profiles.clear();inFlightProfiles.clear();searches.clear()}
@@ -106,4 +107,10 @@ export function wikiEntry(x){
   updated:x.updatedAt||x.statsDate||'',names:x.aliases||[],
   metric:[x.state,x.registration].filter(Boolean).join(' · ').slice(0,160)
  };
+}
+
+export async function getFeature(feature,params={}){
+ const value=await request('page',{...params,feature});
+ if(value.feature!==feature)throw Error('请刷新页面后重试');
+ return value;
 }

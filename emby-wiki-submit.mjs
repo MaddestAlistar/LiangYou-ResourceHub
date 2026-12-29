@@ -1,6 +1,6 @@
 import {validateWiki,chinaDate,hasCompleteCountColumn} from './emby-wiki-schema.mjs?v=20261110.11';
 import {preferredLanguage,setPreferredLanguage,applyLanguage,localizeNotice} from './emby-wiki-lang.mjs?v=20261112.square1';
-import {buildForm,readForm,fillForm,api,updateCountStatus} from './emby-wiki-ui.mjs?v=20261112.detail1';
+import {buildForm,readForm,fillForm,api,updateCountStatus} from './emby-wiki-ui.mjs?v=ly46';
 const $=id=>document.getElementById(id),form=$('wiki-submit-form'),host=$('wiki-fields'),notice=$('wiki-submit-status');
 buildForm(host);
 function submissionId(){if(crypto.randomUUID)return 'wiki-'+crypto.randomUUID();const b=crypto.getRandomValues(new Uint8Array(16));b[6]=(b[6]&15)|64;b[8]=(b[8]&63)|128;const h=Array.from(b,x=>x.toString(16).padStart(2,'0')).join('');return 'wiki-'+[h.slice(0,8),h.slice(8,12),h.slice(12,16),h.slice(16,20),h.slice(20)].join('-')}
@@ -40,7 +40,7 @@ function reset(){form.reset();host.querySelectorAll('input[type=date]').forEach(
 $('wiki-reset').onclick=()=>{if(!busy&&confirm(localizeNotice('清空当前表单和本地文字草稿？',language)))reset()};$('wiki-new').onclick=reset;
 form.onsubmit=async event=>{event.preventDefault();if(busy||imageBusy||evidenceBusy||done)return;let item;try{item=validateWiki(readForm(host));await validateCoverData();if(!$('wiki-confirm').checked)throw Error('请确认投稿资料可以公开展示')}catch(e){notify(e.message,true);notice.focus();return}
  saveDraft();busy=true;form.querySelectorAll('input,select,textarea,button').forEach(n=>n.disabled=true);notify('正在提交，请稍候…');
- try{const data=await api('/emby-wiki-submit',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id,item,coverData:image,evidenceData:evidenceImage,confirm:true,company:form.elements.company.value})});done=true;try{localStorage.removeItem(draftKey)}catch{}notify('投稿成功，已进入待审核队列。\n投稿编号：'+data.id+'\n审核通过后会收录到 Emby Wiki。');$('wiki-browse').hidden=false;$('wiki-new').hidden=false;$('wiki-new').disabled=false;notice.focus()}
+ try{await import('./emby-wiki-explore.mjs?v=ly46').then(m=>m.fellow('receipt',{k:id})).catch(()=>{});const data=await api('/emby-wiki-submit',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id,item,coverData:image,evidenceData:evidenceImage,confirm:true,company:form.elements.company.value})});done=true;try{localStorage.removeItem(draftKey)}catch{}notify('投稿成功，已进入待审核队列。\n投稿编号：'+data.id+'\n审核通过后会收录到 Emby Wiki。');$('wiki-browse').hidden=false;$('wiki-new').hidden=false;$('wiki-new').disabled=false;notice.focus()}
  catch(e){notify(e.message+'。草稿已保留，可使用原表单重试。',true);form.querySelectorAll('input,select,textarea,button').forEach(n=>n.disabled=false);notice.focus()}
  finally{busy=false}
 };
