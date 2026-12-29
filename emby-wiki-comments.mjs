@@ -1,4 +1,5 @@
 // Email OTP and review gateway. Only a publishable key is shipped to browsers.
+import {wikiRead} from './emby-wiki-read.mjs?v=ly50';
 const ROOT='https://edojyfbjjicrvexnmqyt.supabase.co',KEY="sb_publishable_rK9tV2NBiPjg33jWigvXJQ_Nmk_EpZe",API=ROOT+'/functions/v1/wiki-comments',STORE='ly-wiki-review-session-v1';
 const PREVIEW='__wiki_private_preview__';
 let turnstilePromise;
@@ -33,7 +34,7 @@ function input(type,placeholder,max){const n=node('input');n.type=type;n.placeho
 function select(options,placeholder){const n=node('select');if(placeholder)n.append(Object.assign(node('option',placeholder),{value:''}));for(const [k,v] of Object.entries(options))n.append(Object.assign(node('option',v),{value:k}));return n}
 function p(t){return node('p',t,'wk-hint')}
 function notice(parent){const n=p('');n.setAttribute('role','status');parent.append(n);return n}
-async function req(url,opts={}){const r=await fetch(url,{...opts,signal:AbortSignal.timeout(15000),cache:'no-store'});const data=await r.json().catch(()=>({}));if(!r.ok||data.ok===false){const e=new Error(data.error||data.msg||data.message||'请求失败，请稍后重试');e.status=r.status;throw e}return data}
+async function req(url,opts={}){const init={...opts,signal:AbortSignal.timeout(15000),cache:'no-store'};const r=await (!opts.method&&url.startsWith(API+'?')?wikiRead(url,init):fetch(url,init));const data=await r.json().catch(()=>({}));if(!r.ok||data.ok===false){const e=new Error(data.error||data.msg||data.message||'请求失败，请稍后重试');e.status=r.status;throw e}return data}
 const auth=(path,body,bearer='')=>req(ROOT+'/auth/v1/'+path,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json',...(bearer?{Authorization:'Bearer '+bearer}:{})},body:JSON.stringify(body)});
 const feed=(server,offset=0)=>{const url=new URL(API);url.searchParams.set('server',server);url.searchParams.set('offset',String(offset));return req(url.href,{headers:{apikey:KEY}})};
 async function call(action,body={}){const t=token();if(!t)throw Error('请先验证邮箱登录');try{return await req(API,{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+t,'Content-Type':'application/json'},body:JSON.stringify({action,...body})})}catch(e){if(e.status===401)saveSession(null);throw e}}
@@ -177,7 +178,9 @@ async function reviewForm(host,server,refresh,onSaved){
  form.onsubmit=async e=>{e.preventDefault();submit.disabled=true;try{const result=await call('submit',{server,score_scale:5,relationship:role.value,usage_period:period.value,body:body.value.trim(),scores:Object.fromEntries([...controls].map(([k,n])=>[k,Number(n.value)]))});msg.textContent=result.status==='approved'?'评价已公开':'已提交，审核通过后才公开';if(onSaved)await onSaved(msg.textContent);else await refresh()}catch(e){msg.textContent=e.message}finally{submit.disabled=false}};
  if(mine&&mine.status!=='hidden')form.append(btn('撤回我的评价',async()=>{if(!confirm('确认撤回这份评价？'))return;try{await call('withdraw',{server});await refresh()}catch(e){msg.textContent=e.message}}));host.append(form);
 }
-export async function fetchRatingDirectory(){const data=await req(API+'?ratings=1',{headers:{apikey:KEY}});return data.ratings||{}}
+export async function fetchWikiSummary(){const data=await req(API+'?ratings=1',{headers:{apikey:KEY}});return {ratings:data.ratings||{},alerts:data.alerts||{}}}
+// Preserve the response shape used by other pages and cached clients.
+export async function fetchRatingDirectory(){return (await fetchWikiSummary()).ratings}
 export function mountComments(server,{preview=false,onRating}={}){
  const root=node('section',undefined,'wk-profile-section');root.classList.add('wk-community');root.append(p('正在读取社区评价…'));
  let version=0,composeOpen=preview,lastMessage='';
@@ -190,7 +193,8 @@ export function mountComments(server,{preview=false,onRating}={}){
    if(!data.enabled){root.hidden=true;return}root.hidden=false;root.replaceChildren();
    const heading=node('div',undefined,'wk-review-heading');const title=node('h3',preview?'管理员私有测试区':'社区评价');title.append(node('span',String((data.review_count||0)+(history?.count||0)),'wk-review-count'));
    const composer=node('div',undefined,'wk-review-composer');composer.hidden=!composeOpen;
-   const write=btn(composeOpen?'收起评价':'写评价',()=>{composeOpen=!composeOpen;composer.hidden=!composeOpen;write.textContent=composeOpen?'收起评价':'写评价';write.setAttribute('aria-expanded',String(composeOpen));if(composeOpen)composer.scrollIntoView({block:'nearest',behavior:'smooth'})});write.classList.add('wk-review-write');write.setAttribute('aria-expanded',String(composeOpen));heading.append(title,write);root.append(heading);
+   let initialized=false;function prepare(){if(initialized)return;initialized=true;if(token())reviewForm(composer,server,refresh,async message=>{lastMessage=message;composeOpen=false;await refresh()});else if(!preview)loginUI(composer,refresh)}
+   const write=btn(composeOpen?'收起评价':'写评价',()=>{composeOpen=!composeOpen;composer.hidden=!composeOpen;write.textContent=composeOpen?'收起评价':'写评价';write.setAttribute('aria-expanded',String(composeOpen));if(composeOpen)prepare();if(composeOpen)composer.scrollIntoView({block:'nearest',behavior:'smooth'})});write.classList.add('wk-review-write');write.setAttribute('aria-expanded',String(composeOpen));heading.append(title,write);root.append(heading);
    if(verified||!history){
    const overview=node('div',undefined,'wk-rating-overview');const total=node('div',undefined,'wk-rating-total');
    total.append(node('span','综合体验'),node('strong',data.scores?Number(data.scores.overall).toFixed(1):'—'),starDisplay(data.scores?.overall||0),node('small',data.rating_count+' 人评分 · 满分 5'));overview.append(total);
@@ -215,8 +219,7 @@ export function mountComments(server,{preview=false,onRating}={}){
    }
    if(lastMessage){const msg=p(lastMessage);msg.setAttribute('role','status');msg.classList.add('wk-review-success');root.append(msg)}
    root.append(composer);
-   if(token())await reviewForm(composer,server,refresh,async message=>{lastMessage=message;composeOpen=false;await refresh()});
-   else if(!preview)loginUI(composer,refresh);
+   if(composeOpen)prepare();
    if(turn!==version)return;
    const list=node('div',undefined,'wk-review-list');root.append(list);for(const r of data.items||[])showReview(list,r,{refresh,server});if(history)for(const r of history.items)showReview(list,{...r,archived:true},{refresh,server});
    if(!data.items?.length&&!history)list.append(node('p','暂无公开评价，欢迎分享你的真实体验。','wk-community-empty'));

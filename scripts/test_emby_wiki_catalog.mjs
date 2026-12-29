@@ -50,3 +50,36 @@ test('A–Z interleaves English and Chinese pinyin, then numbers; preserves serv
  assert.deepEqual(names.map(name=>({name})).sort(compareWikiNames).map(x=>x.name),['Aetrix','百花剧院','茶百道','Cherry','Ember','乐观','星烁','Zeta','69硬盘服','9527']);
  assert.equal(compareWikiNames({name:'server 2'},{name:'Server 10'})<0,true);
 });
+
+test('regional reads share preload and retry only transient failures',async t=>{
+ const {wikiRead}=await import('../emby-wiki-read.mjs');
+ const url='https://unit.test/wiki-catalog?mode=page';
+ const region=url+'&forceFunctionRegion=ap-southeast-1';
+ const calls=[];
+ t.mock.method(globalThis,'fetch',async u=>{calls.push(String(u));return new Response('ok')});
+ const preload=status=>({url:region,response:Promise.resolve(new Response('',{status}))});
+ for(const status of [200,403,429])assert.equal((await wikiRead(url,{},preload(status))).status,status);
+ assert.deepEqual(calls,[]);
+ await wikiRead(url,{},preload(503));
+ await wikiRead(url);
+ assert.deepEqual(calls,[url,region]);
+});
+
+test('saved landing page excludes private fields, search, and partial results, and expires',async t=>{
+ const {getPage,landingPage}=await import('../emby-wiki-gateway.mjs?test=landing');
+ const saved=new Map();
+ const original=Object.getOwnPropertyDescriptor(globalThis,'localStorage');
+ Object.defineProperty(globalThis,'localStorage',{configurable:true,value:{getItem:k=>saved.get(k),setItem:(k,v)=>saved.set(k,v),removeItem:k=>saved.delete(k)}});
+ t.after(()=>{if(original)Object.defineProperty(globalThis,'localStorage',original);else delete globalThis.localStorage});
+ let partial=false,now=1800000000000;
+ t.mock.method(Date,'now',()=>now);
+ t.mock.method(globalThis,'fetch',async()=>Response.json({ok:true,page:1,pageSize:12,total:1,partial,
+  items:[{name:'Demo',catalogKey:'demo',movies:20,summary:'secret',note:'secret'}],
+  overview:{all:1,operating:1,community:0,sponsored:0},profile:'secret'}));
+ await getPage({query:'demo'});await getPage({saved:new Set(['demo'])});await getPage({access:'开放注册'});
+ partial=true;await getPage({force:true});assert.equal(saved.size,0);
+ partial=false;await getPage({force:true});assert.equal(saved.size,1);
+ assert.deepEqual(landingPage().items,[{name:'Demo',catalogKey:'demo',movies:20}]);
+ assert.doesNotMatch([...saved.values()][0],/secret/);
+ now+=601000;assert.equal(landingPage(),null);assert.equal(saved.size,0);
+});

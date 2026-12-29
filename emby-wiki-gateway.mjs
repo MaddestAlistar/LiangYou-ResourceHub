@@ -1,4 +1,5 @@
 // Public, limited projections from the private catalog gateway; never request the raw archive.
+import {wikiRead} from './emby-wiki-read.mjs?v=ly50';
 import {publicWikiText} from './emby-wiki-ui.mjs?v=ly46';
 import {nameKey} from './emby-wiki-sort.mjs?v=20261220.meowsearch1';
 const API='https://edojyfbjjicrvexnmqyt.supabase.co/functions/v1/wiki-catalog';
@@ -8,7 +9,7 @@ async function request(mode,params={}){
  const useBody=mode==='page'&&url.href.length>6000;
  const first=mode==='page'&&!params.feature?globalThis.wikiFirstPage:null;
  if(first)delete globalThis.wikiFirstPage;
- const r=first?.url===url.href?await first.response:await fetch(useBody?API+'?mode=page':url,{signal:AbortSignal.timeout(25000),cache:'no-store',...(useBody?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(params)}:{})});
+ const r=await wikiRead(useBody?API+'?mode=page':url,{signal:AbortSignal.timeout(25000),cache:'no-store',...(useBody?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(params)}:{})},first);
  let data;try{data=await r.json()}catch{}
  if(!r.ok||!data?.ok){const err=new Error(data?.error||'档案服务暂不可用，请稍后重试');err.status=r.status;throw err}
  return data;
@@ -17,6 +18,50 @@ export async function getDirectory({force=false}={}){
  if(!force&&snapshot&&Date.now()-snapshot.cachedAt<120000)return snapshot;
  if(pending)return pending;
  pending=request('directory').then(data=>{if(!Array.isArray(data.items))throw Error('档案格式无效');profiles.clear();inFlightProfiles.clear();searches.clear();return snapshot={...data,cachedAt:Date.now()}}).finally(()=>{pending=null});return pending;
+}
+// Persist a single public, unfiltered projection. Do not persist any user
+// queries, private account data, full profiles or arbitrary server responses.
+const landingKey='liangyou-emby:landing:1';
+const counts=['movies','series','episodes','moviesWithVersions','seriesWithVersions','episodesWithVersions','reportedMovies','reportedSeries','reportedEpisodes'];
+function projection(d){
+ if(!d||d.page!==1||d.pageSize!==12||!Number.isSafeInteger(d.total)||d.total<1||d.total>120000||
+    d.total!==d.overview?.all||!Array.isArray(d.items)||d.items.length!==Math.min(d.total,12)||d.partial)throw Error('invalid landing');
+ const overview={};
+ for(const k of ['all','operating','community','sponsored']){
+  if(!Number.isSafeInteger(d.overview[k])||d.overview[k]<0||d.overview[k]>d.total)throw Error('invalid overview');
+  overview[k]=d.overview[k];
+ }
+ const items=d.items.map(x=>{
+  if(!x||!['catalogKey','name'].every(k=>typeof x[k]==='string'&&x[k].length&&x[k].length<=180))throw Error('invalid row');
+  const item={name:x.name,catalogKey:x.catalogKey};
+  for(const k of ['id','catalogBaseName','nature','state','signup','statsDate','updatedAt','coverUrl','avatarOverrideUrl']){
+   if(typeof x[k]==='string'&&x[k].length<=1024)item[k]=x[k];
+  }
+  for(const k of counts)if(Number.isSafeInteger(x[k])&&x[k]>=0)item[k]=x[k];
+  for(const k of ['aliases','wikiHonorTags','contents','qualities']){
+   if(Array.isArray(x[k]))item[k]=x[k].filter(v=>typeof v==='string'&&v.length<=180).slice(0,25);
+  }
+  for(const k of ['ownerStatsActive','historicalStats'])if(x[k]===true)item[k]=true;
+  if(Number.isSafeInteger(x.movieSupplement?.minimum))item.movieSupplement={minimum:x.movieSupplement.minimum};
+  return item;
+ });
+ return {page:1,pageSize:12,total:d.total,items,overview,partial:false,hidden:[],cachedAt:d.cachedAt};
+}
+export function landingPage(){
+ try{
+  const raw=localStorage.getItem(landingKey);
+  if(!raw)return null;
+  if(raw.length>100000)throw Error('oversize');
+  const d=JSON.parse(raw),age=Date.now()-d.cachedAt;
+  if(!Number.isSafeInteger(d.cachedAt)||age<0||age>10*60000)throw Error('expired');
+  return projection(d);
+ }catch{try{localStorage.removeItem(landingKey)}catch{}return null}
+}
+function saveLanding(d){
+ try{
+  const json=JSON.stringify(projection(d));
+  if(json.length<=100000)localStorage.setItem(landingKey,json);
+ }catch{}
 }
 const pageCache=new Map(),pagePending=new Map();
 export async function getPage({page=1,query='',nature='',state='',stats=false,sort='name',saved=null,access='',force=false}={}){
@@ -30,7 +75,9 @@ export async function getPage({page=1,query='',nature='',state='',stats=false,so
  const job=request('page',params).then(data=>{
   if(!Array.isArray(data.items)||data.items.length>12||!Number.isSafeInteger(data.total)||!Number.isSafeInteger(data.page)||data.pageSize!==12||!data.overview)throw Error('分页档案格式无效');
   if(pageCache.size>=48)pageCache.clear();
-  const result={...data,cachedAt:Date.now()};pageCache.set(key,result);return result;
+  const result={...data,cachedAt:Date.now()};pageCache.set(key,result);
+  if(page===1&&!query&&!nature&&!state&&!stats&&!access&&saved===null&&sort==='name'&&!data.partial)saveLanding(result);
+  return result;
  }).finally(()=>pagePending.delete(key));
  pagePending.set(key,job);return job;
 }

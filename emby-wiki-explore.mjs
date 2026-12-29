@@ -1,5 +1,5 @@
-import {getFeature} from './emby-wiki-gateway.mjs?v=ly46';
-import {ROOT,KEY,token} from './emby-wiki-comments.mjs?v=ly46';
+import {getFeature} from './emby-wiki-gateway.mjs?v=ly50';
+import {ROOT,KEY,token} from './emby-wiki-comments.mjs?v=ly50';
 
 export const regions='北京 天津 河北 山西 内蒙古 辽宁 吉林 黑龙江 上海 江苏 浙江 安徽 福建 江西 山东 河南 湖北 湖南 广东 广西 海南 重庆 四川 贵州 云南 西藏 陕西 甘肃 青海 宁夏 新疆 香港 澳门 台湾 海外'.split(' ');
 const providers=['电信','联通','移动','其他'];
@@ -43,6 +43,50 @@ function itemRow(v,position,main,caption,go){
  left.append(node('b',v.name),info(v.nature+' · '+v.reg));right.append(node('strong',main),info(caption));
  b.append(node('em',String(position).padStart(2,'0')),left,right);return b;
 }
+const preferenceKey='liangyou-emby:finder:1',recentKey='liangyou-emby:visits:1';
+function readLocal(key){
+ try{return JSON.parse(localStorage.getItem(key))||{}}catch{return {}}
+}
+function saveLocal(key,value){
+ try{
+  if(value)localStorage.setItem(key,JSON.stringify(value));else localStorage.removeItem(key);
+  return true;
+ }catch{return false}
+}
+function visitState(){
+ const {items,paused}=readLocal(recentKey);
+ const since=Date.now()-7*86400000;
+ const recent=Array.isArray(items)?items.filter(v=>v&&typeof v.k==='string'&&v.k&&v.k.length<=150&&
+  typeof v.name==='string'&&v.name.length<=180&&Number.isSafeInteger(v.at)&&v.at>=since&&v.at<=Date.now()).slice(0,12):[];
+ if(Array.isArray(items)&&items.length!==recent.length)saveLocal(recentKey,{paused:!!paused,items:recent});
+ return {paused:!!paused,items:recent};
+}
+export function rememberVisit({catalogKey:k,name}){
+ const {paused,items}=visitState();
+ if(!paused)saveLocal(recentKey,{items:[{k,name,at:Date.now()},...items.filter(v=>v.k!==k)].slice(0,12)});
+}
+export function recentPanel(hall,visit,language){
+ const tr=(zh,en)=>language==='en'?en:zh;
+ const host=hall(tr('足迹阁 · 最近浏览','Recently viewed'));host.classList.add('lx');
+ function paint(){
+  const state=visitState();
+  const change=next=>{if(saveLocal(recentKey,next))paint();else host.append(info(tr('此浏览器未允许本机存储。','Device storage is unavailable.')))};
+  const clear=btn(tr('清空足迹','Clear history'),()=>change({...state,items:[]}));
+  clear.disabled=!state.items.length;
+  const pause=btn(state.paused?tr('恢复记录','Resume history'):tr('暂停记录','Pause history'),()=>change({...state,paused:!state.paused}));
+  host.replaceChildren(info(tr('仅保存在本机，最多显示近 7 天的 12 台服务器。共用设备可暂停或清空。','On this device only. Up to 12 servers from the past 7 days.')),cap(pause,clear));
+  if(!state.items.length)host.append(info(tr('还没有浏览记录。','No recent servers.')));
+  for(const v of state.items){
+   const line=btn('',()=>visit(v.k,v.name),'lx-event');
+   const date=new Date(v.at).toLocaleDateString(language==='en'?'en-US':'zh-CN',{month:'short',day:'numeric'});
+   line.append(info(date),node('span',v.name));host.append(line);
+  }
+ }
+ paint();
+}
+function restore(controls,prefs,keys){
+ for(const k of keys)if([...controls[k].options].some(o=>o.value===prefs[k]))controls[k].value=prefs[k];
+}
 export function createExplore({hall,visit,roll,ask,profile,home}){
  function board(network=false){
   const host=hall(network?'灵网图谱':'天机榜');
@@ -59,6 +103,7 @@ export function createExplore({hall,visit,roll,ask,profile,home}){
   const toMap=btn('灵网图谱 ›',()=>board(true),'lx-link');top.append(toMap);
   if(network){
    for(const [k,label,opts] of [['region','地区',regions],['isp','运营商',providers],['ip','网络协议',families],['route','连接方式',methods]])data[k]=menu(controls,label,opts,'全部');
+   restore(data,readLocal(preferenceKey),['region','isp']);
   }else for(const [id,title] of kinds){
    const b=btn(title,()=>{kind=id;refresh()});b.dataset.kind=id;group.append(b);
   }
@@ -118,15 +163,23 @@ export function createExplore({hall,visit,roll,ask,profile,home}){
    content:menu(grid,'内容偏好',['电影','电视剧','动漫','综艺','纪录片','短剧','体育','音乐','演唱会'],'不限')
   };
   const opt=node('label',null,'lx-check'),cb=node('input');cb.type='checkbox';opt.append(cb,'只看档案标注开放注册');
+  const prefs=readLocal(preferenceKey);
+  const remember=node('label',null,'lx-check'),check=node('input'),message=info('');
+  check.type='checkbox';check.checked=prefs.save===true;
+  remember.append(check,'在本机记住条件，灵网图谱沿用地区和运营商');
+  function forget(){message.textContent=saveLocal(preferenceKey,null)?'已清除本机偏好':'无法清除本机偏好'}
+  check.onchange=()=>{if(!check.checked)forget();else message.textContent='下次匹配时保存'};
+  if(check.checked){restore(f,prefs,Object.keys(f));cb.checked=prefs.open==='1'}
   const go=btn('开始匹配',null,'primary');go.type='submit';
   const reset=btn('重置',()=>{form.reset();out.replaceChildren()});
-  const tools=cap(reset,go);form.append(grid,opt,info('选择预算或并发数后，仅匹配已写明对应条件的档案。地区、网络和设备用于排序与提示。推荐中跳过名称标有 🔞 的档案。'),tools);
+  const tools=cap(reset,go);form.append(grid,opt,remember,message,info('选择预算或并发数后，仅匹配已写明对应条件的档案。地区、网络和设备用于排序与提示。推荐中跳过名称标有 🔞 的档案。'),tools);
   let seq=0;
-  form.oninput=()=>{seq++;go.disabled=false;out.replaceChildren()};form.onreset=()=>{seq++;go.disabled=false};
+  form.oninput=()=>{seq++;go.disabled=false;out.replaceChildren()};form.onreset=()=>{seq++;go.disabled=false;forget()};
   form.onsubmit=async e=>{
    e.preventDefault();const id=++seq;go.disabled=true;out.replaceChildren(info('正在匹配正常运营的档案…'));
    const q={open:cb.checked?'1':'0'};for(const k in f)q[k]=f[k].value;
    try{
+    if(check.checked)message.textContent=saveLocal(preferenceKey,{save:true,...q})?'偏好已保存在本机':'本机存储不可用，仍可匹配';
     const result=await getFeature('match',q);
     if(id!==seq||!out.isConnected)return;
     out.replaceChildren(node('strong',result.total?'符合条件 '+result.total+' 台 · 推荐 '+result.rows.length+' 台':'没有满足全部条件的档案'));

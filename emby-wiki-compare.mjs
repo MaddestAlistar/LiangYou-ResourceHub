@@ -1,4 +1,4 @@
-import {getFeature} from './emby-wiki-gateway.mjs?v=ly46';
+import {getFeature} from './emby-wiki-gateway.mjs?v=ly50';
 const hues=['#74E3CD','#FFC982','#BAABFF'];
 const axes=['线路稳定','片库丰富','资源更新','播放流畅','运营服务'];
 const create=(tag,text,cls)=>{const n=document.createElement(tag);if(text!=null)n.textContent=text;if(cls)n.className=cls;return n};
@@ -69,11 +69,20 @@ export function improveCompare({rows,table,wrap,ratings}){
   const values=rows.map(r=>fn(r.x.catalogKey));if(!values.some(Boolean))return;
   const row=tbody.insertRow(),th=create('th',label);th.scope='row';row.append(th);
   for(const s of values)row.append(create('td',s||'—'));
+  return row;
  };
- for(const [mode,label] of [['verified','站内评分'],['history','历史参考']])add(label,k=>{
-  const r=ratings.get(k),a=mode==='verified'?(r?.verified?r:null):r?.history;
-  return a?'★ '+a.score.toFixed(1)+' · '+a.count+' 条':'';
- });
+ function updateScores(){
+  for(const row of tbody.querySelectorAll('[data-score]'))row.remove();
+  for(const [mode,label] of [['verified','站内评分'],['history','历史参考']]){
+   const row=add(label,k=>{
+    const r=ratings.get(k),a=mode==='verified'?(r?.verified!==false?r:null):r?.history;
+    return a?'★ '+a.score.toFixed(1)+' · '+a.count+' 条':'';
+   });
+   if(row)row.dataset.score=mode;
+  }
+  toggle();
+ }
+ wrap.addEventListener('wiki-ratings',updateScores);updateScores();
  function paint(){
   const nums=rows.map(r=>data[r.x.catalogKey]?.[kind]);chart.replaceChildren();output.replaceChildren();
   if(!nums.some(Boolean)){msg.textContent='暂无五维评分，仍可对比档案资料。';return}

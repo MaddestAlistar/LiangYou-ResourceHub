@@ -651,7 +651,8 @@ body.wk-standalone{background:radial-gradient(ellipse 85% 470px at 76% 0,#143446
 #emby-wiki .wk-head{
  position:relative;isolation:isolate;border:none;border-radius:28px;
  background:linear-gradient(105deg,#102035 3%,#122338be 50%,transparent),
- url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 560 200' preserveAspectRatio='none'%3E%3Ccircle cx='454' cy='56' r='31' fill='%23ffe4aa' opacity='.75'/%3E%3Cpath fill='%23437983' d='M0 190L160 123 193 128 322 60 343 74 360 65 414 96 488 40 517 58 560 31V200H0Z'/%3E%3Cpath fill='%23245366' d='M0 190L200 160 283 97 309 112 335 103 381 118 464 83 497 94 560 62V200H0Z'/%3E%3Cpath fill='%23163449' d='M0 180L243 117 343 158 431 123 460 133 560 90V200H0Z'/%3E%3Cpath fill='%23102338' d='M0 200L200 147 420 190 560 131V200Z'/%3E%3C/svg%3E") right top/auto 100% no-repeat,
+ url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 560 200' preserveAspectRatio='none'%3E%3Cpath fill='%23437983' d='M0 190L160 123 193 128 322 60 343 74 360 65 414 96 488 40 517 58 560 31V200H0Z'/%3E%3Cpath fill='%23245366' d='M0 190L200 160 283 97 309 112 335 103 381 118 464 83 497 94 560 62V200H0Z'/%3E%3Cpath fill='%23163449' d='M0 180L243 117 343 158 431 123 460 133 560 90V200H0Z'/%3E%3Cpath fill='%23102338' d='M0 200L200 147 420 190 560 131V200Z'/%3E%3C/svg%3E") right top/auto 100% no-repeat,
+ radial-gradient(circle at var(--wk-sun,81% 28%),#ffe4aadc var(--wk-radius,31px),transparent calc(var(--wk-radius,31px) + 1px)),
  radial-gradient(ellipse at 93% 55%,#43878a,#152a41 62%);
  box-shadow:inset 0 1px #ffffff12,0 12px 30px #02091229
 }
@@ -862,3 +863,95 @@ dialog.ly-shelf.reading .hall-card p{line-height:1.85}
  .lx .lx-intro button{padding:6px 8px}
 }
 
+
+/* Reserve the directory heading while data loads. Keep the high-frequency
+   filters on one line and leave less common controls in the filter panel. */
+#emby-wiki .wk-sr{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#emby-wiki .wk-head #wiki-overview{display:flex;align-items:center;flex-wrap:wrap;gap:0;padding:0;margin:4px 0 0;background:none;width:auto}
+#emby-wiki #wiki-overview .wk-overview-tile{display:flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap;padding:2px 11px;min-height:32px;line-height:1.3}
+#emby-wiki #wiki-overview .wk-overview-tile:first-child{padding-left:0}
+#emby-wiki #wiki-overview .wk-overview-tile span{font-size:13px;color:#c3d5e6}
+#emby-wiki #wiki-overview .wk-overview-tile strong{font-size:15px;font-weight:650}
+#emby-wiki #wiki-overview .wk-overview-tile[aria-pressed=true] :is(span,strong){color:#a4f2de}
+#emby-wiki .wk-search-tools{grid-template-columns:minmax(0,1fr) auto;align-items:stretch;gap:8px}
+#emby-wiki .wk-search-tools .wk-search-box{grid-column:1;min-width:0}
+#emby-wiki .wk-search-tools #wiki-filter-toggle{border:1px solid #32495f;color:#e3edf6;min-height:44px;border-radius:16px;padding:6px 15px;background:#14273c;font-size:14px;display:flex;align-items:center;gap:7px}
+#emby-wiki .wk-search-tools #wiki-filter-toggle:before{content:"";width:16px;height:11px;background:radial-gradient(circle at 5px 2px,currentColor 2px,transparent 2.4px),radial-gradient(circle at 11px 9px,currentColor 2px,transparent 2.4px),linear-gradient(transparent 1px,currentColor 1px 2px,transparent 2px 9px,currentColor 9px 10px,transparent 10px)}
+#emby-wiki .wk-search-tools #wiki-filter-toggle[aria-expanded=true]{background:#245051;color:#b0f1e4}
+#emby-wiki .wk-advanced-filters .wk-unified-actions{grid-column:1/-1;grid-template-columns:repeat(3,minmax(0,1fr))}
+#emby-wiki .wk-toolbar{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-flow:row wrap;min-height:42px;margin:6px 0 9px}
+#emby-wiki .wk-toolbar .wk-toolbar-meta{margin-left:auto;width:auto}
+#emby-wiki .wk-toolbar .wk-tabs{display:flex;align-items:center;gap:4px;width:auto;flex-wrap:wrap}
+#emby-wiki .wk-tabs button{border:0;background:transparent;color:#bcd0e4;font-weight:500;border-radius:24px;min-height:38px;padding:6px 14px;font-size:14px;white-space:nowrap}
+#emby-wiki .wk-tabs button[aria-pressed=true]{color:#a2eddc;background:#194341;font-weight:650}
+#emby-wiki .wk-toolbar .wk-count{font-size:13px;color:#bdd0e1}
+#emby-wiki .wk-directory-method .wk-closed{color:#bac8dc}
+.wk-aged{color:#f2c484}
+.wk-health{color:#ffb8a9;font-weight:600}
+.ly-shelf .lx .lx-check input{flex:none}
+.ly-shelf .lx .lx-title b{display:block}
+.ly-shelf .lx .lx-detail:empty{display:none}
+#emby-wiki .wk-profile-hero .wk-datestamp{margin:0;font-size:12px;line-height:1.45;color:#b7cade}
+#emby-wiki .wk-profile-hero .wk-datestamp.wk-aged{color:#f2c484}
+#emby-wiki .wk-facts{display:grid;gap:4px;padding:10px 12px;margin:9px 0;flex-basis:100%;border:1px solid #dbe5ff22;border-radius:15px;background:#0b192a80;text-align:left;min-width:0}
+#emby-wiki .wk-facts .wk-key-facts{display:grid;grid-template-columns:max-content minmax(0,1fr);font-size:13px;line-height:1.5;gap:5px 12px;margin:0;padding:0}
+#emby-wiki .wk-key-facts dt{color:#a6c4d8}
+#emby-wiki .wk-key-facts dd{color:#e4ecf8;margin:0;white-space:normal;overflow-wrap:anywhere}
+#emby-wiki .wk-facts:has(button) dd{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#emby-wiki .wk-facts button,#emby-wiki .wk-share-compare{justify-self:start;min-height:36px;color:#9ce4d2;border:0;background:transparent;font-size:13px;padding:4px 0}
+#emby-wiki .wk-share-compare{border-radius:20px;background:#173e44;padding:6px 15px}
+#emby-wiki .wk-profile-tabs{scroll-margin-top:64px}
+@media(max-width:760px){
+ #emby-wiki .wk-head:has(.ly-titlebar){padding:10px 13px 6px;gap:4px;--wk-sun:calc(100% - 125px) 24px;--wk-radius:15px;background-position:center,right top,center,center}
+ #emby-wiki .wk-head :is(.wk-eyebrow,#wiki-tagline){display:none}
+ #emby-wiki .wk-head .ly-titlebar h1{font-size:23px}
+ #emby-wiki .wk-head .ly-titlebar h1 span{display:inline-block;font-size:12px;letter-spacing:.05em;font-weight:500;padding-left:6px}
+ #emby-wiki .wk-head #wiki-overview{margin-top:2px;justify-content:space-between}
+ #emby-wiki #wiki-overview .wk-overview-tile{padding:2px 4px;min-height:32px;gap:4px}
+ #emby-wiki #wiki-overview .wk-overview-tile:before{content:none}
+ #emby-wiki #wiki-overview .wk-overview-tile span{font-size:12px}
+ #emby-wiki #wiki-overview .wk-overview-tile strong{font-size:13px}
+ #emby-wiki .wk-search-tools{margin:10px 0 7px}
+ #emby-wiki .wk-search-box input{min-height:44px;border-radius:16px;padding-block:7px}
+ #emby-wiki .lx-launch{margin:7px 0}
+ #emby-wiki .wk-toolbar{margin:4px 0 7px;min-height:38px;gap:3px}
+ #emby-wiki .wk-toolbar .wk-tabs{gap:1px}
+ #emby-wiki .wk-toolbar .wk-tabs button{padding:5px clamp(6px,2.1vw,11px);font-size:13px;min-height:36px}
+ #emby-wiki .wk-toolbar .wk-count{font-size:12px}
+ #emby-wiki .wk-toolbar #wiki-reset{display:none}
+ html[lang=en] #emby-wiki .wk-head h1 span,html[lang=en] #emby-wiki #wiki-overview button:nth-child(n+3){display:none}
+ html[lang=en] #emby-wiki .wk-head #wiki-overview{justify-content:flex-start;gap:10px}
+}
+@media(max-width:600px){
+ #emby-wiki .wk-list-view .wk-directory-skeleton{height:138px;min-height:138px}
+ #emby-wiki .wk-grid.wk-list-view .wk-directory-card{display:grid;grid-template-columns:44px minmax(0,1fr) 56px;grid-template-rows:auto auto auto auto;gap:3px 10px;padding:11px 13px 9px;border-radius:18px;align-items:center;border-color:#9ecff21c;grid-row:auto}
+ #emby-wiki .wk-grid.wk-list-view .wk-directory-card:has(.wk-honor-tag){border-color:#e0b86760}
+ #emby-wiki .wk-grid.wk-list-view .wk-directory-card:has([data-pick][aria-pressed=true]){border-color:var(--wk-accent)}
+ #emby-wiki .wk-grid.wk-list-view :is(.wk-directory-header,.wk-directory-footer){display:contents}
+ #emby-wiki .wk-grid.wk-list-view .wk-directory-cover{grid-area:1/1/3/2;width:44px;height:44px;align-self:center}
+ #emby-wiki .wk-grid.wk-list-view .wk-directory-card h3{grid-column:2;grid-row:1;min-width:0;line-height:1.3;align-self:end}
+ #emby-wiki .wk-grid.wk-list-view .wk-directory-card .wk-star{grid-column:3;grid-row:1/3;align-self:center;justify-self:end;width:42px;height:42px;margin:0 -4px 0 0;z-index:1}
+ #emby-wiki .wk-grid.wk-list-view .wk-directory-badges{grid-column:2;grid-row:2;align-self:start;gap:5px}
+ #emby-wiki .wk-grid.wk-list-view .wk-directory-badges :is(.wk-directory-nature,.wk-directory-status,.wk-honor-tag){font-size:11px;padding:1px 6px;line-height:1.5}
+ #emby-wiki .wk-grid.wk-list-view .wk-directory-method{grid-column:1/-1;grid-row:3;min-height:0;display:flex;flex-wrap:wrap;flex-direction:row;gap:2px 10px;justify-content:flex-start;align-items:center;font-size:11.5px;margin:2px 0}
+ #emby-wiki .wk-grid.wk-list-view :is(.wk-directory-link,.wk-method){display:none}
+ #emby-wiki .wk-grid.wk-list-view .wk-directory-counts{grid-column:1/3;grid-row:4;display:grid;align-items:center;padding:6px 0 0;gap:5px;min-height:43px;background:none;border-radius:0;border-top:1px solid #a9c2d724}
+ #emby-wiki .wk-grid.wk-list-view .wk-directory-counts.wk-no-counts{grid-template-columns:2fr 1fr;text-align:left;font-size:11px}
+ #emby-wiki .wk-grid.wk-list-view .wk-directory-counts .wk-directory-count{display:grid;align-content:center;justify-content:stretch;gap:1px;padding:0;margin:0;border:none}
+ #emby-wiki .wk-grid.wk-list-view .wk-directory-count span{font-size:11px;line-height:1.4;margin:0}
+ #emby-wiki .wk-grid.wk-list-view .wk-directory-count strong{font-size:15px;line-height:1.32}
+ #emby-wiki .wk-grid.wk-list-view .wk-directory-counts.wk-big-counts{grid-template-columns:1fr}
+ #emby-wiki .wk-grid.wk-list-view .wk-big-counts .wk-directory-count{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:2px}
+ #emby-wiki .wk-grid.wk-list-view .wk-directory-card .wk-pick{grid-column:3;grid-row:4;z-index:1;justify-self:stretch;align-self:center;padding:0;min-height:42px;font-size:12px;white-space:normal;margin:0 -3px 0 0}
+}
+@media(max-width:375px){
+ #emby-wiki .wk-head .ly-titlebar h1 span,#emby-wiki #wiki-overview button:nth-child(n+3){display:none}
+ #emby-wiki .wk-head #wiki-overview{justify-content:flex-start;gap:10px}
+ #emby-wiki .wk-toolbar .wk-tabs button{padding:5px 6px;font-size:12px}
+ #emby-wiki .wk-toolbar .wk-count{font-size:11px}
+ #emby-wiki .wk-grid.wk-list-view .wk-directory-card{padding-inline:10px;grid-template-columns:39px minmax(0,1fr) 48px;column-gap:7px}
+ html[lang=en] #emby-wiki .wk-grid.wk-list-view .wk-directory-card{grid-template-columns:39px minmax(0,1fr) 57px}
+ #emby-wiki .wk-grid.wk-list-view .wk-directory-cover{width:39px;height:39px}
+ #emby-wiki .wk-grid.wk-list-view .wk-directory-badges span{padding-inline:3px}
+ #emby-wiki .wk-grid.wk-list-view .wk-directory-count strong{font-size:13px}
+}

@@ -24,6 +24,9 @@ try{
   let pic=0,proof='',reviewed=false;
   let reported=null,voted=false,accepted=false,asked=false;
   let forumPost,forumReply,reason='';
+  let pageReads=0,feedReads=0,releasePage,releaseRating;
+  let blockPage=new Promise(done=>{releasePage=done});
+  const blockRating=new Promise(done=>{releaseRating=done});
   await context.route('**/*',async route=>{
    const url=new URL(route.request().url());
    if(/\/assets\/data\/emby-(atlas|telegram|statistics)\.json$/.test(url.pathname))rawRequests.push(url.pathname);
@@ -39,6 +42,11 @@ try{
      return route.fulfill({json:{ok:true,feature,rows,total:rows.length}});
     }
     if(mode==='page'){
+     pageReads++;
+     if(width===390){
+      assert.equal(url.searchParams.get('forceFunctionRegion'),'ap-southeast-1');
+      await blockPage;
+     }
      const query=(url.searchParams.get('q')||'').toLowerCase();
      let rows=fixture.filter(x=>(x.name+' '+(x.summary||'')).toLowerCase().includes(query));
      const nature=url.searchParams.get('nature'),state=url.searchParams.get('state');
@@ -121,6 +129,8 @@ try{
     return route.fulfill({json:shelfRows});
    }
    if(url.pathname.endsWith('/functions/v1/wiki-comments')){
+    if(url.searchParams.has('server')||url.searchParams.has('config'))feedReads++;
+    if(width===390&&url.searchParams.get('ratings')==='1')await blockRating;
     if(url.searchParams.get('honors')==='1')return route.fulfill({json:{ok:true,items:[{nickname:'光影藏家',level:5},{nickname:'星河',level:3}]}});
     if(route.request().method()==='POST'){
      const op=route.request().postDataJSON().action;
@@ -135,7 +145,7 @@ try{
      return route.fulfill({json:{ok:true,item:null}});
     }
     if(url.searchParams.get('server')==='omega')return route.fulfill({json:{ok:true,enabled:true,review_count:0,rating_count:0,items:[],trend:[{month:'2026-11',n:1,score:4},{month:'2026-12',n:2,score:4.5}],history:{count:1,score:4,items:[{replies:[{nickname:'测试服主',official:true,date:'2026-12-01',body:'已处理'}],nickname:'历史测试',thread:'12',body:'测试反馈',usage_period:'一个月'}]}}});
-    if(url.searchParams.get('ratings')==='1')return route.fulfill({json:{ok:true,enabled:true,ratings:{omega:{score:4.2,count:2}}}});return route.fulfill({json:{ok:true,enabled:true,review_count:0,rating_count:0,scores:null,distribution:[0,0,0,0,0],items:[]}})}
+    if(url.searchParams.get('ratings')==='1')return route.fulfill({json:{ok:true,enabled:true,ratings:{omega:{score:4.2,count:2}},alerts:{omega:3}}});return route.fulfill({json:{ok:true,enabled:true,review_count:0,rating_count:0,scores:null,distribution:[0,0,0,0,0],items:[]}})}
    if(url.pathname==='/emby-wiki-correction'){correctionPayload=route.request().postDataJSON();return route.fulfill({json:{ok:true,id:correctionPayload.id,status:'pending'}})}
    if(url.hostname==='127.0.0.1')return route.continue();
    return route.abort();
@@ -146,6 +156,27 @@ try{
   const url=base+'/emby-wiki.html';
   await page.goto(width===320?base+'/index.html#emby-wiki':url,{waitUntil:'commit'});
   await page.waitForURL(url);
+  if(width===390){
+   await page.locator('.wk-directory-skeleton').first().waitFor();
+   const top=async()=>Math.round((await page.locator('#wiki-list').boundingBox()).y);
+   const before=await top();releasePage();
+   const first=page.locator('.wk-directory-action').first();
+   await first.waitFor();
+   assert.ok(before<360&&Math.abs(before-await top())<=1,'Loading the directory must not displace the first card');
+   await first.focus();const initial=await first.elementHandle();
+   releaseRating();
+   await page.getByText('24h · 3 人反馈异常',{exact:true}).waitFor();
+   assert.ok(await initial.evaluate(n=>n.isConnected&&document.activeElement===n),'Ratings preserve focused cards');
+   assert.equal(pageReads,1,'Cold load must reuse the preloaded directory');
+   blockPage=new Promise(done=>{releasePage=done});
+   await page.reload({waitUntil:'domcontentloaded'});
+   await first.waitFor();
+   assert.equal(await page.locator('#wiki-list').getAttribute('aria-busy'),'true','Saved landing cards render before revalidation');
+   const cached=await first.elementHandle();releasePage();
+   await page.locator('#wiki-list[aria-busy=false]').waitFor();
+   assert.ok(await cached.evaluate(n=>n.isConnected),'Identical live data preserves cached cards');
+   assert.equal(pageReads,2);
+  }
   await page.locator('.wk-directory-card').first().waitFor();
   const dock=page.locator('.ly-dock');
   assert.equal(await dock.isVisible(),width<=760);
@@ -160,6 +191,10 @@ try{
   await page.locator('#lx-find').click();
   assert.ok(await page.getByRole('dialog',{name:'寻仙阁 · 智能选服'}).isVisible());
   await tools.getByLabel('使用地区').selectOption('江西');
+  if(width===390){
+   await tools.getByLabel('运营商',{exact:true}).selectOption('电信');
+   await tools.getByLabel(/在本机记住条件/).check();
+  }
   await tools.getByRole('button',{name:'开始匹配'}).click();
   await tools.locator('.lx-rank-row').getByText('Omega',{exact:true}).waitFor();
   const matchName=tools.locator('.lx-rank-row').getByText('Omega',{exact:true});
@@ -169,6 +204,16 @@ try{
   await tools.locator('header button').click();
   await page.locator('#lx-network').click();
   await tools.getByText('还没有满 3 人的反馈').waitFor();
+  if(width===390){
+   assert.equal(await tools.getByLabel('地区',{exact:true}).inputValue(),'江西');
+   assert.equal(await tools.getByLabel('运营商',{exact:true}).inputValue(),'电信');
+   await tools.locator('header button').click();
+   await page.locator('#lx-find').click();
+   assert.equal(await tools.getByLabel('使用地区').inputValue(),'江西');
+   await tools.getByRole('button',{name:'重置'}).click();
+   assert.equal(await tools.getByLabel('使用地区').inputValue(),'');
+   assert.equal(await page.evaluate(()=>localStorage.getItem('liangyou-emby:finder:1')),null);
+  }
   await tools.locator('header button').click();
   await shortcut('天机榜','天机榜').click();
   await tools.getByText(/加权 4.16/).waitFor();
@@ -234,6 +279,18 @@ try{
   assert.deepEqual(await comparison.locator('thead th').allTextContents(),['项目','Omega','长数字排版测试']);
   assert.ok((await comparison.innerText()).includes('100,000,000'));
   await comparison.locator('.lx-radar').waitFor();
+  if(width===390){
+   await page.evaluate(()=>Object.defineProperty(navigator,'clipboard',{value:{writeText:async s=>{window.link=s}},configurable:true}));
+   await comparison.getByRole('button',{name:'复制对比链接'}).click();
+   const link=new URL(await page.evaluate(()=>window.link));
+   assert.deepEqual([...link.searchParams],[['compare','omega'],['compare','长数字排版测试']]);
+   const shared=await context.newPage();
+   await shared.goto(link.href);
+   await shared.locator('.wk-table thead th').first().waitFor();
+   assert.deepEqual(await shared.locator('.wk-table thead th').allTextContents(),['项目','Omega','长数字排版测试']);
+   await shared.close();
+   await page.evaluate(()=>delete navigator.clipboard);
+  }
   await comparison.getByRole('button',{name:'只看差异'}).click();
   await comparison.getByRole('button',{name:'查看全部'}).click();
   await comparison.getByRole('button',{name:'生成对比海报'}).click();
@@ -246,6 +303,7 @@ try{
   await page.getByRole('button',{name:'查看 长数字排版测试 的完整档案',exact:true}).click();
   await page.locator('.wk-profile-tabs button').first().waitFor();
   assert.equal(await page.locator('.wk-profile-tabs button').count(),4);
+  if(width===390)assert.equal(feedReads,0,'Opening a profile does not load reviews or login settings');
   await page.getByRole('button',{name:'加入我的 · 使用与账本'}).click();
   await page.locator('.ly-shelf input[type=email]').waitFor();
   await page.locator('.ly-shelf header button').click();
@@ -255,6 +313,14 @@ try{
   const detail=await page.locator('.wk-version-row strong').evaluateAll(nodes=>nodes.map(n=>({text:n.textContent,width:n.clientWidth,scroll:n.scrollWidth,wrap:getComputedStyle(n).whiteSpace})));
   for(const n of detail){assert.ok(n.scroll<=n.width+1,`${width}px detail clipped`);assert.equal(n.wrap,'nowrap')}
   await page.getByRole('button',{name:'关闭档案',exact:true}).click();
+  if(width===390){
+   await page.locator('#wiki-recent').click();
+   await tools.locator('.lx-event').filter({hasText:'长数字排版测试'}).waitFor();
+   await tools.getByRole('button',{name:'清空足迹'}).click();
+   await tools.getByRole('button',{name:'暂停记录'}).click();
+   assert.equal(await tools.locator('.lx-event').count(),0);
+   await tools.locator('header button').click();
+  }
   await page.locator('#wiki-search').fill('历史统计展示测试');
   await page.waitForFunction(()=>document.querySelectorAll('.wk-directory-card').length===1&&document.querySelector('.wk-directory-action')?.textContent==='历史统计展示测试'&&document.getElementById('wiki-list').getAttribute('aria-busy')==='false');
   await page.getByRole('button',{name:'查看 历史统计展示测试 的完整档案',exact:true}).click();
