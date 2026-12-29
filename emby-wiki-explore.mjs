@@ -14,7 +14,7 @@ const node=(tag,text,cls)=>{const n=document.createElement(tag);if(cls)n.classNa
 const btn=(label,handler,cls='')=>{const b=node('button',label,cls);b.type='button';b.onclick=handler;return b};
 const info=t=>node('small',t,'lx-detail');
 const fmt=n=>Number(n).toLocaleString('zh-CN');
-const day=t=>!t?'':String(t).length===10?t:new Date(t).toLocaleDateString('zh-CN',{timeZone:'Asia/Shanghai'});
+const day=t=>!t?'':String(t).length===10?t:new Date(t).toLocaleDateString('sv-SE',{timeZone:'Asia/Shanghai'});
 const cap=(a,b)=>{const n=node('div',null,'lx-top');n.append(a,b);return n};
 function menu(host,label,opts,first='',value=''){
  const block=node('label',null,'lx-field'),s=node('select');
@@ -106,7 +106,7 @@ export function createExplore({hall,visit,roll,ask,profile,home}){
   const host=hall('寻仙阁 · 智能选服');host.classList.add('lx');
   const intro=node('div',null,'lx-intro'),form=node('form'),grid=node('div',null,'lx-grid'),out=node('div',null,'lx-results');
   const txt=node('div');txt.append(node('b','找一台适合你的服'),info('按档案和近 30 天的反馈匹配，最多推荐 5 台。'));
-  intro.append(txt);host.append(intro,form,out);
+  intro.append(txt);host.append(intro,form,out);out.setAttribute('aria-live','polite');
   const f={
    nature:menu(grid,'服务器类型',['公益服','公费服','机场服'],'不限'),
    budget:menu(grid,'每月预算',[['0','标明免费'],['10','≤ 10 元'],['20','≤ 20 元'],['40','≤ 40 元'],['80','≤ 80 元']],'不限'),
@@ -120,7 +120,7 @@ export function createExplore({hall,visit,roll,ask,profile,home}){
   const opt=node('label',null,'lx-check'),cb=node('input');cb.type='checkbox';opt.append(cb,'只看档案标注开放注册');
   const go=btn('开始匹配',null,'primary');go.type='submit';
   const reset=btn('重置',()=>{form.reset();out.replaceChildren()});
-  const tools=cap(reset,go);form.append(grid,opt,info('价格与并发条件缺失时不入选。地区、网络和设备用于排序与提示，实际使用以最新规则为准。'),tools);
+  const tools=cap(reset,go);form.append(grid,opt,info('选择预算或并发数后，仅匹配已写明对应条件的档案。地区、网络和设备用于排序与提示。推荐中跳过名称标有 🔞 的档案。'),tools);
   let seq=0;
   form.oninput=()=>{seq++;go.disabled=false;out.replaceChildren()};form.onreset=()=>{seq++;go.disabled=false};
   form.onsubmit=async e=>{
@@ -130,6 +130,7 @@ export function createExplore({hall,visit,roll,ask,profile,home}){
     const result=await getFeature('match',q);
     if(id!==seq||!out.isConnected)return;
     out.replaceChildren(node('strong',result.total?'符合条件 '+result.total+' 台 · 推荐 '+result.rows.length+' 台':'没有满足全部条件的档案'));
+    if(result.coverage&&q.budget)out.append(info('正常运营 '+result.coverage.active+' 台中，'+result.coverage.priced+' 台有明确的免费或月均收费信息。其余档案未纳入预算筛选。'));
     if(!result.rows.length)out.append(info('试试放宽预算、并发或画质限制。不会把未标价的档案当作免费。'));
     for(const [i,v] of result.rows.entries()){
      const a=itemRow(v,i+1,v.count?'★ '+v.score.toFixed(1):'查看 ›',v.count?(v.verified?'站内 ':'历史 ')+v.count+' 条':'暂无评分',visit);

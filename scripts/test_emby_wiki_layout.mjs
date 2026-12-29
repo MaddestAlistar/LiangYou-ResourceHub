@@ -20,7 +20,7 @@ try{
    {k:'beta',title:'Beta',star:false,stage:3,cost:188,due:null,watched:null},
    {k:'solo',title:'Solo',star:true,stage:0,cost:null,due:null,watched:null}
   ];
-  let practiced=false,seen=false;
+  let practiced=false,seen=false,inboxRead=false,worn=[];
   let pic=0,proof='',reviewed=false;
   let reported=null,voted=false,accepted=false,asked=false;
   let forumPost,forumReply,reason='';
@@ -57,8 +57,11 @@ try{
    if(url.pathname==='/auth/v1/otp')return route.fulfill({json:{}});
    if(url.pathname==='/auth/v1/verify')return route.fulfill({json:{access_token:'local-fixture',expires_in:3600,user:{email_confirmed_at:'verified'}}});
    if(url.pathname==='/rest/v1/rpc/wiki_fellow'){
-    const {op}=route.request().postDataJSON();
-    return route.fulfill({json:op==='medals'?{won:['初入仙途'],worn:[],stats:{}}:{items:[],total:0}});
+    const {op,p}=route.request().postDataJSON();
+    if(op==='wear')worn=p.titles;
+    if(op==='seen')inboxRead=p.until==='2026-12-21T00:00:00Z';
+    if(op==='mail'&&!inboxRead)return route.fulfill({json:{until:'2026-12-21T00:00:00Z',total:1,items:[{k:'alpha',title:'Alpha',label:'线路信息变化',t:'2026-12-20T00:00:00Z'}]}});
+    return route.fulfill({json:op==='medals'?{won:['初入仙途'],worn,stats:{}}:{items:[],total:0}});
    }
    if(url.pathname==='/rest/v1/rpc/wiki_monthly_roll')return route.fulfill({json:{period:'2026-12',items:[{nickname:'月榜测试',level:2}]}});
    if(url.pathname==='/rest/v1/rpc/wiki_journey'){
@@ -155,6 +158,7 @@ try{
   const shortcut=(desktop,mobile)=>width<=760?dock.getByRole('button',{name:'前往'+mobile,exact:true}):page.getByRole('button',{name:desktop,exact:true});
   const tools=page.locator('.ly-shelf');
   await page.locator('#lx-find').click();
+  assert.ok(await page.getByRole('dialog',{name:'寻仙阁 · 智能选服'}).isVisible());
   await tools.getByLabel('使用地区').selectOption('江西');
   await tools.getByRole('button',{name:'开始匹配'}).click();
   await tools.locator('.lx-rank-row').getByText('Omega',{exact:true}).waitFor();
@@ -306,8 +310,22 @@ try{
   await modal.getByText('个人洞府',{exact:true}).waitFor();
   const cards=modal.locator('.ly-item');
   const section=name=>modal.locator('.ly-tabs').getByRole('button',{name,exact:true}).click();
+  await section('提醒');
+  await modal.getByText(/Alpha · 线路信息变化/).waitFor();
+  await modal.getByRole('button',{name:'全部标为已读'}).click();
+  await modal.getByText(/关注的服暂无新提醒/).waitFor();
+  assert.ok(inboxRead);
   await section('收藏');
   await modal.getByText('展开修行档案 ↓').click();
+  await modal.getByText('佩戴成就 · 最多 3 枚').click();
+  const medalChoices=modal.locator('.lx-medal');
+  await medalChoices.first().waitFor();
+  assert.equal(await medalChoices.count(),8);
+  assert.equal(await medalChoices.nth(1).isDisabled(),true);
+  await medalChoices.first().click();
+  await modal.getByRole('button',{name:'保存佩戴'}).click();
+  await modal.getByText(/已保存，下次打开评价时生效/).waitFor();
+  assert.deepEqual(worn,['初入仙途']);
   await modal.getByText('收起修行档案 ↑').click();
   assert.equal(await cards.count(),2);
   assert.ok(await modal.evaluate(e=>e.scrollWidth<=e.clientWidth+1));

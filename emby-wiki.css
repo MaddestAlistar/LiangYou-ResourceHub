@@ -783,7 +783,8 @@ dialog.ly-shelf.reading .hall-card p{line-height:1.85}
 #emby-wiki .lx-chip{background:#142c3d;color:#ace5dd;border:1px solid #88c9bb33;border-radius:20px;padding:6px 10px;cursor:pointer;font-size:12px;min-height:32px}
 #lx-filters small{font-size:12px;color:#b2c6d9}
 #emby-wiki .lx-reg{color:#9bd9ce}
-#emby-wiki .wk-directory-rating span{white-space:normal;line-height:1.35;overflow-wrap:anywhere}
+#emby-wiki .wk-directory-rating span{white-space:normal;line-height:1.35;word-break:keep-all;overflow-wrap:break-word;font-variant-numeric:tabular-nums}
+@media(min-width:601px){#emby-wiki .wk-directory-counts:not(.wk-big-counts,.wk-no-counts) .wk-directory-rating{padding-left:6px}}
 #emby-wiki .wk-profile-hero .lx-state{font-size:13px;line-height:1.6;color:#f6d8a4;margin:0}
 #emby-wiki .wk-profile-tabs{scroll-margin-top:84px}
 #emby-wiki .wk-dialog table tr[hidden],.lx [hidden],.lx-tabs:empty,.lx-grid:empty{display:none!important}

@@ -96,7 +96,9 @@ export function improveCompare({rows,table,wrap,ratings}){
  save.onclick=()=>{
   const image=poster(rows,data,kind,ratings),link=create('a','保存原图'),preview=create('img');link.download='LiangYou-PK.png';link.href=preview.src=image.toDataURL('image/png');
   preview.alt='服务器对比海报';const close=create('button','收起海报');close.type='button';close.onclick=()=>output.replaceChildren();
-  const bar=create('div',null,'lx-top');bar.append(link,create('small','也可长按保存'),close);output.replaceChildren(bar,preview);output.scrollIntoView({block:'nearest'});
+  const bar=create('div',null,'lx-top');bar.append(link,create('small','也可长按保存'),close);output.replaceChildren(bar,preview);output.style.scrollMarginTop='88px';
+  const focusPreview=()=>{if(preview.isConnected)output.scrollIntoView({block:'start'})};
+  if(preview.complete)focusPreview();else preview.onload=focusPreview;
  };
  save.disabled=true;
  getFeature('compare',{ids:JSON.stringify(rows.map(r=>r.x.catalogKey))}).then(d=>{

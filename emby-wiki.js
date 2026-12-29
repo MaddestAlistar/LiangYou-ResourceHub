@@ -1,5 +1,5 @@
-import {createExplore,extraChoices,fellow,medalsPanel,mailbox} from './emby-wiki-explore.mjs?v=ly46';
-import {improveCompare} from './emby-wiki-compare.mjs?v=ly46';
+import {createExplore,extraChoices,fellow,medalsPanel,mailbox} from './emby-wiki-explore.mjs?v=ly47';
+import {improveCompare} from './emby-wiki-compare.mjs?v=ly47';
 import {getPage,getProfile,cachedProfile,indexRecord,wikiEntry} from './emby-wiki-gateway.mjs?v=ly46';
 import {preferredLanguage,setPreferredLanguage} from './emby-wiki-lang.mjs?v=20261112.square1';
 import {catalogKey} from './emby-wiki-overrides.mjs?v=20261130.cms1';
@@ -273,7 +273,10 @@ if(root){
    cell.append(el('span',t(label)),el('strong',value(m)));numbers.append(cell);
   }
   const rating=ratingMap.get(keyOf(r)),score=el('div',undefined,'wk-directory-count wk-directory-rating');
-  for(const [label,value] of ratingParts(rating))score.append(el('span',label+' · '+value.count+tr('条','')),el('strong','★ '+value.score.toFixed(1)));
+  for(const [label,value] of ratingParts(rating)){
+   const caption=label===tr('已验证','Verified')?tr('站内','Site'):label;
+   score.append(el('span',caption+' '+value.count+tr('条','')),el('strong','★ '+value.score.toFixed(1)));
+  }
   if(!rating)score.append(el('span',tr('评分','Rating')),el('strong','—'));
   score.title=rating?ratingParts(rating).map(([label,v])=>label+' '+v.score.toFixed(1)+' ('+v.count+')').join(' · '):tr(ratingsReady?'暂无评分':'评分暂未加载',ratingsReady?'Not rated':'Rating unavailable');numbers.append(score);
   const meta=el('div',undefined,'wk-directory-method');
@@ -1027,12 +1030,21 @@ if(root){
  .ly-shelf .proof-form textarea{width:100%;background:#0f2034;border:1px solid #425972;color:#f0f6ff;padding:12px;font:16px/1.5 system-ui;border-radius:12px;resize:vertical}
  .ly-shelf .proof-form .reason{white-space:pre-wrap}
  `;controls.className='ly-account';document.head.append(css);
- hint.setAttribute('role','status');mine.setAttribute('aria-label','个人中心');
+ hint.setAttribute('role','status');heading.id='ly-shelf-title';mine.setAttribute('aria-labelledby',heading.id);
  top.append(heading,action('关闭 ×',()=>mine.close()));mine.append(top,hint,pane);document.body.append(mine);
  const stages=['未标记','正在使用','曾经使用','准备入手','已经弃用'];
  const row=(...nodes)=>{const e=el('div',undefined,'srow');e.append(...nodes);return e};
  const note=v=>el('small',v);
- const stamp=x=>JSON.stringify([x.updatedAt||'',x.state||'',x.registration||'',x.statsDate||'']).slice(0,600);
+ // Both projections contain the same dates and state. Detailed registration
+ // text is private to the profile, and changes to it are handled by the inbox.
+ const stamp=x=>JSON.stringify([x.updatedAt||'',x.state||'','',x.statsDate||'']).slice(0,600);
+ function watchChanged(saved,x){
+  try{
+   const a=JSON.parse(saved);
+   if(Array.isArray(a)&&a.length===4){a[2]='';return JSON.stringify(a)!==stamp(x)}
+  }catch{}
+  return saved!==stamp(x);
+ }
  const days=d=>d?Math.round((Date.parse(d)-Date.parse(new Date(Date.now()+28800000).toISOString().slice(0,10)))/86400000):Infinity;
  const dueText=d=>days(d)<0?'已到期':days(d)===0?'今天到期':days(d)+' 天后到期';
  let shelf=new Map(),account='',ready=false,epoch=0,viewId=0,busy=false,tab='全部',updates=new Map(),timer,authDirty=false;
@@ -1175,7 +1187,7 @@ if(root){
     if(id!==epoch)return;
     const data=await getPage({saved:new Set(keys.slice(i,i+12))});
     if(id!==epoch)return;
-    for(const x of data.items){const v=shelf.get(x.catalogKey);if(v?.watched&&v.watched!==stamp(x))updates.set(v.k,x)}
+    for(const x of data.items){const v=shelf.get(x.catalogKey);if(v?.watched&&watchChanged(v.watched,x))updates.set(v.k,x)}
     badge();
    }
    if(mine.open&&pane.dataset.home==='1'&&['关注','提醒','全部','收藏','在用'].includes(tab))pane.querySelector('.ly-tools input')?.dispatchEvent(new Event('input'));
@@ -2028,7 +2040,7 @@ if(root){
     const filtered=term||shelfStage!=='全部状态';
     const empty=el('div',undefined,'ly-empty');
     empty.append(note(filtered?'没有符合条件的记录':({
-     '收藏':'点档案上的书签，或在服库里点星标收藏。','提醒':'暂无到期提醒或档案更新。','关注':'编辑服库记录，勾选「关注档案变动」。',
+     '收藏':'点档案上的书签，或在服库里点星标收藏。','提醒':'暂无临近到期或待查看的服库记录。','关注':'编辑服库记录，勾选「关注档案变动」。',
      '在用':'把使用状态设为「正在使用」即可在这里查看。','账本':'编辑服库记录，填写支出或到期日。'
     })[tab]||'打开服务器档案，点「加入我的」建立私密服库。'));
     if(filtered)empty.append(action('清除筛选',()=>switchTo(tab)));
