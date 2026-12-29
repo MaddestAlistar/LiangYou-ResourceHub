@@ -12,7 +12,7 @@
   <style>
     #wiki-intro{display:none}
     html.wk-start,html.wk-start body{overflow:hidden;background:#080f20;margin:0}
-    .wk-start .wk-masthead,.wk-start .wk-shell{visibility:hidden}
+    .wk-start .wk-masthead,.wk-start .wk-shell,.wk-start .ly-dock{visibility:hidden}
     .wk-start #wiki-intro{
       position:fixed;inset:0;z-index:1000;display:flex;flex-direction:column;
       align-items:center;justify-content:center;text-align:center;isolation:isolate;
@@ -70,6 +70,9 @@
         response.catch(()=>{});
         window.wikiFirstPage={url:url.href,response};
       }
+      // Start the same public summary request before the full directory module loads.
+      window.wikiFirstSummary=import('./emby-wiki-comments.mjs?v=ly50').then(m=>m.fetchWikiSummary());
+      window.wikiFirstSummary.catch(()=>{});
     })();
   </script>
   <noscript><link rel="stylesheet" href="./emby-wiki.css?v=ly50"></noscript>
@@ -85,7 +88,7 @@
   <link rel="modulepreload" href="./emby-wiki-ui.mjs?v=ly46">
   <link rel="modulepreload" href="./emby-wiki-comments.mjs?v=ly50">
   <link rel="modulepreload" href="./emby-wiki-explore.mjs?v=ly50">
-  <script type="module" src="./emby-wiki.js?v=ly50"></script>
+  <script type="module" src="./emby-wiki.js?v=ly51"></script>
 </head>
 <body class="wk-standalone">
   <div id="wiki-intro" role="status" aria-label="正在打开良友 Emby Wiki">
@@ -99,7 +102,7 @@
         </g>
       </svg></div>
     <strong>Emby Wiki</strong>
-    <small>服务器档案</small>
+    <small>正在读取档案与评分</small>
     <div class="boot-light" aria-hidden="true"></div>
     <a id="wiki-boot-retry" hidden href="">重新加载</a>
     <footer>良友科技</footer>

@@ -800,12 +800,26 @@ if(root){
   pageInfo={total:data.total,overview:data.overview,hidden:data.hidden||[]};page=data.page;
   loaded=true;partial=data.partial;render();urlFilters();
  }
+ // Only guard the initial directory. A cached page can be shown as soon as
+ // its scores are ready, without waiting for page revalidation.
+ let introLimit,scoreLimit;
+ function finishIntro(){
+  clearTimeout(introLimit);clearTimeout(scoreLimit);
+  window.wikiReady?.();
+ }
+ function syncIntro(){
+  if(!window.wikiReady||(!loaded&&!failed))return;
+  if(!ratingsLoading||!matches.length){finishIntro();return}
+  if(!scoreLimit)scoreLimit=setTimeout(finishIntro,2300);
+ }
  let ratingsAt=0;
  async function refreshRatings(force=false){
   if(ratingsLoading||(!force&&ratingsReady&&Date.now()-ratingsAt<45000))return;
   ratingsLoading=true;
   try{
-   const {ratings,alerts:flags}=await fetchWikiSummary();
+   const summary=window.wikiFirstSummary||fetchWikiSummary();
+   delete window.wikiFirstSummary;
+   const {ratings,alerts:flags}=await summary;
    ratingMap.clear();alerts.clear();
    for(const [key,v] of Object.entries(ratings)){
     if(Number.isFinite(v?.score)&&v.score>=1&&v.score<=5&&Number.isSafeInteger(v.count)&&v.count>0)ratingMap.set(key,v);
@@ -813,7 +827,7 @@ if(root){
    for(const [key,n] of Object.entries(flags))if(Number.isSafeInteger(n)&&n>=3)alerts.set(key,n);
    ratingsAt=Date.now();ratingsReady=true;patchScores();
   }catch{ratingsReady=false;alerts.clear();patchScores()}
-  finally{ratingsLoading=false}
+  finally{ratingsLoading=false;syncIntro()}
  }
  async function load(force=false,nextPage=page){
   clearTimeout(searchTimer);const seq=++loadSeq;
@@ -837,7 +851,7 @@ if(root){
    else notice=error.status===429?error.message:tr('更新失败，仍显示上次结果，请重试。','Showing previous results. Please retry.');
    console.warn('Emby Wiki:',error);return false;
   }finally{
-   if(seq===loadSeq){clearTimeout(slowTimer);loading=false;if(refresh)refresh.disabled=false;list.setAttribute('aria-busy','false');window.wikiReady?.();feedback();}
+   if(seq===loadSeq){clearTimeout(slowTimer);loading=false;if(refresh)refresh.disabled=false;list.setAttribute('aria-busy','false');feedback();syncIntro();}
   }
  }
  $('wiki-retry').onclick=()=>load(true);
@@ -2279,7 +2293,12 @@ if(root){
   const snapshot=landingPage();
   if(snapshot){cachedAt=snapshot.cachedAt;receive(snapshot)}
  }
- syncFilters();load();window.wikiReady?.();
+ syncFilters();
+ // Match the existing slow-connection hint. Late responses still update in place.
+ introLimit=setTimeout(finishIntro,3500);
+ load();
+ if(requested||dialog.open)finishIntro();
+ else syncIntro();
  if(requested){
   const key=catalogKey(requested);
   if(key&&key.length<=150)open({x:{catalogKey:key,name:''}});

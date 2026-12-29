@@ -24,9 +24,9 @@ try{
   let pic=0,proof='',reviewed=false;
   let reported=null,voted=false,accepted=false,asked=false;
   let forumPost,forumReply,reason='';
-  let pageReads=0,feedReads=0,releasePage,releaseRating;
+  let pageReads=0,feedReads=0,ratingReads=0,releasePage,releaseRating;
   let blockPage=new Promise(done=>{releasePage=done});
-  const blockRating=new Promise(done=>{releaseRating=done});
+  let blockRating=new Promise(done=>{releaseRating=done});
   await context.route('**/*',async route=>{
    const url=new URL(route.request().url());
    if(/\/assets\/data\/emby-(atlas|telegram|statistics)\.json$/.test(url.pathname))rawRequests.push(url.pathname);
@@ -130,7 +130,7 @@ try{
    }
    if(url.pathname.endsWith('/functions/v1/wiki-comments')){
     if(url.searchParams.has('server')||url.searchParams.has('config'))feedReads++;
-    if(width===390&&url.searchParams.get('ratings')==='1')await blockRating;
+    if(width===390&&url.searchParams.get('ratings')==='1'){ratingReads++;await blockRating}
     if(url.searchParams.get('honors')==='1')return route.fulfill({json:{ok:true,items:[{nickname:'光影藏家',level:5},{nickname:'星河',level:3}]}});
     if(route.request().method()==='POST'){
      const op=route.request().postDataJSON().action;
@@ -145,7 +145,7 @@ try{
      return route.fulfill({json:{ok:true,item:null}});
     }
     if(url.searchParams.get('server')==='omega')return route.fulfill({json:{ok:true,enabled:true,review_count:0,rating_count:0,items:[],trend:[{month:'2026-11',n:1,score:4},{month:'2026-12',n:2,score:4.5}],history:{count:1,score:4,items:[{replies:[{nickname:'测试服主',official:true,date:'2026-12-01',body:'已处理'}],nickname:'历史测试',thread:'12',body:'测试反馈',usage_period:'一个月'}]}}});
-    if(url.searchParams.get('ratings')==='1')return route.fulfill({json:{ok:true,enabled:true,ratings:{omega:{score:4.2,count:2}},alerts:{omega:3}}});return route.fulfill({json:{ok:true,enabled:true,review_count:0,rating_count:0,scores:null,distribution:[0,0,0,0,0],items:[]}})}
+    if(url.searchParams.get('ratings')==='1')return route.fulfill({json:{ok:true,enabled:true,ratings:{omega:{score:4.2,count:2,verified:false,history:{score:4.2,count:2}}},alerts:{omega:3}}});return route.fulfill({json:{ok:true,enabled:true,review_count:0,rating_count:0,scores:null,distribution:[0,0,0,0,0],items:[]}})}
    if(url.pathname==='/emby-wiki-correction'){correctionPayload=route.request().postDataJSON();return route.fulfill({json:{ok:true,id:correctionPayload.id,status:'pending'}})}
    if(url.hostname==='127.0.0.1')return route.continue();
    return route.abort();
@@ -157,17 +157,22 @@ try{
   await page.goto(width===320?base+'/index.html#emby-wiki':url,{waitUntil:'commit'});
   await page.waitForURL(url);
   if(width===390){
-   await page.locator('.wk-directory-skeleton').first().waitFor();
-   const top=async()=>Math.round((await page.locator('#wiki-list').boundingBox()).y);
+   const intro=page.locator('#wiki-intro');
+   await page.locator('.wk-directory-skeleton').first().waitFor({state:'attached'});
+   assert.ok(await intro.isVisible(),'Keep the intro over the empty directory');
+   const top=()=>page.locator('#wiki-list').evaluate(n=>Math.round(n.getBoundingClientRect().top));
    const before=await top();releasePage();
    const first=page.locator('.wk-directory-action').first();
-   await first.waitFor();
+   await first.waitFor({state:'attached'});
+   assert.ok(await intro.isVisible()&&!await first.isVisible(),'Keep cards hidden until historical scores arrive');
    assert.ok(before<360&&Math.abs(before-await top())<=1,'Loading the directory must not displace the first card');
-   await first.focus();const initial=await first.elementHandle();
    releaseRating();
+   await first.waitFor();
+   assert.equal(await intro.count(),0);
+   assert.ok(await page.getByText('历史 2条',{exact:true}).isVisible());
    await page.getByText('24h · 3 人反馈异常',{exact:true}).waitFor();
-   assert.ok(await initial.evaluate(n=>n.isConnected&&document.activeElement===n),'Ratings preserve focused cards');
    assert.equal(pageReads,1,'Cold load must reuse the preloaded directory');
+   assert.equal(ratingReads,1,'Cold load must reuse the preloaded scores');
    blockPage=new Promise(done=>{releasePage=done});
    await page.reload({waitUntil:'domcontentloaded'});
    await first.waitFor();
@@ -176,6 +181,19 @@ try{
    await page.locator('#wiki-list[aria-busy=false]').waitFor();
    assert.ok(await cached.evaluate(n=>n.isConnected),'Identical live data preserves cached cards');
    assert.equal(pageReads,2);
+   assert.equal(ratingReads,2);
+   // Even with a warm directory, allow a slow summary a short head start.
+   blockRating=new Promise(done=>{releaseRating=done});
+   await page.reload({waitUntil:'domcontentloaded'});
+   await first.waitFor({state:'attached'});
+   assert.ok(await intro.isVisible());
+   await first.waitFor({timeout:5000});
+   assert.equal(await intro.count(),0,'Unresponsive ratings must not lock the page');
+   await first.focus();const initial=await first.elementHandle();
+   releaseRating();
+   await page.getByText('历史 2条',{exact:true}).waitFor();
+   assert.ok(await initial.evaluate(n=>n.isConnected&&document.activeElement===n),'Late ratings preserve focused cards');
+   assert.equal(ratingReads,3);
   }
   await page.locator('.wk-directory-card').first().waitFor();
   const dock=page.locator('.ly-dock');
