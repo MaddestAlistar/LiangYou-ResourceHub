@@ -2,7 +2,7 @@
   "schema": 1,
   "fixture_schema_version": 11,
   "source_type": "official_fixtures",
-  "generated_at": "2026-12-31T08:31:58Z",
+  "generated_at": "2026-12-31T15:51:02Z",
   "interval_hours": 6,
   "sources": [
     {
@@ -14,7 +14,7 @@
     {
       "tag": "pandascore",
       "status": "ok",
-      "count": 24,
+      "count": 28,
       "failed_groups": 0
     }
   ],
@@ -909,6 +909,46 @@
       "status_detail": "",
       "home": "V",
       "away": "Troll Division",
+      "score_home": null,
+      "score_away": null,
+      "best_of": 3,
+      "winner_id": null,
+      "prominence": 90,
+      "source_url": "https://www.pandascore.co/"
+    },
+    {
+      "id": "panda-1903154",
+      "provider": "pandascore",
+      "sport": "esports",
+      "league": "European Pro League",
+      "stage": "Group C",
+      "tournament_id": 22744,
+      "tournament_name": "Group C",
+      "start_time": "2027-01-06T09:00:00Z",
+      "status": "scheduled",
+      "status_detail": "",
+      "home": "Mix5",
+      "away": "TheChampionGG",
+      "score_home": null,
+      "score_away": null,
+      "best_of": 3,
+      "winner_id": null,
+      "prominence": 90,
+      "source_url": "https://www.pandascore.co/"
+    },
+    {
+      "id": "panda-1903544",
+      "provider": "pandascore",
+      "sport": "esports",
+      "league": "Esports Pro Circuit",
+      "stage": "Last Chance Qualifier",
+      "tournament_id": 22746,
+      "tournament_name": "Last Chance Qualifier",
+      "start_time": "2027-01-06T09:00:00Z",
+      "status": "scheduled",
+      "status_detail": "",
+      "home": "Spirit Academy",
+      "away": "V",
       "score_home": null,
       "score_away": null,
       "best_of": 3,
@@ -2778,24 +2818,38 @@
       "prominence": 90
     },
     {
-      "id": "panda-22743",
-      "title": "European Pro League · Group B",
+      "id": "panda-22744",
+      "title": "European Pro League · Group C",
       "kind": "esports",
       "provider": "pandascore",
       "league": "European Pro League",
-      "stage": "Group B",
+      "stage": "Group C",
       "phase_group": "",
       "groups": [
         {
           "rank": 1,
-          "team": "G300",
+          "team": "Bad Beavers",
           "wins": null,
           "losses": null,
           "group": ""
         },
         {
           "rank": 1,
-          "team": "KOMANDA",
+          "team": "TheChampionGG",
+          "wins": null,
+          "losses": null,
+          "group": ""
+        },
+        {
+          "rank": 3,
+          "team": "BALU TEAM",
+          "wins": null,
+          "losses": null,
+          "group": ""
+        },
+        {
+          "rank": 3,
+          "team": "Mix5",
           "wins": null,
           "losses": null,
           "group": ""
