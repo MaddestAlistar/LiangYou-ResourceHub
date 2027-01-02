@@ -2,7 +2,7 @@
   "schema": 1,
   "fixture_schema_version": 11,
   "source_type": "official_fixtures",
-  "generated_at": "2027-01-02T03:43:48Z",
+  "generated_at": "2027-01-02T10:21:14Z",
   "interval_hours": 6,
   "sources": [
     {
@@ -14,43 +14,51 @@
     {
       "tag": "pandascore",
       "status": "ok",
-      "count": 35,
+      "count": 42,
       "failed_groups": 0
     }
   ],
   "status": "partial",
   "events": [
     {
-      "id": "basketball-520012",
-      "provider": "api-sports",
-      "sport": "basketball",
-      "league": "NBA",
-      "stage": "2026-2027",
-      "start_time": "2027-01-02T01:30:00Z",
+      "id": "panda-1900135",
+      "provider": "pandascore",
+      "sport": "esports",
+      "league": "RES Showdown",
+      "stage": "Playoffs",
+      "tournament_id": 22730,
+      "tournament_name": "Playoffs",
+      "start_time": "2027-01-02T10:00:00Z",
       "status": "live",
-      "status_detail": "Quarter 4",
-      "home": "Houston Rockets",
-      "away": "Dallas Mavericks",
-      "score_home": 97,
-      "score_away": 109,
-      "prominence": 410,
-      "source_url": "https://www.api-basketball.com/"
+      "status_detail": "",
+      "home": "BIG",
+      "away": "1113",
+      "score_home": 0,
+      "score_away": 0,
+      "best_of": 3,
+      "winner_id": null,
+      "prominence": 90,
+      "source_url": "https://www.pandascore.co/"
     },
     {
-      "id": "basketball-520013",
-      "provider": "api-sports",
-      "sport": "basketball",
-      "league": "NBA",
-      "stage": "2026-2027",
-      "start_time": "2027-01-02T02:30:00Z",
+      "id": "panda-1900164",
+      "provider": "pandascore",
+      "sport": "esports",
+      "league": "Asian Champions League",
+      "stage": "Playoffs",
+      "tournament_id": 22732,
+      "tournament_name": "Playoffs",
+      "start_time": "2027-01-02T10:20:00Z",
       "status": "live",
-      "status_detail": "Halftime",
-      "home": "Utah Jazz",
-      "away": "Boston Celtics",
-      "score_home": 64,
-      "score_away": 74,
-      "prominence": 410,
-      "source_url": "https://www.api-basketball.com/"
+      "status_detail": "",
+      "home": "TYLOO",
+      "away": "madlikewizards",
+      "score_home": 0,
+      "score_away": 0,
+      "best_of": 3,
+      "winner_id": null,
+      "prominence": 390,
+      "source_url": "https://www.pandascore.co/"
     },
     {
       "id": "basketball-517159",
@@ -469,66 +477,6 @@
       "source_url": "https://www.api-basketball.com/"
     },
     {
-      "id": "panda-1900161",
-      "provider": "pandascore",
-      "sport": "esports",
-      "league": "Asian Champions League",
-      "stage": "Playoffs",
-      "tournament_id": 22732,
-      "tournament_name": "Playoffs",
-      "start_time": "2027-01-02T05:00:00Z",
-      "status": "scheduled",
-      "status_detail": "",
-      "home": "Chinggis Warriors",
-      "away": "Avengers",
-      "score_home": null,
-      "score_away": null,
-      "best_of": 3,
-      "winner_id": null,
-      "prominence": 390,
-      "source_url": "https://www.pandascore.co/"
-    },
-    {
-      "id": "panda-1900162",
-      "provider": "pandascore",
-      "sport": "esports",
-      "league": "Asian Champions League",
-      "stage": "Playoffs",
-      "tournament_id": 22732,
-      "tournament_name": "Playoffs",
-      "start_time": "2027-01-02T07:00:00Z",
-      "status": "scheduled",
-      "status_detail": "",
-      "home": "5star",
-      "away": "The Huns Esports",
-      "score_home": null,
-      "score_away": null,
-      "best_of": 3,
-      "winner_id": null,
-      "prominence": 390,
-      "source_url": "https://www.pandascore.co/"
-    },
-    {
-      "id": "panda-1900164",
-      "provider": "pandascore",
-      "sport": "esports",
-      "league": "Asian Champions League",
-      "stage": "Playoffs",
-      "tournament_id": 22732,
-      "tournament_name": "Playoffs",
-      "start_time": "2027-01-02T09:00:00Z",
-      "status": "scheduled",
-      "status_detail": "",
-      "home": "TYLOO",
-      "away": "madlikewizards",
-      "score_home": null,
-      "score_away": null,
-      "best_of": 3,
-      "winner_id": null,
-      "prominence": 390,
-      "source_url": "https://www.pandascore.co/"
-    },
-    {
       "id": "panda-1900163",
       "provider": "pandascore",
       "sport": "esports",
@@ -536,11 +484,31 @@
       "stage": "Playoffs",
       "tournament_id": 22732,
       "tournament_name": "Playoffs",
-      "start_time": "2027-01-02T11:00:00Z",
+      "start_time": "2027-01-02T12:00:00Z",
       "status": "scheduled",
       "status_detail": "",
       "home": "NEXVOID",
       "away": "Morningstar",
+      "score_home": null,
+      "score_away": null,
+      "best_of": 3,
+      "winner_id": null,
+      "prominence": 390,
+      "source_url": "https://www.pandascore.co/"
+    },
+    {
+      "id": "panda-1900165",
+      "provider": "pandascore",
+      "sport": "esports",
+      "league": "Asian Champions League",
+      "stage": "Playoffs",
+      "tournament_id": 22732,
+      "tournament_name": "Playoffs",
+      "start_time": "2027-01-03T07:00:00Z",
+      "status": "scheduled",
+      "status_detail": "",
+      "home": "Avengers",
+      "away": "5star",
       "score_home": null,
       "score_away": null,
       "best_of": 3,
@@ -626,26 +594,6 @@
       "best_of": 3,
       "winner_id": null,
       "prominence": 385,
-      "source_url": "https://www.pandascore.co/"
-    },
-    {
-      "id": "panda-1900135",
-      "provider": "pandascore",
-      "sport": "esports",
-      "league": "RES Showdown",
-      "stage": "Playoffs",
-      "tournament_id": 22730,
-      "tournament_name": "Playoffs",
-      "start_time": "2027-01-02T10:00:00Z",
-      "status": "scheduled",
-      "status_detail": "",
-      "home": "BIG",
-      "away": "1113",
-      "score_home": null,
-      "score_away": null,
-      "best_of": 3,
-      "winner_id": null,
-      "prominence": 90,
       "source_url": "https://www.pandascore.co/"
     },
     {
@@ -1067,6 +1015,98 @@
       "winner_id": null,
       "prominence": 90,
       "source_url": "https://www.pandascore.co/"
+    },
+    {
+      "id": "panda-1903153",
+      "provider": "pandascore",
+      "sport": "esports",
+      "league": "European Pro League",
+      "stage": "Group C",
+      "tournament_id": 22744,
+      "tournament_name": "Group C",
+      "start_time": "2027-01-06T11:30:00Z",
+      "status": "scheduled",
+      "status_detail": "",
+      "home": "BALU TEAM",
+      "away": "Bad Beavers",
+      "score_home": null,
+      "score_away": null,
+      "best_of": 3,
+      "winner_id": null,
+      "prominence": 90,
+      "source_url": "https://www.pandascore.co/"
+    },
+    {
+      "id": "panda-1903545",
+      "provider": "pandascore",
+      "sport": "esports",
+      "league": "Esports Pro Circuit",
+      "stage": "Last Chance Qualifier",
+      "tournament_id": 22746,
+      "tournament_name": "Last Chance Qualifier",
+      "start_time": "2027-01-06T12:00:00Z",
+      "status": "scheduled",
+      "status_detail": "",
+      "home": "potn9ki",
+      "away": "V",
+      "score_home": null,
+      "score_away": null,
+      "best_of": 3,
+      "winner_id": null,
+      "prominence": 90,
+      "source_url": "https://www.pandascore.co/"
+    },
+    {
+      "id": "panda-1903546",
+      "provider": "pandascore",
+      "sport": "esports",
+      "league": "Esports Pro Circuit",
+      "stage": "Last Chance Qualifier",
+      "tournament_id": 22746,
+      "tournament_name": "Last Chance Qualifier",
+      "start_time": "2027-01-06T15:00:00Z",
+      "status": "scheduled",
+      "status_detail": "",
+      "home": "Spirit Academy",
+      "away": "Eclipse",
+      "score_home": null,
+      "score_away": null,
+      "best_of": 3,
+      "winner_id": null,
+      "prominence": 90,
+      "source_url": "https://www.pandascore.co/"
+    },
+    {
+      "id": "basketball-520013",
+      "provider": "api-sports",
+      "sport": "basketball",
+      "league": "NBA",
+      "stage": "2026-2027",
+      "start_time": "2027-01-02T02:30:00Z",
+      "status": "finished",
+      "status_detail": "Game Finished",
+      "home": "Utah Jazz",
+      "away": "Boston Celtics",
+      "score_home": 107,
+      "score_away": 121,
+      "prominence": 410,
+      "source_url": "https://www.api-basketball.com/"
+    },
+    {
+      "id": "basketball-520012",
+      "provider": "api-sports",
+      "sport": "basketball",
+      "league": "NBA",
+      "stage": "2026-2027",
+      "start_time": "2027-01-02T01:30:00Z",
+      "status": "finished",
+      "status_detail": "Game Finished",
+      "home": "Houston Rockets",
+      "away": "Dallas Mavericks",
+      "score_home": 104,
+      "score_away": 114,
+      "prominence": 410,
+      "source_url": "https://www.api-basketball.com/"
     },
     {
       "id": "basketball-520011",
@@ -1686,11 +1726,11 @@
               "match_id": "1642157",
               "previous_matches": [
                 {
-                  "match_id": "1642156",
+                  "match_id": "1642155",
                   "type": "winner"
                 },
                 {
-                  "match_id": "1642155",
+                  "match_id": "1642156",
                   "type": "winner"
                 }
               ],
@@ -1774,7 +1814,7 @@
               "score_away": null,
               "match_id": "1900164",
               "best_of": 3,
-              "start_time": "2027-01-02T09:00:00Z"
+              "start_time": "2027-01-02T10:20:00Z"
             },
             {
               "home": "NEXVOID",
@@ -1783,25 +1823,51 @@
               "score_away": null,
               "match_id": "1900163",
               "best_of": 3,
-              "start_time": "2027-01-02T11:00:00Z"
+              "start_time": "2027-01-02T12:00:00Z"
             },
             {
               "home": "5star",
               "away": "The Huns Esports",
-              "score_home": null,
-              "score_away": null,
+              "score_home": 2,
+              "score_away": 1,
               "match_id": "1900162",
               "best_of": 3,
-              "start_time": "2027-01-02T07:00:00Z"
+              "start_time": "2027-01-02T08:00:00Z",
+              "winner": "5star"
             },
             {
               "home": "Chinggis Warriors",
               "away": "Avengers",
-              "score_home": null,
-              "score_away": null,
+              "score_home": 0,
+              "score_away": 2,
               "match_id": "1900161",
               "best_of": 3,
-              "start_time": "2027-01-02T05:00:00Z"
+              "start_time": "2027-01-02T05:15:00Z",
+              "winner": "Avengers"
+            }
+          ]
+        },
+        {
+          "round": "Semifinals",
+          "matches": [
+            {
+              "home": "Avengers",
+              "away": "5star",
+              "score_home": null,
+              "score_away": null,
+              "match_id": "1900165",
+              "previous_matches": [
+                {
+                  "match_id": "1900161",
+                  "type": "winner"
+                },
+                {
+                  "match_id": "1900162",
+                  "type": "winner"
+                }
+              ],
+              "best_of": 3,
+              "start_time": "2027-01-03T07:00:00Z"
             }
           ]
         }
@@ -2861,7 +2927,7 @@
     "lpl_ascend": true,
     "lpl_nirvana": true
   },
-  "verified_bracket_edges": 51,
+  "verified_bracket_edges": 53,
   "stage_matches": [
     {
       "id": "stage-1710932",
