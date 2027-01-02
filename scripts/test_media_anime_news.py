@@ -1,8 +1,9 @@
 """Offline regression checks for edition-scoped anime headlines."""
 import unittest
+from unittest.mock import patch
 
+from scripts import refresh_media_anime_news as news
 from scripts.media_catalog import apply_verified_anime_video_links
-
 from scripts.refresh_media_anime_news import (
     catalog, merge, search_names, season, verified_headline,
 )
@@ -32,21 +33,40 @@ class AnimeNewsMatchingTests(unittest.TestCase):
         self.assertFalse(verified_headline("日本动画产业30周年一般新闻", aliases, 0))
 
     def test_catalog_id_bridge_and_short_chinese_names(self):
-        works = catalog()
-        blue = works["bangumi-548156"]
+        # Both feeds rotate independently. Exercise the real provider bridge
+        # and search-name logic with a fixed edition, even after it stops airing.
+        wid = "bangumi-548156"
+        works = {wid: {"kind": "anime", "date": "2026-10-04",
+                       "title": "青之箱 第二季", "aliases": [wid]}}
+        aliases = {wid: wid}
+        videos = {wid: {"workId": wid, "kind": "anime", "year": 2026,
+                        "title": "青之箱 第二季", "malId": 61323,
+                        "aliases": ["アオのハコ Season 2", "Blue Box Season 2"]}}
+        apply_verified_anime_video_links(works, aliases, videos)
+        self.assertEqual(aliases["mal-61323"], wid)
+        snapshots = {news.CATALOG: {"works": works, "aliases": aliases},
+                     news.VIDEOS: {"items": videos}}
+        with patch.object(news, "read", side_effect=snapshots.__getitem__):
+            result = catalog()
+        self.assertNotIn("mal-61323", result)
+        blue = result[wid]
         self.assertEqual(blue["season"], 2)
         self.assertIn("蓝箱 第二季", blue["aliases"])
         self.assertIn("Blue Box Season 2", blue["aliases"])
         self.assertIn("蓝箱", search_names(blue, "zh"))
-        # The latest catalog may merge the MAL edition into the Bangumi
-        # canonical record. Its ID must remain a valid alias, not a
-        # fabricated standalone news-search work.
-        from scripts.refresh_media_anime_news import read, CATALOG
-        source = read(CATALOG)
-        self.assertEqual(source["aliases"].get("mal-61323"), "bangumi-548156")
-        if "mal-61323" in works:
-            self.assertEqual(works["mal-61323"]["season"], 2)
-            self.assertIn("蓝箱 第二季", works["mal-61323"]["aliases"])
+
+    def test_catalog_follows_the_current_feed_when_last_season_leaves(self):
+        # A standalone MAL entry can outlive a Bangumi calendar entry.
+        current = {"mal-61323": {"kind": "anime", "date": "2026-10-04",
+                                 "title": "Blue Box Season 2", "mal_id": 61323}}
+        stale = {"bangumi-548156": {"malId": 61323, "aliases": ["旧片单"]}}
+        snapshots = {news.CATALOG: {"works": current}, news.VIDEOS: {"items": stale}}
+        with patch.object(news, "read", side_effect=snapshots.__getitem__):
+            result = catalog()
+        self.assertEqual(set(result), {"mal-61323"})
+        self.assertEqual(result["mal-61323"]["season"], 2)
+        self.assertIn("蓝箱 第二季", result["mal-61323"]["aliases"])
+        self.assertNotIn("旧片单", result["mal-61323"]["aliases"])
 
     def test_verified_video_ids_bridge_only_the_same_anime_edition(self):
         works = {
